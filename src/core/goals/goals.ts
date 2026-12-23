@@ -1,0 +1,84 @@
+import { award, flag, setFlag, toast, type Ctx } from '../context'
+import { makeRng } from '../rng'
+import { DAY_START, formatClock } from '../time'
+import { GOAL_COUNT, GOALS, LAPS, PAIRS } from './constants'
+import type { GoalView, Ship } from '../types'
+import type { GoalDef } from './types'
+
+export const defOf = (id: string) => GOALS.find(g => g.id === id)!
+
+export function drawGoals(seed: string, ship: Ship): GoalView[] {
+  const r = makeRng(`${seed}|goals`)
+  const pairs = r.shuffle(PAIRS).slice(0, r.chance(60) ? 2 : 1)
+  const drawn = pairs.flat()
+  const barred = new Set<string>()
+  // One goal that is open from the start, so the first minute has a purpose.
+  const others = [r.pick(GOALS.filter(g => g.from <= DAY_START)).id]
+  for (const g of r.shuffle(GOALS)) {
+    if (others.length >= GOAL_COUNT - drawn.length) break
+    if (drawn.includes(g.id) || others.includes(g.id)) continue
+    if (barred.has(g.id)) continue
+    const rivals = PAIRS.find(p => p.includes(g.id))
+    if (rivals) for (const id of rivals) barred.add(id)
+    others.push(g.id)
+  }
+  return GOALS.filter(g => drawn.includes(g.id) || others.includes(g.id)).map(
+    g => ({
+      id: g.id,
+      label: g.label,
+      hint: `${placeOf(g, ship)}, ${timeOf(g)}`,
+      status: 'open',
+      opensAt: Math.max(g.from, DAY_START),
+      points: g.points,
+    }),
+  )
+}
+
+const placeOf = (g: GoalDef, ship: Ship) =>
+  g.where ?? ship.rooms.find(q => q.kind === g.room)?.name ?? g.room
+
+const timeOf = (g: GoalDef) =>
+  g.from > DAY_START
+    ? `${formatClock(g.from)} to ${formatClock(g.by)}`
+    : `by ${formatClock(g.by)}`
+
+const goalOpen = (c: Ctx, id: string) =>
+  c.s.goals.some(g => g.id === id && g.status === 'open')
+
+export function finishGoal(c: Ctx, id: string, done = true) {
+  if (!goalOpen(c, id) || c.s.result) return
+  c.s.goals = c.s.goals.map(g =>
+    g.id === id ? { ...g, status: done ? 'done' : 'missed' } : g,
+  )
+  c.ev.push({ t: 'goal', id, done })
+  if (done) toast(c, `Done: ${defOf(id).label}`)
+}
+
+export function expireGoals(c: Ctx) {
+  for (const g of c.s.goals) {
+    if (
+      g.status === 'open' &&
+      c.s.clock > defOf(g.id).by &&
+      !flag(c, `doing:${g.id}`)
+    ) {
+      finishGoal(c, g.id, false)
+    }
+  }
+}
+
+export function countPeople(c: Ctx, npcId: string) {
+  if (c.y.met.includes(npcId)) return
+  c.y.met = [...c.y.met, npcId]
+  const met = c.s.ship.npcs.filter(n => c.y.met.includes(n.id))
+  if (met.filter(n => !n.staff).length >= 6) finishGoal(c, 'gossip')
+  if (met.filter(n => n.staff).length >= 6) finishGoal(c, 'crew')
+  if (met.length >= 14) award(c, 'mingler')
+}
+
+export function countLap(c: Ctx) {
+  if (!goalOpen(c, 'laps')) return
+  setFlag(c, 'laps', flag(c, 'laps') + 1)
+  if (flag(c, 'laps') === LAPS / 2)
+    toast(c, 'Halfway around. Or around halfway.')
+  if (flag(c, 'laps') >= LAPS) finishGoal(c, 'laps')
+}

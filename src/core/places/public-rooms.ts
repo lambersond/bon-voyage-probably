@@ -1,0 +1,54 @@
+import { harm, stat } from '../body'
+import { isCodeRed } from '../code-red'
+import { NOTICE_BOARD } from '../constants'
+import { moodOf, narrate, type Ctx, type SceneFn } from '../context'
+import { leave, offers, withLeave } from './offers'
+
+function notices(c: Ctx): string[] {
+  const m = moodOf(c)
+  const out = ['TODAY: Everything is on. Bring this notice and any witnesses.']
+  if (isCodeRed(m.outbreak)) {
+    out.push('CODE RED. Wash with SOAP. The gel is there to cheer you up.')
+  }
+  if (m.due('rogueWave')) {
+    out.push('SEA STATE: Mostly flat, then one that is not. Stay off deck.')
+  }
+  if (m.due('iceberg')) {
+    out.push('ICE has been reported. Do you know where to muster? Do you?')
+  }
+  if (m.due('powerLoss')) out.push('We are testing the fuses today. By hand.')
+  if (m.due('dodgyShrimp')) out.push('LUNCH: Shrimp. All of it. It must go.')
+  if (out.length < 3) out.push('LOST: one deck plan. Owner is also lost.')
+  return out
+}
+
+export const publicRoomScenes: Record<string, SceneFn> = {
+  stage: c => ({
+    pages: ['The stage. It is one step up. People have been hurt by less.'],
+    choices: [
+      ...offers(c, 'stage'),
+      leave('Stay on the floor'),
+      // Never first: an answer given too fast must not be fatal.
+      {
+        label: 'Stage dive',
+        hint: 'The crowd is three people and a mop. This will hurt',
+        run: q => {
+          harm(q, 35, 'injury')
+          stat(q, 'suspicion', 5)
+          narrate(q, 'You fly, in a sense. The mop moves aside.')
+        },
+      },
+    ],
+  }),
+
+  seat: (c, arg) => ({
+    pages: ['There is a free seat. It has a clear view of the exit.'],
+    choices: [...offers(c, arg), leave('Stay standing')],
+  }),
+
+  noticeBoard: c => ({
+    speaker: NOTICE_BOARD,
+    pages: notices(c),
+    choices: withLeave(offers(c, 'noticeBoard'), 'Stop reading'),
+  }),
+}

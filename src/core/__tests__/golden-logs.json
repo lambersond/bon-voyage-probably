@@ -1,0 +1,362 @@
+{
+  "rulesVersion": 1,
+  "logs": [
+    {
+      "seed": "golden-0",
+      "log": "a3dl3niArniAd2rdrd2r8d3r9z5siAa2iBl2u7r5ueiBd4eiau6lu6wiBd3wiad3rd3r3ur4nial2dl5u3lu2l4aBa2r2u3rniAld3l6ul5a2Bal2iBrd2r5iaudldld2eiu9iar5siBl2d5r8deiaul4dld8l8aCar2uru3lu6l2u2lz4rnilniAa4Ad4r3d5rd6r8a4l2u7r5d3l3niAr3u3l5d4l11d3wiadl2iaul2siCr2dr2u4l12z6aAr3z9a2l2r7u5l2niBaBa2d2rdrd2l8iAa2r8u2aAau4wiBadl2niBrniA",
+      "outcome": "survived",
+      "score": 1616,
+      "hash": "b3abc774eb282b1b"
+    },
+    {
+      "seed": "golden-1",
+      "log": "a3d2l2d5ududududududududududududududududududududududududududududududududududududududududududududur6u4r2z2iAa2d4l8u4r2aAa2uaBa2urniBiBd2l3d4l7u6l4ul2u2l2aBau7lniAa3Badrd6r2d8r3dr8a2r2u4r2u2rniBiBd2l3d4l7u6l4ul2u2l3aAal4aAl3u2l2niAa2r2d2r2d3r2aAaniBrnial3d4u4r2niBl2d4l2ia5Ba5Bar2u7r9u8r2u2aBar10d2r2deiAaiBaAul2d6r2dr2nia2l2ul2u6r2deiB",
+      "outcome": "died",
+      "score": 919,
+      "hash": "d092f2f053d32e67"
+    },
+    {
+      "seed": "golden-2",
+      "log": "a3drdrd2r2d7l13d4r2z6iAa2ul2u3l2uiAa2dr12aAal4d4r8u2iad5r7siar3u2r3u2lu2eideiad3r2iau2l2u2lul4u2lul2sialsiar2siDlul4d4ld2iBr3d2riBlu2l2d2l3ul5iBu3l6d4r2iaul2u3r13u4a2Ad6rd2l3a4r3a2u2lu2l10aAr10u7l2u4l3nia3Ba2dr2drd2r2daCaAul2u4l3ni",
+      "outcome": "died",
+      "score": 821,
+      "hash": "7610f083b05b7e97"
+    },
+    {
+      "seed": "golden-3",
+      "log": "a3r2niAdl4u2wiAd2r2ur3u3l12d5l2dl2dld6l3d3wiAa2u7l11ul2iAa2dr4aBar3d3l2uwidr2u3r3u3z2wiAa2u4eiAd4eiad3l3d2wiBu2l3u2ru4wiDueiad5ld2r11aBa2l2d2liru2l6d3l2z3iAa2r2u3r3u7eiAd7r3d2lid4iBua2Aa4u3ru2r2ururiaur2dr2d4r3d4iau4raCar2ur4iBdr2ur2u2eiad2l2u3l3niadr3d3l4d5liau2ru3r6drd3raAad2liBru16lul3d3laBa2dl4u2wiAdaAaeiauriBa2AaliBriBa2BaiA",
+      "outcome": "survived",
+      "score": 1702,
+      "hash": "e770cf99dbaa04f0"
+    },
+    {
+      "seed": "golden-4",
+      "log": "a3diaur2ueiad4rd2r2l2dl3d2l2z7iAa2u2l3u6lu3l2d2l3iAa2u2l3dwiAa2uilueil2ua2Aau2ruru3r20d2zeiAa3Az12a2dr5nil4dl3d4ld6rd2r2siar3deiad2l2d2r6u2eiad2l9u4l8aCau4l5iar4d4r3diBur6u2wiBdr3d2eiCu2l3u5lu2eiaAaur3deiaul2u4r3iaulu3l10d4r4ial4d4l3d2l3iau2l4u2l3iau5eiBd4l2d8eiad2a2Ad4rd2r13u4r3a4r6u6l3aAaniA",
+      "outcome": "survived",
+      "score": 1723,
+      "hash": "f5d7edda4c8ee204"
+    },
+    {
+      "seed": "golden-5",
+      "log": "a3wiadl2d2l4d4l4niar4drd2l4siBr19ial2u8lu3iad4r4udl3uz8iAa2lu3ru2l3iu2l5uwianiBdr2dr3dr7d2liadwiDdeiau2r2daAul2d4r8u3lnia2drd2r2u10riau2l6d2rdr2niBl2iadr2d2l7d2ld4rd2z7eiAa2dr6nid2eiBu2l6u3lu4r2dr2nial2ul2d4l3dl5ul3aBal3a2r6u4aBa2Ad4l5u4eia2d4r5u12r13d2iAardr2niBAd3r2d6l2u3lnia2drdu2iBd3l6a2Cl2u4ru2l4u2l8a4r2u4r11l5d6l3d2l2d4l5u2aBau2wiBd2r2uiA",
+      "outcome": "survived",
+      "score": 1292,
+      "hash": "ce9de0adcdac7327"
+    },
+    {
+      "seed": "golden-6",
+      "log": "a3lniAr3ueiAaBa2u2r10d3l2z3iAa2r2u10dudududududududududud5l2uiBdr2u5dududududududududududududududuaAadududududududududududududud5l2uiBiAdr2u5dududud5l5iAa2r2u2eiBd2r3d8l3d2wiAa2d2u2eid2r3ur2aBAar3niAdwiaul5dl3iau4lu3eiBdr2ur2u5l5iar5d2l8u2wiCd2l4iBr2d2aAad2eiau4r2u3l2dl2uwiadl3u4r3aAl3d4rz6a2lu4r9niBr6d8r2d2r2iaul2ul2d4l3d2eid2r3ur3ueiadr2dr2u2lu2r5deiaur6l11d2wiAu2r11sial5ulu5l21d2aBadl2niBaiA",
+      "outcome": "survived",
+      "score": 1739,
+      "hash": "331a35d97175e933"
+    },
+    {
+      "seed": "golden-7",
+      "log": "a3dr2d10ududr3ur4u4r8z5siAa2l2aAau10dudududududududududududududududududududud2r2aBaril3u2dududaAaududululul4d3l14d5l2iaAa2u4r2ur2u2eiad2r9u2wiad9iBld2eiau4l3ul2aAad2iau2r2u4r4u5eiBd5r3u3r4iadrd6ld3eiad2r2a2Br2a4siBl2u5r5iau2iar3iBl2u5iBd5ld3r2siDl2u3r3ur2d5eiau5r3u2riaulu5aAal2ul13dl13aAal5d5l6d6wiBd4rd2rdrdr3dr7u9l2ulaAl2nia2r2niBrniBa4Az12a2Al3nia2dr5u4r4u2wiAaAd2l4d4l2ul3nia2r2niBrniBalniBrniA",
+      "outcome": "survived",
+      "score": 1461,
+      "hash": "8d8125f942208fe3"
+    },
+    {
+      "seed": "golden-9",
+      "log": "a3lniAl2niAdr5u4r6d4r4dr2d4r5d3r3d6r3ziAa2l3d3ududududududududududududu3r2u6id6l2d3udududududududududududududududu12r4u4lu2lniAd3r2d3l12aBa2u7d6r2aAz12a2r2idrd3iBld4eiau2a2Baud4z8iAa3Aau5ru3r7u4lu2lniBiAdriad2rd2aAdl3ulu8l20d4l2ul2nia3Aad3eiau2r4d9l2u2iBd2r2ur2iBl2d8r2a2Ar5dr7ur6u2r2a4l2d3l8ul12u7l2aBAaul3zr2u3iAliAa2drd3r3u9l2uiA",
+      "outcome": "survived",
+      "score": 1644,
+      "hash": "670f8cd507ee2acb"
+    },
+    {
+      "seed": "golden-10",
+      "log": "a3l2u3l2u2dudududlz9iAa2u10dududududududududududududududududududududududududr8d2eiBu3dududududud3aAad2eiad6r5nial5ul7uialul2dwiau2l3uiBdradr4daBaul5dl2ua2dr2ur5d2r6u2iAa2Az12a2iAalu4lniBd4r2d3r7d4l3iAa3Aaurur2u2l5u8eiBu3l8iadr6d3l2niBd3riBdrd3wiBur2u3eiBd3l4dld2aBa2d2eiau5r3dr7d4ld2a2Au4ru2l5ul7ulul5dl2dl5d4l2a4r2u4r2ur5ur5d2r6dr7d4l3iAa2uirur2u2l5ul4dld2aAadr2niA",
+      "outcome": "survived",
+      "score": 1751,
+      "hash": "4774ce1e69da5380"
+    },
+    {
+      "seed": "golden-11",
+      "log": "a3ru3l10u3l13dliaAa2iaur3u4riBu2iBru2r2d5r3iCdrd2lr4z8iAa2l5d5rd3eiau5lu3r4daAad3r2deiu2r9u2a2BariBld7eiau5l5dl4dwiBd2aBau4r9a2d3l2niBr2u3r6d5wiBu5r4u6aAaul2aAald3eiadwiau4r3d7l4d4l2uiBd3ld3aAal12ul5siBl3u14r2siaru2wiad2l3u5l2d3liauru2r2u2l6d2u2r6d2l2d2l2uidr2u2r2u2l2a2r2d12rAld2l2uia2dr2u2r2d3rd3eiAau5lu3l2u10l4Ar4d14l2uia2dr2d2a2Bu6l4u2a4d2r4d2r2d3rd3eiAau5lul2d10iAa2ur6u8r7ld2l2iu2r7d2aCawiA",
+      "outcome": "survived",
+      "score": 1511,
+      "hash": "e2762b08722d861f"
+    },
+    {
+      "seed": "golden-12",
+      "log": "a3uiBa2Ca2iCld3r4dl4udlr4u3l4uiCr4l4uld3ldr4drudru3iaialrd3u3d3u3ial4udlr4udl3r3uiard3u3iaiaiaiaiad3rl4r4u3ruiad3ldrl3dr2du4rlrd4u4riaialurd3urd2u2rd2rdru3d2l2iadu2r2d2rdu3iaruiaiaiaiaiaiaiald3u4rlriaiad4udl3u3lulruiAr3l4d3ldr4dl4dldr4ldl3r4urdl4r4du3iaial4dr4ud2u2rl2d3l2dudu3lr4d3rlu4dl3d3u3d3r4u3l4r2uiBludiaialuiBa2Calr4d2l2iaiaud2l2u3r4l4ur3da2Bd2u4riaurliArd3lud2u3r2d3ru3iarurl4d3u3iCiCr4d3l2ur2a4Bdl3uialu3iCiB",
+      "outcome": "died",
+      "score": 160,
+      "hash": "3b1a24addf488fa2"
+    },
+    {
+      "seed": "golden-13",
+      "log": "a3uiBa2Ba2iCd2u2d2lu2rudrul2r2udrul4uiAiar4ul3urliaulrduliarliaiad2lrduiCl2r2l2uduialr3l3dr3uiCrl4r4l4duialuiar4lurl4r4dldrlu2iCiBal3ur4druial4dr2l2ra2Cr3l4ur4l4r4uiaiardruial4diaiaiaialr4a4Aauial4diaur4uiadrul4duluialr4l4uldrlrldiaialuiaiadr4uiaruruld3laAal7iadiAliau3iar3d5urlu3rd4u7aAau2d9uru4rl4d2iaru2l5",
+      "outcome": "died",
+      "score": 165,
+      "hash": "f3db615b983e86a2"
+    },
+    {
+      "seed": "golden-14",
+      "log": "a3uiBa2Ba2iBaiBaiCl3r3dliaiaiaul4r4dliarduiBadrurl4u2aAa2u3d6u6iBiAa2Br3dl3r3dl3d6ldr2iaur2l4r2drdriadl2rdrial2r2dlrul2u3d3udr4uruiBarl2r2uiCl4du5",
+      "outcome": "died",
+      "score": 139,
+      "hash": "92cbc868caf617b5"
+    },
+    {
+      "seed": "golden-15",
+      "log": "a3d2l4u2d4r2dudr2u3liarliad3rdru4iBaiBaiBaduiCrdluiBruiBaiCiCiCd4l4dlu4r2uiaiadiar2l2uiar2druiBal4d4u2lu3d2u2d5ldr3dl3dldu2aAu3dlr2l2d3a2dlr4du4iCrud4rdl4u5riBlriBiBiBlulriBiBld3r2l2u3d5u3d3ldudr3u4d4u4l3d4lr2u2iaiadl2r4u3rd4u4rud4ru4iB",
+      "outcome": "died",
+      "score": 109,
+      "hash": "290a6d686fe42132"
+    },
+    {
+      "seed": "golden-17",
+      "log": "a3d3ldr3iau3iAd2udu2d3rudu3iBrdaBa2du3ruld3iaiaiaial5udur4drl3ul3u6d3u12l2duiBl11dl5ud7ri2u7rliad8r2d7l6u4lrl3u9d4liBiBr3l3ru3d7r2iAlriAl3u8r6d2u3iar7iadlrdlduiBdl8r3l6ur11uiBl5iaiaiar6luiBr7dr6l8dur3l9uiBiBiBluiBl3r6duiBiBiBiBiBl6iar3dl7r3d3l3u4rld5l3iBud11aAaliBiBr4l4dliBu12r9d12l4da2Ad3iBriBdu3r3d2u5lud8r2",
+      "outcome": "died",
+      "score": 284,
+      "hash": "d1e35d9063e418b0"
+    },
+    {
+      "seed": "golden-18",
+      "log": "a3drl4udr4dlu2d2urd2urdl6rudliBd2l5r3l3ulu5ld10r2iau5l2u5d2u2iAriAd2ru5rlud2ruldu9d5r6u5iBd8r5l2ur3aAar7iBiBl2r2iAu2riBdu6iBd5rl2r2iBl2d3lu9iBriBd2rurl5drl7r8ur2iBiBiBiBiBiBiBd3u3l5r2l4iaiaruliadr8iBd3l2u4l6r2lr5uiBd6r2iBiBiBu5iBiBriBiBiBiBuiBiBiBiBiBd6u6iBiBd6u2riBl2u3d3rld3l2dududr3u8aAaiBiBiBl4r3d7u2r2l2u5iBl5",
+      "outcome": "died",
+      "score": 91,
+      "hash": "a865552db29ddd9a"
+    },
+    {
+      "seed": "golden-20",
+      "log": "a3dr2aAa2l2drud4r6d2u2r3ul15r3u3lrl3ruiAr2l3uluiBd4u4r3ulrulurd5u5a2Balrldururd5r7ludr2l3ur9l13ur9dl12u4r2d3l3du2lrlrd2u3r2d2aAau4da2Bad2lrlu3druliAdl3r3d4l3dlr3dl3aC",
+      "outcome": "died",
+      "score": 55,
+      "hash": "18143e09c8eea2c5"
+    },
+    {
+      "seed": "golden-21",
+      "log": "a3d2u2rd2u2lrd2ldru2rd2u2d2u2ld2rliardru2rd2rdu2duliCiBa2Ba2d2u2rud2u2rud2ldu2ld2ldrdu2rliCiBad2ldru2d2rdu2drdrlru2d2u2rurld2ldlu2d2u2lruliBaiBa2CiCruliCiCiCiCd2u2rulud2ru2d2liadrlua2ud2liardlru2rlrdl5udr4l2aCa3Blr4dlrdrdu2lrurlrliCurd2u2rd2u2rluruld2ldu2rlulurd2rdrliaiarlu",
+      "outcome": "died",
+      "score": 144,
+      "hash": "13d34983db16f9b9"
+    },
+    {
+      "seed": "golden-22",
+      "log": "a3dlulrul4r3uiCiBiBrl2udlriaul2urdldr2l2u2l4iBiCd2u2r2d2ru4rl2u2ial3iBud2iFudl2dldrulr4l2uiBiBiBiBiBl2uiad2ldlru2lriBiBdu2d2iFu2d2udr3l2dr2iBurl2drulr2l2iBiBdu2d2u2d2rl4uiaiaiaiad2u2lurdiFr3lriBiBduiBdiFl4r2uiBiBl2du2iad2ruldu2iaiaruru2d2u2r8drdl6r3dlur2l7dudul6d3i2ldrd9l5diAiAiAiAu6aBa2u2l4iAr5iBiBdiAiAiAl5dld4iAiAudiAiAu3liAu4liAu8iAldliAuiAliAiAr2l2d4u4r6l5r8u3iAiAiAl2ur2ld5l8r5ud4u6r2a2Cr2u2iAd3u3l5r2d8u2",
+      "outcome": "died",
+      "score": 117,
+      "hash": "265050c2f001f4a0"
+    },
+    {
+      "seed": "golden-24",
+      "log": "a3d2u2d2u2iCrur4ulruliauld2u2rd3u3d3lrlru3liaiauliad3lu3rud3liau3lrd2u2lurd3ru3d3rlru3liad3liau3liaulrurliarurud2u2rludl5uiBald2r3u3liCrluruliCrialululd3ru3dl3ud2u2d2ldlrldlr3l3r3iaiadl3udldu2dud2r3drial3r3iaiadu3luriaud3l3r3u3lrliCiCrd3u3ld3l2udlru2iBd2u2iBr4d2rdldu3d3u2rl3d2rl3dr2aAarldu2iBd2ulr4l3ud2riadriaiaiau3lriadurud2u2rialiBiBulrlud3u2r2l5r2l2d2r3ial3r3ial3dlr3u3d3u3riaiad3u3liCiCud3l3dr3ial3u2dr5l3du2iCl2d2lu2r5d2ru3d3u3d3liaru3luliaiad3lurl7aBa2lu4rl4iadr2uiAl2dul3aAal5dlrdl11ulr2l2iAiAd6ua2Cal3dldiarliAdr5iAiBu3d5liBdiAl4iaiaru3l2iAdiaudiau2iAdliAiAuiAd2u2iAliAd2iau2d2udiaiau2iAiAd2liAiAiAr4ul4r6u3l3dr3l5d3u2liAiAiAr8l8d2iaur5u4l2iAd6iBiBu6d6r2u5d7iAlr3l6u6liAd8riBu5d5iaiau4r10diau2lu2i2ruiAiBardl2d2r4d2ul10ul5iAiAu2d2iaiaiau2iAliAiAiAd2iar2l2u2lr9diBl2rd3iAiAu7iAriBlaC",
+      "outcome": "died",
+      "score": 215,
+      "hash": "ce12a93dc5949648"
+    },
+    {
+      "seed": "golden-25",
+      "log": "a3dialr4u2rld17rd2iAiAl6iaiar2diAl2iau2rl6dr9udiAr5ldl7r9durur4iAdriAiAldiAl3r4iAdrdriAdriAiAiAdl2ul25ul8iAiAiAdiAiAiAu20d11rl2iAiAiAd4liaiad4u8r2dl2u2r14ud4ua2Balu3l2r4u4du7r9aBar2dl6ul5d6ld3u8r3d5iAa3Cau6iar4uiAdul3r11l4aC",
+      "outcome": "died",
+      "score": 280,
+      "hash": "cf57a6dcec371218"
+    },
+    {
+      "seed": "golden-29",
+      "log": "a3dulud3udlu3iaiaiad3iAiaialr2l2aCa2r3dlu3l3r3d3rlrlul3r3l3u3iaiaialud3lulrlu2r3d4u5lulr2diAl2r2diBurldl2iBiBiCiBd5rdu5d5liaru5rudlurududliCuliBd5u5liCd4l3r3u4r2diBl2ulr3u4l3iar6urlul4r4lr2iAa2d2iAaialdlrlulu2d3lu3rud2iauld2lu3l2u3iBd2lrlrd7u7ru2r4udr8l8dr6ur7iBiBudl3uiBiBiBldl6duiBiBr7dr7iBuiBiBiBd5u5d5u5l25ur9ul9r6l4dldudl2dr3l12ur12uiBiBr12d3aAad12l8u2r2iad2u2d2r6u4d11l7r9",
+      "outcome": "died",
+      "score": 139,
+      "hash": "ca355d493a0637d4"
+    },
+    {
+      "seed": "golden-30",
+      "log": "a3d2u2d3l2u2rd2r2dlu3iCd3rl4du3d3r4dl2du3r2urd3l2dr2u3luiCiBarl2iad3u3r2ld2l2r3du3iBd3u3rl2r2ul2d3u3lud3r2l5u3ld3r5ul5dr2lu4aAardriAiaiadrdialiaud4ldlrlr4u3d3ldl3dr2u2iar3l5d2lr5l5dr4l4a2Ar5dl3du2iaial2r5d2rdlru3a3l2uiad3l3dlu3lrud4u4riaialrld2ld2u3d3ldr3drdldl2r4dl5u3iariaialruliad4r4l5du3ialdluiaiaiariad3lr2dl2dr5u3d2lu2lur2uiAiCiBd3u3iCiCl2uiaiaiaiaiaiaiad3l3r3u3iad3r2u3iBiBaBarl2iar2d3u2d2rl5r5dru2rl4r2aBar2d2u3iAdiAad2u3iAiAd2u2d3l5dru4d4r4u2rlruduiBiBiAd2l5dr4dl4r4uiBl4rdldldu3iad3lulu2iard3udu4d2u2liaiaiad4udr4du3d3ru3d3u3iBrl2iaiad3u2r2l4d2lu3iadlr4l4ru2d4r4l4r4lrlraCal5r5dl5udr5l4r4u3iBrl2iar2l2d3u3d2lud2lr4u2d2u3iCl2iaduiar2l2r2l2d3r2u3d2iBdurl5du3d3lr2ur3dru3iAdla2l3u2rurdiaiaru2l6iAd4ialr2u5ru4ru3aBau2iAliAiAu3liaiadr4dl2drld6u4d18r2ur2lur6",
+      "outcome": "survived",
+      "score": 498,
+      "hash": "8084447f019cbaa4"
+    },
+    {
+      "seed": "golden-31",
+      "log": "a3l2uiad2ldu2iaiad2ldu2d2r3u2l3d2lurialuiad2ldlr2uaBa2ul2d2ludr3l2r2u2lurd2u2iBl3r3d2ru2l3r3ud2u2iAd2l3u2iaiar3l2uiAr2uiAiBiCiAiBl3rlud2r3l3du2r3ud2l3uriaiaialdr3dl3u2iad2lu2iaiar2uiBal2driaiaiaiadr3ldu2l2d2ruludu2iad2lr3drl3du2r3d2l3u2iad2u2iaiaiad2lu2r3l3r2aCa2Ba2ruludliaiaiadl2r3du2l3d2u2iaiaiaialr3l2r2d2ldua2Bud2l2r3l3u2lr3la3l2ulr3uruiArd2rl3u2lr2l2ud2u2d2uluiaiaiar3urd2rl3r2du2l2d2urialriadr3u2iAd2rdru2l2aBalrlda2du2ialud2r3du2d2urdrl3u2d2r3dlrl3udr2drdl3r2u2iB",
+      "outcome": "died",
+      "score": 177,
+      "hash": "f8805e554f3586b1"
+    },
+    {
+      "seed": "golden-32",
+      "log": "a3iaiaial2d5ldu3lu2iadlriauruiBa2Ca2l2d5ldrdlu5r2ld5u5iCd5r2udurl4du3r2ulrl2u2luiaiaiar2uduiCiCiBaiBaiBa2BaiBa2Ba2diardrl2r2l2uiald3u3iar2l2rdiCd4r3daBadl2iaiar2u5aBau3d13l2r6l6aB",
+      "outcome": "died",
+      "score": 176,
+      "hash": "06c9eb7f834785de"
+    },
+    {
+      "seed": "golden-34",
+      "log": "a3ldiaudlrluiaialr4u4iAiAl6d4l2d5liAiAr10lul2dudr3l2d10u15d5l5drud6ia5ia5ia5r2ld4rlrulu3ru3l2r2d3l2dlu2iau4l4iAiAiAr8u7lu2iAd8rlu6d21iAriaiaudiAur9dr2iaiaiaiau6l3uluiAd4u3lu5d2ru7d3riAiAd2u3iad2rld9aCa2lu8ru2rl3duliAr3d2rd2rdur2uiAl3aAar3d7l4u11ruriAiAuruiAarl3aClu3d2ru2d4lial2",
+      "outcome": "died",
+      "score": 281,
+      "hash": "ddfa20de85706aa4"
+    },
+    {
+      "seed": "golden-37",
+      "log": "a3l2duiBiBdudr3uiaial3udlduiBiCiBr4l4r4l4ulr4urdiarl4r4dudiaial2ul2dulr4l4duduiAlr4uliauldiaiaiaiauldial4uiClur4udl4r3ul3ur4uliaiaurdiaiaiaudl4dluiCrlrur3diaudrdl4r4urlrdl4r4l4urd3rdrul13uiBiAr2d2l2r2iau2l2rur2dr3ududr5u3r3lrdiauldruliadl3r3l3r3udiaiaiarurldiaiaialdl3r2uldud3laCl2d3u2rd3luial2uialr3drdrl3ur3l2r2u3r3du3lulrd3lr15l10r7l14u2iCa2iFd6rluraAu5iEd3a2d2u5d6iaiarl3udlr3lru3rlrd3iau3d3u6iEldl2dldldlu5d5r3l3r3d3u3l3u4iBuiAduiAiBdldr2iCu3rurulrud2Ca4Ad2iBiBrdru4",
+      "outcome": "died",
+      "score": 131,
+      "hash": "668759b00dc0d431"
+    },
+    {
+      "seed": "golden-39",
+      "log": "a3l2d2udr3l3u2iad2uriadulrialduriaiadlr3u2d2uaCa2uluiBard2ru2iArud2lru2l3r3uiAl3r3d2u2iBiBiCd2u2rd2l3dr3dl3r3u2rd2l3uldrldr3u2d2u2l2ud2lu2iald2r3l3u2iad2r2l2r3dudl3dlr3du2rd2u2rd2rdrlul2duldu2r3uiArl3r3uiAl3d2lu2ld2ru2r2dudldu2iAl3r3ud2l3u2iar3l3d2lrdr2dru2iAd2ru2rd2ru2iBiAiCl3r3aAud2u2iBiBruiBa2iBiAiAl3d2u2r3aAaldiaulr2ud2u2l2r2l2d2ulrldu2iadlur3d2iBrl3r3dl2r2drldrdruiAaud2rl2u2r2liBrurl3d2ldr3lru2dr5iaiaud3u2rl5iaiaiaiaiar5ial5uiCd2rur5l5iaiaiadu2iAl3d2r3u2l2aBa2luialr3lrurul3r3uiCrl3da2dldlu2d2a2Clu2r3d2u2iCl3d2u2d2r3l3r3l3r3du",
+      "outcome": "died",
+      "score": 179,
+      "hash": "05b2b5f0f434ffa2"
+    },
+    {
+      "seed": "golden-40",
+      "log": "a3l3r4uiCiCrl2raCa2rduiCiBrludruiCrl4dlr4l3r3url4dialr4dl2r2drdrdrl3duiAduiadululdiar4uiBldududuiBal3r4drduduiCl2duiaiaiadliadlr2dl2r2l2iar3l3uialrdldlr3uiBiAiCdrul2ur2urdrdl3dr3duiAduaAiBrdul2udua2duial2dialudiaiauldiarldiar4uiAiCl3dlr2aCarl3iaiar2l2duiadlr2url4r4duiAiAiCl4du11diar2d5r2ururl3riar2dl4d5lu6iau2r2u2d2l2u3d5u4r3uria4ud6rl4u6rid3ldld7r2dldldr3uiBdl3ia2Biaia2Ba2dr3uiClrl4diau7dld6iaialr2l2uriaiaiadiau4lu7d2liad9iar4dlrl2ua2l2r2l2dlr4urdldlr2BaulruiBiArl4udiaiaiaialdiau11lrd3u5r10dr13l2uaBaduiBiBiBdur2l3dul8uiBiBr15urdr4l3rl3d2urdAria3u3iBdurul12r7ur5iBdudl21ur3l3a2l7r2dl6iA",
+      "outcome": "died",
+      "score": 196,
+      "hash": "ae918ae22e355cc6"
+    },
+    {
+      "seed": "golden-43",
+      "log": "a3l3raBa2r3dliaruiCrdudrliaiaduruiAiBdlrliaiaiaiaiaiaiarldldliadrluldrul3dlriaiauiaialdur4l4dudriaiaududrldu4d2u2d4u4r4l3r5ur3lur6l3d6riAiAuiAl2diaiar2udriAl8udiAr4dl7iaiadr7diAiAiAiAur4iAl13diAulrul4r9udur6duiAaiBdura2Carl2r2l2uiBludiaiaiarlr2driAiAiAldu2d2u4r4l4rlu3lr7u6rd6l7r2uldl2r6u9l4d2rl3u2r6aCaAal4r3u2lrd12l30dl3dr2u6rudruld2rd4",
+      "outcome": "died",
+      "score": 132,
+      "hash": "3940bcab5a2bc866"
+    },
+    {
+      "seed": "golden-44",
+      "log": "a3lr3d4l6d4r3l8d2u4d6u17r5u3iAiAiAiAr3dur6d9iBiBldiBr3diBl3du8ldul6ul15dulr6ur5l2dudr13ul14r3l5ruiAl7rlr4uiAl2dr14l8r6ur4ur2duiAiAl4rdrl4ud2rl6r6d4iaial3dr2du5l5u3iAiAiAl5dr2dr10uiAdur4dl7r6dur4l2r2d3a2CadlrdiBd2riBr3l2iBl3diBiBdliBr5d3",
+      "outcome": "died",
+      "score": 234,
+      "hash": "9f2e902b8ea2faa3"
+    },
+    {
+      "seed": "golden-49",
+      "log": "a3r2lrurd2l7iCiCr7l7r2ur5l7iAiCiCdiadiad5liBdruiDiEiFrldliBiBiBiBrdldrdududurlrdliBdliBiBu3d2rldrdrdudruiFiFdrudliBrdlrldliBdlu2iad2ludrlrudrulu5iau2lulr5aAa2rlrdu2iBldiBluiBaiBaiCdiBr2l2dr2ld2ialr2u2iaial2uiBaiBadiAiaialur2l2diaiar2uiad3rldrdrdu3l2dlduiBa2Ar2ld2rdu3rl2diaiaiaudialuiCiCldur2d2l2aAalr3l5dr5u2ial2r2d2iCrl5ududr2ul3uliBiAiAiCiAiAiAd7rdrliaiaiaiauaAau4rliardial2r2u3r4ur3uruial2r2d2l2ruaAiAauriCud3iBlrdu3la2ud2iaial6ur7ldi",
+      "outcome": "died",
+      "score": 182,
+      "hash": "195926fb144f9e79"
+    },
+    {
+      "seed": "golden-50",
+      "log": "a3rdl3d2r3dl3u2aBa2iAld2lu2iaiadr2iadu2iCl2r3urdl2udlr2uruiCiAl3uiaiar3l3uluiad2r3durduiadrdl3u2iald2r3drl3rdu2iaiaiar2uiCiAiAiBduiCrdiaiauiBl3r3urudiardiaiaruiBiBl3d2r3l2rdu2d2l2r3l3u2iaiad2r3ul3r2u2rl3uialud2ur2druiarduiarl3du2iar3udiaudrl3ulr3diaiauiBruruiCl3r3uduruiArduiBdrl2uiaiar2diaiaruiCdial3r3diald2l2rlr3dl3du2rd2lu2r3ul2r2urududrl3r2urduiBiCiBiBrdul3d2r3uiarl2r2dl2r2ul3dul2u9lu6r2l3iauiAduiAiAiAdriBl10uiAd8rl3iaiadldlu6r4l4iAd6lr6aB2ar6l9r9d3u2dad6aCa2du18d2u2iAr2dul3aAaiaiaudl2dr3iBl7r3lduliAuiArdluiAr3l2ruiAiArl3uldl4iAiAdr2d2l5d4iaiaiar2l4r2du4r5u3rl2r2dur3udududl6iAr4",
+      "outcome": "died",
+      "score": 154,
+      "hash": "8ef9e66cee15fb55"
+    },
+    {
+      "seed": "golden-58",
+      "log": "a3rul2ur2l2ud2iBldiBiBiAu2r2d2l2u2lr2l2uiCr2laCa2luiAiCr2dl2uiAld2iaiaiaiaiaiau2iAluiBiBd2ldlrldu2iBrluiBr2uiaiad3lu3ialururuiad3ru3ld2u2d2rldiaiaiarl2dialdldialu2iBiClrd2iaialdr2dudu3iardr2d5iar9du5aBa2ur2l4iAuiar5d6u6duiad3u3d2rd4r2diAiAuldur13iAiAiAl2diAl2dudiAudldr3iaiadriadiArl3iaiaiar3ial3r3ialudiAururl2r2l2r2l14rldl5r7iaiaiaialudiAriadiAiAlur6l6drdl11dr2ludr2u6iar5l5ur2u2l3u2l2u2l2u2lr2l2uria5ia5lulurud3rd2liBiBiAa3Caurdiar3u7d5u10l7d3aBad7rd3aCd9l2diAra2rl3r2l3r18lrulr5dliar3diArial4r3a2rdl4iadliaiadiAr2diarl3dul3aCa2l2diAr3iadriadiAl10r2u6ld5r8driadiAl5r5iaudiAl6u8dr",
+      "outcome": "died",
+      "score": 467,
+      "hash": "57f1e5d9ed249b57"
+    },
+    {
+      "seed": "golden-59",
+      "log": "a3r2diBl4u5iAiAr4iAiAul5uiAiAiAl2dl8r6udl8ud6u2d11u3rlu2rld11iAiAu3l3r3d3iAiAl9r10dulr2l8u2d3r3dr13iaudl3diAr3dur8l11r5dliar2aCaB",
+      "outcome": "died",
+      "score": 195,
+      "hash": "f9b055499e74cf59"
+    },
+    {
+      "seed": "golden-66",
+      "log": "a3ur3dluiadaCa2rudrdrl7dru5r2dudr9l4ul4iAiAr2uiAiAl2r5l5iAiAiAiAulr2l2iAiAr6uiAl2uiAiAiAl4dr3l2r22d5iCur7iAud2lu3iAiArluiAl2d13l2d7u7liAd5l2r5ial5u7lriAiAd6rd3iAiAu6d5r2u6aCauiAiArd6iald2iAu6r3l7d3l2iAaiadlr2d3iAiAiAr5iAiAiAdriAdriAiAuiaiaruriAl8ul23u5d5lu2d2ialiAdiaiar3dlr12dur4dr4aC",
+      "outcome": "died",
+      "score": 122,
+      "hash": "7680c1d44324c957"
+    },
+    {
+      "seed": "golden-68",
+      "log": "a3uruiAiBl2urldialr2uruiAd5rdu3lrld2rdrudrdliBiAiaiaiadlu5iAiBiBiCiCiBruiCiArd5lrdu5iBiArud3ru3drl2dur2l2ulr2l2diauiar2d5ldldrdrdliaiaiaiadurl2du2iar2u3ruiClud3ru3iCd5liadu4rurud5rdu2rud3rdlrdrliau3ld2rdu4l2r2d4liardrdru3d3u5iBd2rd3rdru3d2lrl2r2dru2aBa4Ard2lrdrlu5l2ur2dlurd5rdru2a3u3l2r2d5liadliaiaiardu3lu2iBardrud5ru5rudl2ur2d5liaru3d3liau2d2rdliaiadu5l2udiaiauiar2d5u3d3u2d2liaiarliadu3d3u5d5rldrlu4rl2dr2l2r2ul2dur2ul2r2d5rliadlrdlrliadu2l2uld2u2iar2l2uiald2luriau2d2riaiaiaiaiaiadu2iaiaialuld2l2rluaAalu8dr4udrl4d11aCaAarl3diAudldiAiAur3l12r3iBudiardur7aCaru2ld3rl4r4drl2r2iaiaiadl4iaudr2ul10dur4u3ld4r2iaiaul4diar4iadl6dl4ur14udr2lu4d4",
+      "outcome": "died",
+      "score": 202,
+      "hash": "140648fd341a0729"
+    },
+    {
+      "seed": "golden-72",
+      "log": "a3uldlr2iauiCiCiBa2Aa2iBalur3l2duiCiCr2l3rl2dlu2lrduld2r2uiBar2dlruruiBiArl2r2drdul4uld2r2iaiaiadldur3durdruiAduiBrl3uiAdurdrl2r2iaiadrialuialr4l4r4l4r4dudliaiarlrdrdrldldliaiaiaiadlrurdliaiadurdrdrurul4u3r2l4u8aAarl2r2l2iAdr6ul2iaurliaiauiAiAr5dl2uiArluiAr4aBdul7iar2aCa2r5ul2durl4r5uiAdul3ul3r6uiAruduiAiArudr6a2Car7uduiAluiAiAiAdl11r9l6d3r4l4r4u3l8r2d6lud3iBruiBrd4",
+      "outcome": "died",
+      "score": 161,
+      "hash": "5fbe51b3cdf6c971"
+    },
+    {
+      "seed": "golden-74",
+      "log": "a3urd2u2d2l2ur4dliarlduiadluaAa2l10u6l3du6lr6drliBiBrduru2r5d3l3r3u4d4rudu4rd3l3ud4l2iBiBrliBd6ru3d8iAl3udl3u5lu3iadululuiaiar7luiBiBiAd3l3aDl3r7u6d4l4u2l2u2ldlriAiAd3r3l4r2d8iAudiAu3r4ld2u5iAl4d4lr7ld2iAiAudur14l5r3diAul7udl9u3r3l5raAu3iaiaiad2",
+      "outcome": "died",
+      "score": 115,
+      "hash": "cd014397bfbcf404"
+    },
+    {
+      "seed": "golden-78",
+      "log": "a3uiBalr4ul4ud2lu2d2ludu2iBaiCld2r2l2u2lr3urul4r2l2uiCiCiCd2u2r4lrurdurd4l4r6u4iAa2d4u4r4l4r4uial4r4urdrl4ur4druiadiAa3Ba3Baiaiaial2dl2r3l3ulr3dl2rdu2d2u2ial2r4aCal4ur4ulrdiauial4d3lu3a2Baiad4udlaBaldl3dudr13iAd13ru4riAu2rd6iAiAu15d8aBadriAd6u2l5uiBrda2liauduiBdul2uliaiaduliauiAdl2iAulurldrd2u2lu2l6aAal2r5l5d3u5rd7l6r7u7iAad3u3l4ur4uial3uiAl3r6url2r2d3aBadrd2ru6l5dr5uiaialrd4rd5aCaB",
+      "outcome": "died",
+      "score": 191,
+      "hash": "27796ef6e9cece84"
+    },
+    {
+      "seed": "golden-84",
+      "log": "a3dr2d2u3iaiard3u3d3u3rl4dludlruiBr3aAa2lul3ur4uruiaruial4dr3l3drldlr2uiCl2dur4ul4dlr3l3uiadur4l4rdldudr2l2uiaduiaiaialdulrldlulduldrudluduiaiaiadr4d2r3ur2dudulr2u3iAa5Aiad3r4iAd6u2ru3d3a2driAiAiAiAd3l5aDldr6iAu8d7l2u3ldCa2d2lu6lr2u5d3",
+      "outcome": "died",
+      "score": 268,
+      "hash": "3fc2ee40ec3e5b3c"
+    },
+    {
+      "seed": "golden-88",
+      "log": "a3d2u2d2u2lrurliAiBdud2l2r4l3uiCd7luiCr3dial3r3ul3d3u3ld3r3l3r3urudl2dr2l3u3iBiAiClr3uiBiBiAl3uiClr3ld2l2dr3l3u3lr3ul3urld3r3dl3r3dul3r3duiadl3rdlu3iCiBld3r3url3r3uiaruduial3u2iBiCiCr3uiArdialrl3d3u2lr2ul2d3r3ul3r3dul3drdu2lr2d4u2daAdu5lu3d2a2d2rd4rl5diu4lu5rd3iardudiaiarl2du2ldiBu3d3l3d5riAa3Ca3BiAldiBu7r6url6r6u2ru",
+      "outcome": "died",
+      "score": 287,
+      "hash": "910156c5710b16d0"
+    },
+    {
+      "seed": "golden-92",
+      "log": "a3d6lu4d4lu6iCrlur2url2r2l2r2l2uiBaiBaiBad6aBaur2dru3ld3uru2rd3rl2du3r2l2r2d3u2aCaud3u2rl2u2d2r2l2d2u6iCiCd6ru2lrud3u3ld2ru2iald3u5d4lr2du3rd3l2u2aClr2d2l2r2du3iBrd2rl2iBr2dliCu3iaiarlurd3rdu3d2u2l2d3r2l2u2d2ldr2u2l2u4iCiCrdialiBl2d9aBd3l4r3ul5ulr2ur4ul2diAldr5l11iAiAiAdiAul2dul3iAdiAlu2dliAiAiAiAiAu7d",
+      "outcome": "died",
+      "score": 130,
+      "hash": "4feb76daff28662d"
+    },
+    {
+      "seed": "golden-120",
+      "log": "a3r3d3rl2du3iCr2d3rdu3iaruiarul3dr3l3r3uialrd2u2l2r2uiad2rdrdu3ial2r2d3l3r3dl3r3l3r2dru2ruiarl3dlr3luiBd3rlu3d2lr2dl3r3drl3uiar3lu2rl3udiar3dl2iadluld3l12duldr3udlu3iBiBr2l4uluiAr2d3u3d3u3l2dr4ulaAla2Bal2dur4uiAa2C",
+      "outcome": "died",
+      "score": 55,
+      "hash": "9c9eb13b04e3e8c2"
+    },
+    {
+      "seed": "golden-133",
+      "log": "a3ururuiCl2dr2d2l2r2dl2r2diBu3rud2rl4r4u2rul2d2l2u6l2d4u4iAr8uiAlurlrurial4r4l8ur3l2r7iaial4duiAr3l13iaiaiauiAiAd2ld2liAu3liAd3r2d11l2iAu6d6r2l2iAdr2d6ldiAr3lul4iAiAdiAliAu7ru9d3lu2r2l2iAd3ld5ld5r2u3l2d5iAliAdldu5lu6du3d11rlr2u5d3lr3aCard2ldlduiBluiAa3Cialdur3lrdl3uiaiadldlra2r2u6iBd3iau3iBa2AiAl2iDd3r2u3iAdrd5l3dr3l3dlr3l3uiaialr3u2lrd2l3r3u",
+      "outcome": "died",
+      "score": 240,
+      "hash": "40fdeada24ae7897"
+    },
+    {
+      "seed": "golden-146",
+      "log": "a3durl3dr2d2riadu3d3rurururd2rl3dlr2drul2dr2lud2lu4d3lu3lduduialuialuiad3r2ial2r2iau2l2r3ld2l2drldu2ld2ldr2l2u3iaiar3d2iaialdl2u2d2lr2u3iAiaiad3l2r2iaiaiald3u6ldlr3du2rl3uluiar3l3d3u2d2u3iaiaiar3ld3u3d3u3d3l2u3iar3ul3r3ul3rd5riaulidu2rd2r4d2r4l4r4l2r2l3dlr4drl4u3iAa3Ad3r2l2r4du3iAa3Aad3l2a2Bal2u3r3d3rl4u3d3r4url4u2iBlrlaBard3raC",
+      "outcome": "died",
+      "score": 307,
+      "hash": "8964cf21ac39cea9"
+    },
+    {
+      "seed": "golden-150",
+      "log": "a3d7riBdrl4duiBlrur4l5udlr2l2r2l2dr4u2lud3ru2riBiAa4AiadiBul2iar2iauriadudruiaiaial3dl3dlulr4dul3uiaiadr3aAau2rurdiBa2AiBrudrdrliBiAadururl5uldudr4iaulu5aAa2uiCldldr3uiCiBrluiCl3duiaduiar4l4r4diarurluliArlududrulrudiaiarl4dr3uiBaBa2iAdl3duiaiadulraAad2u2lr4l4driAad6l3uldluiaiaialdr4u2d2l3r3u2ldaBadl3dldldraCar2u3lrd3u2ld2l3uiar2a2Aru4lrlu2iCiCiCiCd5a2Bad2rial4dudr4iadl4uiaduluiaduiaiaialdurlr4l3",
+      "outcome": "died",
+      "score": 155,
+      "hash": "594295570f9e37ed"
+    },
+    {
+      "seed": "golden-176",
+      "log": "a3r3durulaBa2l11d3l8r2l9r9l4diAur18ur13l7dudiAiAr2dl15r6udurul6dlr11udr4iAl9dur12l5udul7r2udr2l9u9iAl4aCr3l16rd5liarliau3r3iBa2udr2d2r3l5r5ud2rduldiBaBaul4r2u3ld2liauiBd2iEr3a2ru2iad3liErliEdul5uiarlur5l5drdiFiFu2d2iEr4u2d3u3ial",
+      "outcome": "died",
+      "score": 398,
+      "hash": "9959d86e2e61da58"
+    },
+    {
+      "seed": "golden-242",
+      "log": "a3riBa2Ca2lrliBd3ldiArlu2lud2ldr2du3rl3dr2urdluiCiBal2d2iau2r3l3r3drdiaul3uiBld2aBa2lr2u2rlul2r3l3uiCiAd2u2iCiBld2iaiar2u2iBaiBarl3d2u2duiCr2urul3ur3duiadrdiaiaiauiaiaiaiarl3r3l2rd3u3iCrdlrl3r3diaial3r3ururl3aBd2r2ial2r2iadul2u2iCd2r2iadrdrlrudul2iau9riCiCiBd3laCl2d3iad2ialdu2iau2lidiard3u4rd3iarialiau4drlrda2Aa3daAd2ial5r5duru5l3a2l5d4aCa2d9ru",
+      "outcome": "died",
+      "score": 225,
+      "hash": "ea99009f5a03c1a8"
+    },
+    {
+      "seed": "golden-257",
+      "log": "a3udialr2udiAl2ud2ld2iAldldlu4d4ldiAu4l2d8r2ul12diAiAiAiAiAiAiAiAuliaiaiaiardiAl9dudl4iau7id7iAr14dl4r9l12diAiAr14dr4l12uduludr7l5rdiAiAiAur2udl8r8l6rlr4url3dl13u7i5d7iAul3iAu6d5lr6ld2aBaldr4l4iaiaiau5lu3iAa2lri3d7u5r4u4a2Au9rua3liAd9rd11l3r27iAl3r3l2ul4diAiAiAl7ur5dr8iAiAul8dur9ur4u5d5iArdiAu6l4r4url3ur5diAu2rdud2iAl7urd2iBd4lu4iAu5iBr3dulruiAd2liau2iBiBiAiAd2rlrdurl3d8u9iBr2urla2Bal2uiBiBiAa2C",
+      "outcome": "died",
+      "score": 448,
+      "hash": "3527c48894336a12"
+    }
+  ]
+}

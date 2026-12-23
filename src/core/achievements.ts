@@ -1,0 +1,56 @@
+import type { AchievementDef } from './types'
+
+const def = (
+  id: string,
+  name: string,
+  description: string,
+  secret = false,
+): AchievementDef => ({ id, name, description, secret })
+
+export const ACHIEVEMENTS: AchievementDef[] = [
+  def('survivor', 'Still Here', 'End the day alive and in your own cabin.'),
+  def('refundDenied', 'Refund Denied', 'Die on vacation.'),
+  def(
+    'activities',
+    'Activities Director',
+    'Finish 4 goals in one day and live.',
+  ),
+  def('overbooked', 'Overbooked', 'Finish 5 goals in one day and live.'),
+  def(
+    'soap',
+    'Soap Opera',
+    'Wash your hands 5 times, never catch norovirus, and live.',
+  ),
+  def(
+    'moist',
+    'Moist',
+    'Live through the day without dropping below 50 water.',
+  ),
+  def(
+    'muster',
+    'Muster Material',
+    'Reach the muster station with 5 minutes to spare.',
+  ),
+  def('sniff', 'Nose Knows', 'Sniff the shrimp, then walk away.'),
+  def('mingler', 'Knows Everybody', 'Talk to 14 people in one day.'),
+  def('model', 'Model Passenger', 'Live, and end the day with 0 suspicion.'),
+  def('broke', 'All Inclusive', 'Live, and end the day with no money left.'),
+  def('eventful', 'Eventful Crossing', 'Live through 8 incidents in one day.'),
+  def('rocks', 'On the Rocks', 'Have a drink over genuine iceberg.', true),
+  def(
+    'frontRow',
+    'Front Row Seat',
+    'Meet a rogue wave outside, and live.',
+    true,
+  ),
+  def('botanist', 'Botanist', 'Find another use for a potted plant.', true),
+  def(
+    'chairs',
+    'Half a Degree to Port',
+    'Rearrange a deck chair after the iceberg.',
+    true,
+  ),
+  def('towels', 'They Know Your Name', 'Tip the towel animals.', true),
+  def('helm', 'Hands on the Helm', 'Steer the ship and live.', true),
+  def('witness', 'Unreliable Witness', 'See inside the boxes and live.', true),
+]

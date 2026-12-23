@@ -1,0 +1,105 @@
+/** @jest-environment node */
+import { DIRS, isWalkable, STEP } from '../grid'
+import { createGame } from './create-game'
+import { step } from './step'
+import { EXPERT, playDay, playRandom, SENSIBLE } from '@/test-utils/bot'
+import { Player } from '@/test-utils/player'
+import type { Action, GameState } from '../types'
+
+function freeze(value: unknown) {
+  if (typeof value !== 'object' || value === null || Object.isFrozen(value)) {
+    return
+  }
+  Object.freeze(value)
+  for (const v of Object.values(value)) freeze(v)
+}
+
+function awake(seed: string): GameState {
+  let state = createGame(seed)
+  while (state.phase === 'dialogue') {
+    state = step(state, { t: 'advance' }).state
+  }
+  return state
+}
+
+describe('step', () => {
+  it.each(DIRS)('turns, bumps and steps %s as promised', dir => {
+    const before = awake('walk')
+    const { x, y } = before.player
+    const [dx, dy] = STEP[dir]
+    const turned = step(before, { t: 'face', dir })
+    expect(turned.state.clock).toBe(before.clock)
+    expect(turned.state.player).toEqual({ x, y, facing: dir })
+    const moved = step(before, { t: 'move', dir })
+    if (isWalkable(before, x + dx, y + dy)) {
+      expect(moved.state.clock).toBe(before.clock + 1)
+      expect(moved.state.player).toMatchObject({ x: x + dx, y: y + dy })
+      expect(moved.events[0]).toEqual({ t: 'moved' })
+    } else {
+      expect(moved.state.clock).toBe(before.clock)
+      expect(moved.events).toEqual([{ t: 'bumped' }])
+      expect(moved.state.player).toEqual({ x, y, facing: dir })
+      const again = step(moved.state, { t: 'move', dir })
+      expect(again.state).toBe(moved.state)
+    }
+  })
+
+  it('ignores nonsense', () => {
+    const state = createGame('junk')
+    const junk = [
+      JSON.parse('null'),
+      undefined,
+      {},
+      { t: 'choose', i: 0 },
+      { t: 'choose', i: -1 },
+      { t: 'choose', i: Number.NaN },
+      { t: 'choose' },
+      { t: 'move', dir: 'up' },
+      { t: 'move', dir: '__proto__' },
+      { t: 'fly' },
+    ] as Action[]
+    for (const a of junk) expect(step(state, a).state).toBe(state)
+    const open = awake('junk')
+    const wrong = [
+      { t: 'move', dir: 'constructor' },
+      { t: 'move' },
+      { t: 'choose', i: 0 },
+      { t: 'advance' },
+    ] as Action[]
+    for (const a of wrong) expect(step(open, a).state).toBe(open)
+  })
+
+  it('never changes its input', () => {
+    const differ: string[] = []
+    for (let i = 0; i < 24; i++) {
+      const start = createGame(`pure-${i}`)
+      freeze(start)
+      const p = new Player(start)
+      p.onStep = (before, action, after) => {
+        const again = step(before, action)
+        if ((again.state === before) !== (after === before)) {
+          differ.push(`pure-${i}: ${p.log.length}`)
+        }
+        if (p.log.length % 25 === 0) expect(again.state).toEqual(after)
+        freeze(after)
+      }
+      if (i % 3 > 0) playRandom(p, i + 1)
+      else playDay(p, SENSIBLE, i + 1)
+      expect(p.over).toBe(true)
+    }
+    expect(differ).toEqual([])
+  })
+
+  it('is fast enough to call on every tile', () => {
+    const p = new Player(createGame('fast'))
+    playDay(p, EXPERT, 1)
+    const rounds = 20
+    const start = performance.now()
+    for (let n = 0; n < rounds; n++) {
+      let state = createGame('fast')
+      for (const a of p.log) state = step(state, a).state
+    }
+    const milliseconds = performance.now() - start
+    expect(milliseconds / (rounds * p.log.length)).toBeLessThan(1)
+  })
+})

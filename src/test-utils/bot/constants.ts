@@ -1,0 +1,115 @@
+import type { GoalWindow, Style } from './types'
+
+export const EXPERT: Style = {
+  thirsty: 50,
+  careless: 0,
+  washes: true,
+  jacket: true,
+  goals: true,
+  bedtime: 1340,
+}
+
+/** A person who reads the hints, but not all of them. */
+export const SENSIBLE: Style = {
+  thirsty: 35,
+  careless: 0.3,
+  washes: false,
+  jacket: false,
+  goals: true,
+  bedtime: 1370,
+}
+
+/** Stays in the cabin and does nothing. */
+export const HERMIT: Style = {
+  thirsty: 40,
+  careless: 0,
+  washes: true,
+  jacket: true,
+  goals: false,
+  bedtime: 480,
+}
+
+/** Answers a sensible person gives, by how they start. First match wins. */
+export const WISE = [
+  'Go to bed and end the day',
+  'Get to',
+  'Phone the medic',
+  'Wait for the mop',
+  'Put it down',
+  'Sniff the shrimp',
+  'Politely decline',
+  'Go. Now.',
+  'Admire the folding',
+  'Buy a glow stick',
+  'Pay the bill',
+  'Close it and tell',
+  'Introduce yourself',
+  'Stand here and smile',
+  'Get down',
+  'Get indoors',
+  'Carry on, but stay',
+  'Go to the muster',
+  'Ask how many',
+  'Take the $40',
+  'Say sorry',
+  'Apologize',
+  'Refuse to sign',
+  'Mention the list',
+  'Use ',
+  'Find $',
+  'Shout for',
+  'Ask to be treated',
+  'Get patched up',
+]
+
+/** Answers that anyone who can read would avoid. */
+export const FOOLISH = [
+  'Follow them',
+  'Both arms up',
+  'Climb up',
+  'Stage dive',
+  'Eat it anyway',
+  'Look at that potted plant',
+]
+
+export const GOAL_LABELS: Record<string, string> = {
+  briefing: 'Attend the briefing',
+  stretch: 'Join the stretch',
+  show: 'Watch the matinee',
+  trivia: 'Join bar trivia',
+  karaoke: 'Sing with the band',
+  dinner: "Sit down to the captain's",
+  lunch: 'Eat the hot lunch',
+  swim: 'Swim',
+  sunbathe: 'Lie down properly',
+  cocktail: 'Order the Blue One',
+  checkup: 'Wait to be seen',
+  sunset: 'Watch the sunset',
+  captain: 'Shake hands',
+}
+
+/** When each goal can be started and must be started by. */
+export const WINDOWS: Record<string, GoalWindow> = {
+  briefing: [540, 585],
+  stretch: [540, 590],
+  show: [840, 890],
+  trivia: [840, 900],
+  karaoke: [1170, 1230],
+  dinner: [1170, 1230],
+  lunch: [690, 825],
+  swim: [600, 1020],
+  sunbathe: [600, 960],
+  cocktail: [990, 1170],
+  checkup: [540, 960],
+  sunset: [1125, 1200],
+  captain: [480, 1020],
+  gossip: [480, 1140],
+  crew: [480, 1080],
+  laps: [480, 780],
+}
+
+export const PRICES: Record<string, number> = {
+  dinner: 20,
+  cocktail: 14,
+  checkup: 10,
+}

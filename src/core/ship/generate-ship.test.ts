@@ -1,0 +1,69 @@
+/** @jest-environment node */
+import { tileAt } from '../grid'
+import { buildShip, generateShip } from './generate-ship'
+import { validateShip } from './validate-ship'
+import type { Ship } from '../types'
+
+const SEEDS = 3000
+
+/** What a player would notice: where the rooms are. */
+const plan = (s: Ship) =>
+  s.rooms
+    .filter(r => r.kind !== 'cabin' && r.kind !== 'outerDeck')
+    .map(r => `${r.kind}:${r.x},${r.y},${r.w}x${r.h}`)
+    .toSorted()
+    .join('|')
+
+/** Share of the tiles, sea aside, that two ships have in common. */
+function sharedTiles(a: Ship, b: Ship): number {
+  let shared = 0
+  let land = 0
+  for (let y = 0; y < Math.min(a.height, b.height); y++) {
+    for (let x = 0; x < Math.min(a.width, b.width); x++) {
+      const tile = tileAt(a, x, y)
+      const other = tileAt(b, x, y)
+      if (tile === 'sea' && other === 'sea') continue
+      land++
+      if (tile === other) shared++
+    }
+  }
+  return shared / land
+}
+
+describe('generateShip', () => {
+  it(`builds ${SEEDS} valid ships without the fallback`, () => {
+    const broken: string[] = []
+    let worst = 0
+    const plans = new Set<string>()
+    for (let i = 0; i < SEEDS; i++) {
+      const { ship, attempts } = buildShip(`ship-${i}`)
+      if (validateShip(ship).length > 0) broken.push(ship.seed)
+      worst = Math.max(worst, attempts)
+      plans.add(plan(ship))
+    }
+    expect(broken).toEqual([])
+    expect(worst).toBeLessThanOrEqual(60)
+    expect(plans.size).toBe(SEEDS)
+  })
+
+  it('gives different seeds clearly different layouts', () => {
+    const ships = Array.from({ length: 60 }, (_, i) => generateShip(`d${i}`))
+    const shares = ships.flatMap((ship, i) =>
+      ships.slice(i + 1).map(other => sharedTiles(ship, other)),
+    )
+    const mean = shares.reduce((sum, share) => sum + share, 0) / shares.length
+    expect(mean).toBeLessThan(0.6)
+  })
+
+  it('has a fallback that is itself valid', () => {
+    const { ship } = buildShip('harbor-master')
+    expect(validateShip(ship)).toEqual([])
+  })
+
+  it('is the same every time and survives JSON', () => {
+    const a = generateShip('twice')
+    expect(generateShip('twice')).toEqual(a)
+    const json = JSON.stringify(a)
+    expect(JSON.parse(json)).toEqual(a)
+  })
+})

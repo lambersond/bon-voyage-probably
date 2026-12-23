@@ -1,0 +1,53 @@
+import { expose, harm } from '../body'
+import {
+  flag,
+  has,
+  hereKind,
+  isOutside,
+  openNext,
+  setFlag,
+  toast,
+  type Ctx,
+} from '../context'
+import { countLap } from '../goals'
+import { checkIncidents, reachMuster } from '../incidents'
+import { cleanUp } from '../minute'
+
+/** Steps in the dark between bruises. */
+const STUMBLE = 14
+
+/** What the new tile does to the player. */
+export function underfoot(c: Ctx) {
+  const { s } = c
+  const outside = isOutside(c)
+  if (outside) countLap(c)
+  if (flag(c, 'hopUntil') < s.clock && isInPuddle(c)) {
+    expose(c, 45)
+    harm(c, 2, 'injury')
+    toast(c, 'You step in it. You go some way in it.')
+  }
+  if (has(c, 'dark') && !has(c, 'glow') && !s.result && !outside) stumble(c)
+}
+
+function isInPuddle({ s }: Ctx) {
+  const { x, y } = s.player
+  return s.ship.props.some(p => p.kind === 'puddle' && p.x === x && p.y === y)
+}
+
+function stumble(c: Ctx) {
+  const steps = flag(c, 'darkSteps') + 1
+  setFlag(c, 'darkSteps', steps)
+  if (steps % STUMBLE !== 0) return
+  harm(c, 4, 'injury')
+  toast(c, 'You find a corner. With your shin.')
+}
+
+/** After every action: arrivals, waiting dialogue, then new trouble. */
+export function settle(c: Ctx) {
+  if (c.s.result) return
+  cleanUp(c)
+  const mustering = c.y.urgent?.kind === 'muster'
+  if (!c.s.dialogue && mustering && hereKind(c) === 'muster') reachMuster(c)
+  if (!c.s.dialogue) openNext(c)
+  if (!c.s.dialogue && !c.s.result) checkIncidents(c)
+}

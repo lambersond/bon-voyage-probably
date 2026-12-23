@@ -1,0 +1,57 @@
+import { isOpenAir, roomAt, roomKindAt } from '../grid'
+import type { Mood } from '../content'
+import type { ConditionId, GameState } from '../types'
+import type { Ctx, Sys } from './types'
+
+export const sysOf = (s: GameState) => s.sys as Sys
+
+export const flag = (c: Ctx, name: string) => c.y.flags[name] ?? 0
+
+export const has = (c: Ctx, id: ConditionId) => c.s.conditions.includes(id)
+
+export const hereKind = (c: Ctx) =>
+  roomKindAt(c.s.ship, c.s.player.x, c.s.player.y)
+
+export const isOutside = (c: Ctx) =>
+  isOpenAir(c.s.ship, c.s.player.x, c.s.player.y)
+
+export const inCabin = (c: Ctx) => hereKind(c) === 'playerCabin'
+
+export const npcName = (c: Ctx, id: string) =>
+  c.s.ship.npcs.find(n => n.id === id)?.name ?? 'Nobody'
+
+/** The name without a title after a comma, to use inside a sentence. */
+export const shortName = (c: Ctx, id: string) =>
+  npcName(c, id).replace(/,.*/, '')
+
+/** Close enough to talk to, with no wall between. In steps, both ways added. */
+const EARSHOT = 5
+
+/** Whether the player can see this person and hear what they say. */
+export function inEarshot(c: Ctx, npcId: string) {
+  const { player, ship } = c.s
+  const npc = ship.npcs.find(n => n.id === npcId)
+  if (!npc) return false
+  const steps = Math.abs(npc.x - player.x) + Math.abs(npc.y - player.y)
+  if (steps > EARSHOT) return false
+  if (isOpenAir(ship, npc.x, npc.y)) return isOutside(c)
+  return roomAt(ship, npc.x, npc.y) === roomAt(ship, player.x, player.y)
+}
+
+export const roomName = (c: Ctx, kind: string) =>
+  c.s.ship.rooms.find(r => r.kind === kind)?.name ?? 'somewhere'
+
+export function moodOf(c: Ctx): Mood {
+  const { s, y } = c
+  return {
+    clock: s.clock,
+    outbreak: s.outbreak,
+    suspicion: s.stats.suspicion,
+    health: s.stats.health,
+    dark: has(c, 'dark'),
+    sick: has(c, 'norovirus') || has(c, 'foodPoisoning'),
+    seen: id => y.seen.includes(id),
+    due: id => y.sched.some(q => q.id === id && q.to > s.clock),
+    flag: name => (y.flags[name] ?? 0) > 0,
+  }
+}

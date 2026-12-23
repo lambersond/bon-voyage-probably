@@ -1,0 +1,110 @@
+import { expose, stat } from '../body'
+import { SHIP_SPEAKERS } from '../constants'
+import {
+  flag,
+  has,
+  hereKind,
+  later,
+  setCondition,
+  setFlag,
+  toast,
+  type Ctx,
+} from '../context'
+import { endDay } from '../endings'
+import { expireGoals } from '../goals'
+import { BEDTIME, MIDNIGHT, timeAt } from '../time'
+import { illness } from './illness'
+import { needs } from './needs'
+import { spread } from './outbreak'
+import { countdown } from './urgent'
+import type { RoomKind } from '../types'
+
+/** Rooms where people leave their germs behind. */
+const SHARED: ReadonlySet<RoomKind> = new Set<RoomKind>([
+  'buffet',
+  'bar',
+  'theatre',
+  'corridor',
+  'muster',
+  'restroom',
+  'medical',
+])
+
+/** Suspicion fades this far by itself. The crew never quite forgets. */
+const SMALL_TALK = 8
+
+/** Everything that happens in one minute, wherever the player is. */
+export function minute(c: Ctx) {
+  const { s } = c
+  if (s.result) return
+  s.clock++
+  const kind = hereKind(c)
+  needs(c)
+  if (s.result) return
+  if (kind === 'crew' || kind === 'bridge') trespass(c)
+  else if (s.clock % 30 === 0 && s.stats.suspicion > SMALL_TALK) {
+    s.stats.suspicion--
+  }
+  if (kind && SHARED.has(kind)) mingle(c)
+  if (s.clock % 60 === 0) spread(c)
+  illness(c)
+  if (s.result) return
+  lights(c)
+  countdown(c)
+  if (s.result) return
+  expireGoals(c)
+  announce(c)
+  if (s.clock >= MIDNIGHT) endDay(c)
+}
+
+export function pass(c: Ctx, minutes: number) {
+  for (let i = 0; i < minutes && !c.s.result; i++) minute(c)
+}
+
+function trespass(c: Ctx) {
+  if (flag(c, 'sticker') || has(c, 'dark')) return
+  if (!flag(c, 'warnedCrew')) {
+    setFlag(c, 'warnedCrew')
+    toast(c, 'CREW ONLY. Every minute here gets you noticed.')
+  }
+  stat(c, 'suspicion', 1)
+}
+
+/** Shared rooms are as germy as the ship. */
+function mingle(c: Ctx) {
+  const { s, y } = c
+  if (y.noroAt > 0 || y.noroDone) return
+  const rate = Math.floor((s.outbreak + 3) / 2)
+  if (y.germs + rate >= 1000) expose(c, 1)
+  else y.germs += rate
+}
+
+function lights(c: Ctx) {
+  if (has(c, 'dark') && c.s.clock >= c.y.darkUntil) {
+    setCondition(c, 'dark', false)
+    setCondition(c, 'glow', false)
+    toast(c, 'The lights are back. Everyone looks away.')
+  }
+}
+
+function announce(c: Ctx) {
+  const { clock } = c.s
+  if (clock === timeAt(11))
+    toast(c, 'The sun is out. The open deck will dry you out.')
+  if (clock === BEDTIME) toast(c, 'You may go to bed now, and end the day.')
+  if (clock === timeAt(22)) {
+    later(c, {
+      text: {
+        speaker: SHIP_SPEAKERS,
+        pages: [
+          'It is 10 PM. Cabins lock at midnight. Please be in yours.',
+          c.s.stats.suspicion >= 50
+            ? 'Guests with a file who are found outside will be tidied up.'
+            : 'Guests found outside are left where they are, and billed.',
+        ],
+      },
+    })
+  }
+  if (clock === timeAt(23, 15))
+    toast(c, '45 minutes to midnight. Get to your cabin.')
+}
