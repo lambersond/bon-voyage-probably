@@ -31,7 +31,7 @@ export function Meter({
           <span
             className={clsx(
               'pixel-label truncate',
-              warning && 'max-sm:sr-only [@media(max-height:500px)]:sr-only',
+              warning && 'max-sm:sr-only sideways:sr-only',
             )}
           >
             {label}

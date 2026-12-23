@@ -30,31 +30,31 @@ export function ViewOverlay({
           />
         </div>
       )}
-      {urgent && !scene && (
-        <p
-          role='alert'
-          className='font-pixel absolute inset-x-0 bottom-0 z-10 flex items-center justify-center gap-3 bg-coral px-2 pt-2.5 pb-2 text-center text-[0.625rem] leading-relaxed text-white roomy:text-sm'
-        >
-          <span>{urgent.label}</span>
-          <span className='bg-ink px-2 pt-1.5 pb-1 whitespace-nowrap text-sun'>
-            {urgent.minutesLeft} min
-          </span>
-        </p>
-      )}
-      {isReady && prompt && (
-        <p
-          className={clsx(
-            'absolute left-1/2 z-10 flex w-max max-w-full -translate-x-1/2 items-center gap-2 bg-ink/90 py-1 pr-3 pl-1.5 text-sm font-semibold whitespace-nowrap text-paper roomy:text-base',
-            urgent ? 'bottom-12 roomy:bottom-16' : 'bottom-2 roomy:bottom-3',
-          )}
-        >
-          <kbd className='font-pixel flex-none bg-sun px-1.5 pt-1.5 pb-1 text-[0.625rem] leading-none text-ink'>
-            <span className='pointer-coarse:hidden'>E</span>
-            <span className='hidden pointer-coarse:inline'>Use</span>
-          </kbd>
-          <span className='truncate'>{prompt}</span>
-        </p>
-      )}
+      <div className='absolute inset-x-0 bottom-0 z-10 flex flex-col items-center'>
+        {isReady && prompt && (
+          <p className='mb-2 flex max-w-full items-center gap-2 bg-ink/90 py-1 pr-3 pl-1.5 text-sm font-semibold whitespace-nowrap text-paper @max-[330px]:mb-1 roomy:mb-3 roomy:text-base'>
+            <kbd className='font-pixel flex-none bg-sun px-1.5 pt-1.5 pb-1 text-[0.625rem] leading-none text-ink'>
+              <span className='pointer-coarse:hidden'>E</span>
+              <span className='hidden pointer-coarse:inline'>Use</span>
+            </kbd>
+            <span className='truncate'>{prompt}</span>
+          </p>
+        )}
+        {urgent && !scene && (
+          <p
+            role='alert'
+            className='font-pixel flex w-full items-center justify-center gap-3 bg-coral px-2 pt-2.5 pb-2 text-center text-[0.625rem] leading-relaxed text-white @max-[330px]:py-1 roomy:text-sm'
+          >
+            {/* Pixel letters are wide. In a small picture they take three lines. */}
+            <span className='@max-[330px]:font-body @max-[330px]:text-xs @max-[330px]:leading-tight @max-[330px]:font-semibold'>
+              {urgent.label}
+            </span>
+            <span className='bg-ink px-2 pt-1.5 pb-1 whitespace-nowrap text-sun'>
+              {urgent.minutesLeft} min
+            </span>
+          </p>
+        )}
+      </div>
     </>
   )
 }

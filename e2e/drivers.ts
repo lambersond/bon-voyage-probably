@@ -48,7 +48,7 @@ export const withTouch = (page: Page): Driver => ({
   wait: () =>
     page
       .locator('.play-touch')
-      .getByText(/^Wait . min$/)
+      .getByText(/^Wait \d\smin$/)
       .tap(),
   confirm: () => page.locator('[data-talk] p').nth(1).tap(),
   // At its start, not in the middle: the last tap on the text may have been

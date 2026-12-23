@@ -18,10 +18,12 @@ const PAGE_GUARD_MS = 160
 const CHOICE_GUARD_MS = 350
 /** The key that also reads on needs a longer pause to mean an answer. */
 const CONFIRM_GUARD_MS = 800
-/** But whoever pressed it too soon need not wait that long all over again. */
-const RETRY_GUARD_MS = 500
+/** Nobody who presses again this soon is reading. */
+const MASHING_MS = 500
 /** Answers that have been there this long have been seen. */
 const SEEN_MS = 1200
+/** And whoever is still pressing after this long means it, at any speed. */
+const INSISTING_MS = 2500
 
 /** Types out one page, then lets the player pick an answer or go on. */
 export const useTalkPage = (
@@ -62,12 +64,14 @@ export const useTalkPage = (
     list.current?.focus({ preventScroll: true })
   }, [asking])
 
-  /** Whoever keeps pressing is not reading yet, so there is more to wait. */
+  const askedForMs = () => performance.now() - askedAt.current
+
+  /** A press that comes too soon does not count, nor does one right after it. */
   const isTooSoon = (guardMs: number) => {
     const now = performance.now()
     if (now - quietSince.current >= guardMs) return false
-    if (asking) {
-      const rest = Math.min(guardMs, RETRY_GUARD_MS)
+    if (asking && askedForMs() < INSISTING_MS) {
+      const rest = Math.min(guardMs, MASHING_MS)
       quietSince.current = Math.max(quietSince.current, now + rest - guardMs)
     }
     return true
@@ -103,9 +107,11 @@ export const useTalkPage = (
     quietSince.current = performance.now()
   }
 
-  const isUnread = () => performance.now() - askedAt.current < SEEN_MS
+  const isMeant = (sinceLastMs: number) =>
+    askedForMs() >= INSISTING_MS ||
+    (askedForMs() >= SEEN_MS && sinceLastMs >= MASHING_MS)
 
-  useImperativeHandle(ref, () => ({ confirm, choose, move, isUnread }))
+  useImperativeHandle(ref, () => ({ confirm, choose, move, isMeant }))
 
   return {
     text,

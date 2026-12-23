@@ -48,6 +48,9 @@ export const usePad = (walker: Walker) => {
   return {
     lit,
     handlers: {
+      onClick: () => {
+        // Browsers give a wide finger to the nearest thing that takes clicks.
+      },
       onPointerDown,
       onPointerMove,
       onPointerUp: lift,

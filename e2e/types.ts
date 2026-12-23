@@ -31,6 +31,9 @@ export interface Scenario {
   run: (tools: Tools) => Promise<void>
 }
 
+/** One click or tap, at a place on the page. */
+export type Press = (x: number, y: number) => Promise<void>
+
 /** One way to play: with keys, or with fingers. Each call is one press. */
 export interface Driver {
   go: (dir: 'up' | 'down' | 'left' | 'right') => Promise<void>

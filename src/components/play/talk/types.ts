@@ -3,6 +3,6 @@ export interface TalkHandle {
   confirm: () => void
   move: (by: number) => void
   choose: (index: number) => void
-  /** The answers have only just come up. */
-  isUnread: () => boolean
+  /** Whether a press where the last one was, that long ago, means an answer. */
+  isMeant: (sinceLastMs: number) => boolean
 }

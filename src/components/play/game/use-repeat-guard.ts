@@ -9,8 +9,6 @@ import type { TalkHandle } from '../talk'
 
 /** Clicks this close together are in the same spot. */
 const SAME_SPOT_PX = 32
-/** Nobody who clicks this fast is reading. */
-const MASHING_MS = 500
 const NOWHERE = { x: -Infinity, y: -Infinity, at: -Infinity }
 
 const isAnswer = ({ target }: SyntheticEvent) =>
@@ -43,7 +41,7 @@ export const useRepeatGuard = (talk: RefObject<TalkHandle | null>) => {
     if (Math.hypot(x - before.x, y - before.y) >= SAME_SPOT_PX) {
       // Whoever aims at an answer may try again at once.
       last.current = NOWHERE
-    } else if (at - before.at < MASHING_MS || talk.current?.isUnread()) {
+    } else if (!talk.current?.isMeant(at - before.at)) {
       event.stopPropagation()
     }
   }

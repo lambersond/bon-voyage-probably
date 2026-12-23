@@ -2,13 +2,34 @@
 
 /* Large type fits: not on a narrow screen, and not on a phone on its side. */
 @custom-variant roomy {
-  @media (min-width: 640px) and (min-height: 501px) {
+  @media (width >= 640px) and (height > 500px) {
     @slot;
   }
 }
 
 @custom-variant cramped {
-  @media (max-width: 639.98px), (max-height: 500.98px) {
+  @media (width < 640px), (height <= 500px) {
+    @slot;
+  }
+}
+
+/* The picture is above the rest: on an upright phone, or in a small window. */
+@custom-variant upright {
+  @media (width < 564px), (width < 900px) and (height > 500px) {
+    @slot;
+  }
+}
+
+/* It is between the stats and the buttons: on a phone on its side. */
+@custom-variant sideways {
+  @media (width >= 564px) and (height <= 500px) {
+    @slot;
+  }
+}
+
+/* A picture, a pad and a talk take more than this. */
+@custom-variant short {
+  @media (max-height: 560px) {
     @slot;
   }
 }
@@ -342,6 +363,7 @@
 .view {
   position: absolute;
   overflow: hidden;
+  container-type: inline-size;
   background: var(--color-ink);
 }
 
@@ -384,8 +406,10 @@
   margin-inline: auto;
 }
 
+/* In front of the picture, should there be no room below it. */
 .play-touch {
   position: relative;
+  z-index: 15;
   grid-area: touch;
   touch-action: none;
   user-select: none;
@@ -423,8 +447,7 @@
   }
 }
 
-@media (max-width: 899px) and (min-height: 501px),
-  (max-width: 899px) and (orientation: portrait) {
+@variant upright {
   .play {
     grid-template:
       'top' auto
@@ -449,6 +472,35 @@
   @media (max-height: 700px) and (pointer: coarse) {
     .play-stage {
       height: min(var(--high, 60vw), 34dvh);
+    }
+  }
+
+  /* What the two buttons beside it leave. */
+  @variant short {
+    .pad {
+      width: min(25dvh, 100vw - 210px);
+    }
+  }
+
+  /* A very short phone needs room for the thumbs too. */
+  @media (max-height: 520px) and (pointer: coarse) {
+    .play-stage {
+      height: min(var(--high, 60vw), 30dvh);
+    }
+
+    .pad {
+      width: 21dvh;
+    }
+  }
+
+  /* A second line of buttons would take the room of the picture or the pad. */
+  @media (width < 360px), (width < 520px) and (pointer: fine) {
+    .play-top {
+      gap: 2px;
+    }
+
+    .play-top .btn {
+      padding-inline: 0.25rem;
     }
   }
 
@@ -499,10 +551,25 @@
       grid-area: side;
     }
   }
+
+  /* Side by side takes less height, with "Wait" above its minutes. */
+  @variant short {
+    .play-touch,
+    .play-touch .thumbs {
+      align-items: end;
+    }
+
+    .play-touch .thumbs {
+      flex-direction: row-reverse;
+    }
+
+    .play-touch .thumbs .btn {
+      width: min-content;
+    }
+  }
 }
 
-/* A phone on its side: thumbs go beside the picture. */
-@media (max-height: 500px) and (orientation: landscape) {
+@variant sideways {
   .play {
     padding-block: 4px;
     column-gap: 4px;
@@ -585,6 +652,20 @@
     bottom: 4px;
     left: 4px;
     max-height: calc(100% - 8px);
+  }
+}
+
+/* In a small window a talk needs all the room there is. */
+@media (width < 700px) and (height <= 480px) {
+  .talk {
+    position: fixed;
+    inset: auto 4px 4px;
+    height: auto;
+    max-height: calc(100dvh - 8px);
+  }
+
+  .talk::before {
+    content: none;
   }
 }
 

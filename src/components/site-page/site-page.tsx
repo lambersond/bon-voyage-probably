@@ -47,7 +47,9 @@ export function SitePage({
       </header>
       <main className='mx-auto max-w-4xl px-3 pt-8 sm:px-4 sm:pt-12'>
         <div className='sheet px-4 py-6 sm:px-8 sm:py-8'>
-          <h1 className='heading text-lg text-maroon sm:text-2xl'>{title}</h1>
+          <h1 className='heading text-lg wrap-anywhere text-maroon sm:text-2xl'>
+            {title}
+          </h1>
           {intro && <div className='mt-3 max-w-prose'>{intro}</div>}
           <div className='mt-6'>{children}</div>
         </div>

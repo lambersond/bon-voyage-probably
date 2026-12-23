@@ -64,7 +64,8 @@ npx playwright install chromium
 ```
 
 It plays a whole voyage with real key presses, signs up, tries to cheat, clicks
-without reading, goes offline, reloads, and uses a phone and a tablet screen.
+without reading, goes offline, reloads, and uses a tablet, small phones and a
+split screen.
 `npm run e2e -- phone` runs one part. The test build is removed afterwards, so
 run `npm run build` again before `npm start`.
 
@@ -192,7 +193,8 @@ WHERE u.is_anonymous AND u.created_at < now() - interval '30 days'
 - **No sound or music.**
 - **Only tested in Chromium.** Safari, Firefox, real phones and screen readers
   have not been tried.
-- On a phone held sideways, conversations cover most of the ship.
+- On a phone held sideways, and in very small windows, conversations cover most
+  of the ship.
 - The balance was tuned with bots, not people.
 - The name has not been checked for trademark conflicts.
 

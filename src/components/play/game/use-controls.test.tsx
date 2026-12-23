@@ -21,7 +21,7 @@ const setUp = ({
     confirm: jest.fn(),
     choose: jest.fn(),
     move: jest.fn(),
-    isUnread: jest.fn(),
+    isMeant: jest.fn(),
   }
   const setPanel = jest.fn()
   const { unmount } = renderHook(() =>

@@ -42,16 +42,18 @@ export function PauseMenu({
       {sure ? (
         <div className='border-4 border-dashed border-coral p-3 text-center'>
           <p className='mb-2'>Give up on this voyage? It will not be ranked.</p>
-          <button type='button' className='btn btn-coral' onClick={onAbandon}>
-            Give up
-          </button>
-          <button
-            type='button'
-            className='btn btn-paper ml-3'
-            onClick={() => setSure(false)}
-          >
-            Keep going
-          </button>
+          <div className='flex flex-wrap justify-center gap-3'>
+            <button type='button' className='btn btn-coral' onClick={onAbandon}>
+              Give up
+            </button>
+            <button
+              type='button'
+              className='btn btn-paper'
+              onClick={() => setSure(false)}
+            >
+              Keep going
+            </button>
+          </div>
         </div>
       ) : (
         <button

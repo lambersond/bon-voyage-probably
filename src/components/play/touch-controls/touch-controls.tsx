@@ -30,7 +30,7 @@ export function TouchControls({
           }}
           onContextMenu={event => event.preventDefault()}
           className={clsx(
-            'font-pixel grid size-24 touch-none [@media(max-height:500px)]:size-20 place-items-center rounded-full text-sm select-none',
+            'font-pixel grid size-24 touch-none short:size-20 place-items-center rounded-full text-sm select-none',
             'border-4 border-paper active:translate-y-1',
             prompt ? 'bg-coral text-white' : 'bg-slate text-paper',
           )}
@@ -42,7 +42,7 @@ export function TouchControls({
           onClick={() => walker.wait()}
           className='btn btn-paper btn-small'
         >
-          Wait {waitMinutes} min
+          Wait {waitMinutes}&nbsp;min
         </button>
       </div>
     </div>

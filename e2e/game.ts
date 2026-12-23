@@ -1,8 +1,8 @@
 import { isDeepStrictEqual } from 'node:util'
+import { step, type Action, type GameState } from '@/core'
 import { EXPERT, playDay } from '@/test-utils/bot'
 import { Player } from '@/test-utils/player'
 import type { Page, Plan } from './types'
-import type { Action, GameState } from '@/core'
 import type { RunMode } from '@/types/api'
 
 /** Waits until the ship is drawn and the game listens. */
@@ -18,6 +18,14 @@ export async function board(page: Page, mode: RunMode) {
   await page.goto('/')
   const name = mode === 'daily' ? /^Daily voyage/ : /^Free voyage/
   await page.getByRole('button', { name }).click()
+  await ready(page)
+}
+
+/** Boards a certain ship, so that the day goes the same way every time. */
+export async function boardSeed(page: Page, seed: string) {
+  await page.goto('/play')
+  await page.waitForFunction(() => globalThis.__game?.start !== undefined)
+  await page.evaluate((text: string) => globalThis.__game!.start(text), seed)
   await ready(page)
 }
 
@@ -42,6 +50,21 @@ export function planDay(from: GameState): Plan {
   playDay(player, EXPERT, 1)
   const earned = player.events.flatMap(e => (e.t === 'achievement' ? e.id : []))
   return { from, actions: player.log, to: player.state, earned }
+}
+
+/** Goes on with the day at once, without keys, until something is so. */
+export async function playUntil(
+  page: Page,
+  isSo: (state: GameState) => boolean,
+) {
+  const { from, actions } = planDay(await readState(page))
+  let state = from
+  const last = actions.findIndex(action => {
+    state = step(state, action).state
+    return isSo(state)
+  })
+  if (last === -1) throw new Error('That never happens on this day')
+  await act(page, actions.slice(0, last + 1))
 }
 
 /** What the server or the browser storage would hand back: no undefined. */

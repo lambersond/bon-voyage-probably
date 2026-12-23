@@ -1,17 +1,21 @@
 import { PHONE } from '../constants'
-import { act, isSame, readState, ready } from '../game'
+import { act, boardSeed, isSame, readState } from '../game'
 import { createGame, type Action } from '@/core'
 import { EXPERT, playDay } from '@/test-utils/bot'
 import { Player } from '@/test-utils/player'
-import type { Page, Scenario, Tools } from '../types'
+import type { Page, Press, Scenario, Tools } from '../types'
 
 const SEED = 'calm'
 /** As fast as people press to get a talk over with. */
 const EVERY_MS = 250
-/** Enough to get through every page, and to go on for a while after that. */
-const PRESSES = 16
-/** Time to see that the talk has stopped, and to try again. */
+/** They go on for this long before they see that the talk has stopped. */
+const UNREAD_MS = 900
+/** Then they look at it, and try again. */
 const MOMENT_MS = 700
+/** Some never stop. Nobody has to press an answer for longer than this. */
+const STUBBORN_MS = 4000
+/** More than enough to press "Next" through every page. */
+const READING_MS = 10_000
 const ANSWERS = '[data-talk] li button'
 
 const { width, height } = PHONE.viewport
@@ -38,40 +42,45 @@ async function firstLine(page: Page) {
   return dialogue?.pages[0]
 }
 
-/** Comes to the question, and goes on pressing where "Next" was. */
-async function pressOn(
+/** Presses one spot again and again, for some time at most. */
+async function pressWhile(
   page: Page,
-  actions: Action[],
-  press: (x: number, y: number) => Promise<void>,
+  press: () => Promise<void>,
+  forMs: number,
+  isGoingOn = async () => true,
 ) {
-  await page.goto('/play')
-  await page.waitForFunction(() => globalThis.__game?.start !== undefined)
-  await page.evaluate((seed: string) => globalThis.__game!.start(seed), SEED)
-  await ready(page)
+  const end = Date.now() + forMs
+  while (Date.now() < end && (await isGoingOn())) {
+    await press()
+    await page.waitForTimeout(EVERY_MS)
+  }
+}
+
+/** Comes to the question, and goes on pressing where "Next" was. */
+async function pressOn(page: Page, actions: Action[], press: Press) {
+  await boardSeed(page, SEED)
   await act(page, actions)
   const line = await firstLine(page)
   const box = await page.locator('[data-talk] button').last().boundingBox()
   const x = box.x + box.width / 2
   const y = box.y + box.height / 2
-  for (let n = 0; n < PRESSES; n++) {
-    await press(x, y)
-    await page.waitForTimeout(EVERY_MS)
-  }
+  const pressThere = () => press(x, y)
+  const answers = page.locator(ANSWERS)
+  const isReading = async () => (await answers.count()) === 0
+  await pressWhile(page, pressThere, READING_MS, isReading)
+  const askedAt = Date.now()
+  await pressWhile(page, pressThere, UNREAD_MS)
   return {
-    x,
-    y,
+    pressThere,
+    askedAt,
     line,
     isUnanswered: isSame(await firstLine(page), line),
     /** The place in the list of the answer that lies there now. */
-    under: await page
-      .locator(ANSWERS)
-      .evaluateAll(
-        (answers: Element[], [left, top]: [number, number]) =>
-          answers.indexOf(
-            document.elementFromPoint(left, top)!.closest('button')!,
-          ),
-        [x, y],
-      ),
+    under: await answers.evaluateAll(
+      (all: Element[], [left, top]: [number, number]) =>
+        all.indexOf(document.elementFromPoint(left, top)!.closest('button')!),
+      [x, y],
+    ),
   }
 }
 
@@ -89,7 +98,7 @@ async function run({ check, visit }: Tools) {
   const actions = untilAsked()
   for (const [name, screen] of Object.entries(SCREENS)) {
     const { page, errors } = await visit(screen)
-    const press = (x: number, y: number) =>
+    const press: Press = (x, y) =>
       screen === SCREENS.desktop
         ? page.mouse.click(x, y)
         : page.touchscreen.tap(x, y)
@@ -112,9 +121,20 @@ async function run({ check, visit }: Tools) {
 
     const second = await pressOn(page, actions, press)
     await page.waitForTimeout(MOMENT_MS)
-    await press(second.x, second.y)
+    await second.pressThere()
     await goesOn(page, second.line)
     check(`${name}: the one right there works after a moment`, true)
+
+    const third = await pressOn(page, actions, press)
+    await pressWhile(page, third.pressThere, STUBBORN_MS, async () =>
+      isSame(await firstLine(page), third.line),
+    )
+    const tookMs = Date.now() - third.askedAt
+    check(
+      `${name}: nobody is stuck who never stops pressing`,
+      tookMs < STUBBORN_MS,
+      `${tookMs} ms`,
+    )
     check('no console errors', errors.length === 0, errors)
   }
 }

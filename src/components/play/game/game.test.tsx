@@ -42,26 +42,49 @@ const askingSession = () => {
   }
 }
 
+/** Skips to the answers. The first of them lies right where "Skip" was. */
+const skipToAnswers = () => {
+  wait(200)
+  clickThere(screen.getByRole('button', { name: 'Skip' }))
+  return screen.getAllByRole('listitem')[0]!.querySelector('button')!
+}
+
 describe('components/play/game', () => {
   beforeEach(() => jest.useFakeTimers())
   afterEach(() => jest.useRealTimers())
 
-  it('should not take an answer from someone who clicks on and on', () => {
+  it('should not take an answer before it was read', () => {
     const session = askingSession()
     const count = session.actions.length
     show(session)
-    wait(200)
-    clickThere(screen.getByRole('button', { name: 'Skip' }))
+    const button = skipToAnswers()
     wait(600)
-    const [first] = screen.getAllByRole('listitem')
-    const button = first!.querySelector('button')!
     clickThere(button)
     expect(session.actions).toHaveLength(count)
 
-    wait(2000)
+    wait(1000)
     clickThere(button)
     expect(session.actions.at(-1)).toEqual({ t: 'choose', i: 0 })
   })
+
+  it.each([100, 250, 450])(
+    'should not be answered by clicks every %d ms, nor get stuck on them',
+    ms => {
+      const session = askingSession()
+      const count = session.actions.length
+      show(session)
+      const button = skipToAnswers()
+      let at = 0
+      while (session.actions.length === count && at < 10_000) {
+        wait(ms)
+        at += ms
+        clickThere(button)
+      }
+      expect(session.actions.at(-1)).toEqual({ t: 'choose', i: 0 })
+      expect(at).toBeGreaterThanOrEqual(2500)
+      expect(at).toBeLessThan(3000)
+    },
+  )
 
   it('should say when a voyage cannot be ranked', () => {
     const { unmount } = show(newSession())

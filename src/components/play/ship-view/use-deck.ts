@@ -4,9 +4,8 @@ import type { DeckScene } from '@/game/deck/deck-scene'
 import type { GameSession } from '@/game/session'
 import type { Walker } from '@/game/walker'
 
-/** Where the talk box sits under the picture. Matches globals.css. */
-const UNDER =
-  '(max-width: 899px) and (min-height: 501px), (max-width: 899px) and (orientation: portrait)'
+/** Where the talk box sits under the picture: "upright" in globals.css. */
+const UNDER = '(width < 564px), (width < 900px) and (height > 500px)'
 
 /** Loads Phaser and runs it inside `hostRef` while the component is there. */
 export const useDeck = (

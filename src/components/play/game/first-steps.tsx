@@ -19,8 +19,10 @@ export function FirstSteps({
   }, [isTaught])
 
   if (!isNew || isTaught) return
+  // On a small screen, all of it at once would cover the player.
+  const later = !hasWalked && 'cramped:hidden'
   return (
-    <div className='space-y-1.5 bg-ink/90 px-3 py-2 text-sm leading-tight font-semibold text-paper roomy:text-base'>
+    <div className='flex flex-col gap-1.5 bg-ink/90 px-3 py-2 text-sm leading-tight font-semibold text-paper @max-[330px]:px-2 @max-[330px]:py-1 @max-[330px]:text-xs roomy:text-base'>
       {!hasWalked && (
         <p>
           <span className='pointer-coarse:hidden'>
@@ -31,8 +33,7 @@ export function FirstSteps({
           </span>
         </p>
       )}
-      {/* On a small screen, both at once would cover the player. */}
-      <p className={clsx(!hasWalked && 'cramped:hidden')}>
+      <p className={clsx(later)}>
         <span className='pointer-coarse:hidden'>
           <kbd className={KEY}>E</kbd> to talk and use things
         </span>
@@ -40,7 +41,7 @@ export function FirstSteps({
           Press Use to talk and use things
         </span>
       </p>
-      <p className='pointer-coarse:hidden'>
+      <p className={clsx('pointer-coarse:hidden', later)}>
         <kbd className={KEY}>M</kbd> for the map
       </p>
     </div>

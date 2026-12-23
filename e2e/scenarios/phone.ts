@@ -1,13 +1,31 @@
 import { canvases } from '../browser'
 import { PHONE, TABLET } from '../constants'
 import { armAt, withTouch } from '../drivers'
-import { act, board, planDay, readPlayer, readState } from '../game'
+import {
+  board,
+  boardSeed,
+  planDay,
+  playUntil,
+  readPlayer,
+  readState,
+} from '../game'
 import { play } from '../play'
-import { isWalkable, STEP, type Action, type Dir, type GameState } from '@/core'
+import { isWalkable, STEP, type Dir, type GameState } from '@/core'
 import type { Page, Scenario, Tools } from '../types'
 
 /** Presses made with real touches before the rest is skipped. */
 const TOUCHES = 60
+
+const SMALL_SCREENS = {
+  // An iPhone SE with larger text, with and without the bars of the browser.
+  'shortest phone': { ...PHONE, viewport: { width: 320, height: 454 } },
+  'narrowest phone': { ...PHONE, viewport: { width: 320, height: 553 } },
+  // One half of an Android phone.
+  'split screen': { ...PHONE, viewport: { width: 412, height: 360 } },
+  'narrow window': { viewport: { width: 360, height: 640 } },
+}
+/** Has a long question early on, and later a countdown in a power cut. */
+const FULL_DAY = 'thumb'
 
 /** A direction with a few free tiles, if nothing else is going on. */
 function clearWay(state: GameState): Dir | undefined {
@@ -43,30 +61,81 @@ async function holdPad({ check }: Tools, page: Page, dir: Dir) {
 }
 
 /** Goes on with the day until there is room to walk, and holds the pad. */
-async function walk(tools: Tools, page: Page, actions: Action[]) {
-  let dir: Dir | undefined
-  for (const action of actions) {
-    dir = clearWay(await readState(page))
-    if (dir) break
-    await act(page, [action])
-  }
-  if (dir) await holdPad(tools, page, dir)
-  else tools.check('there is room to walk', false)
+async function walk(tools: Tools, page: Page) {
+  await playUntil(page, state => clearWay(state) !== undefined)
+  await holdPad(tools, page, clearWay(await readState(page))!)
 }
 
-/** What sticks out sideways: the page as a whole, or buttons of the game. */
+/** What does not fit: the width of the page, or buttons of the game. */
 const cutOff = (page: Page): Promise<string[]> =>
   page.evaluate(() => {
-    const width = document.documentElement.clientWidth
-    const wide = document.documentElement.scrollWidth > width ? ['page'] : []
+    const { clientWidth, clientHeight, scrollWidth } = document.documentElement
+    const wide = scrollWidth > clientWidth ? ['page'] : []
     const out = [...document.querySelectorAll('.play button')]
       .filter(button => {
-        const box = button.getBoundingClientRect()
-        return box.width > 0 && (box.left < 0 || box.right > width)
+        const { width, left, right, top, bottom } =
+          button.getBoundingClientRect()
+        const isInside =
+          left >= 0 &&
+          right <= clientWidth &&
+          top >= 0 &&
+          bottom <= clientHeight
+        return width > 0 && !isInside
       })
       .map(button => button.textContent)
     return [...wide, ...out]
   })
+
+/** Buttons, and parts of the pad, with something else in front of them. */
+const covered = (page: Page): Promise<string[]> =>
+  page.evaluate(() => {
+    const quarters = [0.25, 0.5, 0.75]
+    return [...document.querySelectorAll('.play button, .pad > *')]
+      .filter(part => {
+        const { x, y, width, height } = part.getBoundingClientRect()
+        const isFree = quarters.every(across =>
+          quarters.every(down =>
+            part.contains(
+              document.elementFromPoint(x + width * across, y + height * down),
+            ),
+          ),
+        )
+        return width > 0 && !isFree
+      })
+      .map(part => part.textContent || 'pad')
+  })
+
+const isAsked = ({ dialogue }: GameState) =>
+  dialogue !== undefined &&
+  dialogue.page === dialogue.pages.length - 1 &&
+  dialogue.choices.length > 3
+
+const isRushed = ({ phase, urgent, conditions }: GameState) =>
+  phase === 'explore' && urgent !== undefined && conditions.includes('dark')
+
+/** Looks for the last answer, and for the buttons when the screen is full. */
+async function checkSmall(
+  { check, visit }: Tools,
+  name: string,
+  screen: Record<string, unknown>,
+) {
+  const { page } = await visit(screen)
+  await boardSeed(page, FULL_DAY)
+
+  await playUntil(page, isAsked)
+  const last = page.locator('[data-talk] li button:not([aria-disabled])').last()
+  const isInReach = await last.click({ trial: true, timeout: 8000 }).then(
+    () => true,
+    () => false,
+  )
+  check(`${name}: the last answer can be pressed`, isInReach)
+
+  await playUntil(page, isRushed)
+  const lost = [...(await cutOff(page)), ...(await covered(page))]
+  check(`${name}: so can every button`, lost.length === 0, lost)
+  const waits = page.locator('.play button:visible', { hasText: 'Wait' })
+  check(`${name}: one of them is for waiting`, (await waits.count()) === 1)
+}
 
 async function run(tools: Tools) {
   const { check, visit } = tools
@@ -84,7 +153,7 @@ async function run(tools: Tools) {
   })
   check('sixty actions by touch', kinds.has('choose'), [...kinds])
 
-  await walk(tools, page, plan.actions.slice(TOUCHES))
+  await walk(tools, page)
 
   for (const url of ['/', '/leaderboard', '/achievements', '/account']) {
     await page.goto(url)
@@ -93,10 +162,12 @@ async function run(tools: Tools) {
   }
   check('no console errors', errors.length === 0, errors)
 
+  for (const [name, screen] of Object.entries(SMALL_SCREENS))
+    await checkSmall(tools, name, screen)
+
   const tablet = await visit(TABLET)
   await board(tablet.page, 'free')
-  const { actions } = planDay(await readState(tablet.page))
-  await walk(tools, tablet.page, actions)
+  await walk(tools, tablet.page)
 }
 
 export const phone: Scenario = { name: 'phone', run }
