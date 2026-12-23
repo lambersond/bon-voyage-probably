@@ -1,0 +1,734 @@
+@import 'tailwindcss';
+
+/* Large type fits: not on a narrow screen, and not on a phone on its side. */
+@custom-variant roomy {
+  @media (min-width: 640px) and (min-height: 501px) {
+    @slot;
+  }
+}
+
+@custom-variant cramped {
+  @media (max-width: 639.98px), (max-height: 500.98px) {
+    @slot;
+  }
+}
+
+@theme {
+  --color-ink: #1c1a33;
+  --color-navy: #2a3b70;
+  --color-slate: #4c5578;
+  --color-silver: #c3cbdb;
+  --color-paper: #fbfaf0;
+  --color-cream: #fdebc4;
+  --color-teak: #e6b273;
+  --color-sea: #2b7fcf;
+  --color-deep: #1d56a5;
+  --color-sky: #5fb6ec;
+  --color-pool: #35c7cf;
+  --color-lagoon: #0f7387;
+  --color-coral: #d93747;
+  --color-maroon: #96264a;
+  --color-sun: #fbd24e;
+  --color-tang: #f2823c;
+  --color-plum: #6a4aa3;
+  --color-leaf: #1c6450;
+  --color-lime: #a2d95c;
+
+  --font-pixel: 'Press Start 2P', ui-monospace, monospace;
+  --font-body:
+    ui-monospace, 'Cascadia Mono', 'SF Mono', Menlo, Consolas,
+    'Liberation Mono', monospace;
+}
+
+@layer base {
+  /* The focus ring has to stand out from whatever is behind it. */
+  html,
+  .sheet {
+    --ring: var(--color-ink);
+  }
+
+  .play,
+  .bg-ink,
+  .bg-navy {
+    --ring: var(--color-sun);
+  }
+
+  html {
+    background: var(--color-deep);
+    -webkit-tap-highlight-color: transparent;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    min-height: 100dvh;
+    color: var(--color-ink);
+    font-family: var(--font-body);
+    font-size: 1rem;
+    line-height: 1.5;
+    touch-action: manipulation;
+  }
+
+  button,
+  a {
+    touch-action: manipulation;
+  }
+
+  button {
+    cursor: pointer;
+  }
+
+  button:disabled {
+    cursor: not-allowed;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--ring);
+    outline-offset: 3px;
+  }
+
+  dialog {
+    margin: auto;
+    color: inherit;
+  }
+
+  dialog::backdrop {
+    background: rgb(18 16 44 / 72%);
+  }
+}
+
+@layer components {
+  .pixelated {
+    image-rendering: pixelated;
+  }
+
+  /* Seamless sea, cut from the game's own tiles. */
+  .sea {
+    background: var(--color-sea) url('/ui/sea.png') 0 0 / 192px 96px;
+    image-rendering: pixelated;
+  }
+
+  /* A sheet of ship's stationery, with corners stepped in by one pixel. */
+  .sheet {
+    background: var(--color-cream);
+    box-shadow:
+      0 -4px 0 0 var(--color-ink),
+      0 4px 0 0 var(--color-ink),
+      -4px 0 0 0 var(--color-ink),
+      4px 0 0 0 var(--color-ink),
+      0 10px 0 0 rgb(28 26 51 / 35%);
+    margin: 4px;
+  }
+
+  /* A shadow at the lower edge while a list has more to scroll to. */
+  .more-below {
+    background:
+      linear-gradient(transparent, var(--color-cream) 60%) bottom / 100% 3.5rem
+        no-repeat local,
+      linear-gradient(transparent, rgb(28 26 51 / 40%)) bottom / 100% 1.75rem
+        no-repeat scroll;
+  }
+
+  .pixel-label {
+    font-family: var(--font-pixel);
+    font-size: 0.625rem;
+    line-height: 1.6;
+  }
+
+  .outlined {
+    text-shadow:
+      0 -2px 0 var(--color-ink),
+      2px 0 0 var(--color-ink),
+      0 2px 0 var(--color-ink),
+      -2px 0 0 var(--color-ink),
+      2px 2px 0 var(--color-ink),
+      -2px 2px 0 var(--color-ink),
+      2px -2px 0 var(--color-ink),
+      -2px -2px 0 var(--color-ink);
+  }
+
+  .heading {
+    font-family: var(--font-pixel);
+    line-height: 1.5;
+    text-wrap: balance;
+  }
+
+  .btn {
+    --face: var(--color-sun);
+    --edge: var(--color-tang);
+    --text: var(--color-ink);
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6rem;
+    min-height: 44px;
+    margin: 3px;
+    padding: 0.7rem 1rem 0.95rem;
+    background: var(--face);
+    color: var(--text);
+    box-shadow:
+      inset 0 -5px 0 0 var(--edge),
+      0 -3px 0 0 var(--color-ink),
+      0 3px 0 0 var(--color-ink),
+      -3px 0 0 0 var(--color-ink),
+      3px 0 0 0 var(--color-ink);
+    font-family: var(--font-pixel);
+    font-size: 0.75rem;
+    line-height: 1.5;
+    text-align: center;
+    text-decoration: none;
+    user-select: none;
+  }
+
+  /* Clear of the ink edge, which would hide it. */
+  .btn:focus-visible {
+    outline-offset: 6px;
+  }
+
+  .btn:hover:not(:disabled) {
+    filter: brightness(1.07);
+  }
+
+  .btn:active:not(:disabled) {
+    padding-top: 0.9rem;
+    padding-bottom: 0.75rem;
+    box-shadow:
+      inset 0 2px 0 0 var(--edge),
+      0 -3px 0 0 var(--color-ink),
+      0 3px 0 0 var(--color-ink),
+      -3px 0 0 0 var(--color-ink),
+      3px 0 0 0 var(--color-ink);
+  }
+
+  .btn:disabled {
+    --face: var(--color-silver);
+    --edge: #8a93b0;
+    --text: var(--color-slate);
+  }
+
+  .btn-coral {
+    --face: var(--color-coral);
+    --edge: var(--color-maroon);
+    --text: #fff;
+  }
+
+  .btn-paper {
+    --face: var(--color-paper);
+    --edge: var(--color-silver);
+  }
+
+  .btn-lagoon {
+    --face: var(--color-lagoon);
+    --edge: #0b5262;
+    --text: #fff;
+  }
+
+  .btn-small {
+    min-height: 40px;
+    padding: 0.45rem 0.6rem 0.7rem;
+    font-size: 0.625rem;
+  }
+
+  .btn-small:active:not(:disabled) {
+    padding-top: 0.6rem;
+    padding-bottom: 0.55rem;
+  }
+
+  .field {
+    display: block;
+    width: 100%;
+    min-height: 44px;
+    padding: 0.5rem 0.75rem;
+    border: 3px solid var(--color-ink);
+    background: #fff;
+    font-size: 1rem;
+  }
+
+  .link {
+    color: var(--color-deep);
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .link:hover {
+    color: var(--color-maroon);
+  }
+
+  /* The dashed line where a stub tears off. */
+  .tear-y {
+    border-left: 4px dashed var(--color-teak);
+  }
+
+  .tear-x {
+    border-top: 4px dashed var(--color-teak);
+  }
+}
+
+/* ------------------------------------------------------------ title page */
+
+.logo {
+  color: var(--color-paper);
+  font-family: var(--font-pixel);
+  line-height: 1.25;
+  text-shadow:
+    0 -3px 0 var(--color-ink),
+    3px 0 0 var(--color-ink),
+    -3px 0 0 var(--color-ink),
+    0 3px 0 var(--color-ink),
+    3px 3px 0 var(--color-ink),
+    -3px 3px 0 var(--color-ink),
+    3px -3px 0 var(--color-ink),
+    -3px -3px 0 var(--color-ink),
+    0 8px 0 var(--color-coral),
+    3px 8px 0 var(--color-coral),
+    -3px 8px 0 var(--color-coral);
+}
+
+.logo-tag {
+  display: inline-block;
+  padding: 0.55em 0.8em 0.45em;
+  background: var(--color-sun);
+  box-shadow: 4px 4px 0 var(--color-ink);
+  color: var(--color-ink);
+  font-family: var(--font-pixel);
+  transform: rotate(-2.5deg);
+}
+
+/* ------------------------------------------------------------- play page */
+
+.play {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  gap: 8px;
+  padding: max(8px, env(safe-area-inset-top))
+    max(8px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom))
+    max(8px, env(safe-area-inset-left));
+  overflow: hidden;
+  overscroll-behavior: none;
+  grid-template:
+    'top top' auto
+    'stage side' minmax(0, 1fr)
+    / minmax(0, 1fr) 280px;
+  background: var(--color-ink);
+  color: var(--color-paper);
+}
+
+.play-top {
+  grid-area: top;
+}
+
+.play-stage {
+  position: relative;
+  grid-area: stage;
+  min-width: 0;
+  min-height: 0;
+}
+
+.play-side {
+  display: flex;
+  flex-direction: column;
+  grid-area: side;
+  gap: 8px;
+  min-height: 0;
+}
+
+.play-touch,
+.only-small {
+  display: none;
+}
+
+.view {
+  position: absolute;
+  overflow: hidden;
+  background: var(--color-ink);
+}
+
+.view:focus-visible {
+  outline-offset: 0;
+}
+
+.view-canvas {
+  position: absolute;
+  inset: 0 auto auto 0;
+  width: 240px;
+  height: 160px;
+  transform-origin: 0 0;
+}
+
+.view-canvas canvas {
+  display: block;
+  image-rendering: pixelated;
+}
+
+/*
+ * Chrome skips drawing the part of a canvas under something opaque, but for a
+ * WebGL canvas it skips the wrong end, which leaves a stray bar at the top.
+ * Nothing that lies on the canvas may be fully opaque.
+ */
+.view > :not(.view-canvas),
+.talk {
+  opacity: 0.999;
+}
+
+.talk {
+  position: absolute;
+  z-index: 20;
+  right: 12px;
+  bottom: 12px;
+  left: 12px;
+  display: flex;
+  max-width: 860px;
+  max-height: calc(100% - 24px);
+  margin-inline: auto;
+}
+
+.play-touch {
+  position: relative;
+  grid-area: touch;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.pad {
+  position: relative;
+  width: min(168px, 25dvh);
+  aspect-ratio: 1;
+  flex: none;
+  touch-action: none;
+}
+
+/* Fingers always get a pad. By default it is under everything, as on a tablet. */
+@media (pointer: coarse) {
+  .play {
+    grid-template:
+      'top top' auto
+      'stage side' minmax(0, 1fr)
+      'touch touch' auto
+      / minmax(0, 1fr) 280px;
+  }
+
+  .play-touch {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 12px;
+  }
+
+  .talking .play-touch {
+    visibility: hidden;
+  }
+}
+
+@media (max-width: 899px) and (min-height: 501px),
+  (max-width: 899px) and (orientation: portrait) {
+  .play {
+    grid-template:
+      'top' auto
+      'stats' auto
+      'stage' auto
+      'side' minmax(0, 1fr)
+      / minmax(0, 1fr);
+  }
+
+  .play-stage {
+    height: var(--high, 50dvh);
+  }
+
+  /* Thumbs need room too, below the bars and the picture. */
+  @media (pointer: coarse) {
+    .play-stage {
+      height: min(var(--high, 60vw), 50dvh, 100dvh - 430px);
+    }
+  }
+
+  /* A short phone needs the room for the answers. */
+  @media (max-height: 700px) and (pointer: coarse) {
+    .play-stage {
+      height: min(var(--high, 60vw), 34dvh);
+    }
+  }
+
+  .play-stats {
+    grid-area: stats;
+  }
+
+  .play-side {
+    display: contents;
+  }
+
+  .play-goals {
+    overflow: auto;
+    grid-area: side;
+  }
+
+  .only-small {
+    display: inline-flex;
+  }
+
+  /*
+   * Talk happens under the picture, where there is room to read. The gap that
+   * keeps it there gives way first, so a long list climbs over the picture.
+   */
+  .talk {
+    inset: 0 0 auto;
+    flex-direction: column;
+    height: calc(100% + 8px + var(--below, 45dvh));
+    max-height: none;
+  }
+
+  .talk::before {
+    flex: 0 9999 calc(100% - var(--below, 45dvh));
+    content: '';
+  }
+
+  /* As wide as there is room beside its margins, not as wide as the talk. */
+  .talk > .sheet {
+    width: auto;
+  }
+
+  @media (pointer: coarse) {
+    .play-goals {
+      display: none;
+    }
+
+    .play-touch {
+      grid-area: side;
+    }
+  }
+}
+
+/* A phone on its side: thumbs go beside the picture. */
+@media (max-height: 500px) and (orientation: landscape) {
+  .play {
+    padding-block: 4px;
+    column-gap: 4px;
+    row-gap: 4px;
+    grid-template:
+      'stats stage top' auto
+      'stats stage chips' auto
+      'stats stage use' minmax(0, 1fr)
+      / 158px minmax(0, 1fr) 150px;
+  }
+
+  .play-side {
+    display: contents;
+  }
+
+  .play-goals {
+    display: none;
+  }
+
+  /* What ails you goes to the other side, where the pad cannot cover it. */
+  .play-stats {
+    display: contents;
+  }
+
+  .play-meters {
+    grid-area: stats;
+    align-self: start;
+    padding: 8px;
+    background: var(--color-navy);
+  }
+
+  .play-room {
+    display: block;
+    flex: none;
+    width: 100%;
+    font-size: 0.5625rem;
+    text-align: left;
+    white-space: normal;
+  }
+
+  .play-chips {
+    grid-area: chips;
+    margin: 0;
+  }
+
+  .only-small {
+    display: inline-flex;
+  }
+
+  /* The rest is for the meters above it, at their longest. */
+  .pad {
+    width: clamp(96px, 100dvh - 226px, 144px);
+  }
+
+  @media (pointer: coarse) {
+    .play-touch {
+      display: contents;
+    }
+
+    .play-touch .pad {
+      grid-area: stats;
+      align-self: end;
+    }
+
+    .talking .play-touch > * {
+      visibility: visible;
+      opacity: 0.3;
+      pointer-events: none;
+    }
+
+    .play-touch .thumbs {
+      grid-area: use;
+      align-self: end;
+      justify-self: end;
+    }
+  }
+
+  .talk {
+    right: 4px;
+    bottom: 4px;
+    left: 4px;
+    max-height: calc(100% - 8px);
+  }
+}
+
+.meter {
+  height: 10px;
+  background: var(--color-ink);
+  box-shadow: 0 0 0 2px var(--color-ink);
+}
+
+.meter > span {
+  display: block;
+  height: 100%;
+  background-color: var(--fill);
+  background-image: repeating-linear-gradient(
+    90deg,
+    transparent 0 8px,
+    var(--color-ink) 8px 10px
+  );
+  box-shadow: inset 0 3px 0 rgb(255 255 255 / 35%);
+  transition: width 0.25s steps(6);
+}
+
+.pop {
+  animation: pop 0.18s steps(3) both;
+}
+
+.drift {
+  animation: drift 1.6s steps(12) both;
+}
+
+.blink {
+  animation: blink 1s steps(2, jump-none) infinite;
+}
+
+.appear {
+  animation: appear 0.7s steps(8) both;
+}
+
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@keyframes drift {
+  70% {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 0;
+    transform: translateY(-14px);
+  }
+}
+
+@keyframes blink {
+  to {
+    opacity: 0.35;
+  }
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pop,
+  .drift,
+  .blink,
+  .appear {
+    animation-duration: 0.01s;
+    animation-iteration-count: 1;
+  }
+
+  .drift {
+    animation: none;
+  }
+
+  .blink {
+    animation: none;
+  }
+
+  .meter > span {
+    transition: none;
+  }
+}
+
+/*
+ * The picture is 240x160. Its top edge is one flat blue and its bottom edge is
+ * open sea, so both carry on past the frame.
+ */
+.title-page {
+  position: relative;
+  min-height: 100dvh;
+  overflow: hidden;
+  background: var(--color-sea);
+}
+
+.title-page::before {
+  position: absolute;
+  inset: 50% 0 0;
+  background: url('/ui/sea.png') 0 0 / 256px 128px;
+  content: '';
+  image-rendering: pixelated;
+}
+
+.title-art {
+  position: absolute;
+  bottom: -9dvh;
+  left: 50%;
+  width: max(100vw, 150dvh);
+  max-width: none;
+  height: auto;
+  transform: translateX(-50%);
+}
+
+.title-content {
+  position: relative;
+  display: flex;
+  min-height: 100dvh;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2rem;
+  padding: clamp(0.75rem, 4dvh, 3rem) 0.75rem 1.25rem;
+}
+
+.title-menu {
+  width: min(100%, 34rem);
+  min-height: 8.5rem;
+}
+
+@media (max-aspect-ratio: 1) {
+  .title-art {
+    top: 12dvh;
+    bottom: auto;
+    left: 48%;
+    width: 150vw;
+  }
+
+  .title-content {
+    padding-top: 7dvh;
+  }
+}

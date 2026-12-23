@@ -1,0 +1,47 @@
+import { emoteFrame, SHEETS, type EmoteName } from '../atlas'
+import { LAYER } from './constants'
+import type { Bubble } from './types'
+import type Phaser from 'phaser'
+
+const SHOWN_MS = 1100
+
+/** A bubble dips and rises once when it appears. */
+const hop = (age: number) => {
+  if (age < 90) return -2
+  return age < 180 ? 2 : 0
+}
+
+/** Small pictures above people's heads. Each person has at most one. */
+export class Bubbles {
+  #scene: Phaser.Scene
+  #bubbles: Bubble[] = []
+
+  constructor(scene: Phaser.Scene) {
+    this.#scene = scene
+  }
+
+  show(name: EmoteName, over: Phaser.GameObjects.Image) {
+    this.#keep(bubble => bubble.over !== over)
+    const image = this.#scene.add
+      .image(0, 0, SHEETS.emotes.key, emoteFrame(name))
+      .setOrigin(0)
+      .setDepth(LAYER.mark)
+    this.#bubbles.push({ image, over, left: SHOWN_MS })
+  }
+
+  update(delta: number, calm: boolean) {
+    for (const bubble of this.#bubbles) bubble.left -= delta
+    this.#keep(bubble => bubble.left > 0)
+    for (const { image, over, left } of this.#bubbles) {
+      const lift = calm ? 0 : hop(SHOWN_MS - left)
+      image.setPosition(over.x, over.y - 14 - lift)
+    }
+  }
+
+  #keep(wanted: (bubble: Bubble) => boolean) {
+    for (const bubble of this.#bubbles) {
+      if (!wanted(bubble)) bubble.image.destroy()
+    }
+    this.#bubbles = this.#bubbles.filter(bubble => wanted(bubble))
+  }
+}
