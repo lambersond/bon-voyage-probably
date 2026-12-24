@@ -60,13 +60,14 @@ export const useControls = ({
     if (press && button && !button.closest('[data-talk]')) return
 
     const isOurs =
-      dir || press || digit || ['e', 'm', 'r', 'escape'].includes(key)
+      dir || press || digit || ['e', 'h', 'm', 'r', 'escape'].includes(key)
     if (!isOurs) return
     event.preventDefault()
     if (event.repeat) return
 
     if (key === 'escape') return setPanel('pause')
     if (key === 'm') return setPanel('map')
+    if (key === 'h') return setPanel('health')
     if (talking) {
       if (press || key === 'e') talk.current?.confirm()
       else if (dir === 'up') talk.current?.move(-1)

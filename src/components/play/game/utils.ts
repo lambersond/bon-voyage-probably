@@ -1,7 +1,7 @@
 import { PICTURES } from '@/game/atlas'
 import { daylight } from '@/game/deck/light'
 import type { ScenePicture } from './types'
-import type { GameState, IncidentId } from '@/core'
+import type { GameState, IncidentId, PastimeView } from '@/core'
 
 const WHOLE = 'inset-0 size-full'
 /** Above the talk box, beside whoever stands in the middle. */
@@ -35,6 +35,10 @@ export const sceneFor = ({ dialogue }: GameState): ScenePicture | undefined => {
   const isLastPage = dialogue.page === dialogue.pages.length - 1
   return scene?.makesWay && isLastPage ? undefined : scene
 }
+
+/** How long the player has rested, or how far they are if it is a goal. */
+export const timeOf = ({ minutes, goal }: PastimeView) =>
+  goal ? `${goal.done} of ${goal.of} min` : `${minutes} min`
 
 /** The color of the hour, to lay under a picture that is multiplied with it. */
 export const lightAt = (clock: number) =>

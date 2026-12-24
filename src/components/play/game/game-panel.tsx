@@ -1,8 +1,8 @@
 import { DeckMap } from '../deck-map'
 import { GoalList } from '../goal-list'
-import { PauseMenu } from '../pause-menu'
+import { PauseMenu, type Walking } from '../pause-menu'
 import { Modal } from '@/components/common/modal'
-import { Help } from '@/components/help'
+import { Help, HealthGuide } from '@/components/help'
 import { canBeRanked, type GameSession } from '@/game/session'
 import type { PanelName } from './types'
 import type { GameState } from '@/core'
@@ -12,9 +12,8 @@ export function GamePanel({
   panel,
   session,
   state,
-  brisk,
-  onBrisk,
-  onHelp,
+  walking,
+  onOpen,
   onClose,
   onLeave,
   onAbandon,
@@ -22,9 +21,8 @@ export function GamePanel({
   panel: PanelName
   session: GameSession
   state: GameState
-  brisk: boolean
-  onBrisk: (brisk: boolean) => void
-  onHelp: () => void
+  walking: Walking
+  onOpen: (panel: PanelName) => void
   onClose: () => void
   onLeave: () => void
   onAbandon: () => void
@@ -34,11 +32,11 @@ export function GamePanel({
       return (
         <Modal title='Menu' onClose={onClose}>
           <PauseMenu
-            brisk={brisk}
+            walking={walking}
             unranked={!canBeRanked(session.info)}
-            onBrisk={onBrisk}
             onResume={onClose}
-            onHelp={onHelp}
+            onHelp={() => onOpen('help')}
+            onHealth={() => onOpen('health')}
             onLeave={onLeave}
             onAbandon={onAbandon}
           />
@@ -49,6 +47,13 @@ export function GamePanel({
       return (
         <Modal title='How to play' onClose={onClose}>
           <Help />
+        </Modal>
+      )
+    }
+    case 'health': {
+      return (
+        <Modal title='How to stay healthy' onClose={onClose}>
+          <HealthGuide />
         </Modal>
       )
     }

@@ -24,6 +24,7 @@ describe('components/play/game/first-steps', () => {
     expect(container).toHaveTextContent('Hold the pad to walk')
     expect(container).toHaveTextContent('E to talk and use things')
     expect(container).toHaveTextContent('M for the map')
+    expect(container).toHaveTextContent('H for how to stay healthy')
 
     after(WALK)
     expect(screen.queryByText('W A S D')).not.toBeInTheDocument()

@@ -1,9 +1,14 @@
 import { useEffect, type ComponentProps } from 'react'
-import { act, fireEvent, render, screen } from '@testing-library/react'
+import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import '@/test-utils/client/browser-apis'
 import { Game } from './game'
 import { GameSession } from '@/game/session'
-import { answer, newSession } from '@/test-utils/client/sessions'
+import {
+  answer,
+  exploringSession,
+  newSession,
+  restingSession,
+} from '@/test-utils/client/sessions'
 import { utcDate } from '@/utils/utc-date'
 import type { ShipView } from '../ship-view'
 
@@ -50,7 +55,10 @@ const skipToAnswers = () => {
 }
 
 describe('components/play/game', () => {
-  beforeEach(() => jest.useFakeTimers())
+  beforeEach(() => {
+    localStorage.clear()
+    jest.useFakeTimers()
+  })
   afterEach(() => jest.useRealTimers())
 
   it('should not take an answer before it was read', () => {
@@ -85,6 +93,46 @@ describe('components/play/game', () => {
       expect(at).toBeLessThan(3000)
     },
   )
+
+  it('should let a minute pass every second at rest, but not in a menu', () => {
+    const session = restingSession()
+    const { clock } = session.getState()
+    const passed = () => session.getState().clock - clock
+    show(session)
+    wait(3000)
+    expect(passed()).toBe(3)
+
+    fireEvent.click(screen.getByRole('button', { name: 'Menu' }))
+    wait(5000)
+    expect(passed()).toBe(3)
+    fireEvent.click(screen.getByRole('button', { name: 'Back to the ship' }))
+    wait(2000)
+    expect(passed()).toBe(5)
+
+    act(() => void session.dispatch({ t: 'interact' }))
+    wait(5000)
+    expect(passed()).toBe(5)
+  })
+
+  it('should walk at the pace from the menu, on this voyage and the next', () => {
+    const session = exploringSession()
+    const { unmount } = show(session)
+    fireEvent.click(screen.getByRole('button', { name: 'Menu' }))
+    const group = screen.getByRole('group', { name: 'Steps per minute' })
+    expect(within(group).getByRole('radio', { name: '2' })).toBeChecked()
+
+    fireEvent.click(within(group).getByRole('radio', { name: '4' }))
+    expect(session.getState().pace).toBe(4)
+    unmount()
+
+    const next = newSession()
+    show(next)
+    expect(next.getState().pace).not.toBe(4)
+    act(() => {
+      while (next.getState().dialogue) answer(next)
+    })
+    expect(next.getState().pace).toBe(4)
+  })
 
   it('should say when a voyage cannot be ranked', () => {
     const { unmount } = show(newSession())

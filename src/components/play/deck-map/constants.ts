@@ -13,13 +13,17 @@ export const FLOORS: Record<RoomKind, string> = {
   bar: PALETTE.M,
   pool: PALETTE.p,
   medical: PALETTE.l,
-  muster: PALETTE.R,
+  muster: PALETTE.P,
   theatre: PALETTE.V,
   restroom: PALETTE.a,
   bridge: PALETTE.b,
   crew: PALETTE.g,
   outerDeck: PALETTE.p,
 }
+
+/** The floor of a room that the player has not seen, and a door that is shut. */
+export const UNKNOWN = PALETTE.G
+export const LOCKED = PALETTE.R
 
 /** Tiles that look the same in every room. */
 export const TILES: Partial<Record<TileKind, string>> = {

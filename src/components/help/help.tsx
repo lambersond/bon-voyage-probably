@@ -1,3 +1,5 @@
+import { HealthGuide } from './health-guide'
+import { STANDARD_PACE } from '@/core'
 import type { ReactNode } from 'react'
 
 const Key = ({ children }: Readonly<{ children: ReactNode }>) => (
@@ -29,11 +31,13 @@ export function Help() {
       </p>
       <ul className='list-disc space-y-1.5 pl-5'>
         <li>
-          Every step takes a minute. Nothing moves until you do, so take your
-          time.
+          {STANDARD_PACE} steps take a minute. The menu lets you pick another
+          pace. Nothing moves until you do, so take your time.
         </li>
-        <li>Drink water. The sun and the bar both take it back.</li>
-        <li>Wash your hands with soap. The hand gel is mostly for morale.</li>
+        <li>
+          Rooms are dark until you have looked inside. Most crew rooms and most
+          cabins are locked, but you can always knock.
+        </li>
         <li>
           Suspicion is what the crew thinks of you. If it fills up, they will
           want a word.
@@ -48,14 +52,19 @@ export function Help() {
         <Row keys={['E', 'Enter']}>Talk, use, next page. Or Space</Row>
         <Row keys={['1', '2', '3']}>Pick an answer</Row>
         <Row keys={['Shift']}>Hold to hurry</Row>
-        <Row keys={['R']}>Wait five minutes, or one in a countdown</Row>
+        <Row keys={['R']}>Wait five minutes. One in a countdown or at rest</Row>
         <Row keys={['M']}>Deck map</Row>
+        <Row keys={['H']}>How to stay healthy</Row>
         <Row keys={['Esc']}>Menu</Row>
       </ul>
       <p className='hidden pointer-coarse:block'>
         Slide your thumb on the pad to walk. A tap turns you around, holding it
         walks. Press Use to talk to people and use things.
       </p>
+      <h2 className='heading border-t-4 border-dashed border-teak pt-5 text-xs sm:text-sm'>
+        How to stay healthy
+      </h2>
+      <HealthGuide />
     </div>
   )
 }

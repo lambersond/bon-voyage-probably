@@ -44,6 +44,9 @@ export function FirstSteps({
       <p className={clsx('pointer-coarse:hidden', later)}>
         <kbd className={KEY}>M</kbd> for the map
       </p>
+      <p className={clsx('pointer-coarse:hidden', later)}>
+        <kbd className={KEY}>H</kbd> for how to stay healthy
+      </p>
     </div>
   )
 }

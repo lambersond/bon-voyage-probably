@@ -1,0 +1,98 @@
+import { Icon } from '../common/icon'
+import {
+  BANDAGE_BELOW,
+  CLEAN_MINUTES,
+  formatClock,
+  gains,
+  ILL_MINUTES,
+  MINUTES_TO_HEAL,
+  REMEDIES,
+  SUN,
+  WATER,
+} from '@/core'
+import type { IconName } from '@/game/atlas'
+import type { ReactNode } from 'react'
+
+const { awake, resting } = MINUTES_TO_HEAL
+
+const CURES = [
+  ['Water fountain', REMEDIES.fountain],
+  ['Any tap', REMEDIES.tap],
+  ['Water at the bar', REMEDIES.barWater],
+  ['Bread at the buffet', REMEDIES.bread],
+  ['Melon at the buffet', REMEDIES.melon],
+  ['Nap in your cabin', REMEDIES.nap],
+  [`Medic, below ${BANDAGE_BELOW} health`, REMEDIES.bandage],
+  ['Medic, when you are ill', REMEDIES.treatment],
+] as const
+
+const Part = ({
+  icon,
+  title,
+  children,
+}: Readonly<{ icon: IconName; title: string; children: ReactNode }>) => (
+  <section>
+    <h3 className='mb-2 flex items-center gap-2 font-bold'>
+      <span className='flex bg-ink p-1'>
+        <Icon name={icon} />
+      </span>
+      {title}
+    </h3>
+    <ul className='list-disc space-y-1.5 pl-5'>{children}</ul>
+  </section>
+)
+
+/** What the rules do to a body, with the numbers they use. */
+export function HealthGuide() {
+  return (
+    <div className='space-y-5'>
+      <Part icon='hydration' title='Drink before you are thirsty'>
+        <li>
+          Water goes down all day. On the open deck it goes twice as fast from{' '}
+          {formatClock(SUN.from)} to {formatClock(SUN.to)}.
+        </li>
+        <li>
+          With {WATER.heals} or more you heal by yourself. Below {WATER.harms}{' '}
+          you lose health, and at 0 you lose it fast.
+        </li>
+        <li>
+          There is a fountain by the pool. The map shows the others once you
+          have found them.
+        </li>
+      </Part>
+      <Part icon='health' title='Rest to get well'>
+        <li>
+          Lean on a railing, swim, sit down or lie on a deck chair. You heal 1
+          point in {resting} minutes that way, and 1 in {awake} on your feet.
+        </li>
+        <li>A minute goes by every second while you rest, until you get up.</li>
+      </Part>
+      <Part icon='outbreak' title='Keep the germs off'>
+        <li>
+          Wash your hands with soap before you eat. That keeps most germs off
+          for {CLEAN_MINUTES} minutes. The hand gel is mostly for morale.
+        </li>
+        <li>
+          Norovirus takes {ILL_MINUTES.norovirus / 60} hours to pass, food
+          poisoning {ILL_MINUTES.foodPoisoning} minutes. Both dry you out, and
+          you do not heal until they are over.
+        </li>
+      </Part>
+      <table className='w-full text-left text-sm'>
+        <caption className='mb-2 text-left text-base font-bold'>
+          What does you good
+        </caption>
+        <tbody>
+          {CURES.map(([what, remedy]) => (
+            <tr key={what} className='border-t-2 border-teak align-top'>
+              <th scope='row' className='py-1.5 pr-3 font-semibold'>
+                {what}
+              </th>
+              <td className='py-1.5'>{gains(remedy)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  )
+}

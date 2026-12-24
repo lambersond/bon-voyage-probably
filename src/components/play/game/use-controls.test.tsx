@@ -60,11 +60,12 @@ describe('components/play/game/use-controls', () => {
     expect(setHurry).toHaveBeenLastCalledWith(true)
   })
 
-  it('should open the menu and the map', () => {
+  it('should open the menu, the map and the health guide', () => {
     const { setPanel } = setUp()
     tap('Escape')
     tap('M')
-    expect(setPanel.mock.calls).toEqual([['pause'], ['map']])
+    tap('h')
+    expect(setPanel.mock.calls).toEqual([['pause'], ['map'], ['health']])
   })
 
   it('should steer the conversation while someone talks', () => {
