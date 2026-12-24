@@ -6,4 +6,5 @@ export const SITE_LINKS = [
   { href: '/achievements', label: 'Badges' },
   { href: '/account', label: 'Account' },
   { href: '/credits', label: 'Credits' },
+  { href: '/privacy', label: 'Privacy' },
 ]

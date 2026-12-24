@@ -1,5 +1,5 @@
 /** @jest-environment node */
-import { eq, sql } from 'drizzle-orm'
+import { eq, like, sql } from 'drizzle-orm'
 import { getDb } from '@/server/db'
 import { rateLimit } from '@/server/db/schema'
 import { Browser } from '@/test-utils/server/browser'
@@ -25,18 +25,19 @@ async function letTimePass(ms: number) {
 
 describe('the auth route', () => {
   it.each([
-    ['POST', '/update-user'],
     ['POST', '/update-user/'],
     ['POST', '//update-user'],
     ['POST', '/change-email'],
     ['POST', '/change-password'],
     ['POST', '/is-username-available'],
     ['GET', '/ok'],
-    ['POST', '/delete-user'],
+    ['GET', '/delete-user/callback'],
     ['POST', '/delete-anonymous-user'],
     ['POST', '/request-password-reset'],
     ['POST', '/send-verification-email'],
-    ['POST', '/sign-in/social'],
+    ['POST', '/link-social'],
+    ['GET', '/callback/github'],
+    ['POST', '/callback/google'],
     ['POST', '/revoke-sessions'],
     ['GET', '/list-sessions'],
     ['GET', '/sign-out'],
@@ -51,6 +52,17 @@ describe('the auth route', () => {
     )
     expect(response.status).toBe(404)
   })
+
+  it.each(['google', 'discord'])(
+    'has no sign-in with %s before it is set up',
+    async provider => {
+      jest.spyOn(console, 'error').mockImplementationOnce(() => {})
+      const response = await new Browser().post('/api/auth/sign-in/social', {
+        provider,
+      })
+      expect(response.status).toBe(404)
+    },
+  )
 
   it('refuses other origins, with and without cookies', async () => {
     for (const origin of ['https://evil.example', undefined]) {
@@ -147,6 +159,20 @@ describe('the auth route', () => {
       .from(rateLimit)
       .where(eq(rateLimit.key, `${guest.ip}|/api/runs`))
     expect(row?.count).toBe(2)
+  })
+
+  it('drops the address of a visitor once it no longer counts', async () => {
+    const visitor = await new Browser().guest()
+    await visitor.start()
+    await letTimePass(121 * MINUTE_MS)
+    await new Browser().guest()
+
+    const db = await getDb()
+    const rows = await db
+      .select()
+      .from(rateLimit)
+      .where(like(rateLimit.key, `${visitor.ip}|%`))
+    expect(rows).toEqual([])
   })
 
   it('uses only the configured origin', () => {

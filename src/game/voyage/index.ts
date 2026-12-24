@@ -2,6 +2,7 @@ export { deliver } from './delivery'
 export { dropUnsent, loadSettings, loadUnsent, saveSettings } from './storage'
 export {
   abandonVoyage,
+  forgetVoyages,
   getServerVoyage,
   getVoyage,
   leaveVoyage,

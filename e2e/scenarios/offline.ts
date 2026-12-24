@@ -10,7 +10,7 @@ const API = '**/api/**'
 async function run({ check, visit }: Tools) {
   const { context, page, errors } = await visit()
   const again = page.getByRole('button', { name: 'Send again' })
-  const saved = page.getByText('Saved to this browser only')
+  const saved = page.getByText('only this browser can find it again')
 
   await board(page, 'free')
   let plan = planDay(await readState(page))

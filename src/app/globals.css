@@ -244,6 +244,46 @@
     --text: #fff;
   }
 
+  /*
+   * Google says how its button has to look, down to the frame and the type. The
+   * others get the same shape, because none may stand out more.
+   */
+  .btn-brand {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    min-height: 44px;
+    padding-inline: 12px;
+    border: 1px solid;
+    border-radius: 4px;
+    font:
+      500 14px/20px 'Google Sans',
+      Roboto,
+      Arial,
+      sans-serif;
+  }
+
+  .btn-brand:hover:not(:disabled) {
+    box-shadow: 0 1px 3px 1px rgb(60 64 67 / 30%);
+  }
+
+  .btn-brand:disabled {
+    opacity: 0.38;
+  }
+
+  .btn-google {
+    border-color: #747775;
+    background: #fff;
+    color: #1f1f1f;
+  }
+
+  .btn-discord {
+    border-color: #5865f2;
+    background: #5865f2;
+    color: #fff;
+  }
+
   .btn-small {
     min-height: 40px;
     padding: 0.45rem 0.6rem 0.7rem;
@@ -797,7 +837,7 @@
 }
 
 .title-menu {
-  width: min(100%, 34rem);
+  width: min(100%, 36rem);
   min-height: 8.5rem;
 }
 

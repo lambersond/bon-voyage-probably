@@ -1,38 +1,26 @@
 import { useState, type SubmitEvent } from 'react'
 import { useRouter } from 'next/navigation'
 import { flushSync } from 'react-dom'
-import { signUpProblems } from './utils'
+import { useAuthRequest } from './use-auth-request'
+import { focusBox, signUpProblems, text } from './utils'
 import { authClient } from '@/lib/auth-client'
-import type { SignUpProblems } from './types'
-
-const OFFLINE = 'The shore office is not answering. Try again in a moment.'
-
-const text = (form: FormData, name: string) => String(form.get(name) ?? '')
-
-const focusBox = (form: HTMLFormElement, name: string) =>
-  form.querySelector<HTMLInputElement>(`[name=${name}]`)?.focus()
+import type { AuthAnswer, SignUpProblems } from './types'
 
 /** Which form is open, and what happens when it is sent. */
 export const useAuthForms = () => {
   const router = useRouter()
+  const { busy, error, setError, send, startLeaving } = useAuthRequest()
   const [joining, setJoining] = useState(true)
-  const [busy, setBusy] = useState(false)
-  const [error, setError] = useState('')
   const [problems, setProblems] = useState<SignUpProblems>({})
 
-  const finish = async (
-    work: Promise<{ error: { message?: string } | null }>,
-  ) => {
-    setBusy(true)
-    setError('')
-    try {
-      const result = await work
-      if (result.error) setError(result.error.message || OFFLINE)
-      else router.refresh()
-    } catch {
-      setError(OFFLINE)
-    }
-    setBusy(false)
+  const finish = async (work: Promise<AuthAnswer>) => {
+    if (!(await send(work))) return
+    startLeaving(() => {
+      // The address can still say why Google or Discord did not work. Only
+      // then, because this would stop a player on the way to another page.
+      if (location.href.includes('/account?')) router.replace('/account')
+      router.refresh()
+    })
   }
 
   const signUp = (event: SubmitEvent<HTMLFormElement>) => {

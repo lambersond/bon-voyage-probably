@@ -11,6 +11,7 @@ import {
   primaryKey,
   text,
   timestamp,
+  uniqueIndex,
   uuid,
 } from 'drizzle-orm/pg-core'
 import type { Outcome, RunResult } from '@/core/types'
@@ -73,7 +74,11 @@ export const account = pgTable(
     createdAt: time('created_at').notNull().defaultNow(),
     updatedAt: time('updated_at').notNull().defaultNow(),
   },
-  t => [index('account_user_id_idx').on(t.userId)],
+  t => [
+    index('account_user_id_idx').on(t.userId),
+    // Twice the same login, and Better Auth would let neither in again.
+    uniqueIndex('account_login_idx').on(t.providerId, t.accountId),
+  ],
 )
 
 export const verification = pgTable(

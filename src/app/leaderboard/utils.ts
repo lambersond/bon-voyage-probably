@@ -24,3 +24,17 @@ export function introFor(shown: string, today: string) {
   }
   return `The ship of ${formatDate(new Date(shown))}. Voyages count for the day they began.`
 }
+
+/** For players without a public name. The link leads to the account page. */
+export const unlistedHint = (hasAccount: boolean) =>
+  hasAccount
+    ? {
+        why: 'You have no public name yet.',
+        link: 'Choose one',
+        promise: 'and your best voyages appear here.',
+      }
+    : {
+        why: 'Guests are not listed.',
+        link: 'Make an account',
+        promise: 'and your voyages so far come with you.',
+      }

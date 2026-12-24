@@ -31,7 +31,10 @@ const UNKNOWN_SHIP =
 
 const ADVICE = new Map<string, string>([
   ['not_signed_in', 'You are signed out. Sign in, then send it again.'],
-  ['not_found', 'This voyage belongs to another player on this device.'],
+  [
+    'not_found',
+    'This voyage belongs to another player, or to an account that is gone.',
+  ],
 ])
 
 async function send(id: string): Promise<Delivery> {

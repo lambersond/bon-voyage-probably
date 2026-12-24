@@ -1,16 +1,30 @@
 'use client'
 
 import { AuthField } from './auth-field'
+import { ProblemNote } from './problem-note'
+import { SocialButtons } from './social-buttons'
 import { useAuthForms } from './use-auth-forms'
+import { UsernameField } from './username-field'
 import { PASSWORD_MIN } from '@/constants/account'
-import { USERNAME_MAX } from '@/utils/username'
+import type { AuthFormsProps } from './types'
 
-export function AuthForms() {
+export function AuthForms({ providers, problem }: Readonly<AuthFormsProps>) {
   const { joining, busy, error, problems, show, signUp, signIn } =
     useAuthForms()
 
   return (
     <div className='max-w-md'>
+      {problem && (
+        <div className='mb-6'>
+          <ProblemNote text={problem} />
+        </div>
+      )}
+      {providers.length > 0 && (
+        <>
+          <SocialButtons providers={providers} />
+          <p className='tear-x my-6 pt-6'>Or with a password:</p>
+        </>
+      )}
       <div className='mb-6 flex flex-wrap gap-2'>
         <button
           type='button'
@@ -31,17 +45,14 @@ export function AuthForms() {
       </div>
 
       {joining ? (
-        <form key='up' noValidate onSubmit={signUp} className='space-y-4'>
-          <AuthField
-            id='username'
-            label='Public name'
-            hint='Shown on the leaderboard. It cannot be changed later.'
-            problem={problems.username}
-            autoComplete='username'
-            autoCapitalize='none'
-            spellCheck={false}
-            maxLength={USERNAME_MAX}
-          />
+        <form
+          key='up'
+          method='post'
+          noValidate
+          onSubmit={signUp}
+          className='space-y-4'
+        >
+          <UsernameField problem={problems.username} />
           <AuthField
             id='email'
             type='email'
@@ -63,7 +74,13 @@ export function AuthForms() {
           </button>
         </form>
       ) : (
-        <form key='in' noValidate onSubmit={signIn} className='space-y-4'>
+        <form
+          key='in'
+          method='post'
+          noValidate
+          onSubmit={signIn}
+          className='space-y-4'
+        >
           <AuthField
             id='who'
             label='Public name or email'
@@ -82,14 +99,7 @@ export function AuthForms() {
           </button>
         </form>
       )}
-      {error && (
-        <p
-          role='alert'
-          className='mt-4 border-4 border-coral p-3 font-bold text-maroon'
-        >
-          {error}
-        </p>
-      )}
+      {error && <ProblemNote text={error} />}
     </div>
   )
 }

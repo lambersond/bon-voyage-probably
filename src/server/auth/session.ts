@@ -5,8 +5,8 @@ import type { PlayerSession } from './types'
 
 /**
  * Who is making this request, or nobody. Server components call it with no
- * argument. Route handlers pass request.headers. Never pass userId to the
- * browser.
+ * argument. Route handlers pass request.headers. Never show userId to anyone but
+ * the player.
  */
 export async function getSession(
   from?: Headers,

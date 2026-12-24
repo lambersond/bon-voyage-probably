@@ -19,7 +19,7 @@ to run it is in the [README](../README.md).
 | Art | Colorful retro, 16x16 tiles, all original and drawn by code |
 | Inspiration | The feel of old handheld and survival games. No borrowed names, art, music, text or maps |
 | Data | Postgres with Drizzle. Local development needs no install: an embedded Postgres (PGlite) runs when `DATABASE_URL` is empty |
-| Accounts | Better Auth, with a leaderboard and achievements |
+| Accounts | Better Auth, with a leaderboard and achievements. Passwords, Google or Discord |
 | Engine | Phaser 4 draws the ship. React draws menus and conversations |
 | View | 240x160 pixels (15 by 10 tiles), scaled up by a whole number of screen pixels, except on small screens with fine pixels |
 | Conventions | ESLint setup and engineering guidelines shared with gr8-retros |
@@ -69,9 +69,19 @@ gives away the ships of days to come.
 ### Accounts
 
 - Play at once as a guest. No sign-up wall.
-- Make an account with email, password and a public username. Guest runs and
+- Make an account with email, password and a public username, or sign in with
+  Google or Discord and choose the username afterwards. Guest runs and
   achievements move across.
-- Leaderboards show usernames only, never email addresses. Guests are not listed.
+- A username is chosen once. Leaderboards show usernames only, never email
+  addresses. Guests are not listed, nor accounts without a username.
+- Of what Google and Discord tell, only the email address, whether it is
+  confirmed, and the player's number there are kept. No real name, no photo, and
+  no key to their account.
+- The privacy page says what is stored and what goes when an account is deleted.
+- One address is one account. Signing in with Google opens the account made with
+  Discord, and the other way round, if both say the address is confirmed. It
+  never opens an account made with a password, because nobody has confirmed that
+  one: it could belong to someone else who typed the address in first.
 - Password reset and email verification need an email provider, so they wait
   for milestone 2.
 
@@ -142,7 +152,7 @@ pace, so they all share one leaderboard.
 
 | | Contents |
 |---|---|
-| **2. Go live** | Hosting, a hosted Postgres, email for password reset and verification, perhaps Google or GitHub sign-in, automated checks on pull requests, account deletion, cleaning up old guests |
+| **2. Email and upkeep** | Email for password reset and verification, automated checks on pull requests, cleaning up old guests |
 | **3. A longer voyage** | Seven days, several decks with stairs and elevators, ports and missing the ship, a named cabin party, starting classes that set difficulty |
 | **4. AI text** | A fresh set of personalities, dialogue and rumors per run, written in the background, checked before use, with a monthly spending limit. Never controls odds or deaths |
 | **5. Polish** | Music and sound, more incidents and chains between them, player-written plaques (needs moderation), sharing a voyage by link |
