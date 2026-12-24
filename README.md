@@ -119,8 +119,13 @@ All of them are optional on your own machine. Copy `.env.example` to
    header, `X-Forwarded-For`, can be faked unless the host overwrites it. Vercel
    does, so leave it empty there. For Cloudflare, Fly.io or your own proxy, see
    `.env.example`.
-5. Run `npm run db:migrate` now, and again with each release that adds a file to
-   `drizzle/`.
+5. On Vercel, `vercel.json` creates and updates the tables with each production
+   deployment. Look for `Migrations applied.` at the end of the build log. If it
+   says that `DATABASE_URL` is not set, connect the database to the production
+   environment. If it says neither, turn on "Enable access to System Environment
+   Variables" under the project's environment variables. Then deploy again. On
+   other hosts, run `npm run db:migrate` now, and again with each release that
+   adds a file to `drizzle/`.
 6. Do not set `NEXT_PUBLIC_E2E`, `DISABLE_RATE_LIMITS` or, on most hosts,
    `ALLOW_PGLITE_IN_PRODUCTION`.
 7. Check it: play as a guest, make an account, and look for your name on the
@@ -129,6 +134,16 @@ All of them are optional on your own machine. Copy `.env.example` to
 Without the three required settings, the title and the game still load, but the
 account, badge and leaderboard pages fail and no voyage is ranked. The server
 log names the missing setting, one at a time.
+
+Prisma Postgres on Vercel gives preview deployments the live database too,
+unless you turn that off in its settings. They never change the tables, but
+whoever plays there appears on the real leaderboard. With "Create Preview
+Database" at Prisma, each branch gets an empty database of its own instead. Only
+then, take the condition on `VERCEL_ENV` out of `vercel.json`, so that previews
+create their tables too.
+
+The old release keeps running while a new one changes the tables. So a migration
+may add something, but not rename or remove what the old release still uses.
 
 ## How it fits together
 
