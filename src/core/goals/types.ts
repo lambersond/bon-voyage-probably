@@ -1,5 +1,5 @@
 import type { Ctx } from '../context'
-import type { RoomKind } from '../types'
+import type { PastimeId, RoomKind } from '../types'
 
 /** A goal done by one choice at a place. */
 export interface GoalOffer {
@@ -13,6 +13,13 @@ export interface GoalOffer {
   text: string[]
 }
 
+/** A goal done by settling down somewhere, all at once or in parts. */
+export interface GoalPastime {
+  id: PastimeId
+  minutes: number
+  text: string[]
+}
+
 export interface GoalDef {
   id: string
   label: string
@@ -21,8 +28,9 @@ export interface GoalDef {
   from: number
   by: number
   room: RoomKind
-  /** Goals without an offer are counted by the rules. */
+  /** Goals with neither an offer nor a pastime are counted by the rules. */
   offer?: GoalOffer
+  pastime?: GoalPastime
   /** Where to go, if the name of the room does not say it. */
   where?: string
 }

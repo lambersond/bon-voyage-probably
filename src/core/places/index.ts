@@ -1,3 +1,6 @@
+export { knock } from './doors'
+export { gains } from './gains'
 export { placeScenes } from './scenes'
 export { talk } from './talk'
 export { useProp } from './use-prop'
+export { useTile } from './use-tile'

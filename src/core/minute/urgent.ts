@@ -44,7 +44,7 @@ function pointAt(c: Ctx, tile: number | undefined) {
 }
 
 /** Says whether the player is safe from the wave, and where to go if not. */
-function watchTheDoor(c: Ctx) {
+export function watchTheDoor(c: Ctx) {
   const { urgent } = c.s
   if (!urgent) return
   c.s.urgent = isOutside(c)

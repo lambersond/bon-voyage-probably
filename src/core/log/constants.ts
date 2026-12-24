@@ -1,4 +1,4 @@
-/** Several times the longest day anyone plays, turning on the spot included. */
+/** Enough for a day of nothing but walking at the easiest pace, and turning. */
 export const MAX_ACTIONS = 8000
 
 /** An action takes one character, and a repeated one less than that. */

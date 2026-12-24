@@ -12,6 +12,7 @@ import {
 } from '../context'
 import {
   clearUrgent,
+  minutesFor,
   nearestProp,
   pass,
   setOutbreak,
@@ -29,7 +30,8 @@ const rule: Rule = {
 
 const scene: SceneFn = c => {
   const target = nearestProp(c, 'toilet')
-  const minutes = target.steps + Math.ceil(target.steps / 4) + 6
+  const walk = minutesFor(c, target.steps)
+  const minutes = walk + Math.ceil(walk / 4) + 6
   const again = flag(c, 'dashes') > 0
   return {
     incident: 'toiletDash',
@@ -42,7 +44,7 @@ const scene: SceneFn = c => {
     choices: [
       {
         label: 'Go. Now.',
-        hint: `The nearest is ${howFar(target.steps)}. You have ${minutes}`,
+        hint: `The nearest is ${howFar(walk)}. You have ${minutes}`,
         run: q => {
           setFlag(q, 'dashes', flag(q, 'dashes') + 1)
           setUrgent(q, 'toilet', 'Get to a toilet', minutes, target.at)

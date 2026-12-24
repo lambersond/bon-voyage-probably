@@ -42,7 +42,7 @@ export const GOALS: readonly GoalDef[] = [
     room: 'pool',
     offer: {
       label: 'Join the stretch class',
-      hint: '60 minutes, makes you thirsty',
+      hint: '60 minutes, +6 health, -10 water',
       minutes: 60,
       props: ['pool', 'deckChair'],
       effect: c => {
@@ -100,7 +100,7 @@ export const GOALS: readonly GoalDef[] = [
     room: 'theatre',
     offer: {
       label: 'Sing with the band',
-      hint: '75 minutes, and you cannot unsing it',
+      hint: '75 minutes, -8 water. You cannot unsing it',
       minutes: 75,
       props: ['stage'],
       effect: c => stat(c, 'hydration', -8),
@@ -119,7 +119,7 @@ export const GOALS: readonly GoalDef[] = [
     room: 'buffet',
     offer: {
       label: "Sit down to the captain's dinner",
-      hint: '90 minutes, $20',
+      hint: '90 minutes, $20, +10 health',
       minutes: 90,
       cost: 20,
       props: ['buffetCounter', 'table', 'chair'],
@@ -142,7 +142,7 @@ export const GOALS: readonly GoalDef[] = [
     room: 'buffet',
     offer: {
       label: 'Eat the hot lunch',
-      hint: '45 minutes. Wash your hands first',
+      hint: '45 minutes, +10 health. Wash your hands first',
       minutes: 45,
       props: ['buffetCounter'],
       effect: c => {
@@ -162,18 +162,12 @@ export const GOALS: readonly GoalDef[] = [
     from: timeAt(10),
     by: timeAt(17),
     room: 'pool',
-    offer: {
-      label: 'Swim',
-      hint: '60 minutes',
-      minutes: 60,
-      props: ['pool'],
-      effect: c => {
-        stat(c, 'health', 4)
-        expose(c, c.s.outbreak * 4)
-      },
+    pastime: {
+      id: 'swim',
+      minutes: 30,
       text: [
-        'The water is warm. You decide to think it is heated.',
-        'You float. For once you and the ship have the same job.',
+        'You get out. Your fingers have aged forty years.',
+        'You floated. For once you and the ship had the same job.',
       ],
     },
   },
@@ -185,14 +179,11 @@ export const GOALS: readonly GoalDef[] = [
     by: timeAt(16),
     room: 'pool',
     where: 'Any deck chair',
-    offer: {
-      label: 'Lie down properly',
-      hint: '75 minutes in the sun, very drying',
-      minutes: 75,
-      props: ['deckChair'],
-      effect: c => stat(c, 'hydration', -10),
+    pastime: {
+      id: 'deckChair',
+      minutes: 45,
       text: [
-        'You do nothing, competitively, for over an hour.',
+        'Three quarters of an hour of nothing. Nobody has done it better.',
         'You are now two colors. The line is quite sharp.',
       ],
     },
@@ -206,7 +197,7 @@ export const GOALS: readonly GoalDef[] = [
     room: 'bar',
     offer: {
       label: 'Order the Blue One',
-      hint: '40 minutes, $14, and it dries you out',
+      hint: '40 minutes, $14, -18 water. It dries you out',
       minutes: 40,
       cost: 14,
       props: ['barCounter'],
@@ -243,13 +234,10 @@ export const GOALS: readonly GoalDef[] = [
     from: timeAt(18, 45),
     by: timeAt(20),
     room: 'outerDeck',
-    where: 'Any railing',
-    offer: {
-      label: 'Watch the sunset',
-      hint: '35 minutes. Both feet on the deck',
-      minutes: 35,
-      props: ['railing', 'lifeRing'],
-      effect: c => stat(c, 'health', 3),
+    where: 'Lean on any railing',
+    pastime: {
+      id: 'railing',
+      minutes: 30,
       text: [
         'The sun goes down without incident. You applaud.',
         'For a moment nobody is selling you anything.',

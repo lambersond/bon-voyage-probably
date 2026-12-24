@@ -1,4 +1,5 @@
 import { expose, poison, stat } from '../body'
+import { REMEDIES } from '../constants'
 import {
   award,
   chance,
@@ -12,7 +13,12 @@ import {
   type SceneFn,
 } from '../context'
 import { pass } from '../minute'
+import { gains } from './gains'
 import { busy, leave, offers } from './offers'
+import type { Remedy } from '../types'
+
+const { barWater, bread, melon } = REMEDIES
+const STEW = { minutes: 10, health: 16, water: -4 }
 
 export function barMenu(c: Ctx): SceneChoice[] {
   const { money } = c.s.stats
@@ -20,12 +26,12 @@ export function barMenu(c: Ctx): SceneChoice[] {
     ...offers(c, 'barCounter'),
     {
       label: 'Buy water',
-      hint: '$4, very wet',
-      disabled: money < 4,
+      hint: `${gains(barWater)}. Very wet`,
+      disabled: money < barWater.cost,
       run: q => {
-        stat(q, 'money', -4)
-        pass(q, 2)
-        stat(q, 'hydration', 40)
+        stat(q, 'money', -barWater.cost)
+        pass(q, barWater.minutes)
+        stat(q, 'hydration', barWater.water)
         toast(q, 'It tastes of nothing. It is perfect.')
       },
     },
@@ -54,9 +60,9 @@ export function barMenu(c: Ctx): SceneChoice[] {
 
 function eat(
   c: Ctx,
-  meal: { health: number; water: number; germs: number; text: string },
+  meal: Required<Omit<Remedy, 'cost'>> & { germs: number; text: string },
 ) {
-  pass(c, 10)
+  pass(c, meal.minutes)
   setFlag(c, 'fullUntil', c.s.clock + 90)
   stat(c, 'health', meal.health)
   stat(c, 'hydration', meal.water)
@@ -75,36 +81,33 @@ export const foodScenes: Record<string, SceneFn> = {
         ...offers(c, 'buffetCounter'),
         {
           label: 'Take a bread roll',
-          hint: hint('10 minutes. Nobody ever sued over a bread roll'),
+          hint: hint(`${gains(bread)}. Nobody ever sued over bread`),
           disabled: full || busy(c),
           run: q =>
             eat(q, {
-              health: 7,
-              water: -3,
+              ...bread,
               germs: 4,
               text: 'It is bread. It is on your side.',
             }),
         },
         {
           label: 'Take some melon',
-          hint: hint('10 minutes. Wet, but the tongs were wet first'),
+          hint: hint(`${gains(melon)}. The tongs were wet first`),
           disabled: full || busy(c),
           run: q =>
             eat(q, {
-              health: 5,
-              water: 12,
+              ...melon,
               germs: 16,
               text: 'It is mostly water. So are you.',
             }),
         },
         {
           label: 'Try the mystery stew',
-          hint: hint('Very filling. It moved a little'),
+          hint: hint(`${gains(STEW)}. It moved a little`),
           disabled: full || busy(c),
           run: q => {
             eat(q, {
-              health: 16,
-              water: -4,
+              ...STEW,
               germs: 8,
               text: 'It is warm all the way down. All the way.',
             })

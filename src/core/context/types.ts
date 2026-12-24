@@ -19,6 +19,8 @@ export interface Queued {
  */
 export interface Sys {
   rng: number
+  /** Steps taken since walking last cost a minute. */
+  stride: number
   /** Tenths carried over between minutes. */
   thirst: number
   hurt: number

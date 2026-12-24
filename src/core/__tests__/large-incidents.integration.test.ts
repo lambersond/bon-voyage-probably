@@ -31,7 +31,8 @@ describe('large incidents', () => {
         const way = new Player(after).toward(
           (x, y) => x === target?.x && y === target.y,
         )
-        if (!way || way.steps > minutesLeft) tooFar.push(`berg-${i}`)
+        const inTime = way && way.steps <= minutesLeft * after.pace
+        if (!inTime) tooFar.push(`berg-${i}`)
         met++
       }
       playDay(p, SENSIBLE, i + 1)

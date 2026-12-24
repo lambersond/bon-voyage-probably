@@ -8,6 +8,7 @@ import {
   type GameEvent,
   type GameState,
   type PropKind,
+  type TileKind,
 } from '@/core'
 import type { Picker, Spot, TileTest, Way } from './types'
 
@@ -115,6 +116,16 @@ export class Player {
         (!roomKind ||
           ship.rooms.find(r => r.id === p.roomId)?.kind === roomKind),
     )
+  }
+
+  /** The tiles of a kind that have nothing on them. */
+  tiles(kind: TileKind): Spot[] {
+    const { tiles, width, props } = this.state.ship
+    return tiles
+      .flatMap((tile, i) =>
+        tile === kind ? [{ x: i % width, y: Math.floor(i / width) }] : [],
+      )
+      .filter(({ x, y }) => !props.some(p => p.x === x && p.y === y))
   }
 
   npc(id: string) {

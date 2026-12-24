@@ -5,9 +5,6 @@ import { defOf, finishGoal } from './goals'
 import type { RoomKind } from '../types'
 import type { GoalDef, GoalOffer, OfferedGoal } from './types'
 
-/** Things that offer their goals in whatever room they stand. */
-const ANYWHERE: ReadonlySet<string> = new Set(['railing', 'lifeRing'])
-
 /** Goal choices for a prop, a tile (by its name) or a member of staff. */
 export function goalOffers(c: Ctx, via: string): OfferedGoal[] {
   const here = hereKind(c)
@@ -24,11 +21,7 @@ function isOfferedBy(
   via: string,
   here: RoomKind | undefined,
 ): boolean {
-  if (via === 'staff') return here === g.room
-  if (!offer.props.includes(via)) return false
-  // Every deck chair will do for lying down, but the class is at the pool.
-  if (via === 'deckChair') return g.room === 'pool'
-  return ANYWHERE.has(via) || here === g.room
+  return here === g.room && (via === 'staff' || offer.props.includes(via))
 }
 
 function offerOf(c: Ctx, g: GoalDef, offer: GoalOffer): OfferedGoal {

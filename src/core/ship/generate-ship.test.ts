@@ -55,6 +55,22 @@ describe('generateShip', () => {
     expect(mean).toBeLessThan(0.6)
   })
 
+  it('locks three in four crew rooms and cabins of other people', () => {
+    const rooms = Array.from({ length: 400 }, (_, i) =>
+      generateShip(`lock-${i}`),
+    ).flatMap(ship => ship.rooms)
+    const locked = rooms.filter(r => r.locked)
+    const kinds = new Set(locked.map(r => r.kind))
+    expect([...kinds].toSorted()).toEqual(['bridge', 'cabin', 'crew'])
+    for (const kind of kinds) {
+      const share =
+        locked.filter(r => r.kind === kind).length /
+        rooms.filter(r => r.kind === kind).length
+      expect(share).toBeGreaterThan(0.7)
+      expect(share).toBeLessThan(0.8)
+    }
+  })
+
   it('has a fallback that is itself valid', () => {
     const { ship } = buildShip('harbor-master')
     expect(validateShip(ship)).toEqual([])

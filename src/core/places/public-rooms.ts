@@ -3,6 +3,7 @@ import { isCodeRed } from '../code-red'
 import { NOTICE_BOARD } from '../constants'
 import { moodOf, narrate, type Ctx, type SceneFn } from '../context'
 import { leave, offers, withLeave } from './offers'
+import { rest } from './rest'
 
 function notices(c: Ctx): string[] {
   const m = moodOf(c)
@@ -41,9 +42,25 @@ export const publicRoomScenes: Record<string, SceneFn> = {
     ],
   }),
 
+  /** arg is the id of the chair. It may be the one the player stands on. */
   seat: (c, arg) => ({
     pages: ['There is a free seat. It has a clear view of the exit.'],
-    choices: [...offers(c, arg), leave('Stay standing')],
+    choices: [
+      ...offers(c, 'chair'),
+      rest(
+        c,
+        'chair',
+        'Just sit',
+        'Restful, for as long as you like',
+        c.s.ship.props.find(p => p.id === arg),
+      ),
+      leave('Stay standing'),
+    ],
+  }),
+
+  table: c => ({
+    pages: ['There is a free seat at this table. It has been saved for you.'],
+    choices: [...offers(c, 'table'), leave('Stay standing')],
   }),
 
   noticeBoard: c => ({

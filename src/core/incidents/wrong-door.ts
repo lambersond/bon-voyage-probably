@@ -7,6 +7,7 @@ import {
   say,
   setFlag,
   toast,
+  unlock,
   type Ctx,
   type SceneFn,
 } from '../context'
@@ -43,6 +44,7 @@ const rule: Rule = {
   from: [timeAt(9), timeAt(14)],
   to: timeAt(22),
   ready: nearCrewRoom,
+  setup: c => unlock(c, 'crew'),
 }
 
 const scene: SceneFn = () => ({

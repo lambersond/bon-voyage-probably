@@ -8,13 +8,22 @@
 export { ACHIEVEMENTS } from './achievements'
 export { isCodeRed } from './code-red'
 export {
+  BANDAGE_BELOW,
+  CLEAN_MINUTES,
   COMPANY,
   GUEST_RELATIONS,
+  ILL_MINUTES,
+  LOW_HEALTH,
+  MINUTES_TO_HEAL,
   NOTICE_BOARD,
+  PACES,
+  REMEDIES,
   RULES_VERSION,
   SHIP_SPEAKERS,
+  STANDARD_PACE,
   TOWEL_ANIMAL,
   TWO_OF_THE_CREW,
+  WATER,
 } from './constants'
 export { abandonRun } from './endings'
 export {
@@ -25,7 +34,16 @@ export {
   type Target,
   waitMinutes,
 } from './engine'
-export { contains, isOpenAir, isWalkable, roomAt, STEP } from './grid'
+export {
+  contains,
+  isOpenAir,
+  isWalkable,
+  lockedRoomAt,
+  roomAt,
+  roomsBeside,
+  STEP,
+} from './grid'
+export { gains } from './places'
 export {
   dailySeed,
   decodeActions,
@@ -35,5 +53,5 @@ export {
   replay,
 } from './log'
 export { generateShip } from './ship'
-export { formatClock } from './time'
+export { formatClock, isSunny, SUN } from './time'
 export type * from './types'

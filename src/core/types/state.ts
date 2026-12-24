@@ -9,6 +9,14 @@ export interface Stats {
   money: number
 }
 
+/** What something does for the player, and what it takes. */
+export interface Remedy {
+  minutes: number
+  cost?: number
+  health?: number
+  water?: number
+}
+
 export type IncidentId =
   | 'sickCabinMate'
   | 'publicVomiting'
@@ -62,6 +70,26 @@ export interface UrgentView {
   target?: { x: number; y: number }
 }
 
+/** What a player can settle down to, by the thing it is done on. */
+export type PastimeId = 'railing' | 'swim' | 'poolside' | 'deckChair' | 'chair'
+
+/**
+ * Something the player does until they get up. Each `wait` is one minute of it.
+ * Whoever draws the game is meant to send one every second.
+ */
+export interface PastimeView {
+  id: PastimeId
+  /** What the player is doing, e.g. "Swimming". */
+  label: string
+  /** How to put an end to it, e.g. "Get out". */
+  stop: string
+  /** The tile it is done on: the chair, the railing or the water. */
+  at: { x: number; y: number }
+  minutes: number
+  /** Minutes so far and in all, if it counts for a goal right now. */
+  goal?: { done: number; of: number }
+}
+
 /** What the renderer and UI may read. Internal fields go in `sys`. */
 export interface GameState {
   rulesVersion: number
@@ -70,6 +98,8 @@ export interface GameState {
   phase: 'explore' | 'dialogue' | 'ended'
   /** Minutes since midnight. The day runs 8:00 (480) to 24:00 (1440). */
   clock: number
+  /** Steps that take one minute. */
+  pace: number
   player: { x: number; y: number; facing: Dir }
   stats: Stats
   /** Ship-wide share of passengers ill, 0-100. "Code Red" from 3. */
@@ -78,6 +108,8 @@ export interface GameState {
   goals: GoalView[]
   dialogue?: DialogueView
   urgent?: UrgentView
+  /** Only while the player is free to act. */
+  pastime?: PastimeView
   result?: RunResult
   /** Rule internals (random stream, flags, schedule). Do not read outside core. */
   sys: unknown

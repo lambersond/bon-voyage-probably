@@ -1,10 +1,11 @@
 /** @jest-environment node */
+import { PACES } from '../constants'
 import { DIRS, isWalkable, STEP } from '../grid'
 import { createGame } from './create-game'
 import { step } from './step'
 import { EXPERT, playDay, playRandom, SENSIBLE } from '@/test-utils/bot'
-import { Player } from '@/test-utils/player'
-import type { Action, GameState } from '../types'
+import { awake, Player } from '@/test-utils/player'
+import type { Action } from '../types'
 
 function freeze(value: unknown) {
   if (typeof value !== 'object' || value === null || Object.isFrozen(value)) {
@@ -14,17 +15,9 @@ function freeze(value: unknown) {
   for (const v of Object.values(value)) freeze(v)
 }
 
-function awake(seed: string): GameState {
-  let state = createGame(seed)
-  while (state.phase === 'dialogue') {
-    state = step(state, { t: 'advance' }).state
-  }
-  return state
-}
-
 describe('step', () => {
   it.each(DIRS)('turns, bumps and steps %s as promised', dir => {
-    const before = awake('walk')
+    const before = awake('walk').state
     const { x, y } = before.player
     const [dx, dy] = STEP[dir]
     const turned = step(before, { t: 'face', dir })
@@ -32,7 +25,6 @@ describe('step', () => {
     expect(turned.state.player).toEqual({ x, y, facing: dir })
     const moved = step(before, { t: 'move', dir })
     if (isWalkable(before, x + dx, y + dy)) {
-      expect(moved.state.clock).toBe(before.clock + 1)
       expect(moved.state.player).toMatchObject({ x: x + dx, y: y + dy })
       expect(moved.events[0]).toEqual({ t: 'moved' })
     } else {
@@ -42,6 +34,33 @@ describe('step', () => {
       const again = step(moved.state, { t: 'move', dir })
       expect(again.state).toBe(moved.state)
     }
+  })
+
+  it.each(PACES)('takes a minute for %i of its steps', steps => {
+    const p = awake('walk')
+    p.act({ t: 'pace', steps })
+    expect(p.state.pace).toBe(steps)
+    const { clock, player } = p.state
+    const dir = DIRS.find(d =>
+      isWalkable(p.state, player.x + STEP[d][0], player.y + STEP[d][1]),
+    )!
+    const back = DIRS.find(d => STEP[d][0] === -STEP[dir][0] && d !== dir)!
+    const clocks = Array.from({ length: 12 }, (_, i) => {
+      p.act({ t: 'move', dir: i % 2 === 0 ? dir : back })
+      return p.state.clock - clock
+    })
+    expect(clocks).toEqual(clocks.map((_, i) => Math.floor((i + 1) / steps)))
+  })
+
+  it('keeps the pace that a countdown was made for', () => {
+    const { state } = awake('walk')
+    const urgent = { label: 'Get to a toilet', minutesLeft: 9 }
+    expect(step(state, { t: 'pace', steps: 4 }).state.pace).toBe(4)
+    for (const steps of [state.pace, 0, 5, 1.5, Number.NaN]) {
+      expect(step(state, { t: 'pace', steps }).state).toBe(state)
+    }
+    const hurried = { ...state, urgent }
+    expect(step(hurried, { t: 'pace', steps: 4 }).state).toBe(hurried)
   })
 
   it('ignores nonsense', () => {
@@ -59,7 +78,7 @@ describe('step', () => {
       { t: 'fly' },
     ] as Action[]
     for (const a of junk) expect(step(state, a).state).toBe(state)
-    const open = awake('junk')
+    const open = awake('junk').state
     const wrong = [
       { t: 'move', dir: 'constructor' },
       { t: 'move' },

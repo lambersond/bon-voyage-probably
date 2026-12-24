@@ -95,6 +95,7 @@ function finish(
   c.y.queue = []
   c.y.urgent = undefined
   c.s.urgent = undefined
+  c.s.pastime = undefined
   if (outcome === 'survived') awardSurvivor(c)
   else award(c, 'refundDenied')
   c.s.result = resultOf(c.s, c.y, outcome, cause, epitaph)

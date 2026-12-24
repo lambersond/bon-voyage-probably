@@ -1,9 +1,54 @@
+import type { Remedy } from './types'
+
 /**
  * Raise this whenever a change could alter the result of an existing action
  * log, and run `npm run golden`. A test replays recorded voyages and fails on
  * most such changes, but nothing notices all of them.
  */
-export const RULES_VERSION = 1
+export const RULES_VERSION = 2
+
+/** Steps that take one minute, unless the player picks another pace. */
+export const STANDARD_PACE = 2
+
+/** The paces to pick from. More steps a minute make an easier day. */
+export const PACES: readonly number[] = [1, 2, 3, 4]
+
+/** Water, 0-100: below these, something changes. */
+export const WATER = {
+  /** Health no longer comes back by itself. */
+  heals: 50,
+  /** The player is told to drink. */
+  low: 30,
+  /** Health goes down. */
+  harms: 15,
+} as const
+
+/** Health, 0-100, at which the player is told to do something about it. */
+export const LOW_HEALTH = 25
+
+/** Minutes until one point of health comes back by itself. */
+export const MINUTES_TO_HEAL = { awake: 15, resting: 5 } as const
+
+/** Minutes for which washed hands keep most germs off. */
+export const CLEAN_MINUTES = 90
+
+/** How long each illness lasts, in minutes. */
+export const ILL_MINUTES = { norovirus: 360, foodPoisoning: 90 } as const
+
+/** What does the player good. The rules, the hints and the help agree on it. */
+export const REMEDIES = {
+  fountain: { minutes: 2, water: 35 },
+  tap: { minutes: 3, water: 25 },
+  barWater: { minutes: 2, water: 40, cost: 4 },
+  bread: { minutes: 10, health: 7, water: -3 },
+  melon: { minutes: 10, health: 5, water: 12 },
+  nap: { minutes: 60, health: 15 },
+  bandage: { minutes: 20, health: 30, cost: 30 },
+  treatment: { minutes: 20, health: 10, water: 30, cost: 60 },
+} as const satisfies Record<string, Remedy>
+
+/** The medic only patches up people with less health than this. */
+export const BANDAGE_BELOW = 70
 
 /** Made up, like everyone who works for it. */
 export const COMPANY = 'Small Print Cruises'

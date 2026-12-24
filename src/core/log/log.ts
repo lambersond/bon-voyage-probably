@@ -1,10 +1,11 @@
+import { PACES } from '../constants'
 import { createGame, step } from '../engine'
 import { MAX_ACTIONS, MAX_LOG_BYTES } from './constants'
 import type { Action, Dir, GameState, ReplayResult } from '../types'
 
 /**
  * One character per action, then a count if it repeats: "r12u3iaA".
- * Turns use compass letters. Choices are A to J.
+ * Turns use compass letters. Choices are A to J, and paces are K to N.
  */
 const MOVES: Record<Dir, string> = { up: 'u', down: 'd', left: 'l', right: 'r' }
 
@@ -22,6 +23,11 @@ CODES.set('a', { t: 'advance' })
 CODES.set('z', { t: 'wait' })
 for (let i = 0; i <= MAX_CHOICE; i++) {
   CODES.set(String.fromCodePoint(65 + i), { t: 'choose', i })
+}
+for (const steps of PACES) CODES.set(paceCode(steps), { t: 'pace', steps })
+
+function paceCode(steps: number): string {
+  return String.fromCodePoint(74 + steps)
 }
 
 function codeOf(action: Action): string {
@@ -49,6 +55,10 @@ function codeOf(action: Action): string {
       ) {
         return String.fromCodePoint(65 + action.i)
       }
+      break
+    }
+    case 'pace': {
+      if (PACES.includes(action.steps)) return paceCode(action.steps)
     }
   }
   throw new Error('Action cannot be encoded')

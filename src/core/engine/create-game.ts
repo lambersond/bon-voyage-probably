@@ -1,4 +1,9 @@
-import { COMPANY, RULES_VERSION, SHIP_SPEAKERS } from '../constants'
+import {
+  COMPANY,
+  RULES_VERSION,
+  SHIP_SPEAKERS,
+  STANDARD_PACE,
+} from '../constants'
 import { drawGoals } from '../goals'
 import { drawIncidents } from '../incidents'
 import { hash, makeRng } from '../rng'
@@ -12,6 +17,7 @@ export function createGame(seed: string): GameState {
   const r = makeRng(`${seed}|day`)
   const sys: Sys = {
     rng: hash(`${seed}|luck`),
+    stride: 0,
     thirst: 0,
     hurt: 0,
     heal: 0,
@@ -40,6 +46,7 @@ export function createGame(seed: string): GameState {
     ship,
     phase: 'dialogue',
     clock: DAY_START,
+    pace: STANDARD_PACE,
     player: { ...ship.spawn },
     stats: { health: 90, hydration: 80, suspicion: 10, money: 200 },
     outbreak: r.int(1, 2),

@@ -77,6 +77,8 @@ export interface Room {
   y: number
   w: number
   h: number
+  /** Nobody gets in while this is set. */
+  locked?: boolean
 }
 
 export interface Prop {

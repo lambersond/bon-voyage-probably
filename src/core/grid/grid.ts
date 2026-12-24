@@ -30,6 +30,7 @@ export const isDoor = (tile: TileKind | undefined) =>
 /** Ships are never mutated, so derived grids can be cached per object. */
 const cache = new WeakMap<Ship, Lookup>()
 
+/** Where there is room to stand, locked doors or not. */
 export function buildWalk(ship: Ship): Uint8Array {
   const { width, tiles } = ship
   const walk = new Uint8Array(tiles.length)
@@ -37,6 +38,22 @@ export function buildWalk(ship: Ship): Uint8Array {
   for (const p of ship.props) if (p.solid) walk[p.y * width + p.x] = 0
   for (const n of ship.npcs) walk[n.y * width + n.x] = 0
   return walk
+}
+
+function lockedDoors({ width, tiles, rooms }: Ship): Map<number, Room> {
+  const found = new Map<number, Room>()
+  for (const [i, tile] of tiles.entries()) {
+    if (!isDoor(tile)) continue
+    const x = i % width
+    const y = Math.floor(i / width)
+    const room = rooms.find(
+      r =>
+        r.locked &&
+        Object.values(STEP).some(([dx, dy]) => contains(r, x + dx, y + dy)),
+    )
+    if (room) found.set(i, room)
+  }
+  return found
 }
 
 export function lookup(ship: Ship): Lookup {
@@ -51,7 +68,10 @@ export function lookup(ship: Ship): Lookup {
     const isOuter = (r: Room) => r.kind === 'outerDeck'
     for (const [i, r] of ship.rooms.entries()) if (isOuter(r)) paint(r, i + 1)
     for (const [i, r] of ship.rooms.entries()) if (!isOuter(r)) paint(r, i + 1)
-    found = { walk: buildWalk(ship), room }
+    const walk = buildWalk(ship)
+    const locked = lockedDoors(ship)
+    for (const i of locked.keys()) walk[i] = 0
+    found = { walk, room, locked }
     cache.set(ship, found)
   }
   return found
@@ -69,6 +89,14 @@ export function tileAt(ship: Ship, x: number, y: number): TileKind {
   return inside(ship, x, y) ? ship.tiles[y * ship.width + x]! : 'sea'
 }
 
+/** The room that a door keeps shut, if this is a locked door. */
+export const lockedRoomAt = (
+  ship: Ship,
+  x: number,
+  y: number,
+): Room | undefined =>
+  inside(ship, x, y) ? lookup(ship).locked.get(y * ship.width + x) : undefined
+
 /** Whether a room, or any rectangle of tiles, has a tile in it. */
 export const contains = (
   rect: Pick<Room, 'x' | 'y' | 'w' | 'h'>,
@@ -83,6 +111,10 @@ export function roomAt(ship: Ship, x: number, y: number): Room | undefined {
   if (room?.kind !== 'outerDeck') return room
   return isOpenAir(ship, x, y) ? room : undefined
 }
+
+/** The rooms next to a tile. For a door, those on both sides of it. */
+export const roomsBeside = (ship: Ship, x: number, y: number): Room[] =>
+  Object.values(STEP).flatMap(([dx, dy]) => roomAt(ship, x + dx, y + dy) ?? [])
 
 export const roomKindAt = (
   ship: Ship,

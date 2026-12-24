@@ -1,4 +1,14 @@
-import { flag, has, later, roll, setFlag, toast, type Ctx } from './context'
+import { CLEAN_MINUTES, LOW_HEALTH } from './constants'
+import {
+  flag,
+  has,
+  later,
+  roll,
+  setFlag,
+  toast,
+  warn,
+  type Ctx,
+} from './context'
 import { die } from './endings'
 import type { DeathCause, Stats } from './types'
 
@@ -24,8 +34,8 @@ function watchSuspicion(c: Ctx, before: number, after: number) {
 export function harm(c: Ctx, amount: number, cause: DeathCause) {
   const before = c.s.stats.health
   stat(c, 'health', -amount)
-  if (before > 25 && c.s.stats.health <= 25) {
-    toast(c, 'You feel dreadful. Rest, or see the medic.')
+  if (before > LOW_HEALTH && c.s.stats.health <= LOW_HEALTH) {
+    warn(c, 'You feel dreadful. Rest, or see the medic.')
   }
   if (c.s.stats.health <= 0) die(c, cause)
 }
@@ -47,7 +57,7 @@ export function expose(c: Ctx, percent: number) {
 
 export function washHands(c: Ctx) {
   c.y.germs = Math.floor(c.y.germs / 5)
-  c.y.cleanUntil = c.s.clock + 90
+  c.y.cleanUntil = c.s.clock + CLEAN_MINUTES
   setFlag(c, 'washes', flag(c, 'washes') + 1)
 }
 

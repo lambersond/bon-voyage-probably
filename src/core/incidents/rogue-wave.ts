@@ -12,7 +12,7 @@ import {
 } from '../context'
 import { die } from '../endings'
 import { tileAt } from '../grid'
-import { isIndoors, nearestTile, pass, setUrgent } from '../minute'
+import { isIndoors, minutesFor, nearestTile, pass, setUrgent } from '../minute'
 import { timeAt } from '../time'
 import { howFar } from './utils'
 import type { Incident, Rule } from './types'
@@ -34,7 +34,8 @@ const rule: Rule = {
 const scene: SceneFn = c => {
   const outside = isOutside(c)
   const shelter = nearestTile(c, i => isIndoors(c, i))
-  const minutes = Math.max(12, shelter.steps + 6)
+  const walk = minutesFor(c, shelter.steps)
+  const minutes = Math.max(12, walk + 6)
   const start = (q: Ctx) => setUrgent(q, 'wave', '', minutes)
   return {
     speaker: SHIP_SPEAKERS,
@@ -47,7 +48,7 @@ const scene: SceneFn = c => {
       {
         label: outside ? 'Get indoors' : 'Carry on, but stay indoors',
         hint: outside
-          ? `The nearest door is ${howFar(shelter.steps)}`
+          ? `The nearest door is ${howFar(walk)}`
           : 'Safe enough. Mind the walls',
         run: start,
       },

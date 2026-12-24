@@ -22,6 +22,7 @@ function show(c: Ctx, scene: Scene) {
   }
   c.s.dialogue = view
   c.s.phase = 'dialogue'
+  c.s.pastime = undefined
 }
 
 export const later = (c: Ctx, item: Queued) => {
