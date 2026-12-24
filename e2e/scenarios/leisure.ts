@@ -1,0 +1,213 @@
+import { shows } from '../browser'
+import { PHONE } from '../constants'
+import { withKeys } from '../drivers'
+import { act, boardSeed, readState } from '../game'
+import { play } from '../play'
+import { lockedRoomAt, roomAt, STEP, type Action, type Dir } from '@/core'
+import { Player } from '@/test-utils/player'
+import type { Page, Scenario, Tools } from '../types'
+
+/** A ship with a locked cabin near the cabin of the player. */
+const SEED = 'restful'
+const TIP = 'A minute goes by every second while you rest'
+
+const readClock = async (page: Page) => {
+  const { clock } = await readState(page)
+  return clock
+}
+
+const readUnknown = (page: Page): Promise<number> =>
+  page.evaluate(() => globalThis.__game!.view!().unknown)
+
+/** Plans from where the game is now, and plays it with real keys. */
+async function go(page: Page, plan: (player: Player) => void) {
+  const from = await readState(page)
+  const player = new Player(from)
+  plan(player)
+  await play(page, withKeys(page), { from, actions: player.log })
+  return player
+}
+
+const readOn = (player: Player) => {
+  while (player.state.dialogue) player.answer((_, open) => open.at(-1)!)
+}
+
+/** Rooms are dark until the player has been to the door. */
+async function explore({ check }: Tools, page: Page) {
+  await go(page, player => readOn(player))
+  const { ship } = await readState(page)
+  const dark = await readUnknown(page)
+  const indoors = ship.rooms.filter(
+    ({ kind }) => kind !== 'pool' && kind !== 'outerDeck',
+  )
+  check('all rooms but one are dark', dark === indoors.length - 1, dark)
+
+  const isDoorway = (x: number, y: number) => !roomAt(ship, x, y)
+  await go(page, player => {
+    for (;;) {
+      const { dir } = player.toward((x, y) => isDoorway(x, y))!
+      if (!dir) return
+      player.act({ t: 'move', dir })
+    }
+  })
+  await page.waitForFunction(
+    (before: number) => globalThis.__game!.view!().unknown === before - 1,
+    dark,
+  )
+  check('the next one lights up from the doorway', true)
+  const home = ship.rooms.find(({ kind }) => kind === 'playerCabin')!
+  const isHome = (x: number, y: number) => roomAt(ship, x, y) === home
+  await go(page, player => {
+    player.act({ t: 'move', dir: player.toward(isHome)!.dir! })
+  })
+  check('and stays lit', (await readUnknown(page)) === dark - 1)
+}
+
+async function knock({ check }: Tools, page: Page) {
+  const { ship } = await readState(page)
+  const doors = ship.tiles
+    .map((_, i) => ({ x: i % ship.width, y: Math.floor(i / ship.width) }))
+    .filter(({ x, y }) => lockedRoomAt(ship, x, y)?.kind === 'cabin')
+  let toward: Dir | undefined
+  await go(page, player => {
+    for (;;) {
+      const { dir } = player.towardAny(doors)!
+      if (!dir) break
+      player.act({ t: 'move', dir })
+    }
+    const { x, y } = player.state.player
+    toward = (Object.keys(STEP) as Dir[]).find(dir =>
+      doors.some(d => d.x === x + STEP[dir][0] && d.y === y + STEP[dir][1]),
+    )
+    player.act({ t: 'face', dir: toward! })
+  })
+  check('a locked door says so', await shows(page, 'Locked. Knock'))
+  const { player: outside } = await readState(page)
+  await go(page, player => {
+    player.act({ t: 'interact' })
+    if (!player.state.dialogue) throw new Error('Nobody answers')
+    readOn(player)
+  })
+  await withKeys(page).go(toward!)
+  await page.waitForTimeout(600)
+  const { player } = await readState(page)
+  check(
+    'and stays shut after a knock',
+    player.x === outside.x && player.y === outside.y,
+  )
+}
+
+async function setPace(page: Page, steps: number) {
+  await page.keyboard.press('Escape')
+  await page.getByText(`${steps}`, { exact: true }).click()
+  await page.getByRole('button', { name: 'Back to the ship' }).click()
+  await page.waitForFunction(
+    (pace: number) => globalThis.__game!.state()!.pace === pace,
+    steps,
+  )
+}
+
+/** Up and down the corridor, for as many steps. */
+const stroll = (player: Player, steps: number) => {
+  const { ship } = player.state
+  const start = { ...player.state.player }
+  const dir = (Object.keys(STEP) as Dir[]).find(way => {
+    const [dx, dy] = STEP[way]
+    const isFloor = (n: number) =>
+      roomAt(ship, start.x + dx * n, start.y + dy * n)?.kind === 'corridor'
+    return isFloor(1) && isFloor(2)
+  })!
+  const back: Record<Dir, Dir> = {
+    up: 'down',
+    down: 'up',
+    left: 'right',
+    right: 'left',
+  }
+  const way: Action[] = [dir, dir, back[dir], back[dir]].map(to => ({
+    t: 'move',
+    dir: to,
+  }))
+  for (let n = 0; n < steps; n++) player.act(way[n % 4]!)
+}
+
+async function changePace({ check }: Tools, page: Page) {
+  for (const [steps, minutes] of [
+    [1, 4],
+    [4, 1],
+    [2, 2],
+  ] as const) {
+    await setPace(page, steps)
+    const before = await readClock(page)
+    await go(page, player => stroll(player, 4))
+    const passed = (await readClock(page)) - before
+    check(`four steps at pace ${steps}`, passed === minutes, `${passed} min`)
+  }
+}
+
+async function rest({ check }: Tools, page: Page) {
+  await go(page, player => {
+    while (!player.state.pastime) {
+      if (player.state.dialogue) readOn(player)
+      else player.approach(player.tiles('railing'))
+    }
+  })
+  const isShown = await shows(page, 'Leaning on the railing')
+  check('the player leans on the railing', isShown)
+  check('a tip explains it', await shows(page, TIP))
+
+  const start = await readClock(page)
+  const startedAt = Date.now()
+  const reaches = (minutes: number) =>
+    page.waitForFunction(
+      (clock: number) => globalThis.__game!.state()!.clock >= clock,
+      start + minutes,
+    )
+  await reaches(1)
+  const firstAt = Date.now()
+  await reaches(6)
+  const perMinute = (Date.now() - firstAt) / 5
+  check(
+    'a minute takes about a second',
+    perMinute > 900 && perMinute < 1200 && firstAt - startedAt < 1500,
+    `${perMinute} ms`,
+  )
+
+  await page.keyboard.press('KeyH')
+  await page.getByRole('dialog', { name: 'How to stay healthy' }).waitFor()
+  check('H explains health', await shows(page, 'Water fountain'))
+  const paused = await readClock(page)
+  await page.waitForTimeout(2500)
+  check('no time goes by meanwhile', (await readClock(page)) === paused)
+  await page.keyboard.press('Escape')
+
+  await withKeys(page).use()
+  await page.waitForFunction(() => !globalThis.__game!.state()!.pastime)
+  const up = await readClock(page)
+  await page.waitForTimeout(1500)
+  check('nor after getting up', (await readClock(page)) === up)
+}
+
+/** The parts of the day in which nothing goes wrong. */
+async function run(tools: Tools) {
+  const { check, visit } = tools
+  const { page, errors } = await visit()
+  await boardSeed(page, SEED)
+  await explore(tools, page)
+  await knock(tools, page)
+  await changePace(tools, page)
+  await rest(tools, page)
+  check('no console errors', errors.length === 0, errors)
+
+  const phone = await visit(PHONE)
+  await boardSeed(phone.page, SEED)
+  const player = new Player(await readState(phone.page))
+  readOn(player)
+  await act(phone.page, player.log)
+  await phone.page.getByRole('button', { name: /^Health/ }).tap()
+  await phone.page
+    .getByRole('dialog', { name: 'How to stay healthy' })
+    .waitFor()
+  check('a tap on the health bar explains it, too', true)
+}
+
+export const leisure: Scenario = { name: 'leisure', run }

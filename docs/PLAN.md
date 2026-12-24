@@ -77,21 +77,31 @@ gives away the ships of days to come.
 
 ## Milestone 1: one day (built)
 
-One deck, one day from 8:00 AM to midnight, about 5 to 10 minutes to play.
+One deck, one day from 8:00 AM to midnight, about 10 minutes to play.
 
 - A new seeded deck layout each run, always checked to be walkable, with 15 to
   18 people to talk to
 - WASD, arrow keys, and touch buttons
-- Every step costs a minute, so **where things are matters**
+- Walking takes time, so **where things are matters**. Two steps take a minute.
+  The menu changes that to one, three or four
+- Leaning on the railing, swimming, sitting and lying down pass a minute every
+  second. Whoever rests heals three times as fast
+- Rooms are dark, also on the map, until the player has been to their door. The
+  pool and the deck around the ship are in the open
+- Three in four crew rooms and cabins of others are locked. Passengers talk
+  through the door, and the muster officer has a sticker that opens the crew
+  rooms
 - Health, hydration, money and crew suspicion, plus a ship-wide outbreak level
+- A guide to staying healthy, and five short tips, each at the moment when it is
+  of use
 - Six goals a day from a pool of 16. Some overlap, so nobody finishes them all
 - Thirteen incidents (below), eight or nine of them planned for each run. A
   player usually meets seven or eight
 - Accounts, a daily voyage, leaderboards and 19 achievements
 
-Sixteen hours are more than most plans need. Naps, waiting and going to bed from
-9:00 PM pass the rest. Being outside your cabin at midnight costs points, and
-your life if the crew is already suspicious.
+Sixteen hours are more than most plans need. Resting, naps, waiting and going to
+bed from 9:00 PM pass the rest. Being outside your cabin at midnight costs
+points, and your life if the crew is already suspicious.
 
 ### Incidents
 
@@ -120,9 +130,13 @@ too high.
 ### Balance
 
 Measured with bots, not people. A careful bot survives almost every day, one
-that ignores some hints about four days in five, and one that presses random
+that ignores some hints about nine days in ten, and one that presses random
 buttons almost none. Hiding in the cabin is safe and scores badly. Tests in
 `src/core/__tests__` keep it that way.
+
+The bot that ignores some hints survives two days in three at one step a minute,
+and nearly all of them at four. The careful bot scores about the same at each
+pace, so they all share one leaderboard.
 
 ## Later milestones
 

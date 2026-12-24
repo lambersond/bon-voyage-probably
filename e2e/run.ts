@@ -14,6 +14,7 @@ import { launch, visit } from './browser'
 import { cheating } from './scenarios/cheating'
 import { dev } from './scenarios/dev'
 import { impatient } from './scenarios/impatient'
+import { leisure } from './scenarios/leisure'
 import { offline } from './scenarios/offline'
 import { phone } from './scenarios/phone'
 import { resuming } from './scenarios/resume'
@@ -22,7 +23,7 @@ import { build, hasTestBuild, removeBuild, serve } from './server'
 import type { Browser, Page, Scenario } from './types'
 
 /** The voyage takes minutes, so the others run beside it, one by one. */
-const BESIDE = [resuming, offline, cheating, impatient, phone]
+const BESIDE = [leisure, resuming, offline, cheating, impatient, phone]
 
 const args = process.argv.slice(2)
 const isKept = args.includes('--keep')
