@@ -1,13 +1,7 @@
 /** @jest-environment node */
 import { createGame } from './create-game'
 import { describeTarget, targetOf } from './target'
-import { Player } from '@/test-utils/player'
-
-function awake(seed: string) {
-  const p = new Player(createGame(seed))
-  while (p.state.phase === 'dialogue') p.act({ t: 'advance' })
-  return p
-}
+import { awake } from '@/test-utils/player'
 
 describe('targetOf', () => {
   it('names the thing that interact then uses', () => {

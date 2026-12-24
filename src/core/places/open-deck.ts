@@ -1,10 +1,8 @@
-import { stat } from '../body'
 import { isCodeRed } from '../code-red'
-import { flag, removeProps, setFlag, toast, type SceneFn } from '../context'
-import { pass } from '../minute'
-import { timeAt } from '../time'
-import { busy, leave, offers, withLeave } from './offers'
+import { removeProps, setFlag, toast, type SceneFn } from '../context'
+import { leave, offers } from './offers'
 import { prose } from './prose'
+import { rest } from './rest'
 
 export const openDeckScenes: Record<string, SceneFn> = {
   pool: c => ({
@@ -13,41 +11,27 @@ export const openDeckScenes: Record<string, SceneFn> = {
         ? 'The pool. There is a sign about the bug. It has been splashed.'
         : 'The pool. It is the only water here you are meant to be in.',
     ],
-    choices: [...offers(c, 'pool'), leave('Stay dry')],
-  }),
-
-  railing: c => ({
-    pages: [
-      c.s.clock > timeAt(19)
-        ? 'The sea at night. It is still there. You checked.'
-        : 'The sea. It goes all the way down, they say.',
+    choices: [
+      ...offers(c, 'pool'),
+      rest(c, 'swim', 'Go for a swim', 'Restful. Germs can swim, too'),
+      rest(c, 'poolside', 'Sit on the edge', 'Restful. Only the feet get wet'),
+      leave('Stay dry'),
     ],
-    choices: [...offers(c, 'railing'), leave('Step back')],
   }),
 
   lifeRing: c => ({
     pages: [prose(c, 'lifeRing', c.s.player.x)],
-    choices: withLeave(offers(c, 'lifeRing')),
+    choices: [
+      rest(c, 'railing', 'Lean on the railing', 'Restful. Mind the ring'),
+      leave(),
+    ],
   }),
 
   deckChair: c => ({
-    pages: [
-      flag(c, 'rival')
-        ? 'A deck chair with a towel on it. The towel has a lawyer.'
-        : 'A deck chair, miraculously free.',
-    ],
+    pages: ['A deck chair, miraculously free.'],
     choices: [
       ...offers(c, 'deckChair'),
-      {
-        label: 'Sit for a moment',
-        hint: '10 minutes',
-        disabled: busy(c),
-        run: q => {
-          pass(q, 10)
-          stat(q, 'health', 2)
-          toast(q, 'You are relaxing. You check. Yes, still relaxing.')
-        },
-      },
+      rest(c, 'deckChair', 'Lie down', 'Restful, for as long as you like'),
       leave('Keep moving'),
     ],
   }),

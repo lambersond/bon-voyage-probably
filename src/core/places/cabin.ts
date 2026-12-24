@@ -1,5 +1,5 @@
 import { stat, washHands } from '../body'
-import { TOWEL_ANIMAL } from '../constants'
+import { CLEAN_MINUTES, REMEDIES, TOWEL_ANIMAL, WATER } from '../constants'
 import {
   award,
   flag,
@@ -14,14 +14,27 @@ import {
 import { endDay } from '../endings'
 import { pass } from '../minute'
 import { BEDTIME, formatClock } from '../time'
+import { gains } from './gains'
 import { busy, leave } from './offers'
 import { prose } from './prose'
+
+const { nap, tap } = REMEDIES
 
 function bedHint(c: Ctx) {
   if (c.s.clock < BEDTIME) return `From ${formatClock(BEDTIME)}`
   return busy(c)
     ? 'Not while something is happening to you'
     : 'You have survived. More or less'
+}
+
+/** An hour is a long time without a drink. */
+const isTooDry = (c: Ctx) => c.s.stats.hydration < WATER.heals
+
+function napHint(c: Ctx) {
+  if (isTooDry(c)) return 'Too dry to sleep. Drink first'
+  return has(c, 'norovirus')
+    ? `${nap.minutes} minutes. The bug leaves an hour sooner`
+    : `${gains(nap)}. No sightseeing`
 }
 
 export const cabinScenes: Record<string, SceneFn> = {
@@ -40,12 +53,12 @@ export const cabinScenes: Record<string, SceneFn> = {
       },
       {
         label: 'Take a nap',
-        hint: '60 minutes. Good for you, bad for sightseeing',
-        disabled: busy(c),
+        hint: napHint(c),
+        disabled: isTooDry(c) || busy(c),
         run: q => {
-          pass(q, 60)
-          stat(q, 'health', 15)
-          if (has(q, 'norovirus')) q.y.noroUntil -= 60
+          stat(q, 'health', nap.health)
+          pass(q, nap.minutes)
+          if (has(q, 'norovirus')) q.y.noroUntil -= nap.minutes
           narrate(q, 'You sleep. You dream of land. It charges a fee.')
         },
       },
@@ -80,7 +93,7 @@ export const cabinScenes: Record<string, SceneFn> = {
     choices: [
       {
         label: 'Wash your hands',
-        hint: '2 minutes. Keeps you safe for a while',
+        hint: `2 minutes. Keeps most germs off for ${CLEAN_MINUTES} minutes`,
         run: q => {
           pass(q, 2)
           washHands(q)
@@ -89,10 +102,10 @@ export const cabinScenes: Record<string, SceneFn> = {
       },
       {
         label: 'Drink from the tap',
-        hint: '3 minutes. Tastes of pennies',
+        hint: `${gains(tap)}. Tastes of pennies`,
         run: q => {
-          pass(q, 3)
-          stat(q, 'hydration', 25)
+          pass(q, tap.minutes)
+          stat(q, 'hydration', tap.water)
           toast(q, prose(q, 'tapWater', q.s.clock))
         },
       },

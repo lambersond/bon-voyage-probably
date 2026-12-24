@@ -81,35 +81,36 @@ const hash = (s: string) => {
   return (h ^ (h >>> 15)) >>> 0
 }
 
+/** JOIN bits for the props of a kind that are next to this one. */
+const near = (props: readonly Prop[], { x, y }: Prop, kind: PropKind) =>
+  mask4((dx, dy) =>
+    props.some(o => o.kind === kind && o.x === x + dx && o.y === y + dy),
+  )
+
+/** Chairs look at their table, or else at the stage. */
+export const chairFacing = (props: readonly Prop[], chair: Prop): Dir => {
+  const table = near(props, chair, 'table')
+  if (table & S) return 'down'
+  if (table & N) return 'up'
+  if (table & W) return 'left'
+  if (table & E) return 'right'
+  const stage = props.find(o => o.kind === 'stage' && o.roomId === chair.roomId)
+  return stage && stage.y < chair.y ? 'up' : 'down'
+}
+
 /** Picks joins and a variant for a prop from the props around it. */
 export const shipPropFrame = (
   props: readonly Prop[],
   prop: Prop,
   anim = 0,
 ): PropFrame => {
-  const near = (kind: PropKind) =>
-    mask4((dx, dy) =>
-      props.some(
-        o => o.kind === kind && o.x === prop.x + dx && o.y === prop.y + dy,
-      ),
-    )
-  // Chairs look at their table, or else at the stage.
-  const chairFacing = (): Dir => {
-    const table = near('table')
-    if (table & S) return 'down'
-    if (table & N) return 'up'
-    if (table & W) return 'left'
-    if (table & E) return 'right'
-    const stage = props.find(
-      o => o.kind === 'stage' && o.roomId === prop.roomId,
-    )
-    return stage && stage.y < prop.y ? 'up' : 'down'
-  }
   let variant = hash(prop.id)
-  if (prop.kind === 'chair') variant = CHAIR_FACING.indexOf(chairFacing())
+  if (prop.kind === 'chair') {
+    variant = CHAIR_FACING.indexOf(chairFacing(props, prop))
+  }
   if (prop.kind === 'puddle') variant = PUDDLE.sick
   return propFrame(prop.kind, {
-    join: near(prop.kind),
+    join: near(props, prop, prop.kind),
     variant,
     anim,
   })

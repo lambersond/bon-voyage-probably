@@ -6,14 +6,18 @@ import { GoalList } from '../goal-list'
 import { ShipView } from '../ship-view'
 import { StatsPanel } from '../stats-panel'
 import { Talk, type TalkHandle } from '../talk'
-import { Toasts } from '../toasts'
+import { Tips, useTip } from '../tips'
+import { Toasts, useToasts } from '../toasts'
 import { TopBar } from '../top-bar'
 import { TouchControls } from '../touch-controls'
 import { FirstSteps } from './first-steps'
 import { GamePanel } from './game-panel'
 import { useControls } from './use-controls'
 import { useGame } from './use-game'
+import { usePace } from './use-pace'
+import { usePastime } from './use-pastime'
 import { useRepeatGuard } from './use-repeat-guard'
+import { useWakeLock } from './use-wake-lock'
 import { useWalker } from './use-walker'
 import { ViewOverlay } from './view-overlay'
 import { describeTarget, waitMinutes } from '@/core'
@@ -33,22 +37,38 @@ export function Game({
 }>) {
   const state = useGame(session)
   const { walker, brisk, changeBrisk } = useWalker(session)
+  const { pace, changePace } = usePace(session, state)
   const [panel, setPanel] = useState<PanelName>()
   const [ready, setReady] = useState(false)
   const talk = useRef<TalkHandle>(null)
   const view = useRef<HTMLDivElement>(null)
 
-  const { dialogue, ship, goals } = state
+  const { dialogue, pastime, ship, goals } = state
   const talking = ready && dialogue !== undefined
+  const free = ready && !talking && panel === undefined
+
+  // One text at a time, or together they cover the player on a phone.
+  const toasts = useToasts(session, notice)
+  const isQuiet = free && toasts.length === 0
+  const { tip, markAsRead } = useTip(state, isQuiet && !state.urgent)
+  const openPanel = (name: PanelName | undefined) => {
+    // The guide says it all, so the tip has done its work.
+    if (name === 'health') markAsRead()
+    setPanel(name)
+  }
+  const showHealth = () => openPanel('health')
 
   const repeatGuard = useRepeatGuard(talk)
-  useControls({ walker, talk, talking, panel, setPanel })
+  useControls({ walker, talk, talking, panel, setPanel: openPanel })
 
   // Whenever nothing else wants the keyboard, the ship gets it back.
-  const free = ready && !talking && panel === undefined
   useEffect(() => {
     if (free) view.current?.focus({ preventScroll: true })
   }, [free])
+
+  const isResting = free && pastime !== undefined
+  usePastime(session, isResting)
+  useWakeLock(isResting)
 
   return (
     <div className={clsx('play', talking && 'talking')} {...repeatGuard}>
@@ -82,13 +102,14 @@ export function Game({
       >
         <ViewOverlay state={state} isReady={ready} />
         <div className='pointer-events-none absolute inset-x-2 top-2 z-10 flex flex-col items-start gap-1.5'>
-          {free && <FirstSteps actions={session.actions} />}
-          <Toasts session={session} notice={notice} />
+          {isQuiet && !tip && <FirstSteps actions={session.actions} />}
+          <Tips text={tip?.text} onMore={showHealth} />
+          <Toasts toasts={toasts} />
         </div>
       </ShipView>
 
       <div className='play-side'>
-        <StatsPanel session={session} state={state} />
+        <StatsPanel session={session} state={state} onHealth={showHealth} />
         <section
           aria-label='Your list for today'
           className='play-goals min-h-0 flex-1 overflow-y-auto bg-navy p-3'
@@ -110,9 +131,8 @@ export function Game({
           panel={panel}
           session={session}
           state={state}
-          brisk={brisk}
-          onBrisk={changeBrisk}
-          onHelp={() => setPanel('help')}
+          walking={{ brisk, changeBrisk, pace, changePace }}
+          onOpen={openPanel}
           onClose={() => setPanel(undefined)}
           onLeave={onLeave}
           onAbandon={onAbandon}

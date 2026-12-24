@@ -1,9 +1,11 @@
 import { FOOLISH, GOAL_LABELS, WINDOWS, WISE } from './constants'
 import { goalTargets, nextGoal } from './goals'
 import { whims } from './whims'
+import { roomAt, WATER, type Dir, type GameState, type Npc } from '@/core'
 import type { Player, Spot } from '../player'
 import type { Script, Style } from './types'
-import type { GameState, Npc } from '@/core'
+
+const DIRS: readonly Dir[] = ['up', 'down', 'left', 'right']
 
 /** Actions without the clock moving before the bot gives up. */
 const PATIENCE = 60
@@ -42,6 +44,7 @@ class DayBot {
   private act(): boolean {
     return (
       this.reply() ||
+      this.relax() ||
       this.hurry() ||
       this.dress() ||
       this.runErrand() ||
@@ -69,13 +72,29 @@ class DayBot {
     if (phase === 'explore') this.p.act({ t: 'wait' })
   }
 
+  private isShut({ x, y }: Spot): boolean {
+    return roomAt(this.p.state.ship, x, y)?.locked === true
+  }
+
   /** Approach the nearest target. True when there, with the talking done. */
   private use(targets: Spot[], label?: string): boolean {
+    if (targets.every(spot => this.isShut(spot))) {
+      this.use(this.p.npc('muster'), 'Ask for a visitor sticker')
+      return false
+    }
+    if (this.whim() < this.style.lost) return this.stray()
     this.want = label
     const used = this.p.approach(targets)
     while (used && this.p.state.phase === 'dialogue') this.reply()
     this.want = undefined
     return used
+  }
+
+  /** One step in any direction, as if there were no map. */
+  private stray(): boolean {
+    const dir = DIRS[Math.floor(this.whim() * DIRS.length)]!
+    this.p.act({ t: 'move', dir })
+    return false
   }
 
   private reply(): boolean {
@@ -98,6 +117,14 @@ class DayBot {
       return sane[Math.floor(this.whim() * sane.length)] ?? open[0]!
     }
     return find(WISE) ?? sane.at(-1) ?? open[0]!
+  }
+
+  /** Stays put for as long as that counts for a goal. */
+  private relax(): boolean {
+    const { pastime } = this.p.state
+    if (!pastime) return false
+    this.p.act({ t: pastime.goal ? 'wait' : 'interact' })
+    return true
   }
 
   /** Whatever the countdown is for. */
@@ -162,9 +189,9 @@ class DayBot {
     return true
   }
 
-  private drink(): boolean {
+  private drink(below = this.style.thirsty): boolean {
     const { stats, conditions } = this.p.state
-    if (stats.hydration >= this.style.thirsty) return false
+    if (stats.hydration >= below) return false
     const pumps = conditions.includes('dark')
       ? []
       : this.p.props('waterFountain')
@@ -188,12 +215,20 @@ class DayBot {
   private turnIn(): boolean {
     const { clock } = this.p.state
     if (clock < this.style.bedtime && (this.goal || clock < 1200)) return false
-    this.rest(clock < 1260 ? 'Take a nap' : 'Go to bed and end the day')
+    if (clock < 1260) this.nap()
+    else this.goToBed('Go to bed and end the day')
     return true
   }
 
-  private rest(label: string) {
+  private goToBed(label: string) {
     this.use(this.p.props('bed', 'playerCabin'), label)
+  }
+
+  /** Nobody can sleep while they are too dry. Some never drink, though. */
+  private nap() {
+    if (this.p.state.stats.hydration >= WATER.heals) this.goToBed('Take a nap')
+    else if (this.style.thirsty < 0) this.p.act({ t: 'wait' })
+    else this.drink(WATER.heals)
   }
 
   private wash(): boolean {
@@ -214,12 +249,14 @@ class DayBot {
       ? this.strangers().filter(n => !busy.has(n.id))
       : []
     if (free.length > 0) this.chat(free)
-    else this.rest('Take a nap')
+    else this.nap()
     return true
   }
 
   private strangers() {
-    return this.p.state.ship.npcs.filter(n => !this.talked.has(n.id))
+    return this.p.state.ship.npcs.filter(
+      n => !this.talked.has(n.id) && !this.isShut(n),
+    )
   }
 
   private chat(list: Npc[]) {
@@ -257,9 +294,9 @@ class DayBot {
   private attend(goal: string) {
     const targets = goalTargets(this.p, goal)
     const isEarly = this.p.state.clock < WINDOWS[goal]![0]
-    if (isEarly && this.p.towardAny(targets)!.steps === 0) {
+    if (isEarly && this.p.towardAny(targets)?.steps === 0) {
       this.p.act({ t: 'wait' })
-    } else this.use(targets, GOAL_LABELS[goal]!)
+    } else this.use(targets, GOAL_LABELS[goal])
   }
 }
 

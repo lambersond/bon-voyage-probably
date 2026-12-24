@@ -52,6 +52,7 @@ export async function serve(command: 'start' | 'dev'): Promise<Server> {
       ...HOOK,
       NODE_ENV: command === 'start' ? 'production' : 'development',
       DATABASE_URL: '',
+      DATABASE_URL_POOLED: '',
       PGLITE_DIR: path.join(folder, 'pglite'),
       ALLOW_PGLITE_IN_PRODUCTION: '1',
       BETTER_AUTH_URL: BASE_URL,

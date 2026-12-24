@@ -1,7 +1,8 @@
-import { buildScene, closeDialogue, open, sysOf, type Ctx } from '../context'
+import { PACES } from '../constants'
+import { buildScene, closeDialogue, sysOf, type Ctx } from '../context'
 import { lookup, STEP } from '../grid'
-import { minute } from '../minute'
-import { talk, useProp } from '../places'
+import { minute, stride } from '../minute'
+import { knock, talk, useProp, useTile } from '../places'
 import { RULEBOOK } from '../rulebook'
 import { settle, underfoot } from './after-action'
 import { targetOf } from './target'
@@ -9,9 +10,9 @@ import type { Action, Dir, GameState, StepResult } from '../types'
 
 const WAIT_MINUTES = 5
 
-/** How long one wait takes. Shorter while a countdown runs. */
-export const waitMinutes = ({ urgent }: { urgent?: unknown }) =>
-  urgent ? 1 : WAIT_MINUTES
+/** How long one wait takes. Shorter while there is something to watch. */
+export const waitMinutes = ({ urgent, pastime }: GameState) =>
+  urgent || pastime ? 1 : WAIT_MINUTES
 
 /**
  * Plays one action. Never changes `state`. An action that does nothing
@@ -28,13 +29,18 @@ export function step(state: GameState, action: Action): StepResult {
   switch (action.t) {
     case 'face':
     case 'move': {
-      return move(state, action)
+      return move(getUp(state), action)
     }
     case 'wait': {
       return wait(state)
     }
     case 'interact': {
-      return interact(state)
+      return state.pastime
+        ? { state: getUp(state), events: [] }
+        : interact(state)
+    }
+    case 'pace': {
+      return setPace(state, action.steps)
     }
     default: {
       return unchanged(state)
@@ -43,6 +49,9 @@ export function step(state: GameState, action: Action): StepResult {
 }
 
 const unchanged = (state: GameState): StepResult => ({ state, events: [] })
+
+const getUp = (state: GameState): GameState =>
+  state.pastime ? { ...state, pastime: undefined } : state
 
 const isDir = (value: unknown): value is Dir =>
   value === 'up' || value === 'down' || value === 'left' || value === 'right'
@@ -104,7 +113,7 @@ function move(
   const c = draft(state)
   c.s.player = { x, y, facing: dir }
   c.ev.push({ t: 'moved' })
-  minute(c)
+  stride(c)
   if (!c.s.result) underfoot(c)
   settle(c)
   return done(c)
@@ -124,7 +133,7 @@ function turn(
 function wait(state: GameState): StepResult {
   const c = draft(state)
   const { queue } = c.y
-  const minutes = waitMinutes(c.y)
+  const minutes = waitMinutes(state)
   for (let n = 0; n < minutes && c.y.queue === queue; n++) minute(c)
   settle(c)
   return done(c)
@@ -136,7 +145,16 @@ function interact(state: GameState): StepResult {
   const c = draft(state)
   if (target.npc) talk(c, target.npc)
   else if (target.prop) useProp(c, target.prop)
-  else if (target.tile) open(c, target.tile)
+  else if (target.door) knock(c, target.door)
+  else if (target.tile) useTile(c, target.tile)
   settle(c)
   return done(c)
+}
+
+/** Not during a countdown, whose length was worked out from the pace. */
+function setPace(state: GameState, steps: number): StepResult {
+  if (!PACES.includes(steps) || steps === state.pace || state.urgent) {
+    return unchanged(state)
+  }
+  return { state: { ...state, pace: steps }, events: [] }
 }

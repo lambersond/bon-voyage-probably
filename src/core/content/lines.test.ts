@@ -1,6 +1,7 @@
 /** @jest-environment node */
 import { generateShip } from '../ship'
 import { LINES } from './lines'
+import { PASTIME_TEXT } from './pastime-text'
 import { PROP_TEXT } from './prop-text'
 import { fits, isPlain } from '@/test-utils/text-problems'
 
@@ -8,10 +9,13 @@ describe('LINES', () => {
   const pages = Object.values(LINES).flatMap(list => list.flatMap(q => q.text))
 
   it('has plenty of distinct, plain, short pages', () => {
-    const props = Object.values(PROP_TEXT).flatMap(q => q ?? [])
-    expect([...pages, ...props].filter(text => !fits(text))).toEqual([])
+    const things = [
+      ...Object.values(PROP_TEXT),
+      ...Object.values(PASTIME_TEXT),
+    ].flatMap(q => q ?? [])
+    expect([...pages, ...things].filter(text => !fits(text))).toEqual([])
     expect(new Set(pages).size).toBe(pages.length)
-    expect(new Set(props).size).toBe(props.length)
+    expect(new Set(things).size).toBe(things.length)
     expect(pages.length).toBeGreaterThan(200)
   })
 

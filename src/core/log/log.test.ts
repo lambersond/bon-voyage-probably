@@ -1,10 +1,11 @@
 /** @jest-environment node */
+import { PACES } from '../constants'
 import { abandonRun } from '../endings'
 import { createGame, step } from '../engine'
 import { MAX_ACTIONS, MAX_LOG_BYTES } from './constants'
 import { dailySeed, decodeActions, encodeActions, replay } from './log'
 import { playDay, playRandom, SENSIBLE, whims } from '@/test-utils/bot'
-import { Player } from '@/test-utils/player'
+import { awake, Player } from '@/test-utils/player'
 import type { Action } from '../types'
 
 const NULL = JSON.parse('null')
@@ -18,6 +19,7 @@ const ALL: Action[] = [
   { t: 'advance' },
   { t: 'wait' },
   ...Array.from({ length: 10 }, (_, i): Action => ({ t: 'choose', i })),
+  ...PACES.map((steps): Action => ({ t: 'pace', steps })),
 ]
 
 describe('log', () => {
@@ -51,7 +53,7 @@ describe('log', () => {
       'r99999',
       'r999999999999999999999',
       'r1e9',
-      'K',
+      'O',
       '\u0000',
       'r3\n',
       '<script>',
@@ -75,6 +77,7 @@ describe('log', () => {
     }
     expect(() => encodeActions([{ t: 'choose', i: 10 }])).toThrow()
     expect(() => encodeActions([{ t: 'choose', i: 1.5 }])).toThrow()
+    expect(() => encodeActions([{ t: 'pace', steps: 5 }])).toThrow()
   })
 
   it('replays to exactly what was played', () => {
@@ -107,8 +110,7 @@ describe('log', () => {
   })
 
   it('refuses padding with actions that do nothing', () => {
-    const p = new Player(createGame('padding'))
-    while (p.state.phase === 'dialogue') p.act({ t: 'advance' })
+    const p = awake('padding')
     const { facing } = p.state.player
     const other = facing === 'up' ? 'down' : 'up'
     const turn: Action = { t: 'face', dir: facing }
@@ -145,8 +147,6 @@ describe('log', () => {
   })
 
   it('replays the worst case quickly', () => {
-    const p = new Player(createGame('slow'))
-    while (p.state.phase === 'dialogue') p.act({ t: 'advance' })
     const start = performance.now()
     const r = replay('slow', 'a3' + 'ew'.repeat(MAX_ACTIONS / 2 - 2))
     expect(r.ok).toBe(true)

@@ -1,18 +1,9 @@
 'use client'
 
 import clsx from 'clsx'
-import { useToasts } from './use-toasts'
-import type { GameSession } from '@/game/session'
+import type { Toast } from './types'
 
-export function Toasts({
-  session,
-  notice,
-}: Readonly<{
-  session: GameSession
-  /** Shown first, when the voyage begins. */
-  notice?: string
-}>) {
-  const toasts = useToasts(session, notice)
+export function Toasts({ toasts }: Readonly<{ toasts: readonly Toast[] }>) {
   return (
     <div role='status' className='flex flex-col items-start gap-1.5'>
       {toasts.map(({ id, text, prize }) => (

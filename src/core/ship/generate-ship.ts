@@ -7,6 +7,7 @@ import { furnish } from './furnish'
 import { shapeHull } from './hull'
 import { addBridge, addOpenDeck, addPool } from './landmarks'
 import { layOut } from './layout'
+import { lockRooms } from './locks'
 import { packRooms } from './rooms'
 import { validateShip } from './validate-ship'
 import type { Ship } from '../types'
@@ -47,7 +48,7 @@ function attempt(seed: string): Ship {
     width,
     height,
     tiles: b.tiles,
-    rooms: b.rooms,
+    rooms: lockRooms(b.rooms, seed),
     props: b.props,
     npcs: b.npcs,
     spawn: {

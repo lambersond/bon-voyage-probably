@@ -1,5 +1,6 @@
 import clsx from 'clsx'
-import { lightAt, sceneFor } from './utils'
+import { Banner } from './banner'
+import { lightAt, sceneFor, timeOf } from './utils'
 import { describeTarget, type GameState } from '@/core'
 
 /** On top of the ship: a scene, a countdown, and what the E key would do. */
@@ -7,7 +8,7 @@ export function ViewOverlay({
   state,
   isReady,
 }: Readonly<{ state: GameState; isReady: boolean }>) {
-  const { clock, urgent } = state
+  const { clock, pastime, urgent } = state
   const prompt = describeTarget(state)
   const scene = sceneFor(state)
   return (
@@ -41,19 +42,13 @@ export function ViewOverlay({
           </p>
         )}
         {urgent && !scene && (
-          <p
-            role='alert'
-            className='font-pixel flex w-full items-center justify-center gap-3 bg-coral px-2 pt-2.5 pb-2 text-center text-[0.625rem] leading-relaxed text-white @max-[330px]:py-1 roomy:text-sm'
-          >
-            {/* Pixel letters are wide. In a small picture they take three lines. */}
-            <span className='@max-[330px]:font-body @max-[330px]:text-xs @max-[330px]:leading-tight @max-[330px]:font-semibold'>
-              {urgent.label}
-            </span>
-            <span className='bg-ink px-2 pt-1.5 pb-1 whitespace-nowrap text-sun'>
-              {urgent.minutesLeft} min
-            </span>
-          </p>
+          <Banner
+            isUrgent
+            label={urgent.label}
+            time={`${urgent.minutesLeft} min`}
+          />
         )}
+        {pastime && <Banner label={pastime.label} time={timeOf(pastime)} />}
       </div>
     </>
   )

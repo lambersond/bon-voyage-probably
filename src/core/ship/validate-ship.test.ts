@@ -37,6 +37,18 @@ describe('validateShip', () => {
     expect(tidy).toContain('nothing to rearrange')
   })
 
+  it('does not let a lock cut off anything but its own room', () => {
+    const shut = problemsAfter(s => {
+      for (const r of s.rooms) r.locked = r.kind === 'corridor'
+    })
+    expect(shut).not.toEqual([])
+    expect(shut.every(problem => problem.startsWith('locks: '))).toBe(true)
+    const crewOnly = problemsAfter(s => {
+      for (const r of s.rooms) r.locked = r.kind === 'crew'
+    })
+    expect(crewOnly).toEqual([])
+  })
+
   it.each<[string, (s: Ship) => void]>([
     [
       'rooms without doors',

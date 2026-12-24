@@ -8,14 +8,24 @@ const PRESS_EVERY_MS = 450
 const AFTER_TALK_MS = 550
 
 /** What one press can change, small enough to ask for many times a second. */
-const summary = ({ clock, phase, player, stats, dialogue }: GameState) =>
-  JSON.stringify([clock, phase, player, stats, dialogue?.pages, dialogue?.page])
+const summary = (state: GameState) => {
+  const { clock, phase, player, stats, pastime, dialogue } = state
+  return JSON.stringify([
+    clock,
+    phase,
+    player,
+    stats,
+    pastime,
+    dialogue?.pages,
+    dialogue?.page,
+  ])
+}
 
 const arrives = (page: Page, want: string, timeout = PATIENCE_MS) =>
   page
     .waitForFunction(
       (text: string) => {
-        const { clock, phase, player, stats, dialogue } =
+        const { clock, phase, player, stats, pastime, dialogue } =
           globalThis.__game!.state()!
         return (
           text ===
@@ -24,6 +34,7 @@ const arrives = (page: Page, want: string, timeout = PATIENCE_MS) =>
             phase,
             player,
             stats,
+            pastime,
             dialogue?.pages,
             dialogue?.page,
           ])
@@ -96,8 +107,12 @@ async function perform(
       break
     }
     case 'wait': {
-      await driver.wait()
+      // At rest, the minutes go by without a press.
+      if (!before.pastime) await driver.wait()
       break
+    }
+    case 'pace': {
+      throw new Error('No press sets the pace. The menu does.')
     }
     default: {
       await walk(page, driver, action.dir, before, after)
@@ -116,7 +131,8 @@ export async function play(
   { from, actions }: Pick<Plan, 'from' | 'actions'>,
 ): Promise<GameState> {
   let state = from
-  let hasJustTalked = false
+  // What was skipped before this may have ended with a conversation.
+  let hasJustTalked = true
   for (const [n, action] of actions.entries()) {
     const after = step(state, action).state
     if (hasJustTalked && action.t === 'interact') {

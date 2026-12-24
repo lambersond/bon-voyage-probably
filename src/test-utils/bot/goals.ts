@@ -13,21 +13,6 @@ export function nextGoal(p: Player): string | undefined {
   return soon[0]?.g.id
 }
 
-function tiles(p: Player, kind: string): Spot[] {
-  const { ship } = p.state
-  return ship.tiles.flatMap((t, i) =>
-    t === kind ? [{ x: i % ship.width, y: Math.floor(i / ship.width) }] : [],
-  )
-}
-
-/** Railing that has nothing hanging on it. */
-function clearRailing(p: Player): Spot[] {
-  const taken = p.state.ship.props
-  return tiles(p, 'railing').filter(
-    t => !taken.some(q => q.x === t.x && q.y === t.y),
-  )
-}
-
 /** Where a goal can be started. */
 export function goalTargets(p: Player, id: string): Spot[] {
   switch (id) {
@@ -36,7 +21,7 @@ export function goalTargets(p: Player, id: string): Spot[] {
     }
     case 'stretch':
     case 'swim': {
-      return tiles(p, 'pool')
+      return p.tiles('pool')
     }
     case 'show':
     case 'karaoke': {
@@ -60,7 +45,7 @@ export function goalTargets(p: Player, id: string): Spot[] {
       return p.npc('captain')
     }
     default: {
-      return clearRailing(p)
+      return p.tiles('railing')
     }
   }
 }

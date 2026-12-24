@@ -1,25 +1,28 @@
 'use client'
 
 import { useState } from 'react'
+import { PacePicker } from './pace-picker'
+import type { Walking } from './types'
 
 export function PauseMenu({
-  brisk,
+  walking,
   unranked,
-  onBrisk,
   onResume,
   onHelp,
+  onHealth,
   onLeave,
   onAbandon,
 }: Readonly<{
-  brisk: boolean
+  walking: Walking
   unranked: boolean
-  onBrisk: (brisk: boolean) => void
   onResume: () => void
   onHelp: () => void
+  onHealth: () => void
   onLeave: () => void
   onAbandon: () => void
 }>) {
   const [sure, setSure] = useState(false)
+  const { brisk, changeBrisk, pace, changePace } = walking
   return (
     <div className='flex flex-col gap-3'>
       <button type='button' autoFocus className='btn' onClick={onResume}>
@@ -28,14 +31,18 @@ export function PauseMenu({
       <button type='button' className='btn btn-paper' onClick={onHelp}>
         How to play
       </button>
+      <button type='button' className='btn btn-paper' onClick={onHealth}>
+        How to stay healthy
+      </button>
       <button
         type='button'
         className='btn btn-paper'
         aria-pressed={brisk}
-        onClick={() => onBrisk(!brisk)}
+        onClick={() => changeBrisk(!brisk)}
       >
-        Walking: {brisk ? 'brisk' : 'relaxed'}
+        Walking speed: {brisk ? 'brisk' : 'relaxed'}
       </button>
+      <PacePicker pace={pace} onPick={changePace} />
       <button type='button' className='btn btn-paper' onClick={onLeave}>
         Save and go to the title
       </button>

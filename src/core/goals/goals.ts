@@ -1,8 +1,8 @@
-import { award, flag, setFlag, toast, type Ctx } from '../context'
+import { award, flag, later, setFlag, toast, type Ctx } from '../context'
 import { makeRng } from '../rng'
 import { DAY_START, formatClock } from '../time'
 import { GOAL_COUNT, GOALS, LAPS, PAIRS } from './constants'
-import type { GoalView, Ship } from '../types'
+import type { GoalView, PastimeId, PastimeView, Ship } from '../types'
 import type { GoalDef } from './types'
 
 export const defOf = (id: string) => GOALS.find(g => g.id === id)!
@@ -58,12 +58,40 @@ export function expireGoals(c: Ctx) {
   for (const g of c.s.goals) {
     if (
       g.status === 'open' &&
-      c.s.clock > defOf(g.id).by &&
+      c.s.clock > lastMinuteOf(c, defOf(g.id)) &&
       !flag(c, `doing:${g.id}`)
     ) {
       finishGoal(c, g.id, false)
     }
   }
+}
+
+/** Whoever has settled down in time may take the rest of their time. */
+const lastMinuteOf = (c: Ctx, { id, by, pastime }: GoalDef) =>
+  pastime && flag(c, `rested:${id}`) > 0 ? by + pastime.minutes : by
+
+/** The goal that a pastime counts for at this time of day, if any. */
+const goalOf = (c: Ctx, id: PastimeId) =>
+  GOALS.find(
+    g => g.pastime?.id === id && c.s.clock >= g.from && goalOpen(c, g.id),
+  )
+
+/** How far along the goal of a pastime is. */
+export function restingGoal(c: Ctx, id: PastimeId): PastimeView['goal'] {
+  const g = goalOf(c, id)
+  return g && { done: flag(c, `rested:${g.id}`), of: g.pastime!.minutes }
+}
+
+/** Counts one minute of a pastime. The last one ends it. */
+export function countRest(c: Ctx, id: PastimeId) {
+  const g = goalOf(c, id)
+  if (!g) return
+  const done = flag(c, `rested:${g.id}`) + 1
+  setFlag(c, `rested:${g.id}`, done)
+  if (done < g.pastime!.minutes) return
+  c.s.pastime = undefined
+  finishGoal(c, g.id)
+  later(c, { text: { pages: g.pastime!.text } })
 }
 
 export function countPeople(c: Ctx, npcId: string) {

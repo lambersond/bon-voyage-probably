@@ -1,6 +1,17 @@
-import { flag, has, later, roll, setFlag, toast, type Ctx } from './context'
+import { CLEAN_MINUTES, LOW_HEALTH, WATER } from './constants'
+import {
+  flag,
+  has,
+  isIll,
+  later,
+  roll,
+  setFlag,
+  toast,
+  warn,
+  type Ctx,
+} from './context'
 import { die } from './endings'
-import type { DeathCause, Stats } from './types'
+import type { DeathCause, GameState, Stats } from './types'
 
 export function stat(c: Ctx, key: keyof Stats, delta: number) {
   if (c.s.result) return
@@ -20,23 +31,32 @@ function watchSuspicion(c: Ctx, before: number, after: number) {
   else if (crossed(35)) toast(c, 'A steward writes something down. Near you.')
 }
 
+/** Whether health comes back by itself. */
+export const canHeal = (s: GameState) =>
+  !isIll(s) && s.stats.hydration >= WATER.heals
+
+/** Whoever feels like this is mostly too dry or too ill to heal at rest. */
+export const feelDreadful = (c: Ctx) =>
+  warn(c, 'You feel dreadful. Drink something, then see the medic.')
+
 /** Take health away. The cause is what goes on the certificate. */
 export function harm(c: Ctx, amount: number, cause: DeathCause) {
   const before = c.s.stats.health
   stat(c, 'health', -amount)
-  if (before > 25 && c.s.stats.health <= 25) {
-    toast(c, 'You feel dreadful. Rest, or see the medic.')
-  }
+  if (before > LOW_HEALTH && c.s.stats.health <= LOW_HEALTH) feelDreadful(c)
   if (c.s.stats.health <= 0) die(c, cause)
 }
 
-/** Contact with germs, in percent. Freshly washed hands stop most of it. */
-export function expose(c: Ctx, percent: number) {
+/** Contact with germs, in percent. */
+export const expose = (c: Ctx, percent: number) => pickUpGerms(c, percent * 10)
+
+/** At 1000 they make the player ill. Washed hands stop most of them. */
+export function pickUpGerms(c: Ctx, germs: number) {
   const { y } = c
   if (y.noroDone || y.noroAt > 0) return
   const washed = y.cleanUntil > c.s.clock
   const before = y.germs
-  y.germs += washed ? Math.floor(percent * 2) : percent * 10
+  y.germs += washed ? Math.floor(germs / 5) : germs
   if (y.germs >= 1000) {
     y.noroAt = c.s.clock + roll(c, 40, 80)
     toast(c, 'You touch your face. You regret it at once.')
@@ -47,7 +67,7 @@ export function expose(c: Ctx, percent: number) {
 
 export function washHands(c: Ctx) {
   c.y.germs = Math.floor(c.y.germs / 5)
-  c.y.cleanUntil = c.s.clock + 90
+  c.y.cleanUntil = c.s.clock + CLEAN_MINUTES
   setFlag(c, 'washes', flag(c, 'washes') + 1)
 }
 

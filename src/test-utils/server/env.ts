@@ -12,4 +12,5 @@ export const setProductionEnv = () =>
     BETTER_AUTH_SECRET: undefined,
     BETTER_AUTH_URL: undefined,
     DATABASE_URL: undefined,
+    DATABASE_URL_POOLED: undefined,
   })

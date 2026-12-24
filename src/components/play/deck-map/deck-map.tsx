@@ -11,7 +11,7 @@ export function DeckMap({
   visited,
 }: Readonly<{
   state: GameState
-  /** Ids of the rooms the player has been in. */
+  /** Ids of the rooms the player has been in or looked into. */
   visited: ReadonlySet<string>
 }>) {
   const ref = useRef<HTMLCanvasElement>(null)
@@ -24,7 +24,8 @@ export function DeckMap({
   useEffect(() => {
     const pen = ref.current?.getContext('2d')
     if (pen) drawMap(pen, ship, visited)
-  }, [ship, visited])
+    // The set stays the same one while it grows.
+  }, [ship, visited, visited.size])
 
   const place = (x: number, y: number) => ({
     left: `${(x / width) * 100}%`,

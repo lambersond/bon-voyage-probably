@@ -6,11 +6,12 @@ import {
   say,
   setFlag,
   toast,
+  unlock,
   type Ctx,
   type SceneChoice,
   type SceneFn,
 } from '../context'
-import { rearrange } from '../incidents'
+import { makePeace, rearrange } from '../incidents'
 import { pass } from '../minute'
 import { barMenu } from './food'
 import { doctorMenu } from './medical'
@@ -38,15 +39,17 @@ const stickers = (c: Ctx): SceneChoice[] =>
     : [
         {
           label: 'Ask for a visitor sticker',
-          hint: '10 minutes. Crew areas stop minding you',
+          hint: '10 minutes. Opens CREW ONLY doors, and nobody minds',
           disabled: busy(c),
           run: q => {
             pass(q, 10)
             setFlag(q, 'sticker')
+            unlock(q, 'crew', 'bridge')
             say(
               q,
               npcName(q, 'muster'),
               'It says HELLO I AM ALLOWED. Do not peel it.',
+              'Crew doors will open for you now. Try not to enjoy it.',
             )
           },
         },
@@ -97,8 +100,7 @@ function peaceOfferings(c: Ctx, npc: Npc): SceneChoice[] {
       disabled: poor,
       run: q => {
         stat(q, 'money', -15)
-        setFlag(q, 'rival', 0)
-        setFlag(q, 'ally')
+        makePeace(q)
         say(q, npc.name, 'Accepted. You may look at the towel.')
       },
     },

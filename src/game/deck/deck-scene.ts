@@ -1,6 +1,7 @@
 import Phaser from 'phaser'
 import {
   CHAR_OFFSET,
+  CHAR_W,
   charFrame,
   PALETTE,
   PROP_SPECS,
@@ -14,13 +15,16 @@ import { approach } from './approach'
 import { Bubbles } from './bubbles'
 import { DARK_H, DARK_W, LAYER, VIEW_H, VIEW_W } from './constants'
 import { darkness } from './darkness'
+import { Fog } from './fog'
 import { arrowPose, tileAhead } from './guide'
 import { daylight, WHITE } from './light'
+import { restingPose } from './pose'
 import { ShipLayer } from './ship-layer'
 import { paintTextures } from './textures'
 import {
   describeTarget,
   isCodeRed,
+  isIll,
   isOpenAir,
   STEP,
   targetOf,
@@ -51,8 +55,10 @@ const depthAt = (footY: number, isPerson: boolean) =>
 export class DeckScene extends Phaser.Scene {
   #o: DeckOptions
   #layer: ShipLayer | undefined
+  #fog!: Fog
   #bubbles!: Bubbles
   #player!: Phaser.GameObjects.Image
+  #ripple!: Phaser.GameObjects.Image
   #dark!: Phaser.GameObjects.Image
   #marker!: Phaser.GameObjects.Image
   #arrow!: Phaser.GameObjects.Image
@@ -93,9 +99,11 @@ export class DeckScene extends Phaser.Scene {
     const { ship } = session.getState()
     paintTextures(this.textures)
     this.#layer = new ShipLayer(this, ship)
+    this.#fog = new Fog(this, ship, session.visited)
     this.#bubbles = new Bubbles(this)
 
     this.#player = this.#picture(SHEETS.characters.key)
+    this.#ripple = this.#picture('ripple').setVisible(false)
     this.#dark = this.#picture('dark').setDepth(LAYER.dark).setAlpha(0)
     this.#marker = this.#picture('marker')
       .setDepth(LAYER.mark)
@@ -105,6 +113,7 @@ export class DeckScene extends Phaser.Scene {
       .setVisible(false)
     this.#npcs = ship.npcs.map(npc => ({
       npc,
+      roomId: npc.roomId,
       image: this.#picture(
         SHEETS.characters.key,
         charFrame(npc.sprite, npc.facing),
@@ -138,7 +147,12 @@ export class DeckScene extends Phaser.Scene {
       this.cameras.main.worldView,
     )
     this.#animateProps(artTime)
+    this.#fog.update(session.visited, delta, isCalm)
+    for (const { image, roomId } of [...this.#props, ...this.#npcs]) {
+      image.setAlpha(this.#fog.clarity(roomId))
+    }
     const player = this.#placePlayer(state)
+    this.#settle(state, artTime)
     this.#look(player, delta, isCalm)
     this.#shade(state, player, delta)
     const bob = Math.floor(artTime / 260) % 2
@@ -156,6 +170,11 @@ export class DeckScene extends Phaser.Scene {
       moving: this.#o.walker.moving,
       dark: this.#dark.alpha,
       arrow: this.#arrow.visible,
+      unknown: this.#fog.size,
+      hidden: [...this.#props, ...this.#npcs].filter(
+        ({ image }) => image.alpha === 0,
+      ).length,
+      locks: this.#layer?.locks ?? 0,
       tint: this.#tint,
       fps: Math.round(this.game.loop.actualFps),
       webgl: this.renderer.type === Phaser.WEBGL,
@@ -172,6 +191,7 @@ export class DeckScene extends Phaser.Scene {
     if (ship !== this.#ship) {
       this.#ship = ship
       this.#buildProps(state)
+      layer.hangLocks(ship)
       this.#tint = -1
     }
 
@@ -199,6 +219,7 @@ export class DeckScene extends Phaser.Scene {
     this.#props = ship.props.map(prop => {
       const { frame, dx, dy, flat } = shipPropFrame(ship.props, prop)
       return {
+        roomId: prop.roomId,
         image: this.#picture(SHEETS.props.key, frame)
           .setPosition(prop.x * TILE + dx, prop.y * TILE + dy)
           .setDepth(flat ? LAYER.flat : depthAt((prop.y + 1) * TILE, false)),
@@ -231,6 +252,33 @@ export class DeckScene extends Phaser.Scene {
       .setDepth(depthAt(y + TILE, true))
       .setFrame(charFrame('player', facing, moving ? WALK_CYCLE[phase] : 0))
     return { x, y }
+  }
+
+  /** Puts a player who rests on the thing they rest on. */
+  #settle(state: GameState, time: number) {
+    const { pastime } = state
+    const pose =
+      pastime && !this.#o.walker.moving
+        ? restingPose(state, pastime)
+        : undefined
+    const isSwimming = pose !== undefined && pastime?.id === 'swim'
+    this.#ripple.setVisible(isSwimming)
+    if (!pose) {
+      this.#player.setCrop()
+      return
+    }
+    const { x, y, facing, rows, footY } = pose
+    const depth = depthAt(footY, true)
+    const bob = isSwimming ? Math.floor(time / 600) % 2 : 0
+    this.#player
+      .setFrame(charFrame('player', facing))
+      .setCrop(0, 0, CHAR_W, rows)
+      .setPosition(x, y + bob)
+      .setDepth(depth)
+    this.#ripple
+      .setPosition(x, y + rows - 1)
+      .setDepth(depth)
+      .setFlipX(bob === 1)
   }
 
   #look({ x, y }: Point, delta: number, isCalm: boolean) {
@@ -266,7 +314,8 @@ export class DeckScene extends Phaser.Scene {
 
   /** Hangs the marker over whatever the player can use right now. */
   #markTarget(state: GameState, bob: number) {
-    const canUse = !this.#o.walker.moving && describeTarget(state)
+    const isFree = !this.#o.walker.moving && !state.pastime
+    const canUse = isFree && describeTarget(state)
     const target = canUse ? targetOf(state) : undefined
     this.#marker.setVisible(target !== undefined)
     if (!target) return
@@ -325,15 +374,10 @@ export class DeckScene extends Phaser.Scene {
     if (time < this.#nextIdle) return
     this.#nextIdle = time + Phaser.Math.Between(2200, 4200)
     if (state.phase !== 'explore') return
-    const { conditions } = state
-    if (
-      conditions.includes('norovirus') ||
-      conditions.includes('foodPoisoning')
-    ) {
-      this.#bubbles.show('sick', this.#player)
-    }
+    if (isIll(state)) this.#bubbles.show('sick', this.#player)
     const near = this.#npcs.filter(
       ({ image }) =>
+        image.alpha > 0 &&
         Math.abs(image.x - x) < VIEW_W / 2 &&
         Math.abs(image.y - y) < VIEW_H / 2,
     )

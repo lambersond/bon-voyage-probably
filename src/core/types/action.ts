@@ -10,6 +10,8 @@ export type Action =
   | { t: 'advance' }
   | { t: 'choose'; i: number }
   | { t: 'wait' }
+  /** From now on, this many steps take a minute. */
+  | { t: 'pace'; steps: number }
 
 export type GameEvent =
   | { t: 'moved' }

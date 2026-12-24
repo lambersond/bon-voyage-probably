@@ -16,10 +16,16 @@ export function Modal({
   wide?: boolean
 }>) {
   const ref = useRef<HTMLDialogElement>(null)
+  const page = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     const dialog = ref.current
     if (dialog && !dialog.open) dialog.showModal()
+    // The arrow keys only scroll what has the focus. In a menu, a button
+    // keeps it, for Enter.
+    const { scrollHeight = 0, clientHeight = 0 } = page.current ?? {}
+    const isMenu = Boolean(page.current?.querySelector('button'))
+    if (!isMenu && scrollHeight > clientHeight) page.current?.focus()
     return () => dialog?.close()
   }, [])
 
@@ -50,7 +56,12 @@ export function Modal({
             Close
           </button>
         </div>
-        <div className='overflow-y-auto overscroll-contain p-4 sm:p-6'>
+        <div
+          ref={page}
+          role='document'
+          tabIndex={0}
+          className='more-below overflow-y-auto overscroll-contain p-4 sm:p-6'
+        >
           {children}
         </div>
       </div>

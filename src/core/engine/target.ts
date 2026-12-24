@@ -1,4 +1,4 @@
-import { STEP, tileAt } from '../grid'
+import { lockedRoomAt, STEP, tileAt } from '../grid'
 import type { GameState, Prop } from '../types'
 import type { Target } from './types'
 
@@ -11,7 +11,8 @@ const VERBS: Partial<Record<Prop['kind'], string>> = {
   barCounter: 'Bar',
   noticeBoard: 'Read',
   wardrobe: 'Wardrobe',
-  deckChair: 'Deck chair',
+  chair: 'Sit down',
+  deckChair: 'Lie down',
   helm: 'Wheel',
   stage: 'Stage',
   medCabinet: 'Medicine',
@@ -30,6 +31,8 @@ export function targetOf(state: GameState): Target | undefined {
   if (ahead) return { prop: ahead }
   const tile = tileAt(ship, x, y)
   if (tile === 'pool' || tile === 'railing') return { tile }
+  const door = lockedRoomAt(ship, x, y)
+  if (door) return { door }
   const under = ship.props.find(p => p.x === player.x && p.y === player.y)
   return under ? { prop: under } : undefined
 }
@@ -37,9 +40,11 @@ export function targetOf(state: GameState): Target | undefined {
 /** A short prompt for the thing `interact` would use, or undefined. */
 export function describeTarget(state: GameState): string | undefined {
   if (state.phase !== 'explore') return undefined
+  if (state.pastime) return state.pastime.stop
   const target = targetOf(state)
   if (!target) return undefined
   if (target.npc) return `Talk to ${target.npc.name.replace(/^Your /, 'your ')}`
   if (target.prop) return VERBS[target.prop.kind] ?? 'Look'
-  return target.tile === 'pool' ? 'Pool' : 'Railing'
+  if (target.door) return 'Locked. Knock'
+  return target.tile === 'pool' ? 'Pool' : 'Lean on the railing'
 }

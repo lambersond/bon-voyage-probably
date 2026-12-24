@@ -8,7 +8,7 @@ import {
 } from '../atlas'
 import { LAYER, VIEW_H, VIEW_W } from './constants'
 import { softer, WHITE } from './light'
-import { isOpenAir, type Ship, type TileKind } from '@/core'
+import { isOpenAir, lockedRoomAt, type Ship, type TileKind } from '@/core'
 import type { Point } from './types'
 import type Phaser from 'phaser'
 
@@ -23,13 +23,16 @@ const isDoor = (kind: TileKind | undefined) =>
 
 /** The floors, walls and doors, with the sea around them. */
 export class ShipLayer {
+  #scene: Phaser.Scene
   #at: TileAt
   #layer: Phaser.Tilemaps.TilemapLayer
   #moving: Phaser.Tilemaps.Tile[] = []
   #tick = -1
   #open: Point | undefined
+  #locks: Phaser.GameObjects.Image[] = []
 
   constructor(scene: Phaser.Scene, ship: Ship) {
+    this.#scene = scene
     this.#at = shipTiles(ship)
     const map = scene.make.tilemap({
       tileWidth: TILE,
@@ -70,6 +73,25 @@ export class ShipLayer {
   #drawDoor({ x, y }: Point, open: boolean) {
     const tile = this.#layer.getTileAt(x + MARGIN, y + MARGIN)
     if (tile) tile.index = tileFrame(this.#at, x, y, 0, { open })
+  }
+
+  /** How many padlocks there are. */
+  get locks() {
+    return this.#locks.length
+  }
+
+  /** Hangs a padlock on each locked door, and takes down the old ones. */
+  hangLocks(ship: Ship) {
+    for (const lock of this.#locks) lock.destroy()
+    this.#locks = ship.tiles.flatMap((_, i) => {
+      const x = i % ship.width
+      const y = Math.floor(i / ship.width)
+      if (!lockedRoomAt(ship, x, y)) return []
+      return this.#scene.add
+        .image(x * TILE + 4, y * TILE + 3, 'lock')
+        .setOrigin(0)
+        .setDepth(LAYER.flat)
+    })
   }
 
   paintWeather(ship: Ship, tint: number) {

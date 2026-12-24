@@ -1,6 +1,6 @@
 import type { GameSession } from '../session'
 import type { Walker } from '../walker'
-import type { Npc } from '@/core'
+import type { Dir, Npc } from '@/core'
 import type Phaser from 'phaser'
 
 export interface Point {
@@ -37,7 +37,23 @@ export interface ArrowPose extends Point {
   angle: number
 }
 
+/** How to draw the player while they rest on something. */
+export interface Pose extends Point {
+  facing: Dir
+  /** Rows of the picture that show, from the hat down. */
+  rows: number
+  /** The bottom of the tile it is on, in pixels. */
+  footY: number
+}
+
+/** What lies over a room that nobody has seen yet. */
+export interface Cover {
+  roomId: string
+  sheet: Phaser.GameObjects.TileSprite
+}
+
 export interface PropSprite {
+  roomId: string
   image: Phaser.GameObjects.Image
   frame: number
   frames: number
@@ -46,6 +62,7 @@ export interface PropSprite {
 
 export interface NpcSprite {
   npc: Npc
+  roomId: string
   image: Phaser.GameObjects.Image
   outside: boolean
 }

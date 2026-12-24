@@ -12,12 +12,7 @@ import {
 import type { DeathCause } from '@/core'
 import type { Player } from '@/test-utils/player'
 
-const railing = (p: Player) => {
-  const { tiles, width } = p.state.ship
-  return tiles.flatMap((t, i) =>
-    t === 'railing' ? [{ x: i % width, y: Math.floor(i / width) }] : [],
-  )
-}
+const railing = (p: Player) => p.tiles('railing')
 
 const DEATHS: Record<DeathCause, Plan> = {
   dehydration: [{ ...LAZY, thirsty: -1, washes: false }, {}],

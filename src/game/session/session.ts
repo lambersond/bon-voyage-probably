@@ -2,7 +2,7 @@ import {
   createGame,
   decodeActions,
   encodeActions,
-  roomAt,
+  roomsBeside,
   RULES_VERSION,
   step,
   type Action,
@@ -60,7 +60,7 @@ export class GameSession {
     }
   }
 
-  /** Ids of the rooms the player has been in. */
+  /** Ids of the rooms the player has been in, or has looked into. */
   get visited(): ReadonlySet<string> {
     return this.#visited
   }
@@ -111,6 +111,8 @@ export class GameSession {
       this.#log.push(action)
       return
     }
+    // A turn also gets the player up. That must not go when the turn does.
+    if (this.#state.pastime) this.#log.push({ t: 'interact' })
     if (this.#log.at(-1)?.t === 'face') this.#log.pop()
     else this.#turnedFrom = this.#state.player.facing
     if (action.dir !== this.#turnedFrom) this.#log.push(action)
@@ -118,7 +120,7 @@ export class GameSession {
 
   #look() {
     const { ship, player } = this.#state
-    const room = roomAt(ship, player.x, player.y)
-    if (room) this.#visited.add(room.id)
+    const { x, y } = player
+    for (const { id } of roomsBeside(ship, x, y)) this.#visited.add(id)
   }
 }

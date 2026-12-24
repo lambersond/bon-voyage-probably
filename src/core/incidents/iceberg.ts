@@ -16,7 +16,13 @@ import {
 } from '../context'
 import { die } from '../endings'
 import { contains } from '../grid'
-import { clearUrgent, nearestTile, pass, setUrgent } from '../minute'
+import {
+  clearUrgent,
+  minutesFor,
+  nearestTile,
+  pass,
+  setUrgent,
+} from '../minute'
 import { timeAt } from '../time'
 import { freeTile } from './free-tile'
 import { howFar } from './utils'
@@ -41,11 +47,11 @@ function iceTiles(c: Ctx): number[] {
 }
 
 /** Enough to walk there, less a little for each enemy. */
-const musterMinutes = (c: Ctx, steps: number) =>
+const musterMinutes = (c: Ctx, walk: number) =>
   Math.max(
     6,
-    steps +
-      Math.ceil(steps / 4) +
+    walk +
+      Math.ceil(walk / 4) +
       7 +
       (flag(c, 'ally') ? 4 : 0) -
       (flag(c, 'rival') ? 3 : 0),
@@ -71,7 +77,8 @@ const rule: Rule = {
 
 const scene: SceneFn = c => {
   const goal = musterTile(c)
-  const minutes = musterMinutes(c, goal.steps)
+  const walk = minutesFor(c, goal.steps)
+  const minutes = musterMinutes(c, walk)
   const start = (q: Ctx, less = 0) =>
     setUrgent(
       q,
@@ -93,13 +100,13 @@ const scene: SceneFn = c => {
     choices: [
       {
         label: 'Go to the muster station',
-        hint: `It is ${howFar(goal.steps)}. You have ${minutes} minutes`,
+        hint: `It is ${howFar(walk)}. You have ${minutes}`,
         run: q => start(q),
       },
       {
         label: 'Fill your pockets with ice first',
         hint: 'Costs 4 minutes. It is very good ice',
-        disabled: minutes - goal.steps < 7,
+        disabled: minutes - walk < 7,
         run: q => {
           setFlag(q, 'ice')
           start(q, 4)
@@ -109,7 +116,7 @@ const scene: SceneFn = c => {
       {
         label: 'Finish what you were doing',
         hint: 'Costs 6 minutes. Everyone else is running',
-        disabled: minutes - goal.steps < 9,
+        disabled: minutes - walk < 9,
         run: q => {
           start(q, 6)
           toast(q, 'You finish your sentence. Nobody is there to hear it.')

@@ -9,17 +9,51 @@ import {
   setFlag,
   shortName,
   toast,
+  type Ctx,
   type SceneFn,
 } from '../context'
-import { pass } from '../minute'
+import { DIRS, STEP } from '../grid'
+import { nearestProp, nearestTile, pass } from '../minute'
+import { settleDown } from '../pastimes'
 import { timeAt } from '../time'
 import { followUp } from './follow-up'
 import type { Incident, Rule } from './types'
 
+/** Nobody in the pool or at the railing has taken a chair. */
+const isAfterChairs = ({ s }: Ctx) => !s.pastime || s.pastime.id === 'deckChair'
+
 const rule: Rule = {
   from: [timeAt(9, 30), timeAt(13)],
   to: timeAt(18),
-  ready: c => inEarshot(c, 'rival'),
+  ready: c => inEarshot(c, 'rival') && isAfterChairs(c),
+}
+
+/** The feud is over, and so is the complaint about it. */
+export function makePeace(c: Ctx) {
+  setFlag(c, 'rival', 0)
+  setFlag(c, 'ally')
+  c.y.followUps = c.y.followUps.filter(({ id }) => id !== 'rivalReports')
+}
+
+/** Over to the nearest deck chair, and onto it. */
+function lieDown(c: Ctx) {
+  const { ship, player } = c.s
+  const placeOf = (i: number) => ({
+    x: i % ship.width,
+    y: Math.floor(i / ship.width),
+  })
+  const chair = placeOf(nearestProp(c, 'deckChair').at)
+  /** Which way the chair is from a tile next to it. */
+  const wayFrom = (i: number) => {
+    const { x, y } = placeOf(i)
+    return DIRS.find(dir => {
+      const [dx, dy] = STEP[dir]
+      return x + dx === chair.x && y + dy === chair.y
+    })
+  }
+  const { at } = nearestTile(c, i => wayFrom(i) !== undefined)
+  c.s.player = { ...placeOf(at), facing: wayFrom(at) ?? player.facing }
+  settleDown(c, 'deckChair', chair)
 }
 
 const scene: SceneFn = c => ({
@@ -32,18 +66,14 @@ const scene: SceneFn = c => ({
   choices: [
     {
       label: 'Move the towel and lie down',
-      hint: '30 minutes of rest, and an enemy',
+      hint: 'Restful, for as long as you like. And an enemy',
       run: q => {
-        pass(q, 30)
-        stat(q, 'health', 8)
         stat(q, 'suspicion', 6)
         setFlag(q, 'rival')
         followUp(q, 'rivalReports', roll(q, 80, 140))
-        say(
-          q,
-          npcName(q, 'rival'),
-          'I am not angry. I am writing. Those are different faces.',
-        )
+        lieDown(q)
+        const name = shortName(q, 'rival')
+        toast(q, `${name} is not angry. ${name} is writing. Those look alike.`)
       },
     },
     {
@@ -94,8 +124,7 @@ const rivalReports: SceneFn = c => ({
       hint: '$15. The feud ends',
       run: q => {
         stat(q, 'money', -15)
-        setFlag(q, 'rival', 0)
-        setFlag(q, 'ally')
+        makePeace(q)
         narrate(q, 'The drinks are accepted. The diagram is kept, framed.')
       },
     },

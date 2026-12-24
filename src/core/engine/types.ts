@@ -1,8 +1,9 @@
-import type { Npc, Prop } from '../types'
+import type { Npc, Prop, Room } from '../types'
 
 export interface Target {
   npc?: Npc
   prop?: Prop
-  /** Name of a scene for a bare tile. */
   tile?: 'pool' | 'railing'
+  /** The room behind a locked door. */
+  door?: Room
 }

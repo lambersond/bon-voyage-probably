@@ -4,6 +4,7 @@ import {
   distances,
   isDoor,
   isOpenTile,
+  lookup,
   stepsBeside,
 } from '../grid'
 import type { PropKind, Room, RoomKind, Ship } from '../types'
@@ -72,6 +73,7 @@ export function validateShip(ship: Ship): string[] {
     ...checkHull(survey),
     ...checkRoomReach(survey),
     ...checkThingReach(survey),
+    ...checkLocks(ship, start),
   ]
 }
 
@@ -197,3 +199,23 @@ const checkThingReach = ({ ship, dist }: Survey): string[] =>
   [...ship.props, ...ship.npcs]
     .filter(q => stepsBeside(dist, ship.width, q.y * ship.width + q.x) < 0)
     .map(q => `${q.id} unreachable`)
+
+/** With the locks on, only what is behind them may be out of reach. */
+function checkLocks(ship: Ship, start: number): string[] {
+  const shut = new Set(ship.rooms.filter(r => r.locked).map(r => r.id))
+  const isOpen = ({ roomId }: { roomId: string }) => !shut.has(roomId)
+  const { walk } = lookup(ship)
+  const survey: Survey = {
+    ship: {
+      ...ship,
+      rooms: ship.rooms.filter(r => !shut.has(r.id)),
+      props: ship.props.filter(p => isOpen(p)),
+      npcs: ship.npcs.filter(n => isOpen(n)),
+    },
+    walk,
+    dist: distances(walk, ship.width, start),
+  }
+  return [...checkRoomReach(survey), ...checkThingReach(survey)].map(
+    problem => `locks: ${problem}`,
+  )
+}

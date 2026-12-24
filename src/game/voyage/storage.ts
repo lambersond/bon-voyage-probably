@@ -1,3 +1,4 @@
+import { PACES, STANDARD_PACE } from '@/core'
 import type { SavedVoyage } from '../session'
 import type { Settings, UnsentVoyage } from './types'
 
@@ -90,8 +91,15 @@ export const dropUnsent = (id: string) => {
 
 export const loadSettings = (): Settings => {
   const saved = read(SETTINGS)
-  const isOn = (name: keyof Settings) => isRecord(saved) && saved[name] === true
-  return { brisk: isOn('brisk'), taught: isOn('taught') }
+  const { brisk, pace, taught, tips } = isRecord(saved) ? saved : {}
+  return {
+    brisk: brisk === true,
+    pace: PACES.find(steps => steps === pace) ?? STANDARD_PACE,
+    taught: taught === true,
+    tips: Array.isArray(tips)
+      ? tips.filter(tip => typeof tip === 'string')
+      : [],
+  }
 }
 export const saveSettings = (changes: Partial<Settings>) =>
   write(SETTINGS, { ...loadSettings(), ...changes })

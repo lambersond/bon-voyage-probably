@@ -3,8 +3,9 @@ import {
   clearTiles,
   exploringSession,
   openWay,
+  restingSession,
 } from '@/test-utils/client/sessions'
-import type { Dir } from '@/core'
+import type { Dir, PastimeId } from '@/core'
 
 const FRAME_MS = 1000 / 60
 const OTHER: Record<Dir, Dir> = {
@@ -30,6 +31,16 @@ const setUp = (steps = 3) => {
     return Math.abs(now.x - player.x) + Math.abs(now.y - player.y)
   }
   return { session, dir, walker, run, walked }
+}
+
+/** Someone at rest, who looks at the thing they rest on. */
+const setUpAtRest = (id: PastimeId) => {
+  const session = restingSession(id)
+  const walker = new Walker(session)
+  const run = (ms: number) => {
+    for (let left = ms; left > 0; left -= FRAME_MS) walker.update(FRAME_MS)
+  }
+  return { session, walker, run, ...session.getState().player }
 }
 
 /** Someone who has just stopped talking. */
@@ -171,6 +182,34 @@ describe('game/walker', () => {
     walker.use()
     run(100)
     expect(dispatch.mock.calls).toEqual([[{ t: 'interact' }]])
+  })
+
+  it('should let the player rest while a key is still down', () => {
+    const { session, walker, run, facing } = setUpAtRest('railing')
+    session.dispatch({ t: 'interact' })
+    expect(session.getState().pastime).toBeUndefined()
+
+    walker.press(facing)
+    walker.use()
+    run(1000)
+    expect(session.getState().pastime).toMatchObject({ id: 'railing' })
+
+    walker.press(facing)
+    run(FRAME_MS)
+    expect(session.getState().pastime).toBeUndefined()
+  })
+
+  it('should get the player up before the step off a chair', () => {
+    const { session, walker, run, facing, x, y } = setUpAtRest('chair')
+    walker.press(facing)
+    walker.release(facing)
+    run(FRAME_MS)
+    expect(walker.moving).toBe(true)
+    expect(session.getState().pastime).toBeUndefined()
+    expect(session.getState().player).toMatchObject({ x, y })
+
+    run(STEP_MS)
+    expect(session.getState().player).not.toMatchObject({ x, y })
   })
 
   it('should finish the step under way after clear, and then stop', () => {

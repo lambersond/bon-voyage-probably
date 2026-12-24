@@ -136,6 +136,8 @@ export class Walker {
       if (this.#isMeant()) {
         this.#chained = false
         this.#session.dispatch({ t: 'interact' })
+        // A key that is still down would end a rest as soon as it begins.
+        if (this.#session.getState().pastime) this.clear()
         return
       }
     }
@@ -167,6 +169,8 @@ export class Walker {
     }
     const [dx, dy] = STEP[dir]
     if (isWalkable(state, player.x + dx, player.y + dy)) {
+      // Up first, or a minute of rest could still pass during the step.
+      if (state.pastime) this.#session.dispatch({ t: 'interact' })
       this.#dir = dir
       this.#elapsed = 0
       return

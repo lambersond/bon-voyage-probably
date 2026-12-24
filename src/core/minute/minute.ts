@@ -1,4 +1,4 @@
-import { expose, stat } from '../body'
+import { pickUpGerms, stat } from '../body'
 import { SHIP_SPEAKERS } from '../constants'
 import {
   flag,
@@ -8,11 +8,13 @@ import {
   setCondition,
   setFlag,
   toast,
+  warn,
   type Ctx,
 } from '../context'
 import { endDay } from '../endings'
 import { expireGoals } from '../goals'
-import { BEDTIME, MIDNIGHT, timeAt } from '../time'
+import { unwind } from '../pastimes'
+import { BEDTIME, MIDNIGHT, SUN, timeAt } from '../time'
 import { illness } from './illness'
 import { needs } from './needs'
 import { spread } from './outbreak'
@@ -52,6 +54,7 @@ export function minute(c: Ctx) {
   lights(c)
   countdown(c)
   if (s.result) return
+  unwind(c)
   expireGoals(c)
   announce(c)
   if (s.clock >= MIDNIGHT) endDay(c)
@@ -71,13 +74,7 @@ function trespass(c: Ctx) {
 }
 
 /** Shared rooms are as germy as the ship. */
-function mingle(c: Ctx) {
-  const { s, y } = c
-  if (y.noroAt > 0 || y.noroDone) return
-  const rate = Math.floor((s.outbreak + 3) / 2)
-  if (y.germs + rate >= 1000) expose(c, 1)
-  else y.germs += rate
-}
+const mingle = (c: Ctx) => pickUpGerms(c, Math.floor((c.s.outbreak + 3) / 2))
 
 function lights(c: Ctx) {
   if (has(c, 'dark') && c.s.clock >= c.y.darkUntil) {
@@ -89,8 +86,9 @@ function lights(c: Ctx) {
 
 function announce(c: Ctx) {
   const { clock } = c.s
-  if (clock === timeAt(11))
+  if (clock === SUN.from) {
     toast(c, 'The sun is out. The open deck will dry you out.')
+  }
   if (clock === BEDTIME) toast(c, 'You may go to bed now, and end the day.')
   if (clock === timeAt(22)) {
     later(c, {
@@ -106,5 +104,5 @@ function announce(c: Ctx) {
     })
   }
   if (clock === timeAt(23, 15))
-    toast(c, '45 minutes to midnight. Get to your cabin.')
+    warn(c, '45 minutes to midnight. Get to your cabin.')
 }

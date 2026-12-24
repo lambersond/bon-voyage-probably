@@ -13,9 +13,16 @@ export const PROP_TEXT: Partial<Record<string, readonly string[]>> = {
     'Someone has drawn a lifeboat on the napkin. With seating.',
     'Sticky. The table keeps a small part of everyone it meets.',
   ],
-  chair: [
-    'You sit for a moment. It is the best part of the day so far.',
-    'The chair is bolted down. You feel oddly seen.',
+  cabinDoor: [
+    'Locked. A sign says DO NOT DISTURB. A second sign says WE MEAN IT.',
+    'You knock. Somebody turns a television up.',
+    'Locked. You hear a hair dryer, an argument, then only the hair dryer.',
+    'Nobody answers. The peephole goes dark, then light again.',
+  ],
+  crewDoor: [
+    'Locked. The sign says CREW ONLY. The door says it too, by not opening.',
+    'You try the handle. Somewhere behind it, a chair scrapes. Then nothing.',
+    'CREW ONLY. There is a keyhole. It is looking at you.',
   ],
   lifeRing: [
     'It says MV on it. The rest of the name peeled off, or left.',

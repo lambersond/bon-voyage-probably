@@ -1,4 +1,11 @@
-import { isWalkable, STEP, type Dir, type GameState } from '@/core'
+import { awake, settleDown } from '../player'
+import {
+  isWalkable,
+  STEP,
+  type Dir,
+  type GameState,
+  type PastimeId,
+} from '@/core'
 import { GameSession } from '@/game/session'
 
 const DIRS: Dir[] = ['up', 'down', 'left', 'right']
@@ -23,6 +30,16 @@ export const answer = (session: GameSession) => {
 export const exploringSession = (seed?: string) => {
   const session = newSession(seed)
   while (session.getState().phase === 'dialogue') answer(session)
+  return session
+}
+
+/** A voyage in which the player has just settled down. */
+export const restingSession = (id: PastimeId = 'railing') => {
+  const seed = 'deck'
+  const p = awake(seed)
+  settleDown(p, id)
+  const session = newSession(seed)
+  for (const action of p.log) session.dispatch(action)
   return session
 }
 

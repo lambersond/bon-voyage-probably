@@ -299,7 +299,7 @@ export const PASSENGER_LINES: Record<string, readonly Line[]> = {
     { text: 'I am not Lyle. If Lyle asks, I am also not here.' },
     { text: 'Ask yourself who profits from soup.' },
     {
-      text: 'The crew door does not latch. I did not tell you. Lyle did.',
+      text: 'The latch on the crew door will give up today. I did not tell you. Lyle did.',
       when: m => m.due('wrongDoor'),
     },
     {

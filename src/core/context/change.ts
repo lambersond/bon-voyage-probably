@@ -1,7 +1,7 @@
 import { ACHIEVEMENTS } from '../achievements'
 import { lookup } from '../grid'
 import { has } from './read'
-import type { ConditionId, Prop, PropKind } from '../types'
+import type { ConditionId, Prop, PropKind, RoomKind } from '../types'
 import type { Ctx } from './types'
 
 export const setFlag = (c: Ctx, name: string, value = 1) => {
@@ -18,6 +18,12 @@ export function setCondition(c: Ctx, id: ConditionId, on: boolean) {
 
 export const toast = (c: Ctx, text: string) => {
   c.ev.push({ t: 'toast', text })
+}
+
+/** A warning. It also makes the player get up, wherever they are lying. */
+export function warn(c: Ctx, text: string) {
+  c.s.pastime = undefined
+  toast(c, text)
 }
 
 export function award(c: Ctx, id: string) {
@@ -51,5 +57,16 @@ export function removeProps(c: Ctx, match: (p: Prop) => boolean) {
   const props = ship.props.filter(p => !match(p))
   if (props.length === ship.props.length) return
   c.s.ship = { ...ship, props }
+  c.ev.push({ t: 'shipChanged' })
+}
+
+/** Unlocks rooms for the rest of the day. */
+export function unlock(c: Ctx, ...kinds: RoomKind[]) {
+  const { ship } = c.s
+  const opens = ({ locked, kind }: { locked?: boolean; kind: RoomKind }) =>
+    locked === true && kinds.includes(kind)
+  if (!ship.rooms.some(r => opens(r))) return
+  const rooms = ship.rooms.map(r => (opens(r) ? { ...r, locked: false } : r))
+  c.s.ship = { ...ship, rooms }
   c.ev.push({ t: 'shipChanged' })
 }

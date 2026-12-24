@@ -1,6 +1,6 @@
 import type { Driver, Page } from './types'
 
-const KEYS = {
+export const KEYS = {
   up: ['KeyW', 'ArrowUp'],
   down: ['KeyS', 'ArrowDown'],
   left: ['KeyA', 'ArrowLeft'],

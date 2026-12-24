@@ -1,4 +1,4 @@
-export type PanelName = 'pause' | 'map' | 'goals' | 'help'
+export type PanelName = 'pause' | 'map' | 'goals' | 'help' | 'health'
 
 export interface ScenePicture {
   url: string

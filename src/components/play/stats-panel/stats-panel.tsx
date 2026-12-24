@@ -19,7 +19,13 @@ const METERS: { stat: MeterStat; label: string; fill: string }[] = [
 export function StatsPanel({
   session,
   state,
-}: Readonly<{ session: GameSession; state: GameState }>) {
+  onHealth,
+}: Readonly<{
+  session: GameSession
+  state: GameState
+  /** Opens the guide to staying healthy. */
+  onHealth: () => void
+}>) {
   const { stats, outbreak, conditions, ship, player } = state
   const changes = useStatChanges(session)
   const codeRed = isCodeRed(outbreak)
@@ -40,6 +46,7 @@ export function StatsPanel({
               fill={fill}
               value={stats[stat]}
               change={changes[stat]}
+              onHelp={stat === 'health' ? onHealth : undefined}
             />
           ))}
           <li className='flex items-center min-[900px]:hidden'>

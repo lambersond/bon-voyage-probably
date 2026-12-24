@@ -1,4 +1,5 @@
 import { harm, stat } from '../body'
+import { ILL_MINUTES } from '../constants'
 import { has, later, setCondition, setFlag, toast, type Ctx } from '../context'
 import { setOutbreak } from './outbreak'
 
@@ -7,7 +8,7 @@ export function illness(c: Ctx) {
   if (y.noroAt > 0 && s.clock >= y.noroAt && !has(c, 'norovirus')) {
     y.noroAt = 0
     y.noroDone = true
-    y.noroUntil = s.clock + 360
+    y.noroUntil = s.clock + ILL_MINUTES.norovirus
     y.dashAt = s.clock + 15
     setFlag(c, 'infected')
     setCondition(c, 'norovirus', true)
@@ -16,7 +17,7 @@ export function illness(c: Ctx) {
       text: {
         pages: [
           'Your stomach clears its throat. It is norovirus.',
-          'It will dry you out for hours. Drink, rest, or pay the medic.',
+          'It will wear you down for hours. Drink, nap in your cabin, or pay the medic.',
         ],
       },
     })
@@ -29,7 +30,7 @@ export function illness(c: Ctx) {
   }
   if (y.foodAt > 0 && s.clock >= y.foodAt) {
     y.foodAt = 0
-    y.foodUntil = s.clock + 90
+    y.foodUntil = s.clock + ILL_MINUTES.foodPoisoning
     y.dashAt = s.clock + 6
     setCondition(c, 'foodPoisoning', true)
     stat(c, 'hydration', -20)

@@ -4,22 +4,27 @@ A browser game about surviving one day on a cruise ship. Everything that can go
 wrong is scheduled for today.
 
 Drink water, wash your hands, don't annoy the crew, and be back in your cabin by
-midnight. Nothing moves until you do, and every step takes a minute.
+midnight. Nothing moves until you do. Two steps take a minute, and the menu has
+a setting for one to four. Lean on the railing, go for a swim or sit by the
+pool, and a minute goes by every second.
 
 - A new ship for every voyage, and one **daily voyage** that is the same for
   everyone
+- Rooms stay dark until you have looked inside, and three in four crew rooms and
+  cabins of others are locked
 - Thirteen incidents, among them an iceberg, a rogue wave and a dodgy shrimp
 - Play at once as a guest, or make an account for the leaderboard and to keep
   your badges
-- Keyboard and touch. A day takes about 5 to 10 minutes
+- Keyboard and touch. A day takes about 10 minutes, or more if you rest a lot
 
 | Key | Does |
 |---|---|
 | `W` `A` `S` `D` or arrows | Walk. Hold `Shift` to hurry |
 | `E`, `Enter` or `Space` | Talk, use, next page |
 | `1` to `9` | Pick an answer |
-| `R` | Wait five minutes, or one during a countdown |
+| `R` | Wait five minutes, or one in a countdown or at rest |
 | `M` | Deck map |
+| `H` | How to stay healthy |
 | `Esc` | Menu |
 
 ## Run it
@@ -64,8 +69,8 @@ npx playwright install chromium
 ```
 
 It plays a whole voyage with real key presses, signs up, tries to cheat, clicks
-without reading, goes offline, reloads, and uses a tablet, small phones and a
-split screen.
+without reading, leans on the railing, goes offline, reloads, and uses a tablet,
+small phones and a split screen.
 `npm run e2e -- phone` runs one part. The test build is removed afterwards, so
 run `npm run build` again before `npm start`.
 
@@ -81,7 +86,8 @@ All of them are optional on your own machine. Copy `.env.example` to
 | `BETTER_AUTH_URL` | **Required** | The public address, such as `https://example.com` |
 | `AUTH_IP_HEADERS` | Depends on the host | The header with the visitor's IP address |
 | `AUTH_TRUSTED_PROXIES` | Depends on the host | Proxies that add to `X-Forwarded-For` |
-| `DATABASE_URL_UNPOOLED` | Optional | Direct connection for migrations |
+| `DATABASE_URL_POOLED` | Optional | The same database through a pooler. The site prefers it, migrations never use it |
+| `DATABASE_URL_UNPOOLED` | Optional | Direct connection for migrations, if `DATABASE_URL` goes through a pooler |
 | `DATABASE_POOL_SIZE` | Optional | Connections per process, 5 by default |
 | `TRUSTED_ORIGINS` | Optional | Other addresses that may send requests |
 | `PGLITE_DIR` | Optional | Where the embedded database keeps its files |
@@ -101,7 +107,8 @@ All of them are optional on your own machine. Copy `.env.example` to
 
 ## Put it online
 
-1. Create a Postgres database and set `DATABASE_URL`.
+1. Create a Postgres database and set `DATABASE_URL`. If the host has a pooler,
+   set `DATABASE_URL_POOLED` too. Prisma Postgres on Vercel sets both.
 2. Set `BETTER_AUTH_SECRET` to a new random value. Keep it out of the
    repository. Changing it later signs everyone out, and guests lose their runs.
 3. Set `BETTER_AUTH_URL` to the exact public address, with `https` and without a

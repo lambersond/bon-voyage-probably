@@ -60,11 +60,12 @@ describe('components/play/game/use-controls', () => {
     expect(setHurry).toHaveBeenLastCalledWith(true)
   })
 
-  it('should open the menu and the map', () => {
+  it('should open the menu, the map and the health guide', () => {
     const { setPanel } = setUp()
     tap('Escape')
     tap('M')
-    expect(setPanel.mock.calls).toEqual([['pause'], ['map']])
+    tap('h')
+    expect(setPanel.mock.calls).toEqual([['pause'], ['map'], ['health']])
   })
 
   it('should steer the conversation while someone talks', () => {
@@ -91,15 +92,23 @@ describe('components/play/game/use-controls', () => {
     expect(talk.choose).toHaveBeenCalledWith(2)
   })
 
-  it('should do nothing behind an open panel, except close the map', () => {
-    const { press, setPanel } = setUp({ panel: 'map' })
-    tap('w', 'KeyW')
-    tap('Escape')
-    expect(press).not.toHaveBeenCalled()
-    expect(setPanel).not.toHaveBeenCalled()
-    tap('m')
-    expect(setPanel).toHaveBeenCalledWith(undefined)
-  })
+  it.each([
+    ['map', 'm', 'h'],
+    ['health', 'h', 'm'],
+  ] as const)(
+    'should do nothing behind the %s but close it with the same key',
+    (panel, same, other) => {
+      const { press, setPanel } = setUp({ panel })
+      tap('w', 'KeyW')
+      tap('Escape')
+      tap(other)
+      tap(same, '', { repeat: true })
+      expect(press).not.toHaveBeenCalled()
+      expect(setPanel).not.toHaveBeenCalled()
+      tap(same)
+      expect(setPanel.mock.calls).toEqual([[undefined]])
+    },
+  )
 
   it('should leave shortcuts, repeats and other keys to the browser', () => {
     const { press, use } = setUp()

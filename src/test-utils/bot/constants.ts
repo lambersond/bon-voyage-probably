@@ -3,16 +3,18 @@ import type { GoalWindow, Style } from './types'
 export const EXPERT: Style = {
   thirsty: 50,
   careless: 0,
+  lost: 0,
   washes: true,
   jacket: true,
   goals: true,
   bedtime: 1340,
 }
 
-/** A person who reads the hints, but not all of them. */
+/** A person who reads the hints, but not all, and does not know the way. */
 export const SENSIBLE: Style = {
   thirsty: 35,
   careless: 0.3,
+  lost: 0.4,
   washes: false,
   jacket: false,
   goals: true,
@@ -23,6 +25,7 @@ export const SENSIBLE: Style = {
 export const HERMIT: Style = {
   thirsty: 40,
   careless: 0,
+  lost: 0,
   washes: true,
   jacket: true,
   goals: false,
@@ -80,11 +83,10 @@ export const GOAL_LABELS: Record<string, string> = {
   karaoke: 'Sing with the band',
   dinner: "Sit down to the captain's",
   lunch: 'Eat the hot lunch',
-  swim: 'Swim',
-  sunbathe: 'Lie down properly',
+  swim: 'Go for a swim',
+  sunbathe: 'Lie down',
   cocktail: 'Order the Blue One',
   checkup: 'Wait to be seen',
-  sunset: 'Watch the sunset',
   captain: 'Shake hands',
 }
 
