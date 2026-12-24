@@ -32,8 +32,8 @@ function trigger(c: Ctx, id: IncidentId) {
 /** Starts at most one incident. Called when the player is free to act. */
 export function checkIncidents(c: Ctx) {
   const { s, y } = c
-  if (s.stats.suspicion >= 100) return open(c, 'laundry')
   if (y.urgent) return
+  if (s.stats.suspicion >= 100) return open(c, 'laundry')
   if (y.dashAt > 0 && s.clock >= y.dashAt) {
     y.dashAt = 0
     return trigger(c, 'toiletDash')

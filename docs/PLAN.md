@@ -86,8 +86,8 @@ One deck, one day from 8:00 AM to midnight, about 10 minutes to play.
   The menu changes that to one, three or four
 - Leaning on the railing, swimming, sitting and lying down pass a minute every
   second. Whoever rests heals three times as fast
-- Rooms are dark, also on the map, until the player has been to their door. The
-  pool and the deck around the ship are in the open
+- Rooms are dark, also on the map, until the player has looked inside. The pool
+  and the deck around the ship are in the open
 - Three in four crew rooms and cabins of others are locked. Passengers talk
   through the door, and the muster officer has a sticker that opens the crew
   rooms

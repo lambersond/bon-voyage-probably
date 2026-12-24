@@ -10,8 +10,8 @@ pool, and a minute goes by every second.
 
 - A new ship for every voyage, and one **daily voyage** that is the same for
   everyone
-- Rooms stay dark until you have been to their door, and three in four crew
-  rooms and cabins of others are locked
+- Rooms stay dark until you have looked inside, and three in four crew rooms and
+  cabins of others are locked
 - Thirteen incidents, among them an iceberg, a rogue wave and a dodgy shrimp
 - Play at once as a guest, or make an account for the leaderboard and to keep
   your badges

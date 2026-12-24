@@ -31,7 +31,7 @@ const readOn = (player: Player) => {
   while (player.state.dialogue) player.answer((_, open) => open.at(-1)!)
 }
 
-/** Rooms are dark until the player has been to the door. */
+/** Rooms are dark until the player has looked inside. */
 async function explore({ check }: Tools, page: Page) {
   await go(page, player => readOn(player))
   const { ship } = await readState(page)

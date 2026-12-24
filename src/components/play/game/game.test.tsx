@@ -26,8 +26,15 @@ jest.mock('../ship-view', () => ({
   },
 }))
 
-const show = (session: GameSession) =>
-  render(<Game session={session} onLeave={jest.fn()} onAbandon={jest.fn()} />)
+const show = (session: GameSession, notice?: string) =>
+  render(
+    <Game
+      session={session}
+      notice={notice}
+      onLeave={jest.fn()}
+      onAbandon={jest.fn()}
+    />,
+  )
 
 const wait = (ms: number) => act(() => jest.advanceTimersByTime(ms))
 
@@ -169,6 +176,13 @@ describe('components/play/game', () => {
     expect(restTip()).toBeInTheDocument()
     wait(5000)
     expect(texts()).toHaveLength(0)
+  })
+
+  it('should keep the first hints until a message is gone', () => {
+    show(exploringSession(), 'Not ranked.')
+    expect(firstHint()).not.toBeInTheDocument()
+    wait(4200)
+    expect(firstHint()).toBeInTheDocument()
   })
 
   it('should give no tip in a countdown, and no hints beside a tip', () => {

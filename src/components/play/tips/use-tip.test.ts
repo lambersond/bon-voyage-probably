@@ -94,6 +94,16 @@ describe('components/play/tips/use-tip', () => {
     expect(text()).toBeUndefined()
   })
 
+  it('should stay until it is read, even if the moment passes', () => {
+    const { text, next } = show(restingSession().getState())
+    wait(1000)
+    next(well)
+    wait(7000)
+    expect(text()).toContain('you heal 3 times as fast')
+    wait(1000)
+    expect(text()).toBeUndefined()
+  })
+
   it('should wait for someone to look at it', () => {
     const { text } = show(thirsty)
     const look = jest.spyOn(document, 'visibilityState', 'get')
