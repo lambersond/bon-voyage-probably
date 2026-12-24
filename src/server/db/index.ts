@@ -50,7 +50,9 @@ function open(): Promise<Connection> {
         'Add "await connection()" from next/server before the query.',
     )
   }
-  const url = process.env.DATABASE_URL
+  // Every serverless instance keeps connections of its own, so a pooler comes
+  // first where the host has one.
+  const url = process.env.DATABASE_URL_POOLED || process.env.DATABASE_URL
   return url ? openPostgres(url) : openPglite()
 }
 

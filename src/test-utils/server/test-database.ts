@@ -11,6 +11,7 @@ import { closeDb, getDb, MIGRATIONS_DIR } from '@/server/db'
  */
 async function openTestDatabase(): Promise<() => Promise<void>> {
   process.env.BETTER_AUTH_URL = ORIGIN
+  delete process.env.DATABASE_URL_POOLED
   const server = process.env.TEST_DATABASE_URL
   if (!server) {
     delete process.env.DATABASE_URL

@@ -81,7 +81,8 @@ All of them are optional on your own machine. Copy `.env.example` to
 | `BETTER_AUTH_URL` | **Required** | The public address, such as `https://example.com` |
 | `AUTH_IP_HEADERS` | Depends on the host | The header with the visitor's IP address |
 | `AUTH_TRUSTED_PROXIES` | Depends on the host | Proxies that add to `X-Forwarded-For` |
-| `DATABASE_URL_UNPOOLED` | Optional | Direct connection for migrations |
+| `DATABASE_URL_POOLED` | Optional | The same database through a pooler. The site prefers it, migrations never use it |
+| `DATABASE_URL_UNPOOLED` | Optional | Direct connection for migrations, if `DATABASE_URL` goes through a pooler |
 | `DATABASE_POOL_SIZE` | Optional | Connections per process, 5 by default |
 | `TRUSTED_ORIGINS` | Optional | Other addresses that may send requests |
 | `PGLITE_DIR` | Optional | Where the embedded database keeps its files |
@@ -101,7 +102,8 @@ All of them are optional on your own machine. Copy `.env.example` to
 
 ## Put it online
 
-1. Create a Postgres database and set `DATABASE_URL`.
+1. Create a Postgres database and set `DATABASE_URL`. If the host has a pooler,
+   set `DATABASE_URL_POOLED` too. Prisma Postgres on Vercel sets both.
 2. Set `BETTER_AUTH_SECRET` to a new random value. Keep it out of the
    repository. Changing it later signs everyone out, and guests lose their runs.
 3. Set `BETTER_AUTH_URL` to the exact public address, with `https` and without a
