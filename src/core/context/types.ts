@@ -1,0 +1,79 @@
+import type { GameEvent, GameState, IncidentId } from '../types'
+
+export type UrgentKind = 'toilet' | 'muster' | 'wave'
+
+export interface Scheduled {
+  id: IncidentId
+  from: number
+  to: number
+}
+
+export interface Queued {
+  scene?: { id: string; arg: string }
+  text?: { speaker?: string; pages: string[] }
+}
+
+/**
+ * GameState.sys. Plain JSON. Arrays inside are replaced, never changed in
+ * place, so a shallow copy per step is enough.
+ */
+export interface Sys {
+  rng: number
+  /** Tenths carried over between minutes. */
+  thirst: number
+  hurt: number
+  heal: number
+  /** Contact with norovirus in tenths of a percent. 1000 means infected. */
+  germs: number
+  cleanUntil: number
+  noroAt: number
+  noroUntil: number
+  noroDone: boolean
+  foodAt: number
+  foodUntil: number
+  dashAt: number
+  darkUntil: number
+  urgent?: { kind: UrgentKind; until: number }
+  sched: Scheduled[]
+  followUps: { id: string; at: number }[]
+  lastIncident: number
+  seen: IncidentId[]
+  heard: Record<string, number[]>
+  met: string[]
+  flags: Record<string, number>
+  scene?: { id: string; arg: string }
+  queue: Queued[]
+  awards: string[]
+}
+
+/** What needs the whole game to be known. Only `engine` puts it together. */
+export interface Rulebook {
+  scenes: Record<string, SceneFn>
+  /** What happens when a countdown reaches zero. */
+  timeUp: Record<UrgentKind, (c: Ctx) => void>
+}
+
+/** One step in progress: a private copy of the state plus its events. */
+export interface Ctx {
+  s: GameState
+  y: Sys
+  ev: GameEvent[]
+  book: Rulebook
+}
+
+export interface SceneChoice {
+  label: string
+  hint?: string
+  disabled?: boolean
+  run: (c: Ctx) => void
+}
+
+/** Built again when a choice is made, so it must only read the state. */
+export interface Scene {
+  speaker?: string
+  pages: string[]
+  choices: SceneChoice[]
+  incident?: IncidentId
+}
+
+export type SceneFn = (c: Ctx, arg: string) => Scene

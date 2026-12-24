@@ -1,0 +1,273 @@
+import { FOOLISH, GOAL_LABELS, WINDOWS, WISE } from './constants'
+import { goalTargets, nextGoal } from './goals'
+import { whims } from './whims'
+import type { Player, Spot } from '../player'
+import type { Script, Style } from './types'
+import type { GameState, Npc } from '@/core'
+
+/** Actions without the clock moving before the bot gives up. */
+const PATIENCE = 60
+const LONG_AGO = -999
+
+/** Walks and talks through a whole day using only what a player can see. */
+class DayBot {
+  /** The answer it came for. */
+  private want?: string
+  private talked = new Set<string>()
+  private washed = LONG_AGO
+  private treated = LONG_AGO
+  private dressed: boolean
+  private since = 0
+  private idle = 0
+  private whim: () => number
+
+  constructor(
+    private p: Player,
+    private style: Style,
+    seed: number,
+    private script: Script,
+  ) {
+    this.whim = whims(seed)
+    this.dressed = !style.jacket
+  }
+
+  play() {
+    while (!this.p.over) {
+      this.watchClock()
+      this.act()
+    }
+  }
+
+  /** The most pressing thing to do. Each of these says whether it did it. */
+  private act(): boolean {
+    return (
+      this.reply() ||
+      this.hurry() ||
+      this.dress() ||
+      this.runErrand() ||
+      this.seeDoctor() ||
+      this.drink() ||
+      this.tip() ||
+      this.turnIn() ||
+      this.wash() ||
+      this.passTime() ||
+      this.pursueGoal()
+    )
+  }
+
+  private watchClock() {
+    const { clock, phase } = this.p.state
+    if (clock !== this.since) {
+      this.since = clock
+      this.idle = 0
+      return
+    }
+    this.idle++
+    if (this.idle <= PATIENCE) return
+    const { errands, deaf } = this.script
+    if (!errands && !deaf) throw new Error('bot is stuck')
+    if (phase === 'explore') this.p.act({ t: 'wait' })
+  }
+
+  /** Approach the nearest target. True when there, with the talking done. */
+  private use(targets: Spot[], label?: string): boolean {
+    this.want = label
+    const used = this.p.approach(targets)
+    while (used && this.p.state.phase === 'dialogue') this.reply()
+    this.want = undefined
+    return used
+  }
+
+  private reply(): boolean {
+    if (this.p.state.phase !== 'dialogue') return false
+    this.p.answer((labels, open) => this.pick(labels, open))
+    return true
+  }
+
+  private pick(labels: string[], open: number[]): number {
+    const find = (starts: string[]) =>
+      starts
+        .map(start => labels.findIndex(l => l.startsWith(start)))
+        .find(i => open.includes(i))
+    const wanted = this.want === undefined ? [] : [this.want]
+    const chosen = find([...wanted, ...(this.script.prefer ?? [])])
+    if (chosen !== undefined) return chosen
+    const sane = open.filter(i => !FOOLISH.some(f => labels[i]!.startsWith(f)))
+    const isIncident = this.p.state.dialogue?.incident !== undefined
+    if (isIncident && this.whim() < this.style.careless) {
+      return sane[Math.floor(this.whim() * sane.length)] ?? open[0]!
+    }
+    return find(WISE) ?? sane.at(-1) ?? open[0]!
+  }
+
+  /** Whatever the countdown is for. */
+  private hurry(): boolean {
+    const { urgent, conditions } = this.p.state
+    if (!urgent || this.script.deaf) return false
+    if (conditions.includes('urgent')) this.use(this.p.props('toilet'))
+    else if (urgent.label.includes('wave')) this.takeShelter(urgent.target)
+    else this.muster()
+    return true
+  }
+
+  /** Without a target, it is safe where it is. */
+  private takeShelter(door?: Spot) {
+    const way = door && this.p.toward((x, y) => x === door.x && y === door.y)
+    this.p.act(way?.dir ? { t: 'move', dir: way.dir } : { t: 'wait' })
+  }
+
+  private muster() {
+    const { ship } = this.p.state
+    const room = ship.rooms.find(r => r.kind === 'muster')!
+    const way = this.p.toward(
+      (x, y) =>
+        x >= room.x &&
+        y >= room.y &&
+        x < room.x + room.w &&
+        y < room.y + room.h,
+    )
+    if (!way?.dir) throw new Error('at muster but not mustered')
+    this.p.act({ t: 'move', dir: way.dir })
+  }
+
+  private dress(): boolean {
+    if (this.dressed) return false
+    const wardrobe = this.p.props('wardrobe', 'playerCabin')
+    this.dressed = this.use(wardrobe, 'Wear the life jacket')
+    return true
+  }
+
+  private runErrand(): boolean {
+    const errand = this.script.errands?.find(
+      q => q.when(this.p) && q.targets(this.p).length > 0,
+    )
+    if (!errand) return false
+    this.use(errand.targets(this.p), errand.label)
+    return true
+  }
+
+  private seeDoctor(): boolean {
+    const { clock, stats, conditions } = this.p.state
+    const doctor = this.p.npc('doctor')
+    const sick =
+      conditions.includes('norovirus') || conditions.includes('foodPoisoning')
+    if (sick && stats.money >= 60 && clock - this.treated > 90) {
+      if (this.use(doctor, 'Ask to be treated')) {
+        this.treated = this.p.state.clock
+      }
+      return true
+    }
+    if (stats.health >= 45 || stats.money < 30) return false
+    this.use(doctor, 'Get patched up')
+    return true
+  }
+
+  private drink(): boolean {
+    const { stats, conditions } = this.p.state
+    if (stats.hydration >= this.style.thirsty) return false
+    const pumps = conditions.includes('dark')
+      ? []
+      : this.p.props('waterFountain')
+    this.use([...pumps, ...this.p.props('sink')], 'Drink from the tap')
+    return true
+  }
+
+  private tip(): boolean {
+    const { stats } = this.p.state
+    const steward = this.p.npc('steward')
+    if (stats.suspicion < 75 || stats.money < 10) return false
+    if (steward.length === 0) return false
+    this.use(steward, 'Leave a tip')
+    return true
+  }
+
+  private get goal() {
+    return this.style.goals ? nextGoal(this.p) : undefined
+  }
+
+  private turnIn(): boolean {
+    const { clock } = this.p.state
+    if (clock < this.style.bedtime && (this.goal || clock < 1200)) return false
+    this.rest(clock < 1260 ? 'Take a nap' : 'Go to bed and end the day')
+    return true
+  }
+
+  private rest(label: string) {
+    this.use(this.p.props('bed', 'playerCabin'), label)
+  }
+
+  private wash(): boolean {
+    const every = this.style.goals ? 200 : 300
+    if (!this.style.washes) return false
+    if (this.p.state.clock - this.washed <= every) return false
+    if (this.use(this.p.props('sink'), 'Wash your hands')) {
+      this.washed = this.p.state.clock
+    }
+    return true
+  }
+
+  /** Nothing to do. Meets people, or sleeps. */
+  private passTime(): boolean {
+    if (this.goal) return false
+    const busy = new Set(['captain', 'security'])
+    const free = this.style.goals
+      ? this.strangers().filter(n => !busy.has(n.id))
+      : []
+    if (free.length > 0) this.chat(free)
+    else this.rest('Take a nap')
+    return true
+  }
+
+  private strangers() {
+    return this.p.state.ship.npcs.filter(n => !this.talked.has(n.id))
+  }
+
+  private chat(list: Npc[]) {
+    if (!this.use(list, 'Goodbye')) return
+    for (const e of this.p.events.slice(-12)) {
+      if (e.t === 'spoke') this.talked.add(e.npcId)
+    }
+  }
+
+  private pursueGoal(): boolean {
+    const { goal } = this
+    if (!goal) return false
+    if (goal === 'gossip' || goal === 'crew') this.mingle(goal === 'crew')
+    else if (goal === 'laps') this.pace(this.p.state)
+    else this.attend(goal)
+    return true
+  }
+
+  private mingle(staff: boolean) {
+    const list = this.strangers().filter(n => n.staff === staff)
+    if (list.length > 0) this.chat(list)
+    else this.p.act({ t: 'wait' })
+  }
+
+  /** One step along the open deck. */
+  private pace({ ship, player }: GameState) {
+    const way = this.p.toward(
+      (x, y) =>
+        (x !== player.x || y !== player.y) &&
+        ship.tiles[y * ship.width + x] === 'deck',
+    )
+    this.p.act({ t: 'move', dir: way!.dir! })
+  }
+
+  private attend(goal: string) {
+    const targets = goalTargets(this.p, goal)
+    const isEarly = this.p.state.clock < WINDOWS[goal]![0]
+    if (isEarly && this.p.towardAny(targets)!.steps === 0) {
+      this.p.act({ t: 'wait' })
+    } else this.use(targets, GOAL_LABELS[goal]!)
+  }
+}
+
+export function playDay(
+  p: Player,
+  style: Style,
+  seed: number,
+  script: Script = {},
+) {
+  new DayBot(p, style, seed, script).play()
+}

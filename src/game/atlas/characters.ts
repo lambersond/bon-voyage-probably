@@ -1,0 +1,29 @@
+import { CHAR_H, TILE } from './constants'
+import type { WalkFrame } from './types'
+import type { Dir, SpriteKind } from '@/core/types'
+
+export const SPRITES: readonly SpriteKind[] = [
+  'player',
+  'captain',
+  'officer',
+  'doctor',
+  'cook',
+  'bartender',
+  'steward',
+  'musician',
+  'passengerA',
+  'passengerB',
+  'passengerC',
+  'passengerD',
+  'cabinMate',
+]
+
+export const DIRS: readonly Dir[] = ['down', 'up', 'left', 'right']
+
+export const WALK_CYCLE: readonly WalkFrame[] = [1, 0, 2, 0]
+
+export const charFrame = (sprite: SpriteKind, dir: Dir, frame: WalkFrame = 0) =>
+  (SPRITES.indexOf(sprite) * DIRS.length + DIRS.indexOf(dir)) * 3 + frame
+
+/** Add to a tile's top-left pixel to place a character standing on it. */
+export const CHAR_OFFSET = { dx: 0, dy: TILE - CHAR_H - 1 } as const

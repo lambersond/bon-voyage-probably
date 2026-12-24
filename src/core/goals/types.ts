@@ -1,0 +1,36 @@
+import type { Ctx } from '../context'
+import type { RoomKind } from '../types'
+
+/** A goal done by one choice at a place. */
+export interface GoalOffer {
+  label: string
+  hint: string
+  minutes: number
+  cost?: number
+  /** Props, or the pool and railing tiles. Staff in the room offer it too. */
+  props: string[]
+  effect?: (c: Ctx) => void
+  text: string[]
+}
+
+export interface GoalDef {
+  id: string
+  label: string
+  points: number
+  /** Can be started from here until `by`. */
+  from: number
+  by: number
+  room: RoomKind
+  /** Goals without an offer are counted by the rules. */
+  offer?: GoalOffer
+  /** Where to go, if the name of the room does not say it. */
+  where?: string
+}
+
+/** A goal as a choice. `spend` lets the time pass. */
+export interface OfferedGoal {
+  label: string
+  hint: string
+  disabled: boolean
+  run: (c: Ctx, spend: (c: Ctx, minutes: number) => void) => void
+}

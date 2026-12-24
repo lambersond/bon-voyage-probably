@@ -1,0 +1,145 @@
+# Design and plan
+
+**Bon Voyage, Probably** is a small browser game. The ships and the cruise
+line, Small Print Cruises, are invented. A web search found no real company of
+that name. No name has been checked for trademark conflicts.
+
+You wake up on a cruise ship. Everything that can go wrong is scheduled for
+today. Drink water, wash your hands, don't annoy the crew, and be back in your
+cabin by midnight.
+
+Milestone 1 is built. This page says what it does, why, and what may follow. How
+to run it is in the [README](../README.md).
+
+## Decisions
+
+| Topic | Decision |
+|---|---|
+| Repo and site | Public repo, public site, low traffic. Nothing may depend on the source being secret |
+| Art | Colorful retro, 16x16 tiles, all original and drawn by code |
+| Inspiration | The feel of old handheld and survival games. No borrowed names, art, music, text or maps |
+| Data | Postgres with Drizzle. Local development needs no install: an embedded Postgres (PGlite) runs when `DATABASE_URL` is empty |
+| Accounts | Better Auth, with a leaderboard and achievements |
+| Engine | Phaser 4 draws the ship. React draws menus and conversations |
+| View | 240x160 pixels (15 by 10 tiles), scaled up by a whole number of screen pixels, except on small screens with fine pixels |
+| Conventions | ESLint setup and engineering guidelines shared with gr8-retros |
+| AI text | Not in the first version. The game must be fun without it |
+
+## Architecture
+
+```
+Browser                                     Server (Next.js)
+  React UI  <-- state --  GameSession         /api/auth/*      Better Auth
+  Phaser    <-- state --      |               /api/runs        start / finish
+                          src/core            leaderboard, profile pages
+                          (pure rules)              |
+                              |                 src/core  (the same rules)
+                              +-- action log -->    |  replays the log
+                                                    v
+                                                Postgres
+```
+
+**The server never trusts a score.** Ships, incidents and luck all come from a
+seed that the server hands out. The browser sends the ID of the run and the list
+of actions. The server replays them with the same code and works out the score,
+the ending and the achievements itself. This blocks made-up scores. It does not
+stop someone writing a bot that plays well, which is acceptable for a small
+site.
+
+Each run remembers the version of the rules it was started with
+(`RULES_VERSION`). After an update that changes how an old log plays out, runs
+from before it are refused rather than scored wrongly.
+
+A voyage is saved in the browser as it is played and can be resumed. If the
+server cannot be reached at the end, the finished voyage waits in the browser
+and can be sent later. A free voyage that began without the server is not
+ranked, because its seed did not come from there. A daily voyage still can be,
+until the day is over. That needs seeds the browser can work out, so the source
+gives away the ships of days to come.
+
+### Data
+
+| Table | Holds |
+|---|---|
+| `user`, `session`, `account`, `verification` | Better Auth |
+| `rate_limit` | Recent requests per address, counted by Better Auth and by us |
+| `run` | Player, seed, mode, rules version, status, score, ending. The input log is replayed and then dropped |
+| `achievement_unlock` | Player, achievement, the run that earned it |
+
+### Accounts
+
+- Play at once as a guest. No sign-up wall.
+- Make an account with email, password and a public username. Guest runs and
+  achievements move across.
+- Leaderboards show usernames only, never email addresses. Guests are not listed.
+- Password reset and email verification need an email provider, so they wait
+  for milestone 2.
+
+## Milestone 1: one day (built)
+
+One deck, one day from 8:00 AM to midnight, about 5 to 10 minutes to play.
+
+- A new seeded deck layout each run, always checked to be walkable, with 15 to
+  18 people to talk to
+- WASD, arrow keys, and touch buttons
+- Every step costs a minute, so **where things are matters**
+- Health, hydration, money and crew suspicion, plus a ship-wide outbreak level
+- Six goals a day from a pool of 16. Some overlap, so nobody finishes them all
+- Thirteen incidents (below), eight or nine of them planned for each run. A
+  player usually meets seven or eight
+- Accounts, a daily voyage, leaderboards and 19 achievements
+
+Sixteen hours are more than most plans need. Naps, waiting and going to bed from
+9:00 PM pass the rest. Being outside your cabin at midnight costs points, and
+your life if the crew is already suspicious.
+
+### Incidents
+
+| Incident | How it plays |
+|---|---|
+| Sick cabin mate | Nurse, report or avoid. Raises the outbreak |
+| Public vomiting | Blocks a corridor. Push through, wait or detour |
+| Dodgy shrimp | Eat, sniff or decline |
+| Toilet dash | A countdown to reach a real toilet on the map |
+| Deck-chair war | Makes a rival or an ally |
+| Total power loss | The ship goes dark |
+| Bill under the door | Pay, dispute or ignore |
+| The wrong door | Crew secrets, at the cost of suspicion |
+| Towel animals | They moved. Didn't they? |
+| Railing selfie | Falling overboard, only after a warning and a bad choice |
+| Rogue wave | Brace, go below or watch. Being on the open deck is worst |
+| Iceberg | Reach the muster station before the clock runs out |
+| "Unsinkable" | The Titanic nod: a proud brochure, a band that will not stop playing, and a man rearranging deck chairs |
+
+The Titanic nod refers to the ship's reputation and well-known lore. It makes no
+jokes about victims and quotes no film.
+
+Crew murder has no single incident. It is the ending for letting suspicion get
+too high.
+
+### Balance
+
+Measured with bots, not people. A careful bot survives almost every day, one
+that ignores some hints about four days in five, and one that presses random
+buttons almost none. Hiding in the cabin is safe and scores badly. Tests in
+`src/core/__tests__` keep it that way.
+
+## Later milestones
+
+| | Contents |
+|---|---|
+| **2. Go live** | Hosting, a hosted Postgres, email for password reset and verification, perhaps Google or GitHub sign-in, automated checks on pull requests, account deletion, cleaning up old guests |
+| **3. A longer voyage** | Seven days, several decks with stairs and elevators, ports and missing the ship, a named cabin party, starting classes that set difficulty |
+| **4. AI text** | A fresh set of personalities, dialogue and rumors per run, written in the background, checked before use, with a monthly spending limit. Never controls odds or deaths |
+| **5. Polish** | Music and sound, more incidents and chains between them, player-written plaques (needs moderation), sharing a voyage by link |
+
+AI text and score checking have to work together: AI may only change words, so
+the replay still gives the same score.
+
+## Rules for the content
+
+- Leave out sexual assault, suicide and self-harm, child deaths, and real victims.
+- Going overboard is slapstick after a warned, reckless choice. Never offer jumping.
+- The joke is on the company, the fees and the player's choices. Not on crew
+  nationality, not on frail passengers.
+- Soap works against norovirus. Hand sanitizer mostly does not.

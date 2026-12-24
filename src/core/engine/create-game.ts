@@ -1,0 +1,60 @@
+import { COMPANY, RULES_VERSION, SHIP_SPEAKERS } from '../constants'
+import { drawGoals } from '../goals'
+import { drawIncidents } from '../incidents'
+import { hash, makeRng } from '../rng'
+import { generateShip } from '../ship'
+import { DAY_START } from '../time'
+import type { Sys } from '../context'
+import type { GameState } from '../types'
+
+export function createGame(seed: string): GameState {
+  const ship = generateShip(seed)
+  const r = makeRng(`${seed}|day`)
+  const sys: Sys = {
+    rng: hash(`${seed}|luck`),
+    thirst: 0,
+    hurt: 0,
+    heal: 0,
+    germs: 0,
+    cleanUntil: 0,
+    noroAt: 0,
+    noroUntil: 0,
+    noroDone: false,
+    foodAt: 0,
+    foodUntil: 0,
+    dashAt: 0,
+    darkUntil: 0,
+    sched: drawIncidents(r),
+    followUps: [],
+    lastIncident: DAY_START - 30,
+    seen: [],
+    heard: {},
+    met: [],
+    flags: {},
+    queue: [],
+    awards: [],
+  }
+  return {
+    rulesVersion: RULES_VERSION,
+    seed,
+    ship,
+    phase: 'dialogue',
+    clock: DAY_START,
+    player: { ...ship.spawn },
+    stats: { health: 90, hydration: 80, suspicion: 10, money: 200 },
+    outbreak: r.int(1, 2),
+    conditions: [],
+    goals: drawGoals(seed, ship),
+    dialogue: {
+      speaker: SHIP_SPEAKERS,
+      pages: [
+        `Good morning. ${COMPANY} welcomes you aboard the ${ship.name}.`,
+        'Today is a full day at sea. There is a list. You will not finish it.',
+        'Drink water. Wash your hands. Be back in this cabin by midnight.',
+      ],
+      page: 0,
+      choices: [],
+    },
+    sys,
+  }
+}

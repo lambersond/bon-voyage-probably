@@ -1,0 +1,132 @@
+import { expose, poison, stat } from '../body'
+import {
+  award,
+  chance,
+  flag,
+  npcName,
+  say,
+  setFlag,
+  toast,
+  type Ctx,
+  type SceneChoice,
+  type SceneFn,
+} from '../context'
+import { pass } from '../minute'
+import { busy, leave, offers } from './offers'
+
+export function barMenu(c: Ctx): SceneChoice[] {
+  const { money } = c.s.stats
+  return [
+    ...offers(c, 'barCounter'),
+    {
+      label: 'Buy water',
+      hint: '$4, very wet',
+      disabled: money < 4,
+      run: q => {
+        stat(q, 'money', -4)
+        pass(q, 2)
+        stat(q, 'hydration', 40)
+        toast(q, 'It tastes of nothing. It is perfect.')
+      },
+    },
+    ...(flag(c, 'ice')
+      ? [
+          {
+            label: 'Hand over the iceberg',
+            hint: 'A free drink, on the actual rocks',
+            run: (q: Ctx) => {
+              setFlag(q, 'ice', 0)
+              setFlag(q, 'iceDrink')
+              pass(q, 10)
+              stat(q, 'health', 8)
+              award(q, 'rocks')
+              say(
+                q,
+                npcName(q, 'bartender'),
+                'Ten thousand years old, this ice. Older than the peanuts.',
+              )
+            },
+          },
+        ]
+      : []),
+  ]
+}
+
+function eat(
+  c: Ctx,
+  meal: { health: number; water: number; germs: number; text: string },
+) {
+  pass(c, 10)
+  setFlag(c, 'fullUntil', c.s.clock + 90)
+  stat(c, 'health', meal.health)
+  stat(c, 'hydration', meal.water)
+  expose(c, meal.germs + c.s.outbreak)
+  toast(c, meal.text)
+}
+
+export const foodScenes: Record<string, SceneFn> = {
+  buffet: c => {
+    const full = flag(c, 'fullUntil') > c.s.clock
+    const hint = (text: string) =>
+      full ? 'You are full. Truly, medically full' : text
+    return {
+      pages: ['The buffet. The tongs have met everyone on this ship.'],
+      choices: [
+        ...offers(c, 'buffetCounter'),
+        {
+          label: 'Take a bread roll',
+          hint: hint('10 minutes. Nobody ever sued over a bread roll'),
+          disabled: full || busy(c),
+          run: q =>
+            eat(q, {
+              health: 7,
+              water: -3,
+              germs: 4,
+              text: 'It is bread. It is on your side.',
+            }),
+        },
+        {
+          label: 'Take some melon',
+          hint: hint('10 minutes. Wet, but the tongs were wet first'),
+          disabled: full || busy(c),
+          run: q =>
+            eat(q, {
+              health: 5,
+              water: 12,
+              germs: 16,
+              text: 'It is mostly water. So are you.',
+            }),
+        },
+        {
+          label: 'Try the mystery stew',
+          hint: hint('Very filling. It moved a little'),
+          disabled: full || busy(c),
+          run: q => {
+            eat(q, {
+              health: 16,
+              water: -4,
+              germs: 8,
+              text: 'It is warm all the way down. All the way.',
+            })
+            if (chance(q, 50)) poison(q, 60)
+          },
+        },
+        {
+          label: 'Use the hand gel',
+          hint: 'It mostly does not work on the bug',
+          run: q => {
+            q.y.germs = Math.floor((q.y.germs * 9) / 10)
+            setFlag(q, 'gelled')
+            toast(q, 'Your hands are cold and smell of confidence.')
+          },
+        },
+        leave('Walk on by'),
+      ],
+    }
+  },
+
+  bar: c => ({
+    pages: ['The bar. The peanuts have been here longer than the ship.'],
+    choices: [...barMenu(c), leave('Nothing, thanks')],
+  }),
+}

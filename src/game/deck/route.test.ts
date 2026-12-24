@@ -1,0 +1,67 @@
+import { routeTo } from './route'
+import { isWalkable, type GameState } from '@/core'
+import {
+  clearTiles,
+  exploringSession,
+  openWay,
+} from '@/test-utils/client/sessions'
+
+const setUp = () => {
+  const state = exploringSession().getState()
+  const toilet = state.ship.props.find(
+    ({ kind, roomId, solid }) =>
+      kind === 'toilet' && solid && roomId.includes('restroom'),
+  )
+  return { state, toilet: toilet ?? state.ship.props[0]! }
+}
+
+const gap = (a: { x: number; y: number }, b: { x: number; y: number }) =>
+  Math.abs(a.x - b.x) + Math.abs(a.y - b.y)
+
+/** Steps that skip a tile or enter a wall. */
+const brokenSteps = (state: GameState, route: { x: number; y: number }[]) =>
+  route.filter(
+    (tile, i) =>
+      gap(tile, route[i - 1] ?? state.player) !== 1 ||
+      !isWalkable(state, tile.x, tile.y),
+  )
+
+describe('game/deck/route', () => {
+  it('should walk straight across open floor', () => {
+    const { state } = setUp()
+    const { player } = state
+    const dir = openWay(state, 2)
+    const far = clearTiles(state, dir)
+    const sign = dir === 'left' || dir === 'up' ? -1 : 1
+    const isAcross = dir === 'left' || dir === 'right'
+    const goal = {
+      x: player.x + (isAcross ? sign * far : 0),
+      y: player.y + (isAcross ? 0 : sign * far),
+    }
+
+    const route = routeTo(state, goal)
+
+    expect(route).toHaveLength(far)
+    expect(route.at(-1)).toEqual(goal)
+  })
+
+  it('should stop next to a goal that cannot be entered', () => {
+    const { state, toilet } = setUp()
+
+    const route = routeTo(state, toilet)
+
+    expect(route.length).toBeGreaterThan(3)
+    expect(gap(route.at(-1)!, toilet)).toBe(1)
+    expect(brokenSteps(state, route)).toEqual([])
+  })
+
+  it('should give up on a place nobody can reach', () => {
+    const { state } = setUp()
+    expect(routeTo(state, { x: -5, y: -5 })).toEqual([])
+  })
+
+  it('should be empty for the tile the player stands on', () => {
+    const { state } = setUp()
+    expect(routeTo(state, state.player)).toEqual([])
+  })
+})

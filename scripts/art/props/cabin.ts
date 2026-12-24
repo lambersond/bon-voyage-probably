@@ -1,0 +1,131 @@
+import type { PropArt } from './types'
+
+export const bed: PropArt = (img, _j, v) => {
+  img.art(
+    `
+    .KKKKKKKKKKKKKK.
+    KwwwwwwwwwwwwwwK
+    KwoooooooooooowK
+    KwoooooooooooowK
+    KKKKKKKKKKKKKKKK
+    KWWWWWWWWWWWWWWK
+    KWsWWWWWWWWWWsWK
+    KWWWWWWWWWWWWWWK
+    KsWWWWWWWWWWWWsK
+    KggggggggggggggK
+    KWWWWWWWWWWWWWWK
+    KWWWWWWWWWWWWWWK
+    KBBBBBBBBBBBBBBK
+    KBbBBBBBBBBBBbBK
+    KBBBBBBYYBBBBBBK
+    KBBBBBBYYBBBBBBK
+    KBBBBYYYYYYBBBBK
+    KBBBBBBYYBBBBBBK
+    KBBYBBBYYBBBYBBK
+    KBBBYYBYYBYYBBBK
+    KBBBBBYYYYBBBBBK
+    KBbBBBBBBBBBBbBK
+    KDDDDDDDDDDDDDDK
+    KDDDDDDDDDDDDDDK
+    KwwwwwwwwwwwwwwK
+    KKKKKKKKKKKKKKKK`,
+    0,
+    6,
+  )
+  if (v === 1) img.recolor({ B: 'e', b: 'l', D: 'E' })
+}
+
+export const wardrobe: PropArt = img => {
+  img.art(
+    `
+    KKKKKKKKKKKKKKKK
+    KppppppppppppppK
+    KooooooooooooooK
+    KKKKKKKKKKKKKKKK
+    KowwwwwwKowwwwwK
+    KwooooowKwoooowK
+    KwopppowKwoppowK
+    KwopppowKwoppowK
+    KwopppowKwoppowK
+    KwopppowKwoppowK
+    KwopppowKwoppowK
+    KwopppowKwoppowK
+    KwooooowKwoooowK
+    KwwwwwYwKYwwwwwK
+    KwwwwwYwKYwwwwwK
+    KwooooowKwoooowK
+    KwopppowKwoppowK
+    KwopppowKwoppowK
+    KwopppowKwoppowK
+    KwopppowKwoppowK
+    KwooooowKwoooowK
+    KwwwwwwwKwwwwwwK
+    KnnnnnnnnnnnnnnK
+    KKKKKKKKKKKKKKKK`,
+    0,
+    7,
+  )
+}
+
+export const towelAnimal: PropArt = (img, _j, v) => {
+  const art = [
+    `
+    ...KKK..........
+    ..KWWWK.........
+    .KWKWWWK........
+    KOOKKWWK........
+    .KK.KWWK...KKK..
+    ...KWWK..KKWWWK.
+    ..KWWK.KKWWWWWK.
+    ..KWWKKWWWWsWK..
+    ..KWWWWWWWsWWK..
+    ..KWWWWWsWWWsK..
+    ..KsWWWWWWWWK...
+    ...KssWWWWsK....
+    ....KKKKKKK.....`,
+    `
+    ....KKKKKKKK....
+    .KKKWWWWWWWWKKK.
+    KWWKWWWWWWWWKWWK
+    KWsKWKWWWWKWKsWK
+    KWsKWWWWWWWWKsWK
+    KWWKWWWWWWWWKWWK
+    .KKKsWWWWWWsKKK.
+    ....KKWWWWKK....
+    ...KWWKWWKWWK...
+    ...KWWKWWKWWK...
+    ...KWWKWWsKKK...
+    ...KsWKKWWWWK...
+    ....KK..KKKK....`,
+    `
+    ....KKK..KKK....
+    ...KWWWKKWWWK...
+    ...KWPWKKWPWK...
+    ...KWPWKKWPWK...
+    ...KWWWWWWWWK...
+    ..KWWWWWWWWWWK..
+    ..KWWKWWWWKWWK..
+    ..KWWWWPPWWWWK..
+    ..KsWWWWWWWWsK..
+    ...KKWWWWWWKK...
+    ..KWWWWWWWWWWK..
+    ..KWWsWWWWsWWK..
+    ..KsWWsssWWWsK..
+    ...KKKKKKKKKK...`,
+    `
+    ....KKKKKKKK....
+    .KKKWWWWWWWWKKK.
+    KWWKWWWWWWWWKWWK
+    KWsKKKKKKKKKKsWK
+    KWsKKbKKKKbKKsWK
+    KWWKWKKWWKKWKWWK
+    .KKKsWWWWWWsKKK.
+    ....KKWWWWKK....
+    ...KWWKWWKWWK...
+    ...KWWKWWKWWK...
+    ...KWWKWWsKKK...
+    ...KsWKKWWWWK...
+    ....KK..KKKK....`,
+  ]
+  img.art(art[v] ?? '', 0, 17)
+}

@@ -1,0 +1,150 @@
+import {
+  award,
+  closeDialogue,
+  flag,
+  inCabin,
+  pickFor,
+  sysOf,
+  type Ctx,
+  type Sys,
+} from '../context'
+import { DAY_START, formatClock, MIDNIGHT } from '../time'
+import {
+  ABANDONED_EPITAPH,
+  CABIN_EPITAPHS,
+  EPITAPHS,
+  OUTSIDE_EPITAPHS,
+} from './constants'
+import type { DeathCause, GameState, Outcome, RunResult } from '../types'
+
+const cap = (n: number, max: number) => Math.min(n, max)
+
+const doneGoals = (s: GameState) => s.goals.filter(g => g.status === 'done')
+
+function endingLine(s: GameState, y: Sys, outcome: Outcome) {
+  if (outcome !== 'survived') {
+    return {
+      label: `Lasted until ${formatClock(s.clock)}`,
+      points: Math.floor((s.clock - DAY_START) / 6),
+    }
+  }
+  return y.flags.home
+    ? { label: 'In your own cabin by midnight', points: 400 }
+    : { label: 'Alive, but not in your cabin', points: 150 }
+}
+
+function breakdown(s: GameState, y: Sys, outcome: Outcome) {
+  const lived = outcome === 'survived'
+  const goals = doneGoals(s)
+  const lines = [
+    endingLine(s, y, outcome),
+    {
+      label: `Goals finished: ${goals.length} of ${s.goals.length}`,
+      points: goals.reduce((sum, g) => sum + g.points, 0),
+    },
+    {
+      label: `Incidents lived through: ${y.seen.length}`,
+      points: (lived ? 35 : 15) * y.seen.length,
+    },
+    {
+      label: `People met: ${y.met.length}`,
+      points: 8 * cap(y.met.length, 18),
+    },
+  ]
+  if (lived) {
+    lines.push(
+      { label: 'Health left', points: s.stats.health },
+      {
+        label: 'Money left',
+        points: Math.floor(cap(Math.max(0, s.stats.money), 300) / 4),
+      },
+      { label: 'Suspicion', points: -2 * s.stats.suspicion },
+    )
+  }
+  return lines
+}
+
+function resultOf(
+  s: GameState,
+  y: Sys,
+  outcome: Outcome,
+  cause: DeathCause | undefined,
+  epitaph: string,
+): RunResult {
+  const lines = breakdown(s, y, outcome)
+  const total = lines.reduce((sum, q) => sum + q.points, 0)
+  return {
+    outcome,
+    cause,
+    score: Math.max(0, total),
+    breakdown: lines,
+    goalsDone: doneGoals(s).length,
+    epitaph: epitaph
+      .replace('{time}', formatClock(s.clock))
+      .replace('{ship}', s.ship.name),
+  }
+}
+
+function finish(
+  c: Ctx,
+  outcome: Outcome,
+  cause: DeathCause | undefined,
+  epitaph: string,
+) {
+  closeDialogue(c)
+  c.y.queue = []
+  c.y.urgent = undefined
+  c.s.urgent = undefined
+  if (outcome === 'survived') awardSurvivor(c)
+  else award(c, 'refundDenied')
+  c.s.result = resultOf(c.s, c.y, outcome, cause, epitaph)
+  c.s.phase = 'ended'
+  c.ev.push({ t: 'ended' })
+}
+
+export function die(c: Ctx, cause: DeathCause) {
+  if (c.s.result) return
+  c.s.stats.health = 0
+  finish(c, 'died', cause, pickFor(c, epitaphsFor(c, cause)))
+}
+
+const epitaphsFor = (c: Ctx, cause: DeathCause) =>
+  EPITAPHS[cause].flatMap(line => {
+    if (typeof line === 'string') return line
+    return line.when(name => flag(c, name) > 0) ? line.text : []
+  })
+
+/** Bedtime or midnight, whichever comes first. */
+export function endDay(c: Ctx) {
+  if (c.s.result) return
+  if (inCabin(c)) {
+    c.y.flags.home = 1
+    finish(c, 'survived', undefined, pickFor(c, CABIN_EPITAPHS))
+  } else if (c.s.clock >= MIDNIGHT && c.s.stats.suspicion >= 50) {
+    die(c, 'murderedByCrew')
+  } else {
+    finish(c, 'survived', undefined, pickFor(c, OUTSIDE_EPITAPHS))
+  }
+}
+
+function awardSurvivor(c: Ctx) {
+  const { s, y } = c
+  const done = doneGoals(s).length
+  if (y.flags.home) award(c, 'survivor')
+  if (done >= 4) award(c, 'activities')
+  if (done >= 5) award(c, 'overbooked')
+  if (flag(c, 'washes') >= 5 && !flag(c, 'infected')) award(c, 'soap')
+  if (!flag(c, 'wasDry')) award(c, 'moist')
+  if (s.stats.suspicion === 0) award(c, 'model')
+  if (s.stats.money <= 0) award(c, 'broke')
+  if (y.seen.length >= 8) award(c, 'eventful')
+  if (flag(c, 'steered')) award(c, 'helm')
+  if (flag(c, 'evidence')) award(c, 'witness')
+}
+
+/** The result of a run the player walked away from. */
+export function abandonRun(s: GameState): RunResult {
+  return (
+    s.result ?? resultOf(s, sysOf(s), 'abandoned', undefined, ABANDONED_EPITAPH)
+  )
+}

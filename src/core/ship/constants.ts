@@ -1,0 +1,54 @@
+import type { RoomKind, TileKind } from '../types'
+import type { Need } from './types'
+
+export const SHIP_NAMES = [
+  'MV Reasonable Doubt',
+  'MV Second Opinion',
+  'MV Mostly Afloat',
+  'MV Fine Print',
+  'MV Gentle Lawsuit',
+  'MV Contented Goose',
+  'MV Lowered Expectations',
+  'MV Provisional Splendor',
+  'MV Partial Refund',
+  'MV Damp Majesty',
+]
+
+/** Rooms every ship has, hardest to place first. */
+export const NEEDS: readonly Need[] = [
+  { kind: 'theatre', area: 28, side: 4 },
+  { kind: 'buffet', area: 27, side: 4 },
+  { kind: 'bar', area: 18, side: 4 },
+  { kind: 'muster', area: 18, side: 4 },
+  { kind: 'medical', area: 15, side: 4 },
+  { kind: 'crew', area: 15, side: 4 },
+  { kind: 'playerCabin', area: 14, side: 4 },
+  { kind: 'cabin', area: 9, side: 3 },
+  { kind: 'cabin', area: 9, side: 3 },
+  { kind: 'cabin', area: 9, side: 3 },
+  { kind: 'restroom', area: 9, side: 3 },
+]
+
+export const ROOM_NAMES: Partial<Record<RoomKind, readonly string[]>> = {
+  buffet: ['The Bottomless Trough', 'Second Helpings', 'The Sneeze Guard'],
+  bar: ['The Tilted Glass', 'Bar None Of The Above', 'The Listing Lounge'],
+  pool: ['Lido Deck', 'The Splash Liability', 'The Warm Pool'],
+  medical: ['Medical Center', 'Sick Bay', 'The Wellness Desk'],
+  muster: ['Muster Station A', 'Muster Station B', 'Muster Station Q'],
+  theatre: ['The Grand-ish Theatre', 'The Velvet Rope', 'Encore Hall'],
+  restroom: ['Restroom', 'The Head', 'Comfort Station'],
+  bridge: ['The Bridge'],
+  crew: ['Crew Only', 'Crew Quarters'],
+}
+
+export const FLOORS: Partial<Record<RoomKind, TileKind>> = {
+  cabin: 'carpet',
+  playerCabin: 'carpet',
+  corridor: 'carpet',
+  theatre: 'carpet',
+  buffet: 'tileFloor',
+  medical: 'tileFloor',
+  restroom: 'tileFloor',
+  bridge: 'crewFloor',
+  crew: 'crewFloor',
+}

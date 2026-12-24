@@ -1,0 +1,24 @@
+import type { Action, GameState } from '@/core'
+
+/** Handles for the end-to-end tests. Only set when NEXT_PUBLIC_E2E is 1. */
+export interface TestHook {
+  status: () => string
+  state: () => GameState | undefined
+  actions: () => readonly Action[]
+  start: (seed: string) => void
+  act: (...actions: Action[]) => void
+  view?: () => {
+    player: { x: number; y: number }
+    camera: { x: number; y: number }
+    moving: boolean
+    dark: number
+    arrow: boolean
+    tint: number
+    fps: number
+    webgl: boolean
+  }
+}
+
+declare global {
+  var __game: TestHook | undefined
+}

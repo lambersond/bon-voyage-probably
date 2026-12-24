@@ -1,0 +1,113 @@
+export type Dir = 'up' | 'down' | 'left' | 'right'
+
+export type RoomKind =
+  | 'cabin'
+  | 'playerCabin'
+  | 'corridor'
+  | 'buffet'
+  | 'bar'
+  | 'pool'
+  | 'medical'
+  | 'muster'
+  | 'theatre'
+  | 'restroom'
+  | 'bridge'
+  | 'crew'
+  | 'outerDeck'
+
+export type TileKind =
+  | 'sea'
+  | 'hull'
+  | 'railing'
+  | 'deck'
+  | 'floor'
+  | 'carpet'
+  | 'tileFloor'
+  | 'crewFloor'
+  | 'wall'
+  | 'door'
+  | 'crewDoor'
+  | 'pool'
+
+export type PropKind =
+  | 'bed'
+  | 'wardrobe'
+  | 'table'
+  | 'chair'
+  | 'buffetCounter'
+  | 'barCounter'
+  | 'waterFountain'
+  | 'sink'
+  | 'toilet'
+  | 'deckChair'
+  | 'lifeRing'
+  | 'lifeboat'
+  | 'medCabinet'
+  | 'medBed'
+  | 'stage'
+  | 'plant'
+  | 'helm'
+  | 'console'
+  | 'noticeBoard'
+  | 'towelAnimal'
+  | 'crate'
+  | 'puddle'
+  | 'iceChunk'
+
+export type SpriteKind =
+  | 'player'
+  | 'captain'
+  | 'officer'
+  | 'doctor'
+  | 'cook'
+  | 'bartender'
+  | 'steward'
+  | 'musician'
+  | 'passengerA'
+  | 'passengerB'
+  | 'passengerC'
+  | 'passengerD'
+  | 'cabinMate'
+
+export interface Room {
+  id: string
+  kind: RoomKind
+  name: string
+  x: number
+  y: number
+  w: number
+  h: number
+}
+
+export interface Prop {
+  id: string
+  kind: PropKind
+  x: number
+  y: number
+  solid: boolean
+  roomId: string
+}
+
+export interface Npc {
+  id: string
+  name: string
+  sprite: SpriteKind
+  staff: boolean
+  x: number
+  y: number
+  facing: Dir
+  roomId: string
+}
+
+export interface Ship {
+  seed: string
+  name: string
+  width: number
+  height: number
+  /** Row-major: tiles[y * width + x] */
+  tiles: TileKind[]
+  rooms: Room[]
+  props: Prop[]
+  npcs: Npc[]
+  spawn: { x: number; y: number; facing: Dir }
+}

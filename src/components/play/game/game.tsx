@@ -1,0 +1,123 @@
+'use client'
+
+import { useEffect, useRef, useState } from 'react'
+import clsx from 'clsx'
+import { GoalList } from '../goal-list'
+import { ShipView } from '../ship-view'
+import { StatsPanel } from '../stats-panel'
+import { Talk, type TalkHandle } from '../talk'
+import { Toasts } from '../toasts'
+import { TopBar } from '../top-bar'
+import { TouchControls } from '../touch-controls'
+import { FirstSteps } from './first-steps'
+import { GamePanel } from './game-panel'
+import { useControls } from './use-controls'
+import { useGame } from './use-game'
+import { useRepeatGuard } from './use-repeat-guard'
+import { useWalker } from './use-walker'
+import { ViewOverlay } from './view-overlay'
+import { describeTarget, waitMinutes } from '@/core'
+import { canBeRanked, type GameSession } from '@/game/session'
+import type { PanelName } from './types'
+
+export function Game({
+  session,
+  notice,
+  onLeave,
+  onAbandon,
+}: Readonly<{
+  session: GameSession
+  notice?: string
+  onLeave: () => void
+  onAbandon: () => void
+}>) {
+  const state = useGame(session)
+  const { walker, brisk, changeBrisk } = useWalker(session)
+  const [panel, setPanel] = useState<PanelName>()
+  const [ready, setReady] = useState(false)
+  const talk = useRef<TalkHandle>(null)
+  const view = useRef<HTMLDivElement>(null)
+
+  const { dialogue, ship, goals } = state
+  const talking = ready && dialogue !== undefined
+
+  const repeatGuard = useRepeatGuard(talk)
+  useControls({ walker, talk, talking, panel, setPanel })
+
+  // Whenever nothing else wants the keyboard, the ship gets it back.
+  const free = ready && !talking && panel === undefined
+  useEffect(() => {
+    if (free) view.current?.focus({ preventScroll: true })
+  }, [free])
+
+  return (
+    <div className={clsx('play', talking && 'talking')} {...repeatGuard}>
+      <TopBar
+        state={state}
+        unranked={!canBeRanked(session.info)}
+        onPause={() => setPanel('pause')}
+        onMap={() => setPanel('map')}
+        onGoals={() => setPanel('goals')}
+        onWait={() => {
+          walker.wait()
+          view.current?.focus({ preventScroll: true })
+        }}
+      />
+
+      <ShipView
+        session={session}
+        walker={walker}
+        viewRef={view}
+        onReady={() => setReady(true)}
+        below={
+          talking && (
+            <Talk
+              ref={talk}
+              session={session}
+              dialogue={dialogue}
+              ship={ship}
+            />
+          )
+        }
+      >
+        <ViewOverlay state={state} isReady={ready} />
+        <div className='pointer-events-none absolute inset-x-2 top-2 z-10 flex flex-col items-start gap-1.5'>
+          {free && <FirstSteps actions={session.actions} />}
+          <Toasts session={session} notice={notice} />
+        </div>
+      </ShipView>
+
+      <div className='play-side'>
+        <StatsPanel session={session} state={state} />
+        <section
+          aria-label='Your list for today'
+          className='play-goals min-h-0 flex-1 overflow-y-auto bg-navy p-3'
+        >
+          <h2 className='pixel-label mb-3 text-sun'>Your list for today</h2>
+          <GoalList goals={goals} clock={state.clock} />
+        </section>
+      </div>
+
+      <TouchControls
+        walker={walker}
+        prompt={describeTarget(state)}
+        waitMinutes={waitMinutes(state)}
+      />
+
+      {panel && (
+        <GamePanel
+          key={panel}
+          panel={panel}
+          session={session}
+          state={state}
+          brisk={brisk}
+          onBrisk={changeBrisk}
+          onHelp={() => setPanel('help')}
+          onClose={() => setPanel(undefined)}
+          onLeave={onLeave}
+          onAbandon={onAbandon}
+        />
+      )}
+    </div>
+  )
+}
