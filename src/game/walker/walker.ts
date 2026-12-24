@@ -10,6 +10,8 @@ const BUMP_MS = 180
 const MAX_TAPS = 2
 /** Pressing on after the end of a talk must not start it again. */
 export const AFTER_TALK_MS = 500
+/** But whoever is still pressing after this long means it. */
+export const INSISTING_MS = 2500
 
 /**
  * Turns held keys and taps into steps. A step is played first and handed to
@@ -30,7 +32,9 @@ export class Walker {
   #elapsed = 0
   #chained = false
   #pauseLeft = 0
-  #useBlockedFor = 0
+  /** When there was last a talk, and from when on "use" counts again. */
+  #talkedAt = 0
+  #useFrom = 0
 
   constructor(session: GameSession) {
     this.#session = session
@@ -89,7 +93,6 @@ export class Walker {
   }
 
   update(ms: number) {
-    this.#useBlockedFor -= ms
     if (this.#dir) {
       this.#elapsed += ms
       if (this.#elapsed < this.#stepMs) return
@@ -107,23 +110,34 @@ export class Walker {
     this.#next(ms)
   }
 
+  /** Whether "use" is more than pressing on after a talk. */
+  #isMeant() {
+    // By the clock, because the time of the game runs late on a slow machine.
+    const now = performance.now()
+    if (now >= Math.min(this.#useFrom, this.#talkedAt + INSISTING_MS)) {
+      return true
+    }
+    // Whoever keeps pressing has not seen that the talk is over.
+    this.#useFrom = now + AFTER_TALK_MS
+    return false
+  }
+
   #next(ms: number) {
     const state = this.#session.getState()
     if (state.phase !== 'explore') {
       this.clear()
       this.#chained = false
-      this.#useBlockedFor = AFTER_TALK_MS
+      this.#talkedAt = performance.now()
+      this.#useFrom = this.#talkedAt + AFTER_TALK_MS
       return
     }
     if (this.#use) {
       this.#use = false
-      if (this.#useBlockedFor <= 0) {
+      if (this.#isMeant()) {
         this.#chained = false
         this.#session.dispatch({ t: 'interact' })
         return
       }
-      // Whoever keeps pressing has not seen that the talk is over.
-      this.#useBlockedFor = AFTER_TALK_MS
     }
     if (this.#wait) {
       this.#wait = false
@@ -139,7 +153,7 @@ export class Walker {
       return
     }
     // Whoever walks on means the next press.
-    this.#useBlockedFor = 0
+    this.#useFrom = 0
     const { player } = state
     if (dir !== player.facing && !this.#chained) {
       this.#session.dispatch({ t: 'face', dir })

@@ -1,4 +1,4 @@
-import { AFTER_TALK_MS, STEP_MS, TURN_MS, Walker } from './walker'
+import { AFTER_TALK_MS, INSISTING_MS, STEP_MS, TURN_MS, Walker } from './walker'
 import {
   clearTiles,
   exploringSession,
@@ -32,7 +32,28 @@ const setUp = (steps = 3) => {
   return { session, dir, walker, run, walked }
 }
 
+/** Someone who has just stopped talking. */
+const setUpAfterTalk = () => {
+  jest.useFakeTimers()
+  const { session, walker } = setUp()
+  const dispatch = jest.spyOn(session, 'dispatch').mockReturnValue(true)
+  const explore = session.getState()
+  const getState = jest.spyOn(session, 'getState')
+  getState.mockReturnValue({ ...explore, phase: 'dialogue' })
+  walker.update(FRAME_MS)
+  getState.mockReturnValue(explore)
+  /** The game may have drawn only one picture in that time. */
+  const useAfter = (ms: number) => {
+    jest.advanceTimersByTime(ms)
+    walker.use()
+    walker.update(FRAME_MS)
+  }
+  return { dispatch, useAfter }
+}
+
 describe('game/walker', () => {
+  afterEach(() => jest.useRealTimers())
+
   it('should only turn on the first tap in a new direction', () => {
     const { session, dir, walker, run, walked } = setUp()
     const { clock } = session.getState()
@@ -177,23 +198,23 @@ describe('game/walker', () => {
   })
 
   it('should not talk again for someone who presses on after a talk', () => {
-    const { session, walker } = setUp()
-    const dispatch = jest.spyOn(session, 'dispatch').mockReturnValue(true)
-    const explore = session.getState()
-    const getState = jest.spyOn(session, 'getState')
-    getState.mockReturnValue({ ...explore, phase: 'dialogue' })
-    walker.update(FRAME_MS)
-    getState.mockReturnValue(explore)
-
-    for (let n = 0; n < 5; n++) {
-      walker.use()
-      walker.update(450)
-    }
+    const { dispatch, useAfter } = setUpAfterTalk()
+    for (let n = 0; n < 3; n++) useAfter(450)
     expect(dispatch).not.toHaveBeenCalled()
 
-    walker.update(AFTER_TALK_MS)
-    walker.use()
-    walker.update(FRAME_MS)
+    useAfter(AFTER_TALK_MS)
     expect(dispatch).toHaveBeenCalledWith({ t: 'interact' })
   })
+
+  it.each([100, 250, 450])(
+    'should give in to someone who presses every %d ms after a talk',
+    ms => {
+      const { dispatch, useAfter } = setUpAfterTalk()
+      for (let at = ms; at < INSISTING_MS; at += ms) useAfter(ms)
+      expect(dispatch).not.toHaveBeenCalled()
+
+      useAfter(ms)
+      expect(dispatch).toHaveBeenCalledWith({ t: 'interact' })
+    },
+  )
 })
