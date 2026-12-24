@@ -2,6 +2,7 @@ import { stat } from '../body'
 import { BANDAGE_BELOW, REMEDIES } from '../constants'
 import {
   has,
+  isIll,
   npcName,
   say,
   setCondition,
@@ -19,16 +20,15 @@ const { bandage, treatment } = REMEDIES
 
 export function doctorMenu(c: Ctx): SceneChoice[] {
   const { money, health } = c.s.stats
-  const ill = has(c, 'norovirus') || has(c, 'foodPoisoning')
   const out: SceneChoice[] = []
-  if (ill) {
+  if (isIll(c.s)) {
     out.push({
       label: 'Ask to be treated',
       hint:
         money < treatment.cost
           ? `You need $${treatment.cost}`
           : `${gains(treatment)}. ${has(c, 'norovirus') ? 'Halves' : 'Ends'} the illness`,
-      disabled: money < treatment.cost,
+      disabled: money < treatment.cost || busy(c),
       run: q => {
         stat(q, 'money', -treatment.cost)
         // There is no cure for norovirus. Fluids shorten the misery.

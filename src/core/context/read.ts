@@ -9,6 +9,9 @@ export const flag = (c: Ctx, name: string) => c.y.flags[name] ?? 0
 
 export const has = (c: Ctx, id: ConditionId) => c.s.conditions.includes(id)
 
+export const isIll = ({ conditions }: GameState) =>
+  conditions.includes('norovirus') || conditions.includes('foodPoisoning')
+
 export const hereKind = (c: Ctx) =>
   roomKindAt(c.s.ship, c.s.player.x, c.s.player.y)
 
@@ -49,7 +52,7 @@ export function moodOf(c: Ctx): Mood {
     suspicion: s.stats.suspicion,
     health: s.stats.health,
     dark: has(c, 'dark'),
-    sick: has(c, 'norovirus') || has(c, 'foodPoisoning'),
+    sick: isIll(s),
     seen: id => y.seen.includes(id),
     due: id => y.sched.some(q => q.id === id && q.to > s.clock),
     flag: name => (y.flags[name] ?? 0) > 0,

@@ -1,4 +1,4 @@
-import { feelDreadful, harm } from '../body'
+import { canHeal, feelDreadful, harm } from '../body'
 import {
   LOW_HEALTH,
   MINUTES_TO_HEAL,
@@ -17,9 +17,7 @@ export function needs(c: Ctx) {
   if (stats.hydration <= 0) bleed(c, 12, whyDry(c))
   else if (stats.hydration < WATER.harms) bleed(c, 3, whyDry(c))
   if (sick) bleed(c, 10 / NOROVIRUS_HURTS, 'norovirus')
-  if (c.s.result) return
-  const ill = sick || has(c, 'foodPoisoning')
-  if (!ill && stats.hydration >= WATER.heals) mend(c)
+  if (!c.s.result && canHeal(c.s)) mend(c)
 }
 
 /** Water lost in a minute, in tenths. */

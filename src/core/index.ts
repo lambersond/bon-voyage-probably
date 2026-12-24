@@ -6,6 +6,7 @@
  * Code outside this folder imports from here or from ./types, never deeper.
  */
 export { ACHIEVEMENTS } from './achievements'
+export { canHeal } from './body'
 export { isCodeRed } from './code-red'
 export {
   BANDAGE_BELOW,
@@ -25,6 +26,7 @@ export {
   TWO_OF_THE_CREW,
   WATER,
 } from './constants'
+export { isIll } from './context'
 export { abandonRun } from './endings'
 export {
   createGame,

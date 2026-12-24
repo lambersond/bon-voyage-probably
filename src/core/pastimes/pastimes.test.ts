@@ -4,7 +4,7 @@ import { step } from '../engine'
 import { timeAt } from '../time'
 import { PASTIMES } from './constants'
 import { awake, restSpots, settleDown, type Player } from '@/test-utils/player'
-import type { GameState, PastimeId } from '../types'
+import type { ConditionId, GameState, PastimeId } from '../types'
 
 const IDS = Object.keys(PASTIMES) as PastimeId[]
 
@@ -71,11 +71,22 @@ describe('pastimes', () => {
     expect(step(state, { t: 'move', dir: away }).state.pastime).toBeUndefined()
   })
 
-  it('heals three times as fast as walking about', () => {
+  it.each<[string, ConditionId[], number, number]>([
+    ['three times as fast as walking about', [], 90, 6],
+    ['just as well in the dark', ['dark'], 90, 6],
+    ['nobody who is ill', ['foodPoisoning'], 90, 0],
+    ['nobody who is dry', [], 49, 0],
+  ])('heals %s', (_, conditions, hydration, gained) => {
     const p = settled('deckChair')
-    const before = p.state.stats.health
+    const later = p.state.clock + 60
+    p.state = {
+      ...p.state,
+      conditions,
+      stats: { ...p.state.stats, health: 50, hydration },
+      sys: { ...sysOf(p.state), darkUntil: later, foodUntil: later },
+    }
     wait(p, 30)
-    expect(p.state.stats.health).toBe(before + 6)
+    expect(p.state.stats.health).toBe(50 + gained)
   })
 
   it('wakes the player with a warning', () => {
@@ -152,7 +163,7 @@ describe('pastimes', () => {
   })
 
   it('counts for a goal in as many parts as it takes', () => {
-    const p = settled('railing', { clock: timeAt(18, 40) })
+    const p = settled('railing', { clock: timeAt(18, 30) })
     p.state = { ...p.state, goals: sunset(p) }
     wait(p, timeAt(18, 45) - p.state.clock - 1)
     expect(p.state.pastime!.goal).toBeUndefined()

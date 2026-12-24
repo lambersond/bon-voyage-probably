@@ -11,7 +11,7 @@ import {
   type SceneChoice,
   type SceneFn,
 } from '../context'
-import { rearrange } from '../incidents'
+import { makePeace, rearrange } from '../incidents'
 import { pass } from '../minute'
 import { barMenu } from './food'
 import { doctorMenu } from './medical'
@@ -100,8 +100,7 @@ function peaceOfferings(c: Ctx, npc: Npc): SceneChoice[] {
       disabled: poor,
       run: q => {
         stat(q, 'money', -15)
-        setFlag(q, 'rival', 0)
-        setFlag(q, 'ally')
+        makePeace(q)
         say(q, npc.name, 'Accepted. You may look at the towel.')
       },
     },

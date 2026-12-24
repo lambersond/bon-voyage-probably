@@ -1,4 +1,5 @@
 /** @jest-environment node */
+import { howFar } from '../incidents/utils'
 import { createGame, step, type GameEvent } from '@/core'
 import { playDay, SENSIBLE } from '@/test-utils/bot'
 import { LAZY, reach, type Plan } from '@/test-utils/plans'
@@ -17,8 +18,8 @@ describe('large incidents', () => {
     expect(reach(plan, isSaved)).toBe(true)
   })
 
-  it('always gives enough time to walk to the muster station', () => {
-    const tooFar: string[] = []
+  it('says how far the muster station is, and gives enough time', () => {
+    const wrong: string[] = []
     let met = 0
     for (let i = 0; i < 150; i++) {
       const p = new Player(createGame(`berg-${i}`))
@@ -31,13 +32,15 @@ describe('large incidents', () => {
         const way = new Player(after).toward(
           (x, y) => x === target?.x && y === target.y,
         )
-        const inTime = way && way.steps <= minutesLeft * after.pace
-        if (!inTime) tooFar.push(`berg-${i}`)
+        const minutes = Math.ceil(way!.steps / after.pace)
+        const { hint } = before.dialogue!.choices[0]!
+        const isTold = hint?.startsWith(`It is ${howFar(minutes)}.`)
+        if (!isTold || minutes > minutesLeft) wrong.push(`berg-${i}`)
         met++
       }
       playDay(p, SENSIBLE, i + 1)
     }
-    expect(tooFar).toEqual([])
+    expect(wrong).toEqual([])
     expect(met).toBeGreaterThan(50)
   })
 

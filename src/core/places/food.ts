@@ -39,7 +39,8 @@ export function barMenu(c: Ctx): SceneChoice[] {
       ? [
           {
             label: 'Hand over the iceberg',
-            hint: 'A free drink, on the actual rocks',
+            hint: '10 minutes. A free drink, on the actual rocks',
+            disabled: busy(c),
             run: (q: Ctx) => {
               setFlag(q, 'ice', 0)
               setFlag(q, 'iceDrink')

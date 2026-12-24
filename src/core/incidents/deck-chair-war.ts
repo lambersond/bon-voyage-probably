@@ -28,6 +28,13 @@ const rule: Rule = {
   ready: c => inEarshot(c, 'rival') && isAfterChairs(c),
 }
 
+/** The feud is over, and so is the complaint about it. */
+export function makePeace(c: Ctx) {
+  setFlag(c, 'rival', 0)
+  setFlag(c, 'ally')
+  c.y.followUps = c.y.followUps.filter(({ id }) => id !== 'rivalReports')
+}
+
 /** Over to the nearest deck chair, and onto it. */
 function lieDown(c: Ctx) {
   const { ship, player } = c.s
@@ -117,8 +124,7 @@ const rivalReports: SceneFn = c => ({
       hint: '$15. The feud ends',
       run: q => {
         stat(q, 'money', -15)
-        setFlag(q, 'rival', 0)
-        setFlag(q, 'ally')
+        makePeace(q)
         narrate(q, 'The drinks are accepted. The diagram is kept, framed.')
       },
     },

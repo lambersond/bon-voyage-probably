@@ -1,7 +1,8 @@
-import { CLEAN_MINUTES, LOW_HEALTH } from './constants'
+import { CLEAN_MINUTES, LOW_HEALTH, WATER } from './constants'
 import {
   flag,
   has,
+  isIll,
   later,
   roll,
   setFlag,
@@ -10,7 +11,7 @@ import {
   type Ctx,
 } from './context'
 import { die } from './endings'
-import type { DeathCause, Stats } from './types'
+import type { DeathCause, GameState, Stats } from './types'
 
 export function stat(c: Ctx, key: keyof Stats, delta: number) {
   if (c.s.result) return
@@ -29,6 +30,10 @@ function watchSuspicion(c: Ctx, before: number, after: number) {
   else if (crossed(60)) later(c, { scene: { id: 'file', arg: '' } })
   else if (crossed(35)) toast(c, 'A steward writes something down. Near you.')
 }
+
+/** Whether health comes back by itself. */
+export const canHeal = (s: GameState) =>
+  !isIll(s) && s.stats.hydration >= WATER.heals
 
 /** Whoever feels like this is mostly too dry or too ill to heal at rest. */
 export const feelDreadful = (c: Ctx) =>

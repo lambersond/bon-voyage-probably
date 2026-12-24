@@ -9,9 +9,10 @@ function anHourAmongPeople(hands: { germs: number; isClean: boolean }) {
   const { ship } = p.state
   const isThere = (x: number, y: number) =>
     roomAt(ship, x, y)?.kind === 'corridor'
-  for (let way = p.toward(isThere); way?.dir; way = p.toward(isThere)) {
-    p.act({ t: 'move', dir: way.dir })
+  for (let n = 0; n < 200 && p.here() !== 'corridor'; n++) {
+    p.act({ t: 'move', dir: p.toward(isThere)!.dir! })
   }
+  expect(p.here()).toBe('corridor')
   p.state = {
     ...p.state,
     outbreak: 12,
