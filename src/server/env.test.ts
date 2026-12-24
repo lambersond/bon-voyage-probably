@@ -1,7 +1,10 @@
 /** @jest-environment node */
 import {
   getBaseUrl,
+  getContactEmail,
+  getCredentials,
   getSecret,
+  getSocialProviders,
   getTrustedOrigins,
   rateLimitsDisabled,
 } from './env'
@@ -46,6 +49,27 @@ describe('settings', () => {
       expect(getBaseUrl).toThrow('BETTER_AUTH_URL must be a full address')
     },
   )
+
+  it('turns Google and Discord on when both of their settings are there', () => {
+    expect(getSocialProviders()).toEqual([])
+    setEnv({ GOOGLE_CLIENT_ID: 'id', DISCORD_CLIENT_ID: ' id\n' })
+    setEnv({ GOOGLE_CLIENT_SECRET: ' ', DISCORD_CLIENT_SECRET: 'secret ' })
+    expect(getSocialProviders()).toEqual(['discord'])
+    expect(getCredentials('google')).toBeUndefined()
+    // A line break is easily copied along.
+    expect(getCredentials('discord')).toEqual({
+      clientId: 'id',
+      clientSecret: 'secret',
+    })
+  })
+
+  it('names a contact only when there is one', () => {
+    expect(getContactEmail()).toBeUndefined()
+    setEnv({ CONTACT_EMAIL: ' ' })
+    expect(getContactEmail()).toBeUndefined()
+    setEnv({ CONTACT_EMAIL: ' purser@cruise.example' })
+    expect(getContactEmail()).toBe('purser@cruise.example')
+  })
 
   it('keeps rate limits on for real sites', () => {
     setEnv({ DISABLE_RATE_LIMITS: '1' })

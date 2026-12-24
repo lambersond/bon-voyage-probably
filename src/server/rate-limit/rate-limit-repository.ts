@@ -1,12 +1,13 @@
 import { randomUUID } from 'node:crypto'
-import { lte, sql } from 'drizzle-orm'
+import { lt, lte, sql } from 'drizzle-orm'
+import { HOUR_MS } from '../constants'
 import { getDb } from '../db'
 import { rateLimit } from '../db/schema'
 
 /**
  * Adds one to a key and returns the total in its window. It shares the table
- * with Better Auth, which clears out rows with an old `lastRequest`. Here that
- * holds the end of the window, so no row is cleared while it still counts.
+ * with Better Auth, and both clear out rows with an old `lastRequest`. Here
+ * that holds the end of the window, so no row is cleared while it still counts.
  */
 export async function countRequest(
   key: string,
@@ -28,5 +29,8 @@ export async function countRequest(
     })
     .returning({ count: rateLimit.count })
   if (!row) throw new Error('The request was not counted.')
+  // The keys hold internet addresses. Better Auth clears old rows so rarely that
+  // they could stay for months. An hour is longer than any window it has here.
+  await db.delete(rateLimit).where(lt(rateLimit.lastRequest, now - HOUR_MS))
   return row.count
 }

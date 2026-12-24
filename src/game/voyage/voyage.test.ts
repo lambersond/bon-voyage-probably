@@ -2,6 +2,7 @@ import { RequestError, requestRun, sendRun } from './api'
 import { loadUnsent, loadVoyage, saveVoyage } from './storage'
 import {
   abandonVoyage,
+  forgetVoyages,
   getVoyage,
   leaveVoyage,
   resumeVoyage,
@@ -152,6 +153,18 @@ describe('game/voyage', () => {
       delivery: { kind: 'unsent', retry: false },
     })
     expect(loadVoyage()).toBeUndefined()
+    expect(loadUnsent()).toEqual([])
+  })
+
+  it('should forget all of them when the account is gone', async () => {
+    mockSendRun.mockRejectedValue(new RequestError('offline', 'No line.'))
+    await startVoyage('free')
+    playOut(playing().session)
+    startLocalVoyage('deck')
+    expect(loadUnsent()).toHaveLength(1)
+
+    forgetVoyages()
+    expect(savedVoyage()).toBeUndefined()
     expect(loadUnsent()).toEqual([])
   })
 

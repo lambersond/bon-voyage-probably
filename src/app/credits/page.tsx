@@ -25,7 +25,8 @@ export default function CreditsPage() {
         </p>
         <p>
           All pictures, maps and words were made for this game. The pictures are
-          drawn by a script, one square at a time.
+          drawn by a script, one square at a time. Only the logos on the sign-in
+          buttons are not ours. They belong to Google and Discord.
         </p>
         <section>
           <h2 className='heading text-sm'>Built with</h2>

@@ -88,6 +88,7 @@ export const dropUnsent = (id: string) => {
   if (rest.length > 0) write(UNSENT, rest)
   else remove(UNSENT)
 }
+export const clearUnsent = () => remove(UNSENT)
 
 export const loadSettings = (): Settings => {
   const saved = read(SETTINGS)

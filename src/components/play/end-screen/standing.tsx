@@ -25,8 +25,8 @@ export function Standing({
   delivery,
   mode,
 }: Readonly<{ delivery: Delivery; mode: RunMode }>) {
-  const player = authClient.useSession()
-  const isGuest = player.data?.user.isAnonymous === true
+  const player = authClient.useSession().data?.user
+  const isGuest = player?.isAnonymous === true
   if (delivery.kind === 'sending') {
     return <p>Sending your bill to the shore office...</p>
   }
@@ -68,14 +68,15 @@ export function Standing({
           </Link>
         </p>
       )}
-      {isGuest && (
+      {player && !player.username && (
         <div className='bg-pool/35 p-3'>
           <p>
-            Saved to this browser only. Make an account to keep it and to appear
-            on the leaderboard.
+            {isGuest
+              ? 'Saved, but only this browser can find it again. Make an account to keep it and to appear on the leaderboard.'
+              : 'Saved to your account. Choose a public name to appear on the leaderboard.'}
           </p>
           <Link href='/account' className='btn btn-lagoon mt-2'>
-            Make an account
+            {isGuest ? 'Make an account' : 'Choose a name'}
           </Link>
         </div>
       )}

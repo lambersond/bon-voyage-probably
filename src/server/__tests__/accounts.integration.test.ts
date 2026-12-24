@@ -1,11 +1,12 @@
 /** @jest-environment node */
 import { eq } from 'drizzle-orm'
+import { HOUR_MS } from '@/server/constants'
 import { getDb } from '@/server/db'
 import { account, session, user } from '@/server/db/schema'
 import { leaderboardService } from '@/server/leaderboard'
 import { Browser } from '@/test-utils/server/browser'
-import { ok } from '@/test-utils/server/responses'
-import { userRow } from '@/test-utils/server/rows'
+import { ok, statusOf } from '@/test-utils/server/responses'
+import { runsOf, unlocksOf, userRow } from '@/test-utils/server/rows'
 import { useTestDatabase } from '@/test-utils/server/test-database'
 
 jest.mock('@/server/rules', () =>
@@ -43,21 +44,22 @@ describe('sessions', () => {
     expect(await browser.session()).toBeUndefined()
   })
 
-  it('keeps only the start of a very long browser name', async () => {
+  it('keeps neither the internet address nor the name of the browser', async () => {
     const browser = new Browser()
     await ok(
       browser.post(
         '/api/auth/sign-in/anonymous',
         {},
-        { 'user-agent': 'x'.repeat(10_000) },
+        { 'user-agent': 'Firefox' },
       ),
     )
     const db = await getDb()
     const [row] = await db
-      .select({ userAgent: session.userAgent })
+      .select()
       .from(session)
       .where(eq(session.userId, await browser.userId()))
-    expect(row?.userAgent).toBe('x'.repeat(300))
+    expect(row?.ipAddress).toBeNull()
+    expect(row?.userAgent).toBeNull()
   })
 
   it('does not make a second guest for a guest', async () => {
@@ -163,5 +165,51 @@ describe('accounts', () => {
     for (const response of seen) {
       expect(await response.text()).not.toMatch(/password|hash"/i)
     }
+  })
+})
+
+const leave = (browser: Browser) => browser.post('/api/auth/delete-user', {})
+
+describe('deleting an account', () => {
+  it('leaves nothing behind', async () => {
+    const [browser, phone] = [new Browser(), new Browser()]
+    await ok(browser.signUp('Overboard'))
+    await ok(phone.signIn('Overboard'))
+    await browser.play(700, ['first'])
+    const userId = await browser.userId()
+
+    await ok(leave(browser))
+    expect(await browser.session()).toBeUndefined()
+    expect(await phone.session()).toBeUndefined()
+    expect(await userRow(userId)).toBeUndefined()
+    expect(await runsOf(userId)).toEqual([])
+    expect(await unlocksOf(userId)).toEqual([])
+    const db = await getDb()
+    expect(
+      await db.select().from(account).where(eq(account.userId, userId)),
+    ).toEqual([])
+  })
+
+  it('needs someone who signed in today', async () => {
+    const browser = new Browser()
+    await ok(browser.signUp('Lingering'))
+    const userId = await browser.userId()
+    const db = await getDb()
+    await db
+      .update(session)
+      .set({ createdAt: new Date(Date.now() - 25 * HOUR_MS) })
+      .where(eq(session.userId, userId))
+    const response = await leave(browser)
+    expect(response.status).toBe(400)
+    expect(await response.json()).toMatchObject({ code: 'SESSION_EXPIRED' })
+    expect(await userRow(userId)).toBeDefined()
+
+    await ok(browser.signIn('Lingering'))
+    await ok(leave(browser))
+    expect(await userRow(userId)).toBeUndefined()
+  })
+
+  it('is not for strangers', async () => {
+    expect(await statusOf(leave(new Browser()))).toBe(401)
   })
 })

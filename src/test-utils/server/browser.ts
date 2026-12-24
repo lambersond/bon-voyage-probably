@@ -1,10 +1,12 @@
 import { ORIGIN, PASSWORD } from './constants'
 import { fakeLog } from './fake-rules'
+import { codeFor } from './providers'
 import { ok } from './responses'
 import * as authRoute from '@/app/api/auth/[...all]/route'
 import * as finishRoute from '@/app/api/runs/[id]/finish/route'
 import * as runsRoute from '@/app/api/runs/route'
 import { getSession } from '@/server/auth'
+import type { SocialProvider } from '@/types/account'
 import type { FinishRunResponse, RunMode, StartRunResponse } from '@/types/api'
 
 let nextIp = 1
@@ -89,6 +91,38 @@ export class Browser {
 
   signIn(username: string, password = PASSWORD) {
     return this.post('/api/auth/sign-in/username', { username, password })
+  }
+
+  /** Presses a button such as "Continue with Google". Where does it lead? */
+  async leaveFor(provider: SocialProvider): Promise<URL> {
+    const { url } = await ok<{ url: string }>(
+      this.post('/api/auth/sign-in/social', { provider }),
+    )
+    return new URL(url)
+  }
+
+  /** Comes back from there with this answer. Where does that lead? */
+  async comeBack(provider: SocialProvider, answer: Record<string, string>) {
+    const query = new URLSearchParams(answer).toString()
+    const response = await this.send(
+      'GET',
+      `/api/auth/callback/${provider}?${query}`,
+    )
+    const next = new URL(response.headers.get('location')!, ORIGIN)
+    return next.href.replace(ORIGIN, '')
+  }
+
+  /** The whole way there and back, for the person with this address. */
+  async continueWith(
+    provider: SocialProvider,
+    email: string,
+    changes?: Record<string, unknown>,
+  ) {
+    const away = await this.leaveFor(provider)
+    return this.comeBack(provider, {
+      code: codeFor(provider, email, changes),
+      state: away.searchParams.get('state')!,
+    })
   }
 
   /** What server components see. */

@@ -1,7 +1,7 @@
 import clsx from 'clsx'
 import Link from 'next/link'
 import { connection } from 'next/server'
-import { boardsOn, introFor } from './utils'
+import { boardsOn, introFor, unlistedHint } from './utils'
 import { LeaderboardTable } from '@/components/leaderboard-table'
 import { SitePage } from '@/components/site-page'
 import { getSession } from '@/server/auth'
@@ -34,6 +34,7 @@ export default async function LeaderboardPage({
     }),
     getSession(),
   ])
+  const hint = unlistedHint(session?.isGuest === false)
 
   return (
     <SitePage title='Leaderboard' intro={introFor(shown, today)}>
@@ -68,11 +69,11 @@ export default async function LeaderboardPage({
       )}
       {!session?.username && (
         <p className='mt-6'>
-          Guests are not listed.{' '}
+          {hint.why}{' '}
           <Link href='/account' className='link'>
-            Make an account
+            {hint.link}
           </Link>{' '}
-          and your voyages so far come with you.
+          {hint.promise}
         </p>
       )}
     </SitePage>

@@ -12,8 +12,8 @@ async function main() {
   const url = process.env.DATABASE_URL_UNPOOLED || process.env.DATABASE_URL
   if (!url) {
     console.warn(
-      'DATABASE_URL is not set. The embedded database migrates itself, so ' +
-        'there is nothing to do.',
+      'DATABASE_URL is not set, so no tables were changed. The embedded ' +
+        'database migrates itself, but a site in production needs this setting.',
     )
     return
   }

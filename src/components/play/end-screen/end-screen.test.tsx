@@ -20,14 +20,14 @@ const setUp = ({
   result = makeResult(),
   delivery = { kind: 'sending' },
   mode = 'daily',
-  isGuest = false,
+  player = { isAnonymous: false, username: 'deckhand' },
 }: {
   result?: RunResult
   delivery?: Delivery
   mode?: RunMode
-  isGuest?: boolean
+  player?: { isAnonymous: boolean; username?: string }
 } = {}) => {
-  mockUseSession.mockReturnValue({ data: { user: { isAnonymous: isGuest } } })
+  mockUseSession.mockReturnValue({ data: { user: player } })
   const onAgain = jest.fn()
   const onTitle = jest.fn()
   render(
@@ -106,12 +106,23 @@ describe('components/play/end-screen', () => {
     )
   })
 
-  it('should offer guests an account instead of a rank', () => {
-    setUp({ delivery: sent({}), isGuest: true })
+  it.each([
+    { isAnonymous: true, name: 'Make an account' },
+    { isAnonymous: false, name: 'Choose a name' },
+  ])('should lead to "$name" those who are not ranked', player => {
+    setUp({ delivery: sent({}), player })
     expect(screen.queryByText(/Your best voyage/)).not.toBeInTheDocument()
+    expect(screen.getByRole('link', { name: player.name })).toHaveAttribute(
+      'href',
+      '/account',
+    )
+  })
+
+  it('should not ask those who have a name for one', () => {
+    setUp({ delivery: sent({ rank: 7 }) })
     expect(
-      screen.getByRole('link', { name: 'Make an account' }),
-    ).toHaveAttribute('href', '/account')
+      screen.queryByRole('link', { name: /account|name/ }),
+    ).not.toBeInTheDocument()
   })
 
   it('should list only the badges that are new', () => {

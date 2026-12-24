@@ -36,7 +36,7 @@ async function run({ check, visit }: Tools) {
   check('a new voyage asks first', isSame(await resume(page), before))
 
   await act(page, plan.actions.slice(half + 12))
-  await page.getByText('Saved to this browser only').waitFor()
+  await page.getByText('only this browser can find it again').waitFor()
   const { result } = await readState(page)
   check('a resumed voyage is ranked', isSame(result, plan.to.result))
 

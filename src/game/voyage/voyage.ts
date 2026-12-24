@@ -1,7 +1,13 @@
 import { canBeRanked, GameSession, type VoyageInfo } from '../session'
 import { RequestError, requestRun } from './api'
 import { deliver } from './delivery'
-import { clearVoyage, loadVoyage, putUnsent, saveVoyage } from './storage'
+import {
+  clearUnsent,
+  clearVoyage,
+  loadVoyage,
+  putUnsent,
+  saveVoyage,
+} from './storage'
 import { RUN_LIFETIME_MS } from '@/constants/run'
 import { abandonRun, dailySeed, RULES_VERSION, type GameState } from '@/core'
 import { utcDate } from '@/utils/utc-date'
@@ -198,6 +204,16 @@ export function leaveVoyage() {
   boarding++
   stopWatching?.()
   set(IDLE)
+}
+
+/**
+ * Drops every voyage in this browser, for an account that is gone. Nothing here
+ * says whose they are, so those of others who play on it go too.
+ */
+export function forgetVoyages() {
+  leaveVoyage()
+  clearVoyage()
+  clearUnsent()
 }
 
 function end(session: GameSession, state: GameState) {

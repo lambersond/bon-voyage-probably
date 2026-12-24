@@ -40,7 +40,7 @@ async function run({ check, visit }: Tools) {
     answer.unlocked,
   )
   const score = formatScore(result.score)
-  await page.getByText('Saved to this browser only').waitFor()
+  await page.getByText('only this browser can find it again').waitFor()
   check('the final bill shows it', await shows(page, score))
 
   await page.goto('/achievements')

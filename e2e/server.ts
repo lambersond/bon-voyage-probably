@@ -15,6 +15,8 @@ import type { Server } from './types'
 
 const NEXT = path.join('node_modules', 'next', 'dist', 'bin', 'next')
 const HOOK = { NEXT_PUBLIC_E2E: '1', NEXT_TELEMETRY_DISABLED: '1' }
+/** Google and Discord, played by us. */
+const PRETEND = ['--import', './e2e/providers.mjs']
 
 /** Marks a build that has the test hook in it. */
 const MARK = path.join('.next', 'e2e')
@@ -46,7 +48,8 @@ export async function serve(command: 'start' | 'dev'): Promise<Server> {
   const folder = mkdtempSync(path.join(tmpdir(), 'bvp-e2e-'))
   const logFile = path.join(folder, 'server.log')
   const log = openSync(logFile, 'w')
-  const child = spawn(process.execPath, [NEXT, command, '-p', `${PORT}`], {
+  const args = [...PRETEND, NEXT, command, '-p', `${PORT}`]
+  const child = spawn(process.execPath, args, {
     env: {
       ...process.env,
       ...HOOK,
@@ -57,6 +60,10 @@ export async function serve(command: 'start' | 'dev'): Promise<Server> {
       ALLOW_PGLITE_IN_PRODUCTION: '1',
       BETTER_AUTH_URL: BASE_URL,
       BETTER_AUTH_SECRET: randomBytes(32).toString('base64'),
+      GOOGLE_CLIENT_ID: 'google',
+      GOOGLE_CLIENT_SECRET: 'secret',
+      DISCORD_CLIENT_ID: 'discord',
+      DISCORD_CLIENT_SECRET: 'secret',
       TRUSTED_ORIGINS: '',
       DISABLE_RATE_LIMITS: '1',
     },

@@ -32,6 +32,7 @@ Element.prototype.getBoundingClientRect = () => {
   }
   return { ...box, toJSON: () => box }
 }
+Element.prototype.scrollIntoView = () => {}
 HTMLDialogElement.prototype.showModal = function showModal() {
   this.open = true
 }

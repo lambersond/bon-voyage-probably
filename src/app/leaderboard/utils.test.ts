@@ -1,4 +1,4 @@
-import { boardsOn, introFor } from './utils'
+import { boardsOn, introFor, unlistedHint } from './utils'
 
 describe('app/leaderboard/utils', () => {
   it('should offer today, yesterday and all time, in UTC days', () => {
@@ -19,5 +19,10 @@ describe('app/leaderboard/utils', () => {
     expect(introFor('2030-02-28', today)).toBe(
       'The ship of 28 Feb 2030. Voyages count for the day they began.',
     )
+  })
+
+  it('should never tell someone with an account to make one', () => {
+    expect(unlistedHint(false).link).toBe('Make an account')
+    expect(unlistedHint(true).link).toBe('Choose one')
   })
 })
