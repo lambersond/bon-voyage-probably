@@ -1,5 +1,10 @@
-import { harm } from '../body'
-import { LOW_HEALTH, MINUTES_TO_HEAL, WATER } from '../constants'
+import { feelDreadful, harm } from '../body'
+import {
+  LOW_HEALTH,
+  MINUTES_TO_HEAL,
+  NOROVIRUS_HURTS,
+  WATER,
+} from '../constants'
 import { has, isOutside, setFlag, warn, type Ctx } from '../context'
 import { isSunny } from '../time'
 import type { DeathCause } from '../types'
@@ -11,7 +16,7 @@ export function needs(c: Ctx) {
   drain(c, thirst(c))
   if (stats.hydration <= 0) bleed(c, 12, whyDry(c))
   else if (stats.hydration < WATER.harms) bleed(c, 3, whyDry(c))
-  if (sick) bleed(c, 2, 'norovirus')
+  if (sick) bleed(c, 10 / NOROVIRUS_HURTS, 'norovirus')
   if (c.s.result) return
   const ill = sick || has(c, 'foodPoisoning')
   if (!ill && stats.hydration >= WATER.heals) mend(c)
@@ -55,9 +60,7 @@ function bleed(c: Ctx, tenths: number, cause: DeathCause) {
   while (y.hurt >= 10 && !s.result) {
     y.hurt -= 10
     s.stats.health--
-    if (s.stats.health === LOW_HEALTH) {
-      warn(c, 'You feel dreadful. Rest, or see the medic.')
-    }
+    if (s.stats.health === LOW_HEALTH) feelDreadful(c)
     if (s.stats.health <= 0) harm(c, 1, cause)
   }
 }

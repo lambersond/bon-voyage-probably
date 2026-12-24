@@ -1,5 +1,5 @@
 import { isCodeRed } from '../code-red'
-import { flag, removeProps, setFlag, toast, type SceneFn } from '../context'
+import { removeProps, setFlag, toast, type SceneFn } from '../context'
 import { leave, offers } from './offers'
 import { prose } from './prose'
 import { rest } from './rest'
@@ -28,11 +28,7 @@ export const openDeckScenes: Record<string, SceneFn> = {
   }),
 
   deckChair: c => ({
-    pages: [
-      flag(c, 'rival')
-        ? 'A deck chair with a towel on it. The towel has a lawyer.'
-        : 'A deck chair, miraculously free.',
-    ],
+    pages: ['A deck chair, miraculously free.'],
     choices: [
       ...offers(c, 'deckChair'),
       rest(c, 'deckChair', 'Lie down', 'Restful, for as long as you like'),

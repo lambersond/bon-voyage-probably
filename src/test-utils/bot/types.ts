@@ -5,7 +5,7 @@ export interface Style {
   thirsty: number
   /** Chance of a careless answer in a dialogue. */
   careless: number
-  /** Chance of a step in any direction, for want of a sense of it. */
+  /** Chance of a step in a random direction. */
   lost: number
   /** Washes before eating and after contact. */
   washes: boolean

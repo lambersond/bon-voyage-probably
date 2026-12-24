@@ -253,7 +253,7 @@ export const GOALS: readonly GoalDef[] = [
     room: 'bridge',
     offer: {
       label: 'Shake hands',
-      hint: '10 minutes. Crew notice you up here',
+      hint: '10 minutes. Without a sticker, the crew minds',
       minutes: 10,
       props: [],
       effect: c => expose(c, 10),

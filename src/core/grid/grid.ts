@@ -112,9 +112,18 @@ export function roomAt(ship: Ship, x: number, y: number): Room | undefined {
   return isOpenAir(ship, x, y) ? room : undefined
 }
 
-/** The rooms next to a tile. For a door, those on both sides of it. */
+const NEAR = [[0, 0], ...Object.values(STEP)] as const
+
+/**
+ * The rooms that a tile lies in or next to, apart from the open deck: for a
+ * door, those on both sides of it, and where corridors cross, all of them.
+ */
 export const roomsBeside = (ship: Ship, x: number, y: number): Room[] =>
-  Object.values(STEP).flatMap(([dx, dy]) => roomAt(ship, x + dx, y + dy) ?? [])
+  ship.rooms.filter(
+    room =>
+      room.kind !== 'outerDeck' &&
+      NEAR.some(([dx, dy]) => contains(room, x + dx, y + dy)),
+  )
 
 export const roomKindAt = (
   ship: Ship,

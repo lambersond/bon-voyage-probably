@@ -1,4 +1,4 @@
-import { expose, stat } from '../body'
+import { pickUpGerms, stat } from '../body'
 import { SHIP_SPEAKERS } from '../constants'
 import {
   flag,
@@ -74,13 +74,7 @@ function trespass(c: Ctx) {
 }
 
 /** Shared rooms are as germy as the ship. */
-function mingle(c: Ctx) {
-  const { s, y } = c
-  if (y.noroAt > 0 || y.noroDone) return
-  const rate = Math.floor((s.outbreak + 3) / 2)
-  if (y.germs + rate >= 1000) expose(c, 1)
-  else y.germs += rate
-}
+const mingle = (c: Ctx) => pickUpGerms(c, Math.floor((c.s.outbreak + 3) / 2))
 
 function lights(c: Ctx) {
   if (has(c, 'dark') && c.s.clock >= c.y.darkUntil) {

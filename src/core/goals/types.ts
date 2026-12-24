@@ -7,7 +7,7 @@ export interface GoalOffer {
   hint: string
   minutes: number
   cost?: number
-  /** Props, or the pool and railing tiles. Staff in the room offer it too. */
+  /** Props, or the tiles of the pool. Staff in the room offer it too. */
   props: string[]
   effect?: (c: Ctx) => void
   text: string[]

@@ -38,11 +38,11 @@ const scene: SceneFn = () => ({
       run: q => toast(q, 'You put a hand out. Something puts one back.'),
     },
     {
-      label: 'Sit down until it passes',
-      hint: '75 minutes, no bruises',
+      label: 'Wait where you are until it passes',
+      hint: '75 minutes without a drink, and no bruises',
       run: q => {
         pass(q, 75)
-        narrate(q, 'You sit in the dark and hear a great many secrets.')
+        narrate(q, 'You wait in the dark and hear a great many secrets.')
       },
     },
   ],

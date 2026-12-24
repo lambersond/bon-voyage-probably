@@ -13,8 +13,8 @@ export {
   COMPANY,
   GUEST_RELATIONS,
   ILL_MINUTES,
-  LOW_HEALTH,
   MINUTES_TO_HEAL,
+  NOROVIRUS_HURTS,
   NOTICE_BOARD,
   PACES,
   REMEDIES,
@@ -53,5 +53,5 @@ export {
   replay,
 } from './log'
 export { generateShip } from './ship'
-export { formatClock, isSunny, SUN } from './time'
+export { formatClock, SUN } from './time'
 export type * from './types'

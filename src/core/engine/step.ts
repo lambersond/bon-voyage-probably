@@ -151,7 +151,7 @@ function interact(state: GameState): StepResult {
   return done(c)
 }
 
-/** The length of a countdown goes by the pace, so it stays for as long. */
+/** Not during a countdown, whose length was worked out from the pace. */
 function setPace(state: GameState, steps: number): StepResult {
   if (!PACES.includes(steps) || steps === state.pace || state.urgent) {
     return unchanged(state)

@@ -1,7 +1,7 @@
 import { FOOLISH, GOAL_LABELS, WINDOWS, WISE } from './constants'
 import { goalTargets, nextGoal } from './goals'
 import { whims } from './whims'
-import { roomAt, type Dir, type GameState, type Npc } from '@/core'
+import { roomAt, WATER, type Dir, type GameState, type Npc } from '@/core'
 import type { Player, Spot } from '../player'
 import type { Script, Style } from './types'
 
@@ -189,9 +189,9 @@ class DayBot {
     return true
   }
 
-  private drink(): boolean {
+  private drink(below = this.style.thirsty): boolean {
     const { stats, conditions } = this.p.state
-    if (stats.hydration >= this.style.thirsty) return false
+    if (stats.hydration >= below) return false
     const pumps = conditions.includes('dark')
       ? []
       : this.p.props('waterFountain')
@@ -215,12 +215,20 @@ class DayBot {
   private turnIn(): boolean {
     const { clock } = this.p.state
     if (clock < this.style.bedtime && (this.goal || clock < 1200)) return false
-    this.rest(clock < 1260 ? 'Take a nap' : 'Go to bed and end the day')
+    if (clock < 1260) this.nap()
+    else this.goToBed('Go to bed and end the day')
     return true
   }
 
-  private rest(label: string) {
+  private goToBed(label: string) {
     this.use(this.p.props('bed', 'playerCabin'), label)
+  }
+
+  /** Nobody can sleep while they are too dry. Some never drink, though. */
+  private nap() {
+    if (this.p.state.stats.hydration >= WATER.heals) this.goToBed('Take a nap')
+    else if (this.style.thirsty < 0) this.p.act({ t: 'wait' })
+    else this.drink(WATER.heals)
   }
 
   private wash(): boolean {
@@ -241,7 +249,7 @@ class DayBot {
       ? this.strangers().filter(n => !busy.has(n.id))
       : []
     if (free.length > 0) this.chat(free)
-    else this.rest('Take a nap')
+    else this.nap()
     return true
   }
 

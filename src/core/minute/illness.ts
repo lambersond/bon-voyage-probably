@@ -17,7 +17,7 @@ export function illness(c: Ctx) {
       text: {
         pages: [
           'Your stomach clears its throat. It is norovirus.',
-          'It will dry you out for hours. Drink, rest, or pay the medic.',
+          'It will wear you down for hours. Drink, nap in your cabin, or pay the medic.',
         ],
       },
     })

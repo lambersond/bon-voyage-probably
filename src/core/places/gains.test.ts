@@ -8,7 +8,7 @@ describe('gains', () => {
     expect(gains(REMEDIES.nap)).toBe('60 minutes, +15 health')
   })
 
-  it('does not count what is lost', () => {
-    expect(gains(REMEDIES.bread)).toBe('10 minutes, +7 health')
+  it('says what is lost, too', () => {
+    expect(gains(REMEDIES.bread)).toBe('10 minutes, +7 health, -3 water')
   })
 })

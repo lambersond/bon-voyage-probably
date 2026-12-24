@@ -6,7 +6,7 @@ export const gains = ({ cost, minutes, health = 0, water = 0 }: Remedy) =>
     cost ? `$${cost}` : '',
     `${minutes} minutes`,
     health > 0 ? `+${health} health` : '',
-    water > 0 ? `+${water} water` : '',
+    water ? `${water > 0 ? '+' : ''}${water} water` : '',
   ]
     .filter(Boolean)
     .join(', ')

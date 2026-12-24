@@ -2,16 +2,11 @@
 import { sysOf } from '../context'
 import { step } from '../engine'
 import { timeAt } from '../time'
-import { awake, type Player, type Spot } from '@/test-utils/player'
+import { PASTIMES } from './constants'
+import { awake, restSpots, settleDown, type Player } from '@/test-utils/player'
 import type { GameState, PastimeId } from '../types'
 
-const WAYS: Record<PastimeId, [(p: Player) => Spot[], answer?: string]> = {
-  railing: [p => p.tiles('railing')],
-  swim: [p => p.tiles('pool'), 'Go for a swim'],
-  poolside: [p => p.tiles('pool'), 'Sit on the edge'],
-  deckChair: [p => p.props('deckChair'), 'Lie down'],
-  chair: [p => p.props('chair'), 'Just sit'],
-}
+const IDS = Object.keys(PASTIMES) as PastimeId[]
 
 /** A player who is well, has things to do another day, and settles down. */
 function settled(id: PastimeId, change: Partial<GameState> = {}) {
@@ -24,14 +19,7 @@ function settled(id: PastimeId, change: Partial<GameState> = {}) {
     sys: { ...sysOf(p.state), sched: [], dashAt: 0 },
     ...change,
   }
-  const [spots, answer = ''] = WAYS[id]
-  for (let n = 0; n < 200 && !p.state.pastime; n++) {
-    if (p.state.phase === 'dialogue') {
-      p.answer(labels => Math.max(0, labels.indexOf(answer)))
-    } else {
-      p.approach(spots(p))
-    }
-  }
+  settleDown(p, id)
   return p
 }
 
@@ -51,25 +39,20 @@ const sunset = (p: Player): GameState['goals'] => [
 ]
 
 describe('pastimes', () => {
-  it.each(Object.keys(WAYS) as PastimeId[])(
-    'lets a minute pass at a time: %s',
-    id => {
-      const p = settled(id)
-      expect(p.state.pastime).toMatchObject({ id, minutes: 0 })
-      const { clock, player } = p.state
-      wait(p, 3)
-      expect(p.state.clock).toBe(clock + 3)
-      expect(p.state.pastime).toMatchObject({ id, minutes: 3 })
-      expect(p.state.player).toEqual(player)
-    },
-  )
+  it.each(IDS)('lets a minute pass at a time: %s', id => {
+    const p = settled(id)
+    expect(p.state.pastime).toMatchObject({ id, minutes: 0 })
+    const { clock, player } = p.state
+    wait(p, 3)
+    expect(p.state.clock).toBe(clock + 3)
+    expect(p.state.pastime).toMatchObject({ id, minutes: 3 })
+    expect(p.state.player).toEqual(player)
+  })
 
-  it('knows the thing it is done on', () => {
-    for (const [id, [spots]] of Object.entries(WAYS)) {
-      const p = settled(id as PastimeId)
-      const { x, y } = p.state.pastime!.at
-      expect(spots(p).some(q => q.x === x && q.y === y)).toBe(true)
-    }
+  it.each(IDS)('knows the thing it is done on: %s', id => {
+    const p = settled(id)
+    const { x, y } = p.state.pastime!.at
+    expect(restSpots(p, id).some(q => q.x === x && q.y === y)).toBe(true)
   })
 
   it('ends when the player does anything else', () => {
@@ -108,6 +91,51 @@ describe('pastimes', () => {
       t: 'toast',
       text: 'Your mouth is a carpet. Find water.',
     })
+  })
+
+  it.each([
+    ['the call at ten', timeAt(22), {}],
+    ['the last call', timeAt(23, 15), {}],
+    ['low health', timeAt(21, 1), { health: 26, hydration: 10 }],
+  ] as const)('gets the player up for %s', (_, at, stats) => {
+    const p = settled('chair')
+    p.state = {
+      ...p.state,
+      clock: at - 1,
+      stats: { ...p.state.stats, ...stats },
+      sys: { ...sysOf(p.state), hurt: 9 },
+    }
+    wait(p, 1)
+    expect(p.state.clock).toBe(at)
+    expect(p.state.pastime).toBeUndefined()
+    while (p.state.dialogue) p.act({ t: 'advance' })
+    expect(p.state.pastime).toBeUndefined()
+  })
+
+  it('does not keep a swimmer clean who gets out now and then', () => {
+    const p = settled('swim')
+    p.state = {
+      ...p.state,
+      outbreak: 20,
+      sys: { ...sysOf(p.state), germs: 0, cleanUntil: 0 },
+    }
+    for (let n = 0; n < 4; n++) {
+      wait(p, 8)
+      p.act({ t: 'interact' })
+      settleDown(p, 'swim')
+    }
+    expect(sysOf(p.state).germs).toBe(600)
+  })
+
+  it('has something else to say each time', () => {
+    const remarks = [timeAt(9), timeAt(9, 1), timeAt(9, 2)].map(clock => {
+      const p = settled('railing')
+      p.state = { ...p.state, clock }
+      p.events = []
+      wait(p, 4)
+      return p.events.find(e => e.t === 'toast')?.text
+    })
+    expect(new Set(remarks).size).toBe(3)
   })
 
   it('is not for people with somewhere to be', () => {

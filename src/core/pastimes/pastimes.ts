@@ -31,7 +31,7 @@ export function unwind(c: Ctx) {
   // Whoever has just finished a goal is getting up.
   if (!c.s.pastime) return
   c.s.pastime = { ...pastime, minutes, goal: restingGoal(c, id) }
-  if (id === 'swim' && minutes % 10 === 0) expose(c, c.s.outbreak)
+  if (id === 'swim' && c.s.clock % 10 === 0) expose(c, c.s.outbreak)
   remark(c, id, minutes)
 }
 
@@ -39,5 +39,6 @@ function remark(c: Ctx, id: PastimeId, minutes: number) {
   const n = REMARKS_AT.indexOf(minutes % 60)
   if (n === -1) return
   const lines = PASTIME_TEXT[id]
-  toast(c, lines[(n + c.y.met.length) % lines.length]!)
+  const start = c.s.clock - minutes
+  toast(c, lines[(n + start) % lines.length]!)
 }

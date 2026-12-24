@@ -27,7 +27,7 @@ export function doctorMenu(c: Ctx): SceneChoice[] {
       hint:
         money < treatment.cost
           ? `You need $${treatment.cost}`
-          : `${gains(treatment)}. Halves the illness`,
+          : `${gains(treatment)}. ${has(c, 'norovirus') ? 'Halves' : 'Ends'} the illness`,
       disabled: money < treatment.cost,
       run: q => {
         stat(q, 'money', -treatment.cost)
@@ -42,7 +42,7 @@ export function doctorMenu(c: Ctx): SceneChoice[] {
         say(
           q,
           npcName(q, 'doctor'),
-          'Salts, water, and a stern look. There is no cure, only waiting.',
+          'Salts, water, and a stern look. The look does most of the work.',
         )
       },
     })
@@ -54,8 +54,8 @@ export function doctorMenu(c: Ctx): SceneChoice[] {
       disabled: money < bandage.cost || busy(c),
       run: q => {
         stat(q, 'money', -bandage.cost)
-        pass(q, bandage.minutes)
         stat(q, 'health', bandage.health)
+        pass(q, bandage.minutes)
         say(q, npcName(q, 'doctor'), 'That is a real bandage. Do not lose it.')
       },
     })

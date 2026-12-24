@@ -1,5 +1,5 @@
 import { stat, washHands } from '../body'
-import { CLEAN_MINUTES, REMEDIES, TOWEL_ANIMAL } from '../constants'
+import { CLEAN_MINUTES, REMEDIES, TOWEL_ANIMAL, WATER } from '../constants'
 import {
   award,
   flag,
@@ -27,6 +27,16 @@ function bedHint(c: Ctx) {
     : 'You have survived. More or less'
 }
 
+/** An hour is a long time without a drink. */
+const isTooDry = (c: Ctx) => c.s.stats.hydration < WATER.heals
+
+function napHint(c: Ctx) {
+  if (isTooDry(c)) return 'Too dry to sleep. Drink first'
+  return has(c, 'norovirus')
+    ? `${nap.minutes} minutes. The bug leaves an hour sooner`
+    : `${gains(nap)}. No sightseeing`
+}
+
 export const cabinScenes: Record<string, SceneFn> = {
   bed: c => ({
     pages: [
@@ -43,11 +53,11 @@ export const cabinScenes: Record<string, SceneFn> = {
       },
       {
         label: 'Take a nap',
-        hint: `${gains(nap)}. No sightseeing`,
-        disabled: busy(c),
+        hint: napHint(c),
+        disabled: isTooDry(c) || busy(c),
         run: q => {
-          pass(q, nap.minutes)
           stat(q, 'health', nap.health)
+          pass(q, nap.minutes)
           if (has(q, 'norovirus')) q.y.noroUntil -= nap.minutes
           narrate(q, 'You sleep. You dream of land. It charges a fee.')
         },
@@ -83,7 +93,7 @@ export const cabinScenes: Record<string, SceneFn> = {
     choices: [
       {
         label: 'Wash your hands',
-        hint: `2 minutes. Keeps germs off for ${CLEAN_MINUTES} minutes`,
+        hint: `2 minutes. Keeps most germs off for ${CLEAN_MINUTES} minutes`,
         run: q => {
           pass(q, 2)
           washHands(q)

@@ -90,6 +90,12 @@ describe('game/session', () => {
     const beside = roomsBeside(ship, x, y).map(({ id }) => id)
     expect(beside).toHaveLength(2)
     expect([...session.visited].toSorted()).toEqual(beside.toSorted())
+
+    // One step on, the room behind is out of sight.
+    session.dispatch({ t: 'move', dir: session.getState().player.facing })
+    expect([...session.visited]).toEqual(expect.arrayContaining(beside))
+    const restored = GameSession.restore(session.toSaved())
+    expect(restored?.visited).toEqual(session.visited)
   })
 
   it('should tell listeners after the state has changed, until they leave', () => {

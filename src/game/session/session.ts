@@ -2,7 +2,6 @@ import {
   createGame,
   decodeActions,
   encodeActions,
-  roomAt,
   roomsBeside,
   RULES_VERSION,
   step,
@@ -122,9 +121,6 @@ export class GameSession {
   #look() {
     const { ship, player } = this.#state
     const { x, y } = player
-    const room = roomAt(ship, x, y)
-    // From a doorway the player sees what is on either side.
-    const seen = room ? [room] : roomsBeside(ship, x, y)
-    for (const { id } of seen) this.#visited.add(id)
+    for (const { id } of roomsBeside(ship, x, y)) this.#visited.add(id)
   }
 }

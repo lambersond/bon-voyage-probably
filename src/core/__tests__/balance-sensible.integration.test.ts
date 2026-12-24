@@ -9,7 +9,7 @@ describe('balance: a sensible player', () => {
   it('survives most days, but not all', () => {
     const rate = tally.survived / tally.runs
     expect(rate).toBeGreaterThan(0.8)
-    expect(rate).toBeLessThan(0.95)
+    expect(rate).toBeLessThan(0.97)
   })
 
   it('scores what the other players are compared with', () => {

@@ -7,12 +7,19 @@ import type { RoomKind, Ship } from '../types'
 const lockedRooms = ({ rooms }: Ship, kind: RoomKind) =>
   rooms.filter(r => r.kind === kind && r.locked)
 
+/** Two people who share a locked cabin. */
+const cabinMates = (ship: Ship) =>
+  lockedRooms(ship, 'cabin')
+    .map(({ id }) => ship.npcs.filter(n => n.roomId === id))
+    .find(guests => guests.length === 2)
+
 /** Someone aboard a ship of a certain kind. */
 function aboard(fits: (ship: Ship) => boolean): Player {
-  for (let n = 0; ; n++) {
+  for (let n = 0; n < 200; n++) {
     const p = awake(`doors-${n}`)
     if (fits(p.state.ship)) return p
   }
+  throw new Error('No ship of 200 is like that')
 }
 
 const doorsTo = ({ state }: Player, kind: RoomKind): Spot[] => {
@@ -64,6 +71,19 @@ describe('locked doors', () => {
     const cabins = new Set(lockedRooms(p.state.ship, 'cabin').map(r => r.id))
     expect(met).toHaveLength(1)
     expect(cabins).toContain(p.npc(met[0]!)[0]!.roomId)
+  })
+
+  it('have someone else behind them when two share a cabin', () => {
+    const p = aboard(ship => cabinMates(ship) !== undefined)
+    const guests = cabinMates(p.state.ship)!
+    const { roomId } = guests[0]!
+    const doors = doorsTo(p, 'cabin').filter(
+      ({ x, y }) => lockedRoomAt(p.state.ship, x, y)?.id === roomId,
+    )
+    use(p, doors)
+    use(p, doors)
+    const met = p.events.flatMap(e => (e.t === 'spoke' ? [e.npcId] : []))
+    expect(met.toSorted()).toEqual(guests.map(({ id }) => id).toSorted())
   })
 
   it('say where to get a sticker, which opens those of the crew', () => {

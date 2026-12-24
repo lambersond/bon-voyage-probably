@@ -35,6 +35,9 @@ export const CLEAN_MINUTES = 90
 /** How long each illness lasts, in minutes. */
 export const ILL_MINUTES = { norovirus: 360, foodPoisoning: 90 } as const
 
+/** Minutes in which norovirus takes one point of health. */
+export const NOROVIRUS_HURTS = 5
+
 /** What does the player good. The rules, the hints and the help agree on it. */
 export const REMEDIES = {
   fountain: { minutes: 2, water: 35 },
