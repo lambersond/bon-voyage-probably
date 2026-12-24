@@ -75,6 +75,11 @@ export class ShipLayer {
     if (tile) tile.index = tileFrame(this.#at, x, y, 0, { open })
   }
 
+  /** How many padlocks there are. */
+  get locks() {
+    return this.#locks.length
+  }
+
   /** Hangs a padlock on each locked door, and takes down the old ones. */
   hangLocks(ship: Ship) {
     for (const lock of this.#locks) lock.destroy()

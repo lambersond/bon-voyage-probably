@@ -1,10 +1,10 @@
 import { shows } from '../browser'
 import { PHONE } from '../constants'
-import { withKeys } from '../drivers'
+import { KEYS, withKeys } from '../drivers'
 import { act, boardSeed, readState } from '../game'
 import { play } from '../play'
 import { lockedRoomAt, roomAt, STEP, type Action, type Dir } from '@/core'
-import { Player } from '@/test-utils/player'
+import { Player, settleDown } from '@/test-utils/player'
 import type { Page, Scenario, Tools } from '../types'
 
 /** A ship with a locked cabin near the cabin of the player. */
@@ -16,8 +16,7 @@ const readClock = async (page: Page) => {
   return clock
 }
 
-const readUnknown = (page: Page): Promise<number> =>
-  page.evaluate(() => globalThis.__game!.view!().unknown)
+const readView = (page: Page) => page.evaluate(() => globalThis.__game!.view!())
 
 /** Plans from where the game is now, and plays it with real keys. */
 async function go(page: Page, plan: (player: Player) => void) {
@@ -36,11 +35,20 @@ const readOn = (player: Player) => {
 async function explore({ check }: Tools, page: Page) {
   await go(page, player => readOn(player))
   const { ship } = await readState(page)
-  const dark = await readUnknown(page)
+  const { unknown: dark, hidden, locks } = await readView(page)
   const indoors = ship.rooms.filter(
     ({ kind }) => kind !== 'pool' && kind !== 'outerDeck',
   )
   check('all rooms but one are dark', dark === indoors.length - 1, dark)
+  const home = ship.rooms.find(({ kind }) => kind === 'playerCabin')!
+  const unseen = [...ship.props, ...ship.npcs].filter(({ roomId }) =>
+    indoors.some(({ id }) => id === roomId && id !== home.id),
+  )
+  check('and hide what is in them', hidden === unseen.length, hidden)
+  const shut = ship.tiles.filter((_, i) =>
+    lockedRoomAt(ship, i % ship.width, Math.floor(i / ship.width)),
+  )
+  check('padlocks hang on the locked doors', locks === shut.length, locks)
 
   const isDoorway = (x: number, y: number) => !roomAt(ship, x, y)
   await go(page, player => {
@@ -55,12 +63,12 @@ async function explore({ check }: Tools, page: Page) {
     dark,
   )
   check('the next one lights up from the doorway', true)
-  const home = ship.rooms.find(({ kind }) => kind === 'playerCabin')!
   const isHome = (x: number, y: number) => roomAt(ship, x, y) === home
   await go(page, player => {
     player.act({ t: 'move', dir: player.toward(isHome)!.dir! })
   })
-  check('and stays lit', (await readUnknown(page)) === dark - 1)
+  const { unknown } = await readView(page)
+  check('and stays lit', unknown === dark - 1)
 }
 
 async function knock({ check }: Tools, page: Page) {
@@ -145,12 +153,7 @@ async function changePace({ check }: Tools, page: Page) {
 }
 
 async function rest({ check }: Tools, page: Page) {
-  await go(page, player => {
-    while (!player.state.pastime) {
-      if (player.state.dialogue) readOn(player)
-      else player.approach(player.tiles('railing'))
-    }
-  })
+  await go(page, player => settleDown(player, 'railing'))
   const isShown = await shows(page, 'Leaning on the railing')
   check('the player leans on the railing', isShown)
   check('a tip explains it', await shows(page, TIP))
@@ -178,13 +181,22 @@ async function rest({ check }: Tools, page: Page) {
   const paused = await readClock(page)
   await page.waitForTimeout(2500)
   check('no time goes by meanwhile', (await readClock(page)) === paused)
-  await page.keyboard.press('Escape')
+  await page.keyboard.press('KeyH')
 
   await withKeys(page).use()
   await page.waitForFunction(() => !globalThis.__game!.state()!.pastime)
   const up = await readClock(page)
   await page.waitForTimeout(1500)
   check('nor after getting up', (await readClock(page)) === up)
+
+  const { player } = await readState(page)
+  const [toRailing] = KEYS[player.facing]
+  await page.keyboard.down(toRailing)
+  await withKeys(page).use()
+  await page.waitForTimeout(700)
+  const { pastime } = await readState(page)
+  check('a key that is still down does not end a rest', pastime !== undefined)
+  await page.keyboard.up(toRailing)
 }
 
 /** The parts of the day in which nothing goes wrong. */

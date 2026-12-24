@@ -16,6 +16,13 @@ const DIRS: Record<string, Dir> = {
   ArrowRight: 'right',
 }
 
+/** Keys that open a panel. All but Esc close it again. */
+const PANELS: Record<string, PanelName> = {
+  escape: 'pause',
+  h: 'health',
+  m: 'map',
+}
+
 /** The digit on the key: Shift, or a French layout, turns 1 into a sign. */
 const digitOf = ({ key, code }: KeyboardEvent) =>
   /^[1-9]$/.exec(key)?.[0] ?? /^Digit([1-9])$/.exec(code)?.[1]
@@ -46,9 +53,11 @@ export const useControls = ({
     walker.setHurry(event.shiftKey)
 
     const key = event.key.toLowerCase()
+    const opens = PANELS[key]
     if (panel) {
       // Esc is handled by the dialog itself.
-      if (panel === 'map' && key === 'm' && !event.repeat) setPanel(undefined)
+      const isAgain = opens === panel && key !== 'escape' && !event.repeat
+      if (isAgain) setPanel(undefined)
       return
     }
 
@@ -59,15 +68,12 @@ export const useControls = ({
     const button = target?.closest('button, a')
     if (press && button && !button.closest('[data-talk]')) return
 
-    const isOurs =
-      dir || press || digit || ['e', 'h', 'm', 'r', 'escape'].includes(key)
+    const isOurs = dir || press || digit || opens || key === 'e' || key === 'r'
     if (!isOurs) return
     event.preventDefault()
     if (event.repeat) return
 
-    if (key === 'escape') return setPanel('pause')
-    if (key === 'm') return setPanel('map')
-    if (key === 'h') return setPanel('health')
+    if (opens) return setPanel(opens)
     if (talking) {
       if (press || key === 'e') talk.current?.confirm()
       else if (dir === 'up') talk.current?.move(-1)

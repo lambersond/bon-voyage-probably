@@ -31,8 +31,8 @@ export function Help() {
       </p>
       <ul className='list-disc space-y-1.5 pl-5'>
         <li>
-          {STANDARD_PACE} steps take a minute. The menu lets you pick another
-          pace. Nothing moves until you do, so take your time.
+          {STANDARD_PACE} steps take a minute, unless you pick another number in
+          the menu. Time only moves when you do, and while you rest.
         </li>
         <li>
           Rooms are dark until you have looked inside. Most crew rooms and most

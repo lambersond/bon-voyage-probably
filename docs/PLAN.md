@@ -130,7 +130,7 @@ too high.
 ### Balance
 
 Measured with bots, not people. A careful bot survives almost every day, one
-that ignores some hints about nine days in ten, and one that presses random
+that ignores some hints more than nine days in ten, and one that presses random
 buttons almost none. Hiding in the cabin is safe and scores badly. Tests in
 `src/core/__tests__` keep it that way.
 

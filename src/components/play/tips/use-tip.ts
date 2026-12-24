@@ -1,15 +1,21 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { TIPS } from './constants'
 import { loadSettings, saveSettings } from '@/game/voyage'
 import type { GameState } from '@/core'
 
-/** Long enough to read it while walking. */
-const SHOWN_MS = 9000
+/** Seconds on screen, long enough to read it while walking. */
+const SHOWN_FOR = 9
 
-/** The tip that fits the moment, until the player has had time to read it. */
-export const useTip = (state: GameState) => {
+/**
+ * The tip that fits the moment, until the player has had time to read it.
+ * There is none, and no time counts, while they have something else to look at.
+ */
+export const useTip = (state: GameState, isFree: boolean) => {
   const [read, setRead] = useState(() => loadSettings().tips)
-  const tip = TIPS.find(({ id, isDue }) => !read.includes(id) && isDue(state))
+  const seconds = useRef<Record<string, number>>({})
+  const tip = isFree
+    ? TIPS.find(({ id, isDue }) => !read.includes(id) && isDue(state))
+    : undefined
   const id = tip?.id
 
   const markAsRead = (tipId: string) => {
@@ -20,8 +26,13 @@ export const useTip = (state: GameState) => {
 
   useEffect(() => {
     if (!id) return
-    const timer = setTimeout(() => markAsRead(id), SHOWN_MS)
-    return () => clearTimeout(timer)
+    const timer = setInterval(() => {
+      if (document.visibilityState !== 'visible') return
+      const shown = (seconds.current[id] ?? 0) + 1
+      seconds.current[id] = shown
+      if (shown === SHOWN_FOR) markAsRead(id)
+    }, 1000)
+    return () => clearInterval(timer)
   }, [id])
 
   return { tip, markAsRead }

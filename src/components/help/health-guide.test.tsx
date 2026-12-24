@@ -16,4 +16,13 @@ describe('components/help/health-guide', () => {
     expect(container).toHaveTextContent('With 50 or more you heal by yourself')
     expect(container).toHaveTextContent('Below 15 you lose health')
   })
+
+  it('should tell what to do about an illness', () => {
+    const { container } = render(<HealthGuide />)
+    expect(container).toHaveTextContent(
+      'Norovirus takes 6 hours to pass, and 1 health every 5 minutes.',
+    )
+    expect(container).toHaveTextContent('Food poisoning takes 90 minutes')
+    expect(container).toHaveTextContent('not even rest heals you')
+  })
 })

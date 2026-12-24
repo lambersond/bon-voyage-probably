@@ -11,9 +11,11 @@ export function MapLegend({
   rooms: Room[]
   visited: ReadonlySet<string>
 }>) {
-  const colorOf = ({ id, kind }: Room) => {
-    if (kind === 'pool') return PALETTE.t
-    return visited.has(id) ? FLOORS[kind] : UNKNOWN
+  /** The pool is in the open, for all to see. */
+  const isSeen = ({ id, kind }: Room) => kind === 'pool' || visited.has(id)
+  const colorOf = (room: Room) => {
+    if (room.kind === 'pool') return PALETTE.t
+    return isSeen(room) ? FLOORS[room.kind] : UNKNOWN
   }
   return (
     <ol className='mt-5 grid min-w-0 flex-1 grid-cols-1 content-start gap-x-6 gap-y-2 min-[420px]:max-[719px]:grid-cols-2 min-[720px]:mt-0'>
@@ -31,7 +33,7 @@ export function MapLegend({
             <span className='block font-bold'>{room.name}</span>
             <span className='text-slate'>
               {PURPOSE[room.kind]}
-              {!visited.has(room.id) && ', not seen'}
+              {!isSeen(room) && ', not seen'}
             </span>
           </span>
         </li>

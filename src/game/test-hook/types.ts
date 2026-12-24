@@ -15,6 +15,10 @@ export interface TestHook {
     arrow: boolean
     /** Rooms that are still covered. */
     unknown: number
+    /** Things and people that cannot be seen in them. */
+    hidden: number
+    /** Padlocks on the doors. */
+    locks: number
     tint: number
     fps: number
     webgl: boolean

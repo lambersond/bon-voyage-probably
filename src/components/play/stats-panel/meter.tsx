@@ -49,7 +49,7 @@ export function Meter({
               className='relative flex min-w-0 items-center gap-1.5 after:absolute after:-inset-x-2 after:-top-2 after:-bottom-3'
             >
               {name}
-              <span className='pixel-label bg-sun px-1 pt-1 pb-0.5 text-ink'>
+              <span className='pixel-label bg-sun px-1 pt-1 pb-0.5 text-ink max-[329px]:px-0.5'>
                 ?<span className='sr-only'> How to look after it</span>
               </span>
             </button>

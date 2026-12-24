@@ -1,3 +1,4 @@
+import { LAYER } from './constants'
 import { Fog } from './fog'
 import { createGame } from '@/core'
 import type Phaser from 'phaser'
@@ -39,6 +40,10 @@ describe('game/deck/fog', () => {
         expect(fog.clarity(id)).toBe(1)
       }
     }
+  })
+
+  it('should lie over the floor', () => {
+    expect(LAYER.fog).toBeGreaterThan(LAYER.flat)
   })
 
   it('should lift bit by bit, and stay away', () => {

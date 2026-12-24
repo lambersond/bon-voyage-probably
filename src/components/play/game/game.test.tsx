@@ -114,6 +114,43 @@ describe('components/play/game', () => {
     expect(passed()).toBe(5)
   })
 
+  it('should explain health from the menu and from the bar', () => {
+    show(exploringSession())
+    const guide = { name: 'How to stay healthy' }
+    fireEvent.click(screen.getByRole('button', { name: 'Menu' }))
+    fireEvent.click(screen.getByRole('button', guide))
+    expect(screen.getByRole('dialog', guide)).toBeInTheDocument()
+    fireEvent.keyDown(document.body, { key: 'h' })
+    expect(screen.queryByRole('dialog', guide)).not.toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: /^Health/ }))
+    expect(screen.getByRole('dialog', guide)).toBeInTheDocument()
+  })
+
+  it('should give a tip until the player has read it, or the guide', () => {
+    show(restingSession())
+    const tip = () => screen.queryByText(/A minute goes by every second/)
+    expect(tip()).toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Menu' }))
+    expect(tip()).not.toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Back to the ship' }))
+    expect(tip()).toBeInTheDocument()
+
+    fireEvent.keyDown(document.body, { key: 'h' })
+    fireEvent.click(screen.getByRole('button', { name: 'Close' }))
+    expect(tip()).not.toBeInTheDocument()
+  })
+
+  it('should show on the map which rooms are still unknown', () => {
+    const session = exploringSession()
+    show(session)
+    fireEvent.click(screen.getByRole('button', { name: /map/i }))
+    const { name } = session.getState().ship
+    const map = within(screen.getByRole('dialog', { name }))
+    expect(map.getByText('Home. Be here by midnight')).toBeInTheDocument()
+    expect(map.getByText('Buffet, not seen')).toBeInTheDocument()
+  })
+
   it('should walk at the pace from the menu, on this voyage and the next', () => {
     const session = exploringSession()
     const { unmount } = show(session)

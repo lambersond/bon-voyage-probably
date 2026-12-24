@@ -6,6 +6,7 @@ import {
   gains,
   ILL_MINUTES,
   MINUTES_TO_HEAL,
+  NOROVIRUS_HURTS,
   REMEDIES,
   SUN,
   WATER,
@@ -48,8 +49,8 @@ export function HealthGuide() {
     <div className='space-y-5'>
       <Part icon='hydration' title='Drink before you are thirsty'>
         <li>
-          Water goes down all day. On the open deck it goes twice as fast from{' '}
-          {formatClock(SUN.from)} to {formatClock(SUN.to)}.
+          Water goes down all day. On the open deck and by the pool it goes
+          twice as fast from {formatClock(SUN.from)} to {formatClock(SUN.to)}.
         </li>
         <li>
           With {WATER.heals} or more you heal by yourself. Below {WATER.harms}{' '}
@@ -69,13 +70,22 @@ export function HealthGuide() {
       </Part>
       <Part icon='outbreak' title='Keep the germs off'>
         <li>
-          Wash your hands with soap before you eat. That keeps most germs off
-          for {CLEAN_MINUTES} minutes. The hand gel is mostly for morale.
+          Corridors and other shared rooms leave germs on your hands. When they
+          feel busy, find some soap.
         </li>
         <li>
-          Norovirus takes {ILL_MINUTES.norovirus / 60} hours to pass, food
-          poisoning {ILL_MINUTES.foodPoisoning} minutes. Both dry you out, and
-          you do not heal until they are over.
+          Wash your hands before you eat, too. Soap keeps most germs off for{' '}
+          {CLEAN_MINUTES} minutes. The hand gel is mostly for morale.
+        </li>
+        <li>
+          Norovirus takes {ILL_MINUTES.norovirus / 60} hours to pass, and 1
+          health every {NOROVIRUS_HURTS} minutes. A nap in your cabin makes it
+          an hour shorter, and the medic halves what is left.
+        </li>
+        <li>
+          Food poisoning takes {ILL_MINUTES.foodPoisoning} minutes, unless the
+          medic ends it. Both dry you out, and not even rest heals you until
+          they are over.
         </li>
       </Part>
       <table className='w-full text-left text-sm'>

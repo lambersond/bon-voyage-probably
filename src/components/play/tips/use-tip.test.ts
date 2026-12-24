@@ -1,0 +1,110 @@
+import { act, renderHook } from '@testing-library/react'
+import { useTip } from './use-tip'
+import { exploringSession, restingSession } from '@/test-utils/client/sessions'
+import type { GameState } from '@/core'
+
+jest.mock('@/lib/auth-client', () => ({}))
+
+const well = exploringSession().getState()
+const thirsty: GameState = { ...well, stats: { ...well.stats, hydration: 49 } }
+const buffet = well.ship.rooms.find(({ kind }) => kind === 'buffet')!
+
+const show = (state: GameState) => {
+  const { result, rerender } = renderHook(
+    ({ now, isFree }) => useTip(now, isFree),
+    { initialProps: { now: state, isFree: true } },
+  )
+  return {
+    text: () => result.current.tip?.text,
+    markAsRead: () => act(() => result.current.markAsRead('water')),
+    next: (now: GameState, isFree = true) => rerender({ now, isFree }),
+  }
+}
+
+const wait = (ms: number) => act(() => jest.advanceTimersByTime(ms))
+
+describe('components/play/tips/use-tip', () => {
+  beforeEach(() => {
+    localStorage.clear()
+    jest.useFakeTimers()
+  })
+  afterEach(() => {
+    jest.useRealTimers()
+    jest.restoreAllMocks()
+  })
+
+  it('should have nothing to say to someone who is well', () => {
+    expect(show(well).text()).toBeUndefined()
+  })
+
+  it.each<[string, Partial<GameState>, string]>([
+    ['norovirus', { conditions: ['norovirus'] }, 'Being ill stops you'],
+    ['bad food', { conditions: ['foodPoisoning'] }, 'Being ill stops you'],
+    ['bruises', { stats: { ...well.stats, health: 69 } }, 'Rest to get well'],
+    ['a buffet', { player: { ...well.player, ...buffet } }, 'Wash your hands'],
+  ])('should have a word about %s', (_, change, text) => {
+    expect(show({ ...well, ...change }).text()).toContain(text)
+  })
+
+  it('should explain how time goes by at rest', () => {
+    const { text } = show(restingSession().getState())
+    expect(text()).toContain('you heal 3 times as fast')
+  })
+
+  it.each<[string, Partial<GameState>]>([
+    ['ill', { conditions: ['norovirus'] }],
+    ['dry', { stats: { ...well.stats, health: 20, hydration: 49 } }],
+  ])('should not send anyone to rest who is %s', (_, change) => {
+    const { text } = show({ ...restingSession().getState(), ...change })
+    while (text()) {
+      expect(text()).not.toMatch(/rest to get well|heal \d times/i)
+      wait(1000)
+    }
+  })
+
+  it('should help once, for long enough to read it', () => {
+    const { text, next } = show(thirsty)
+    expect(text()).toContain('Below 50 water you no longer heal.')
+    next({ ...thirsty, clock: thirsty.clock + 1 })
+    wait(8000)
+    expect(text()).toContain('Below 50 water')
+    wait(1000)
+    expect(text()).toBeUndefined()
+    expect(show(thirsty).text()).toBeUndefined()
+  })
+
+  it('should give one tip after the other', () => {
+    const { text } = show({ ...thirsty, conditions: ['norovirus'] })
+    expect(text()).toContain('Being ill')
+    wait(9000)
+    expect(text()).toContain('Below 50 water')
+  })
+
+  it('should go on where it was cut short', () => {
+    const { text, next } = show(thirsty)
+    wait(6000)
+    next(thirsty, false)
+    expect(text()).toBeUndefined()
+    wait(60_000)
+    next(thirsty)
+    wait(2000)
+    expect(text()).toContain('Below 50 water')
+    wait(1000)
+    expect(text()).toBeUndefined()
+  })
+
+  it('should wait for someone to look at it', () => {
+    const { text } = show(thirsty)
+    const look = jest.spyOn(document, 'visibilityState', 'get')
+    look.mockReturnValue('hidden')
+    wait(60_000)
+    look.mockReturnValue('visible')
+    expect(text()).toContain('Below 50 water')
+  })
+
+  it('should be done once it is marked as read', () => {
+    const { text, markAsRead } = show(thirsty)
+    markAsRead()
+    expect(text()).toBeUndefined()
+  })
+})

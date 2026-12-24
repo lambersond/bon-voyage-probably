@@ -1,20 +1,16 @@
 import { CHAR_OFFSET, TILE } from '../atlas'
 import { restingPose } from './pose'
-import { awake, type Player, type Spot } from '@/test-utils/player'
-import type { PastimeId } from '@/core'
+import { awake, restSpots, settleDown } from '@/test-utils/player'
+import type { PastimeId, RoomKind } from '@/core'
 
-/** The pose of a player who rests on the nearest of these. */
-const poseOn = (id: PastimeId, spots: (p: Player) => Spot[], answer = '') => {
+/** The pose of a player who rests, on a chair in this room if given. */
+const poseOf = (id: PastimeId, room?: RoomKind) => {
   const p = awake('restful')
-  while (!p.state.pastime) {
-    if (p.state.dialogue) {
-      p.answer(labels => Math.max(0, labels.indexOf(answer)))
-    } else p.approach(spots(p))
-  }
-  expect(p.state.pastime.id).toBe(id)
-  const { at } = p.state.pastime
+  settleDown(p, id, room ? p.props('chair', room) : restSpots(p, id))
   const { player } = p.state
-  const pose = restingPose(p.state, p.state.pastime)
+  const pastime = p.state.pastime!
+  const { at } = pastime
+  const pose = restingPose(p.state, pastime)
   return {
     ...pose,
     /** The tile that the middle of the picture is on. */
@@ -30,7 +26,7 @@ const poseOn = (id: PastimeId, spots: (p: Player) => Spot[], answer = '') => {
 
 describe('game/deck/pose', () => {
   it('should lean over from where the player stands', () => {
-    const pose = poseOn('railing', p => p.tiles('railing'))
+    const pose = poseOf('railing')
     expect(pose.facing).toBe(pose.looks)
     const toward = {
       x: pose.at.x - pose.player.x,
@@ -44,26 +40,41 @@ describe('game/deck/pose', () => {
   })
 
   it('should show only the head of someone in the water', () => {
-    const pose = poseOn('swim', p => p.tiles('pool'), 'Go for a swim')
+    const pose = poseOf('swim')
     expect(pose.on).toEqual(pose.at)
     expect(pose.rows).toBeLessThan(15)
   })
 
+  it('should keep a swimmer clear of the rim at the sides', () => {
+    const p = awake('restful')
+    const pool = p.tiles('pool')
+    const row = pool
+      .filter(({ y }) => y === pool[0]!.y)
+      .toSorted((a, b) => a.x - b.x)
+    const shifts = row.map(at => {
+      const swim = { id: 'swim', label: '', stop: '', at, minutes: 0 } as const
+      return restingPose(p.state, swim).x - CHAR_OFFSET.dx - at.x * TILE
+    })
+    expect(shifts[0]).toBeGreaterThan(0)
+    expect(shifts[1]).toBe(0)
+    expect(shifts.at(-1)).toBeLessThan(0)
+  })
+
   it('should keep someone on the edge of the pool out of it', () => {
-    const pose = poseOn('poolside', p => p.tiles('pool'), 'Sit on the edge')
+    const pose = poseOf('poolside')
     expect(pose.on).toEqual(pose.player)
   })
 
   it('should lie on the deck chair, face up', () => {
-    const pose = poseOn('deckChair', p => p.props('deckChair'), 'Lie down')
+    const pose = poseOf('deckChair')
     expect(pose.on).toEqual(pose.at)
     expect(pose.facing).toBe('down')
   })
 
   it('should sit the way the chair stands', () => {
-    const table = poseOn('chair', p => p.props('chair', 'bar'), 'Just sit')
+    const table = poseOf('chair', 'bar')
     expect(table.on).toEqual(table.at)
-    const stage = poseOn('chair', p => p.props('chair', 'theatre'), 'Just sit')
+    const stage = poseOf('chair', 'theatre')
     expect(stage).toMatchObject({ facing: 'up', isBehind: true })
   })
 })

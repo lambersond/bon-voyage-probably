@@ -170,6 +170,10 @@ export class DeckScene extends Phaser.Scene {
       dark: this.#dark.alpha,
       arrow: this.#arrow.visible,
       unknown: this.#fog.size,
+      hidden: [...this.#props, ...this.#npcs].filter(
+        ({ image }) => image.alpha === 0,
+      ).length,
+      locks: this.#layer?.locks ?? 0,
       tint: this.#tint,
       fps: Math.round(this.game.loop.actualFps),
       webgl: this.renderer.type === Phaser.WEBGL,

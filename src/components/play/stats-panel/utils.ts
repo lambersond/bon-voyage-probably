@@ -1,5 +1,5 @@
+import { WATER, type ConditionId } from '@/core'
 import type { MeterStat } from './types'
-import type { ConditionId } from '@/core'
 
 /** Words for when a meter gets serious, so color is never the only sign. */
 const WARNINGS: Record<MeterStat, (value: number) => string | undefined> = {
@@ -8,7 +8,7 @@ const WARNINGS: Record<MeterStat, (value: number) => string | undefined> = {
     return value <= 35 ? 'Low' : undefined
   },
   hydration: value => {
-    if (value <= 10) return 'Parched'
+    if (value < WATER.harms) return 'Parched'
     return value <= 35 ? 'Thirsty' : undefined
   },
   suspicion: value => {

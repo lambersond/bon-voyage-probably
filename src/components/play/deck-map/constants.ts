@@ -34,7 +34,7 @@ export const TILES: Partial<Record<TileKind, string>> = {
   pool: PALETTE.t,
   wall: PALETTE.K,
   door: PALETTE.W,
-  crewDoor: PALETTE.G,
+  crewDoor: PALETTE.W,
 }
 
 /** What a room is for, in player words. */

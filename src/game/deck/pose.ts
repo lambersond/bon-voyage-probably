@@ -10,6 +10,8 @@ const BEHIND_RAILING = 20
 /** How far to move over to the railing and to the edge of the pool. */
 const TO_RAILING = 8
 const TO_POOL = 6
+/** How much of a tile the stone rim takes up at the sides of the pool. */
+const RIM = 4
 
 /** The picture of someone on a tile, moved by some pixels. */
 const on = ({ x, y }: Point, dx: number, dy: number) => ({
@@ -35,7 +37,15 @@ export const restingPose = (
       }
     }
     case 'swim': {
-      return { ...on(at, 0, 5), facing, rows: SWIMMING, isBehind: false }
+      const isWater = (x: number) =>
+        ship.tiles[at.y * ship.width + x] === 'pool'
+      const away = Number(isWater(at.x + 1)) - Number(isWater(at.x - 1))
+      return {
+        ...on(at, away * RIM, 5),
+        facing,
+        rows: SWIMMING,
+        isBehind: false,
+      }
     }
     case 'poolside': {
       return {

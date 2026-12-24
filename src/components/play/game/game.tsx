@@ -6,7 +6,7 @@ import { GoalList } from '../goal-list'
 import { ShipView } from '../ship-view'
 import { StatsPanel } from '../stats-panel'
 import { Talk, type TalkHandle } from '../talk'
-import { Tips } from '../tips'
+import { Tips, useTip } from '../tips'
 import { Toasts } from '../toasts'
 import { TopBar } from '../top-bar'
 import { TouchControls } from '../touch-controls'
@@ -17,6 +17,7 @@ import { useGame } from './use-game'
 import { usePace } from './use-pace'
 import { usePastime } from './use-pastime'
 import { useRepeatGuard } from './use-repeat-guard'
+import { useWakeLock } from './use-wake-lock'
 import { useWalker } from './use-walker'
 import { ViewOverlay } from './view-overlay'
 import { describeTarget, waitMinutes } from '@/core'
@@ -44,18 +45,27 @@ export function Game({
 
   const { dialogue, pastime, ship, goals } = state
   const talking = ready && dialogue !== undefined
+  const free = ready && !talking && panel === undefined
+
+  const { tip, markAsRead } = useTip(state, free && !state.urgent)
+  const openPanel = (name: PanelName | undefined) => {
+    // The guide says it all, so the tip has done its work.
+    if (name === 'health' && tip) markAsRead(tip.id)
+    setPanel(name)
+  }
+  const showHealth = () => openPanel('health')
 
   const repeatGuard = useRepeatGuard(talk)
-  useControls({ walker, talk, talking, panel, setPanel })
+  useControls({ walker, talk, talking, panel, setPanel: openPanel })
 
   // Whenever nothing else wants the keyboard, the ship gets it back.
-  const free = ready && !talking && panel === undefined
   useEffect(() => {
     if (free) view.current?.focus({ preventScroll: true })
   }, [free])
-  usePastime(session, free && pastime !== undefined)
 
-  const showHealth = () => setPanel('health')
+  const isResting = free && pastime !== undefined
+  usePastime(session, isResting)
+  useWakeLock(isResting)
 
   return (
     <div className={clsx('play', talking && 'talking')} {...repeatGuard}>
@@ -90,7 +100,7 @@ export function Game({
         <ViewOverlay state={state} isReady={ready} />
         <div className='pointer-events-none absolute inset-x-2 top-2 z-10 flex flex-col items-start gap-1.5'>
           {free && <FirstSteps actions={session.actions} />}
-          {free && <Tips state={state} onMore={showHealth} />}
+          <Tips text={tip?.text} onMore={showHealth} />
           <Toasts session={session} notice={notice} />
         </div>
       </ShipView>
