@@ -75,6 +75,7 @@ describe('game/deck/pose', () => {
     const table = poseOf('chair', 'bar')
     expect(table.on).toEqual(table.at)
     const stage = poseOf('chair', 'theatre')
-    expect(stage).toMatchObject({ facing: 'up', isBehind: true })
+    expect(stage.facing).toBe('up')
+    expect(stage.rows).toBeLessThan(table.rows)
   })
 })

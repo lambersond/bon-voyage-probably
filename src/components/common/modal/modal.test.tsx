@@ -1,18 +1,19 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 import '@/test-utils/client/browser-apis'
 import { Modal } from './modal'
+import type { ReactNode } from 'react'
 
 /** Opens a sheet whose text is this high, in a window of 400 pixels. */
-const show = (height: number) => {
+const show = (height: number, children: ReactNode = 'A lot of text') => {
   jest.spyOn(Element.prototype, 'scrollHeight', 'get').mockReturnValue(height)
   jest.spyOn(Element.prototype, 'clientHeight', 'get').mockReturnValue(400)
   const onClose = jest.fn()
   render(
     <Modal title='Rules' onClose={onClose}>
-      A lot of text
+      {children}
     </Modal>,
   )
-  return { onClose, page: screen.getByText('A lot of text') }
+  return { onClose, page: screen.getByRole('document') }
 }
 
 describe('components/common/modal', () => {
@@ -24,6 +25,10 @@ describe('components/common/modal', () => {
 
   it('should leave the focus where it is when all of it fits', () => {
     expect(show(400).page).not.toHaveFocus()
+  })
+
+  it('should leave it on a button in a menu, for Enter', () => {
+    expect(show(900, <button type='button'>Go</button>).page).not.toHaveFocus()
   })
 
   it('should close by button and by a click beside it', () => {

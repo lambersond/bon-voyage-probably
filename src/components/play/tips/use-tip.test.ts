@@ -16,7 +16,7 @@ const show = (state: GameState) => {
   )
   return {
     text: () => result.current.tip?.text,
-    markAsRead: () => act(() => result.current.markAsRead('water')),
+    markAsRead: () => act(() => result.current.markAsRead()),
     next: (now: GameState, isFree = true) => rerender({ now, isFree }),
   }
 }
@@ -56,10 +56,11 @@ describe('components/play/tips/use-tip', () => {
     ['dry', { stats: { ...well.stats, health: 20, hydration: 49 } }],
   ])('should not send anyone to rest who is %s', (_, change) => {
     const { text } = show({ ...restingSession().getState(), ...change })
-    while (text()) {
+    for (let n = 0; n < 60 && text(); n++) {
       expect(text()).not.toMatch(/rest to get well|heal \d times/i)
       wait(1000)
     }
+    expect(text()).toBeUndefined()
   })
 
   it('should help once, for long enough to read it', () => {
@@ -102,9 +103,11 @@ describe('components/play/tips/use-tip', () => {
     expect(text()).toContain('Below 50 water')
   })
 
-  it('should be done once it is marked as read', () => {
-    const { text, markAsRead } = show(thirsty)
+  it('should be done once it is marked as read, even while hidden', () => {
+    const { text, markAsRead, next } = show(thirsty)
+    next(thirsty, false)
     markAsRead()
+    next(thirsty)
     expect(text()).toBeUndefined()
   })
 })

@@ -13,13 +13,14 @@ const SHOWN_FOR = 9
 export const useTip = (state: GameState, isFree: boolean) => {
   const [read, setRead] = useState(() => loadSettings().tips)
   const seconds = useRef<Record<string, number>>({})
-  const tip = isFree
-    ? TIPS.find(({ id, isDue }) => !read.includes(id) && isDue(state))
-    : undefined
+  const due = TIPS.find(({ id, isDue }) => !read.includes(id) && isDue(state))
+  const tip = isFree ? due : undefined
   const id = tip?.id
 
-  const markAsRead = (tipId: string) => {
-    const tips = [...loadSettings().tips, tipId]
+  /** For the tip that is due, even while something else hides it. */
+  const markAsRead = () => {
+    if (!due) return
+    const tips = [...loadSettings().tips, due.id]
     saveSettings({ tips })
     setRead(tips)
   }
@@ -30,7 +31,7 @@ export const useTip = (state: GameState, isFree: boolean) => {
       if (document.visibilityState !== 'visible') return
       const shown = (seconds.current[id] ?? 0) + 1
       seconds.current[id] = shown
-      if (shown === SHOWN_FOR) markAsRead(id)
+      if (shown === SHOWN_FOR) markAsRead()
     }, 1000)
     return () => clearInterval(timer)
   }, [id])

@@ -199,6 +199,45 @@ async function rest({ check }: Tools, page: Page) {
   await page.keyboard.up(toRailing)
 }
 
+/** Whether a text lies over the middle of the player. */
+const isHidden = (page: Page) =>
+  page.evaluate(() => {
+    const { player, camera } = globalThis.__game!.view!()
+    const view = document.querySelector('.view canvas')!
+    const { left, top, width } = view.getBoundingClientRect()
+    const scale = width / 240
+    const x = left + (player.x + 8 - camera.x) * scale
+    const y = top + (player.y + 12 - camera.y) * scale
+    return [...document.querySelectorAll('.view p')].some(text => {
+      const box = text.getBoundingClientRect()
+      const isAcross = box.left < x && x < box.right
+      return isAcross && box.top < y && y < box.bottom
+    })
+  })
+
+async function restOnPhone({ check, visit }: Tools) {
+  const { page } = await visit(PHONE)
+  await boardSeed(page, SEED)
+  const player = new Player(await readState(page))
+  readOn(player)
+  settleDown(player, 'railing')
+  await act(page, player.log)
+  const tip = page.getByText(TIP)
+  await tip.waitFor()
+  check(
+    'on a phone, the tip leaves the player in sight',
+    !(await isHidden(page)),
+  )
+  await tip.waitFor({ state: 'hidden' })
+  const remark = page.locator('.view [role=status] p')
+  check('it makes way for a remark', (await remark.count()) === 1)
+  check('and so does that', !(await isHidden(page)))
+
+  await page.getByRole('button', { name: /^Health/ }).tap()
+  await page.getByRole('dialog', { name: 'How to stay healthy' }).waitFor()
+  check('a tap on the health bar explains it, too', true)
+}
+
 /** The parts of the day in which nothing goes wrong. */
 async function run(tools: Tools) {
   const { check, visit } = tools
@@ -209,17 +248,7 @@ async function run(tools: Tools) {
   await changePace(tools, page)
   await rest(tools, page)
   check('no console errors', errors.length === 0, errors)
-
-  const phone = await visit(PHONE)
-  await boardSeed(phone.page, SEED)
-  const player = new Player(await readState(phone.page))
-  readOn(player)
-  await act(phone.page, player.log)
-  await phone.page.getByRole('button', { name: /^Health/ }).tap()
-  await phone.page
-    .getByRole('dialog', { name: 'How to stay healthy' })
-    .waitFor()
-  check('a tap on the health bar explains it, too', true)
+  await restOnPhone(tools)
 }
 
 export const leisure: Scenario = { name: 'leisure', run }

@@ -21,9 +21,11 @@ export function Modal({
   useEffect(() => {
     const dialog = ref.current
     if (dialog && !dialog.open) dialog.showModal()
-    // The arrow keys only scroll what has the focus.
+    // The arrow keys only scroll what has the focus. In a menu, a button
+    // keeps it, for Enter.
     const { scrollHeight = 0, clientHeight = 0 } = page.current ?? {}
-    if (scrollHeight > clientHeight) page.current?.focus()
+    const isMenu = Boolean(page.current?.querySelector('button'))
+    if (!isMenu && scrollHeight > clientHeight) page.current?.focus()
     return () => dialog?.close()
   }, [])
 

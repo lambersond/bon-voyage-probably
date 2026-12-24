@@ -24,6 +24,7 @@ import { paintTextures } from './textures'
 import {
   describeTarget,
   isCodeRed,
+  isIll,
   isOpenAir,
   STEP,
   targetOf,
@@ -266,8 +267,8 @@ export class DeckScene extends Phaser.Scene {
       this.#player.setCrop()
       return
     }
-    const { x, y, facing, rows, footY, isBehind } = pose
-    const depth = isBehind ? depthAt(footY, false) - 1 : depthAt(footY, true)
+    const { x, y, facing, rows, footY } = pose
+    const depth = depthAt(footY, true)
     const bob = isSwimming ? Math.floor(time / 600) % 2 : 0
     this.#player
       .setFrame(charFrame('player', facing))
@@ -373,13 +374,7 @@ export class DeckScene extends Phaser.Scene {
     if (time < this.#nextIdle) return
     this.#nextIdle = time + Phaser.Math.Between(2200, 4200)
     if (state.phase !== 'explore') return
-    const { conditions } = state
-    if (
-      conditions.includes('norovirus') ||
-      conditions.includes('foodPoisoning')
-    ) {
-      this.#bubbles.show('sick', this.#player)
-    }
+    if (isIll(state)) this.#bubbles.show('sick', this.#player)
     const near = this.#npcs.filter(
       ({ image }) =>
         image.alpha > 0 &&

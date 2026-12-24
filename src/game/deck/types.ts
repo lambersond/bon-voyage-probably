@@ -44,8 +44,6 @@ export interface Pose extends Point {
   rows: number
   /** The bottom of the tile it is on, in pixels. */
   footY: number
-  /** Behind the thing it is on, such as the back of a chair. */
-  isBehind: boolean
 }
 
 /** What lies over a room that nobody has seen yet. */

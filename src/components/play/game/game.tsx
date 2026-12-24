@@ -7,7 +7,7 @@ import { ShipView } from '../ship-view'
 import { StatsPanel } from '../stats-panel'
 import { Talk, type TalkHandle } from '../talk'
 import { Tips, useTip } from '../tips'
-import { Toasts } from '../toasts'
+import { Toasts, useToasts } from '../toasts'
 import { TopBar } from '../top-bar'
 import { TouchControls } from '../touch-controls'
 import { FirstSteps } from './first-steps'
@@ -47,10 +47,13 @@ export function Game({
   const talking = ready && dialogue !== undefined
   const free = ready && !talking && panel === undefined
 
-  const { tip, markAsRead } = useTip(state, free && !state.urgent)
+  // One text at a time, or together they cover the player on a phone.
+  const toasts = useToasts(session, notice)
+  const isQuiet = free && toasts.length === 0
+  const { tip, markAsRead } = useTip(state, isQuiet && !state.urgent)
   const openPanel = (name: PanelName | undefined) => {
     // The guide says it all, so the tip has done its work.
-    if (name === 'health' && tip) markAsRead(tip.id)
+    if (name === 'health') markAsRead()
     setPanel(name)
   }
   const showHealth = () => openPanel('health')
@@ -99,9 +102,9 @@ export function Game({
       >
         <ViewOverlay state={state} isReady={ready} />
         <div className='pointer-events-none absolute inset-x-2 top-2 z-10 flex flex-col items-start gap-1.5'>
-          {free && <FirstSteps actions={session.actions} />}
+          {isQuiet && !tip && <FirstSteps actions={session.actions} />}
           <Tips text={tip?.text} onMore={showHealth} />
-          <Toasts session={session} notice={notice} />
+          <Toasts toasts={toasts} />
         </div>
       </ShipView>
 
@@ -129,7 +132,7 @@ export function Game({
           session={session}
           state={state}
           walking={{ brisk, changeBrisk, pace, changePace }}
-          onOpen={setPanel}
+          onOpen={openPanel}
           onClose={() => setPanel(undefined)}
           onLeave={onLeave}
           onAbandon={onAbandon}

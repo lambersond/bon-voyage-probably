@@ -1,22 +1,16 @@
 import {
   BANDAGE_BELOW,
+  canHeal,
+  isIll,
   MINUTES_TO_HEAL,
   REMEDIES,
   roomAt,
   WATER,
-  type GameState,
 } from '@/core'
 import type { Tip } from './types'
 
 const { awake, resting } = MINUTES_TO_HEAL
 const { fountain } = REMEDIES
-
-const isIll = ({ conditions }: GameState) =>
-  conditions.includes('norovirus') || conditions.includes('foodPoisoning')
-
-/** Whether rest does any good. */
-const canHeal = (state: GameState) =>
-  !isIll(state) && state.stats.hydration >= WATER.heals
 
 /** What to know about staying well. The first that is due comes first. */
 export const TIPS: readonly Tip[] = [

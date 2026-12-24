@@ -7,6 +7,8 @@ const SITTING = 19
 const SWIMMING = 13
 /** A railing hides the shoes behind it. */
 const BEHIND_RAILING = 20
+/** From behind, the back of a chair hides all but the head. */
+const BEHIND_CHAIR = 12
 /** How far to move over to the railing and to the edge of the pool. */
 const TO_RAILING = 8
 const TO_POOL = 6
@@ -33,7 +35,6 @@ export const restingPose = (
         ...on(player, dx * TO_RAILING, dy * TO_RAILING),
         facing,
         rows: facing === 'down' ? BEHIND_RAILING : CHAR_H,
-        isBehind: false,
       }
     }
     case 'swim': {
@@ -44,7 +45,6 @@ export const restingPose = (
         ...on(at, away * RIM, 5),
         facing,
         rows: SWIMMING,
-        isBehind: false,
       }
     }
     case 'poolside': {
@@ -52,11 +52,10 @@ export const restingPose = (
         ...on(player, dx * TO_POOL, dy * TO_POOL + 3),
         facing,
         rows: SITTING,
-        isBehind: false,
       }
     }
     case 'deckChair': {
-      return { ...on(at, 0, 0), facing: 'down', rows: CHAR_H, isBehind: false }
+      return { ...on(at, 0, 0), facing: 'down', rows: CHAR_H }
     }
     case 'chair': {
       const chair = ship.props.find(
@@ -66,8 +65,7 @@ export const restingPose = (
       return {
         ...on(at, 0, 3),
         facing: way,
-        rows: SITTING,
-        isBehind: way === 'up',
+        rows: way === 'up' ? BEHIND_CHAIR : SITTING,
       }
     }
   }

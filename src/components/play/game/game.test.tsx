@@ -31,6 +31,15 @@ const show = (session: GameSession) =>
 
 const wait = (ms: number) => act(() => jest.advanceTimersByTime(ms))
 
+const press = (name: string | RegExp) =>
+  fireEvent.click(screen.getByRole('button', { name }))
+
+const restTip = () => screen.queryByText(/A minute goes by every second/)
+const waterTip = () => screen.queryByText(/Below 50 water/)
+const firstHint = () => screen.queryByText(/Hold the pad to walk/)
+const texts = () =>
+  screen.getAllByRole('status').filter(({ textContent }) => textContent)
+
 /** Clicks in one and the same spot, whatever is there. */
 const clickThere = (target: Element) =>
   fireEvent.click(target, { detail: 1, clientX: 300, clientY: 400 })
@@ -59,7 +68,10 @@ describe('components/play/game', () => {
     localStorage.clear()
     jest.useFakeTimers()
   })
-  afterEach(() => jest.useRealTimers())
+  afterEach(() => {
+    jest.useRealTimers()
+    Reflect.deleteProperty(navigator, 'wakeLock')
+  })
 
   it('should not take an answer before it was read', () => {
     const session = askingSession()
@@ -102,10 +114,10 @@ describe('components/play/game', () => {
     wait(3000)
     expect(passed()).toBe(3)
 
-    fireEvent.click(screen.getByRole('button', { name: 'Menu' }))
+    press('Menu')
     wait(5000)
     expect(passed()).toBe(3)
-    fireEvent.click(screen.getByRole('button', { name: 'Back to the ship' }))
+    press('Back to the ship')
     wait(2000)
     expect(passed()).toBe(5)
 
@@ -114,31 +126,66 @@ describe('components/play/game', () => {
     expect(passed()).toBe(5)
   })
 
-  it('should explain health from the menu and from the bar', () => {
-    show(exploringSession())
-    const guide = { name: 'How to stay healthy' }
-    fireEvent.click(screen.getByRole('button', { name: 'Menu' }))
-    fireEvent.click(screen.getByRole('button', guide))
-    expect(screen.getByRole('dialog', guide)).toBeInTheDocument()
-    fireEvent.keyDown(document.body, { key: 'h' })
-    expect(screen.queryByRole('dialog', guide)).not.toBeInTheDocument()
-    fireEvent.click(screen.getByRole('button', { name: /^Health/ }))
-    expect(screen.getByRole('dialog', guide)).toBeInTheDocument()
+  it('should keep the screen on at rest, and only then', () => {
+    const request = jest.fn(() => new Promise(() => {}))
+    Object.assign(navigator, { wakeLock: { request } })
+    const { unmount } = show(exploringSession())
+    expect(request).not.toHaveBeenCalled()
+    unmount()
+    show(restingSession())
+    expect(request).toHaveBeenCalledTimes(1)
   })
 
-  it('should give a tip until the player has read it, or the guide', () => {
+  it.each<[string, () => void]>([
+    ['a key', () => fireEvent.keyDown(document.body, { key: 'h' })],
+    ['the tip', () => press(/^More/)],
+    ['the health bar', () => press(/^Health/)],
+    [
+      'the menu',
+      () => {
+        press('Menu')
+        press('How to stay healthy')
+      },
+    ],
+  ])('should explain health by %s, and then need no tip', (_, open) => {
     show(restingSession())
-    const tip = () => screen.queryByText(/A minute goes by every second/)
-    expect(tip()).toBeInTheDocument()
+    expect(restTip()).toBeInTheDocument()
+    open()
+    const guide = { name: 'How to stay healthy' }
+    expect(screen.getByRole('dialog', guide)).toBeInTheDocument()
+    press('Close')
+    expect(screen.queryByRole('dialog', guide)).not.toBeInTheDocument()
+    expect(restTip()).not.toBeInTheDocument()
+  })
 
-    fireEvent.click(screen.getByRole('button', { name: 'Menu' }))
-    expect(tip()).not.toBeInTheDocument()
-    fireEvent.click(screen.getByRole('button', { name: 'Back to the ship' }))
-    expect(tip()).toBeInTheDocument()
+  it('should show one text at a time, and each for long enough', () => {
+    show(restingSession())
+    expect(restTip()).toBeInTheDocument()
+    // After four minutes at rest, there is something to say about it.
+    wait(4000)
+    expect(texts()).toHaveLength(1)
+    expect(restTip()).not.toBeInTheDocument()
+    wait(4200)
+    expect(restTip()).toBeInTheDocument()
+    wait(5000)
+    expect(texts()).toHaveLength(0)
+  })
 
-    fireEvent.keyDown(document.body, { key: 'h' })
-    fireEvent.click(screen.getByRole('button', { name: 'Close' }))
-    expect(tip()).not.toBeInTheDocument()
+  it('should give no tip in a countdown, and no hints beside a tip', () => {
+    const session = exploringSession()
+    const state = session.getState()
+    const thirsty = { ...state, stats: { ...state.stats, hydration: 40 } }
+    const urgent = { label: 'Get to a toilet', minutesLeft: 9 }
+    const getState = jest.spyOn(session, 'getState')
+    getState.mockReturnValue({ ...thirsty, urgent })
+    const { unmount } = show(session)
+    expect(waterTip()).not.toBeInTheDocument()
+    expect(firstHint()).toBeInTheDocument()
+    unmount()
+    getState.mockReturnValue(thirsty)
+    show(session)
+    expect(waterTip()).toBeInTheDocument()
+    expect(firstHint()).not.toBeInTheDocument()
   })
 
   it('should show on the map which rooms are still unknown', () => {
