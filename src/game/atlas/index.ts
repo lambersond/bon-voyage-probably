@@ -8,7 +8,13 @@ export { CHAR_H, CHAR_W, PROP_H, PROP_W, TILE } from './constants'
 export { emoteFrame, EMOTES, iconFrame, ICONS } from './icons'
 export { JOIN } from './joins'
 export { PALETTE } from './palette'
-export { PROP_SPECS, propFrame, shipPropFrame, TOWEL } from './prop-frame'
+export {
+  chairFacing,
+  PROP_SPECS,
+  propFrame,
+  shipPropFrame,
+  TOWEL,
+} from './prop-frame'
 export { frameRect, PICTURES, SHEETS } from './sheets'
 export {
   isAnimatedTile,

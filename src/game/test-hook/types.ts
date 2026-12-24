@@ -13,6 +13,8 @@ export interface TestHook {
     moving: boolean
     dark: number
     arrow: boolean
+    /** Rooms that are still covered. */
+    unknown: number
     tint: number
     fps: number
     webgl: boolean

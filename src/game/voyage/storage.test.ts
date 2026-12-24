@@ -8,6 +8,7 @@ import {
   saveSettings,
   saveVoyage,
 } from './storage'
+import { STANDARD_PACE } from '@/core'
 import { makeUnsent } from '@/test-utils/client/results'
 import { newSession } from '@/test-utils/client/sessions'
 
@@ -80,9 +81,29 @@ describe('game/voyage/storage', () => {
   })
 
   it('should remember each setting on its own', () => {
-    expect(loadSettings()).toEqual({ brisk: false, taught: false })
-    saveSettings({ brisk: true })
-    saveSettings({ taught: true })
-    expect(loadSettings()).toEqual({ brisk: true, taught: true })
+    const untouched = {
+      brisk: false,
+      pace: STANDARD_PACE,
+      taught: false,
+      tips: [],
+    }
+    expect(loadSettings()).toEqual(untouched)
+    const changes = [
+      { brisk: true },
+      { pace: 4 },
+      { taught: true },
+      { tips: ['water'] },
+    ]
+    for (const change of changes) saveSettings(change)
+    expect(loadSettings()).toEqual(Object.assign({}, ...changes))
+  })
+
+  it('should not trust settings it did not write', () => {
+    const text = JSON.stringify({ pace: 99, tips: ['water', 7, {}] })
+    localStorage.setItem('bvp:settings', text)
+    expect(loadSettings()).toMatchObject({
+      pace: STANDARD_PACE,
+      tips: ['water'],
+    })
   })
 })

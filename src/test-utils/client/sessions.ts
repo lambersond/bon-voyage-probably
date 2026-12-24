@@ -1,3 +1,4 @@
+import { awake } from '../player'
 import { isWalkable, STEP, type Dir, type GameState } from '@/core'
 import { GameSession } from '@/game/session'
 
@@ -23,6 +24,18 @@ export const answer = (session: GameSession) => {
 export const exploringSession = (seed?: string) => {
   const session = newSession(seed)
   while (session.getState().phase === 'dialogue') answer(session)
+  return session
+}
+
+/** A voyage in which the player has just leaned on the railing. */
+export const restingSession = (seed = 'deck') => {
+  const p = awake(seed)
+  while (!p.state.pastime) {
+    if (p.state.dialogue) p.answer((_, open) => open[0]!)
+    else p.approach(p.tiles('railing'))
+  }
+  const session = newSession(seed)
+  for (const action of p.log) session.dispatch(action)
   return session
 }
 

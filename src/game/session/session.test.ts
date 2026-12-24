@@ -1,6 +1,8 @@
 import { GameSession } from './session'
 import {
   replay,
+  roomAt,
+  roomsBeside,
   RULES_VERSION,
   type Dir,
   type GameEvent,
@@ -12,7 +14,9 @@ import {
   newSession,
   openWay,
   playOut,
+  restingSession,
 } from '@/test-utils/client/sessions'
+import { Player } from '@/test-utils/player'
 
 describe('game/session', () => {
   it('should log only the actions that change something', () => {
@@ -42,6 +46,50 @@ describe('game/session', () => {
       ok: true,
       state: session.getState(),
     })
+  })
+
+  it('should log that a turn got the player up, also when it is undone', () => {
+    const session = restingSession()
+    const { facing } = session.getState().player
+    const other = DIRS.find(dir => dir !== facing)!
+    const before = session.actions.length
+
+    session.dispatch({ t: 'face', dir: other })
+    session.dispatch({ t: 'face', dir: facing })
+    session.dispatch({ t: 'wait' })
+
+    expect(session.getState().pastime).toBeUndefined()
+    expect(session.actions.slice(before)).toEqual([
+      { t: 'interact' },
+      { t: 'wait' },
+    ])
+    expect(replay(session.info.seed, session.toSaved().log)).toMatchObject({
+      ok: true,
+      state: session.getState(),
+    })
+  })
+
+  it('should know a room from its doorway on, and from then on', () => {
+    const session = exploringSession()
+    const player = new Player(session.getState())
+    const { ship } = player.state
+    const home = roomAt(ship, player.state.player.x, player.state.player.y)!
+    expect([...session.visited]).toEqual([home.id])
+
+    const inDoorway = () => {
+      const { x, y } = session.getState().player
+      return roomAt(ship, x, y) === undefined
+    }
+    while (!inDoorway()) {
+      const way = player.toward((x, y) => !roomAt(ship, x, y))!
+      const move = { t: 'move', dir: way.dir! } as const
+      player.act(move)
+      session.dispatch(move)
+    }
+    const { x, y } = session.getState().player
+    const beside = roomsBeside(ship, x, y).map(({ id }) => id)
+    expect(beside).toHaveLength(2)
+    expect([...session.visited].toSorted()).toEqual(beside.toSorted())
   })
 
   it('should tell listeners after the state has changed, until they leave', () => {

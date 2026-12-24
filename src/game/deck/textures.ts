@@ -3,7 +3,7 @@ import { DARK_H, DARK_W } from './constants'
 import { torchAlpha } from './darkness'
 import type Phaser from 'phaser'
 
-const ARROWS = {
+const SIGNS = {
   /** Points right. */
   straight: [
     '......KK...',
@@ -30,10 +30,35 @@ const ARROWS = {
   ],
   /** Hangs over the thing the player can use. */
   marker: ['KKKKKKK', 'KYYYYYK', '.KYYYK.', '..KOK..', '...K...'],
+  /** Hangs on a locked door. */
+  lock: [
+    '..KKKK..',
+    '.KssssK.',
+    '.KsKKsK.',
+    'KKKKKKKK',
+    'KYYYYYYK',
+    'KYYKKYYK',
+    'KOOKKOOK',
+    'KOOOOOOK',
+    'KKKKKKKK',
+  ],
+  /** Lies around someone in the water. */
+  ripple: ['..aaaaaaaaaaaa..', 'aaa..........aaa', '..aaaaa..aaaaa..'],
+  /** One piece of what covers the rooms that nobody has seen. */
+  fog: [
+    'KKKKKKKK',
+    'KKNKKKKK',
+    'KKKKKKKK',
+    'KKKKKKKK',
+    'KKKKKKKK',
+    'KKKKKKNK',
+    'KKKKKKKK',
+    'KKKKKKKK',
+  ],
 } as const
 
-const paintArrows = (textures: Phaser.Textures.TextureManager) => {
-  for (const [key, rows] of Object.entries(ARROWS)) {
+const paintSigns = (textures: Phaser.Textures.TextureManager) => {
+  for (const [key, rows] of Object.entries(SIGNS)) {
     const texture = textures.createCanvas(key, rows[0].length, rows.length)
     const pen = texture?.getContext()
     if (!pen) continue
@@ -69,9 +94,9 @@ const paintDarkness = (
   texture.refresh()
 }
 
-/** Makes the textures 'straight', 'slanted', 'marker', 'dark' and 'glow'. */
+/** Makes a texture for each of the SIGNS, and the two called 'dark' and 'glow'. */
 export const paintTextures = (textures: Phaser.Textures.TextureManager) => {
-  paintArrows(textures)
+  paintSigns(textures)
   paintDarkness(textures, 'dark', 1)
   paintDarkness(textures, 'glow', 1.6)
 }
