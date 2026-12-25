@@ -145,7 +145,7 @@ describe('pastimes', () => {
   })
 
   it('takes no more than a step into the water to swim', () => {
-    const p = settled('poolside')
+    const p = settled('poolside', { pace: 1 })
     const { clock, player } = p.state
     p.act({ t: 'move', dir: player.facing })
     const { x, y } = p.state.player
@@ -153,8 +153,10 @@ describe('pastimes', () => {
     expect(p.state.pastime).toMatchObject({
       id: 'swim',
       at: { x, y },
-      minutes: p.state.clock - clock,
+      minutes: 1,
     })
+    getOut(p)
+    expect(p.state.clock).toBe(clock + 2)
   })
 
   it('goes on with every stroke, until the swimmer gets out', () => {
@@ -236,9 +238,15 @@ describe('pastimes', () => {
   })
 
   it.each([
-    ['at the railing', 'railing', (p: Player) => p.act({ t: 'interact' })],
-    ['in the water', 'swim', (p: Player) => stroke(p)],
-  ] as const)('is not for people with somewhere to be: %s', (_, id, goOn) => {
+    [
+      'at the railing',
+      'railing',
+      (p: Player) => p.act({ t: 'interact' }),
+      [{ t: 'toast', text: 'You try to relax. The clock will not.' }],
+    ],
+    ['in the water', 'swim', (p: Player) => stroke(p), []],
+  ] as const)('is not for people with somewhere to be: %s', (...row) => {
+    const [, id, goOn, told] = row
     const p = settled(id)
     p.state = {
       ...p.state,
@@ -246,8 +254,20 @@ describe('pastimes', () => {
       urgent: { label: 'Get to a toilet', minutesLeft: 9 },
       sys: { ...sysOf(p.state), urgent: { kind: 'toilet', until: 999 } },
     }
+    p.events = []
     goOn(p)
     expect(p.state.pastime).toBeUndefined()
+    expect(p.events.filter(e => e.t === 'toast')).toEqual(told)
+  })
+
+  it('says once from when on it counts, to whoever is early', () => {
+    const p = settled('railing', { clock: timeAt(18, 30) })
+    p.state = { ...p.state, goals: sunset(p) }
+    p.events = []
+    for (let n = 0; n < 4; n++) p.act({ t: 'interact' })
+    expect(p.events.filter(e => e.t === 'toast')).toEqual([
+      { t: 'toast', text: 'This counts for your list from 6:45 PM.' },
+    ])
   })
 
   it('counts for a goal in as many parts as it takes', () => {
@@ -279,5 +299,9 @@ describe('pastimes', () => {
     later.act({ t: 'interact' })
     wait(later, 1)
     expect(later.state.goals[0]!.status).toBe('missed')
+    expect(later.events).toContainEqual({
+      t: 'toast',
+      text: 'Missed: Watch the sunset from the railing',
+    })
   })
 })

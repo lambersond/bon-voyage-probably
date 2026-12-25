@@ -5,17 +5,18 @@ const STEPS = Object.values(STEP)
 
 /**
  * The walk from the player to a tile, without the starting tile. The last
- * tile is next to the goal when the goal is solid, or in the water.
+ * tile is dry, and next to the goal when the goal is solid or in the water.
  */
 export const routeTo = (state: GameState, goal: Point): Point[] => {
   const { ship, player } = state
   const w = ship.width
   const at = (p: Point) => p.y * w + p.x
-  const isDry = !isWater(ship, goal.x, goal.y)
+  const isDry = (p: Point) => !isWater(ship, p.x, p.y)
   const done =
-    isDry && isWalkable(state, goal.x, goal.y)
+    isDry(goal) && isWalkable(state, goal.x, goal.y)
       ? (p: Point) => p.x === goal.x && p.y === goal.y
-      : (p: Point) => Math.abs(p.x - goal.x) + Math.abs(p.y - goal.y) === 1
+      : (p: Point) =>
+          isDry(p) && Math.abs(p.x - goal.x) + Math.abs(p.y - goal.y) === 1
 
   const from = new Map<number, Point | undefined>([[at(player), undefined]])
   const queue: Point[] = [{ x: player.x, y: player.y }]

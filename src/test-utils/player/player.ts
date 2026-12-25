@@ -1,5 +1,6 @@
 import {
   isOnTheWay,
+  isWater,
   roomAt,
   STEP,
   step,
@@ -82,15 +83,18 @@ export class Player {
     return undefined
   }
 
-  /** The way to stand next to the nearest of these. */
+  /** The way to stand next to the nearest of these, on dry land. */
   towardAny(spots: Spot[]): Way | undefined {
-    const { width } = this.state.ship
+    const { ship } = this.state
+    const { width } = ship
     const beside = new Set(
       spots.flatMap(({ x, y }) =>
         Object.values(STEP).map(([dx, dy]) => (y + dy) * width + x + dx),
       ),
     )
-    return this.toward((x, y) => beside.has(y * width + x))
+    return this.toward(
+      (x, y) => beside.has(y * width + x) && !isWater(ship, x, y),
+    )
   }
 
   /** Walk one step, or face and use the target. True when used. */

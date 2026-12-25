@@ -87,6 +87,9 @@ const isOnMap = (text: string) => {
   return mark !== null
 }
 
+/** The banner on the ship says when the picked goal opens. */
+const isNamed = () => screen.queryByText(/^now$|^from /) !== null
+
 const pickFirstGoal = () => {
   fireEvent.keyDown(document.body, { key: 'l' })
   const list = screen.getByRole('dialog', { name: 'Your list for today' })
@@ -239,11 +242,11 @@ describe('components/play/game', () => {
 
   it('should show the way to a goal until it is picked again', () => {
     show(exploringSession())
-    expect(isOnMap('GO')).toBe(false)
+    expect([isOnMap('GO'), isNamed()]).toEqual([false, false])
     pickFirstGoal()
-    expect(isOnMap('GO')).toBe(true)
+    expect([isOnMap('GO'), isNamed()]).toEqual([true, true])
     pickFirstGoal()
-    expect(isOnMap('GO')).toBe(false)
+    expect([isOnMap('GO'), isNamed()]).toEqual([false, false])
   })
 
   it('should walk at the pace from the menu, on this voyage and the next', () => {

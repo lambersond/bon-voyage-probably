@@ -20,10 +20,14 @@ export const wading = (state: GameState, dir: Dir, progress: number) => {
   const from = depthsAt(state, x, y)
   if (progress === 0) return from
   const to = depthsAt(state, x + dx, y + dy)
-  // The rim is halfway, so one half of the step is dry.
-  const wet = to.depth === 1 ? progress : 1 - progress
+  const isGoingIn = to.depth === 1
+  const way = isGoingIn ? progress : 1 - progress
+  // The rim is halfway, so one half of the step is dry. At the lower side of
+  // the pool, the feet are over the deck for longer.
+  const dry = dir === (isGoingIn ? 'up' : 'down') ? 0.75 : 0.5
+  const wet = Math.max(0, (way - dry) / (1 - dry))
   return {
-    depth: from.depth === to.depth ? to.depth : Math.max(0, wet * 2 - 1),
+    depth: from.depth === to.depth ? to.depth : wet,
     aside: from.aside + (to.aside - from.aside) * progress,
   }
 }

@@ -95,7 +95,14 @@ export class DeckScene extends Phaser.Scene {
   }
 
   preload() {
-    this.load.once(Phaser.Loader.Events.FILE_LOAD_ERROR, this.#o.onError)
+    this.load.on(
+      Phaser.Loader.Events.FILE_LOAD_ERROR,
+      ({ key }: Phaser.Loader.File) => {
+        // A story can be told without its picture.
+        const isNeeded = SCENE_PICTURES.every(picture => picture.key !== key)
+        if (isNeeded) this.#o.onError()
+      },
+    )
     const { tiles, props, characters, swimmer, emotes } = SHEETS
     for (const { key, url } of [tiles, ...SCENE_PICTURES]) {
       this.load.image(key, url)
@@ -235,7 +242,8 @@ export class DeckScene extends Phaser.Scene {
         image.setTint(outside ? tint : WHITE)
       }
     }
-    this.#player.setTint(isOpenAir(ship, player.x, player.y) ? tint : WHITE)
+    const shade = isOpenAir(ship, player.x, player.y) ? tint : WHITE
+    for (const image of [this.#player, this.#ripple]) image.setTint(shade)
   }
 
   #buildProps({ ship }: GameState) {
@@ -388,7 +396,7 @@ export class DeckScene extends Phaser.Scene {
   /** Covers the ship with the picture of what is being told. */
   #showScene(state: GameState, delta: number, isCalm: boolean) {
     const scene = sceneFor(state)
-    if (!scene) {
+    if (!scene || !this.textures.exists(scene.key)) {
       this.#scene.setAlpha(0)
       return
     }

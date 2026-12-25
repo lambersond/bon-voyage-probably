@@ -1,6 +1,6 @@
 import { TILE } from '../atlas'
 import { routeTo } from './route'
-import { goalPlace, type GameState } from '@/core'
+import { goalPlace, isWater, type GameState } from '@/core'
 import type { ArrowPose, Point } from './types'
 
 /** How far along the walk the arrow points. */
@@ -19,16 +19,18 @@ export const destination = (
 
 /** The tile the arrow points at on the way there. */
 export const tileAhead = (state: GameState, target: Point): Point => {
-  const { player } = state
+  const { player, ship } = state
   const route = routeTo(state, target)
   const isInView =
     Math.abs(target.x - player.x) <= IN_VIEW.x &&
     Math.abs(target.y - player.y) <= IN_VIEW.y
-  if (isInView && route.length <= LOOK_AHEAD + 1) return target
+  const isNear = isInView && route.length <= LOOK_AHEAD + 1
+  // A swimmer has to see the way out first, however near the goal is.
+  if (isNear && !isWater(ship, player.x, player.y)) return target
   return route[Math.min(LOOK_AHEAD, route.length) - 1] ?? target
 }
 
-/** Hangs over the goal, or circles the player and points along the walk. */
+/** Hangs at the goal, or circles the player and points along the walk. */
 export const arrowPose = (
   player: Point,
   ahead: Point,
@@ -36,11 +38,17 @@ export const arrowPose = (
   bob: number,
 ): ArrowPose => {
   if (isGoal) {
+    const x = ahead.x * TILE
+    const y = ahead.y * TILE
+    const reach = 12 + bob * 2
+    // Over the goal, it would hang in the face of whoever is right above.
+    const isAbove =
+      Math.abs(player.x - x) < TILE && Math.abs(player.y + TILE - y) < TILE
     return {
       texture: 'straight',
-      angle: 90,
-      x: ahead.x * TILE + 8,
-      y: ahead.y * TILE - 12 - bob * 2,
+      angle: isAbove ? -90 : 90,
+      x: x + 8,
+      y: isAbove ? y + TILE + reach : y - reach,
     }
   }
   const toX = ahead.x * TILE - player.x

@@ -77,16 +77,19 @@ export function GoalList({
   /** Colors for a light background. */
   onPaper?: boolean
 }>) {
+  const isAnyOpen = goals.some(({ status }) => status === 'open')
   return (
     <>
-      <p
-        className={clsx(
-          'mb-1 text-[0.8125rem] leading-tight',
-          onPaper ? 'text-slate' : 'text-silver',
-        )}
-      >
-        Pick one to be led to it.
-      </p>
+      {isAnyOpen && (
+        <p
+          className={clsx(
+            'mb-1 text-[0.8125rem] leading-tight',
+            onPaper ? 'text-slate' : 'text-silver',
+          )}
+        >
+          Pick one to be led to it.
+        </p>
+      )}
       <ul className='-mx-1.5'>
         {goals.map(goal => {
           const isPicked = goal.status === 'open' && goal.id === picked

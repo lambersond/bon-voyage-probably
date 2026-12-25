@@ -34,8 +34,9 @@ export class Walker {
   #wait = false
   #rest = false
   #dir: Dir | undefined
-  #isStroke = false
   #elapsed = 0
+  /** How long the step under way takes. A new speed waits for the next one. */
+  #stepMs = STEP_MS
   #chained = false
   #pauseLeft = 0
   /** When there was last a talk, and from when on "use" counts again. */
@@ -98,11 +99,6 @@ export class Walker {
   /** How far into the current step, from 0 to 1. */
   get progress() {
     return this.#dir ? Math.min(1, this.#elapsed / this.#stepMs) : 0
-  }
-
-  get #stepMs() {
-    const ms = this.#brisk === this.#hurry ? STEP_MS : BRISK_STEP_MS
-    return this.#isStroke ? ms * STROKE : ms
   }
 
   update(ms: number) {
@@ -201,7 +197,8 @@ export class Walker {
       return
     }
     if (isOpen) {
-      this.#isStroke = isWet || isAtRim
+      const ms = this.#brisk === this.#hurry ? STEP_MS : BRISK_STEP_MS
+      this.#stepMs = isWet || isAtRim ? ms * STROKE : ms
       this.#dir = dir
       this.#elapsed = 0
       return

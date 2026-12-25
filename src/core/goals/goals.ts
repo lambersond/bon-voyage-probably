@@ -34,8 +34,13 @@ export function drawGoals(seed: string, ship: Ship): GoalView[] {
   )
 }
 
-const placeOf = (g: GoalDef, ship: Ship) =>
-  g.where ?? ship.rooms.find(q => q.kind === g.room)?.name ?? g.room
+function placeOf(g: GoalDef, { npcs, rooms }: Ship) {
+  const room = rooms.find(q => q.kind === g.room)
+  const place = g.where ?? room?.name ?? g.room
+  if (!room?.locked) return place
+  const officer = npcs.find(n => n.id === 'muster')!
+  return `${place}, with a sticker from ${officer.name}`
+}
 
 const timeOf = (g: GoalDef) =>
   g.from > DAY_START
@@ -51,7 +56,7 @@ export function finishGoal(c: Ctx, id: string, done = true) {
     g.id === id ? { ...g, status: done ? 'done' : 'missed' } : g,
   )
   c.ev.push({ t: 'goal', id, done })
-  if (done) toast(c, `Done: ${defOf(id).label}`)
+  toast(c, `${done ? 'Done' : 'Missed'}: ${defOf(id).label}`)
 }
 
 export function expireGoals(c: Ctx) {
@@ -75,6 +80,16 @@ const goalOf = (c: Ctx, id: PastimeId) =>
   GOALS.find(
     g => g.pastime?.id === id && c.s.clock >= g.from && goalOpen(c, g.id),
   )
+
+/** Says once when a pastime starts to count, to whoever is too early. */
+export function warnEarly(c: Ctx, id: PastimeId) {
+  const g = GOALS.find(
+    q => q.pastime?.id === id && c.s.clock < q.from && goalOpen(c, q.id),
+  )
+  if (!g || flag(c, `early:${id}`)) return
+  setFlag(c, `early:${id}`)
+  toast(c, `This counts for your list from ${formatClock(g.from)}.`)
+}
 
 /** How far along the goal of a pastime is. */
 export function restingGoal(c: Ctx, id: PastimeId): PastimeView['goal'] {

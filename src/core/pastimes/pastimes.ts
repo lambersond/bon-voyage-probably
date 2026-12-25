@@ -2,7 +2,7 @@ import { canHeal, expose } from '../body'
 import { LOW_HEALTH } from '../constants'
 import { PASTIME_TEXT } from '../content'
 import { toast, type Ctx } from '../context'
-import { countRest, restingGoal } from '../goals'
+import { countRest, restingGoal, warnEarly } from '../goals'
 import { isWater } from '../grid'
 import { PASTIMES, REMARKS_AT } from './constants'
 import type { PastimeId, Spot } from '../types'
@@ -17,6 +17,7 @@ export function settleDown(c: Ctx, id: PastimeId, { x, y }: Spot) {
     minutes: 0,
     goal: restingGoal(c, id),
   }
+  warnEarly(c, id)
 }
 
 /** Whoever is in the water swims, for as long as they stay in it. */

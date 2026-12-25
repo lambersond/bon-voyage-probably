@@ -158,6 +158,15 @@ describe('game/walker', () => {
     },
   )
 
+  it('should finish a step at the speed it began with', () => {
+    const { dir, walker, run } = setUp()
+    walker.press(dir)
+    run(STEP_MS / 2)
+    const half = walker.progress
+    walker.setHurry(true)
+    expect(walker.progress).toBe(half)
+  })
+
   it('should tell the game about a bump once, then pause', () => {
     const { session, walker, run } = setUp()
     const wall = (['up', 'down', 'left', 'right'] as const).find(
@@ -276,6 +285,9 @@ describe('game/walker', () => {
     walker.press(facing)
     run(FRAME_MS)
     expect(walker.moving).toBe(true)
+    // Climbing in takes as long as two steps.
+    run(STEP_MS * 2 - FRAME_MS * 2)
+    expect(session.getState().player).toMatchObject({ x, y })
   })
 
   it('should finish the step under way after clear, and then stop', () => {

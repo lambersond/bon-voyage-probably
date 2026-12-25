@@ -58,4 +58,16 @@ describe('components/play/goal-list', () => {
     fireEvent.click(matinee!)
     expect(onPick).toHaveBeenCalledWith('a')
   })
+
+  it('should not offer to lead anywhere once nothing is open', () => {
+    const goal = { hint: '', points: 1, opensAt: 840 }
+    const props = { onPick: jest.fn() }
+    const song = { ...goal, id: 'a', label: 'Sing' }
+    const { rerender } = render(
+      <GoalList {...props} goals={[{ ...song, status: 'open' }]} />,
+    )
+    expect(screen.getByText(/be led to it/)).toBeVisible()
+    rerender(<GoalList {...props} goals={[{ ...song, status: 'done' }]} />)
+    expect(screen.queryByText(/be led to it/)).toBeNull()
+  })
 })

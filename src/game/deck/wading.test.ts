@@ -25,6 +25,15 @@ describe('game/deck/wading', () => {
     expect(getOut).toEqual([1, 0.5, 0, 0])
   })
 
+  it('should stay dry for longer at the lower side', () => {
+    const ship = { width: 1, height: 2, tiles: ['pool', 'deck'] }
+    const from = (y: number) => ({ ship, player: { x: 0, y } }) as GameState
+    const goIn = [0.5, 0.75, 0.875].map(n => wading(from(1), 'up', n).depth)
+    expect(goIn).toEqual([0, 0, 0.5])
+    const getOut = [0.125, 0.25].map(n => wading(from(0), 'down', n).depth)
+    expect(getOut).toEqual([0.5, 0])
+  })
+
   it('should keep a swimmer clear of the rim at the sides', () => {
     const asides = [2, 3, 4].map(x => wading(at(x), 'right', 0).aside)
     expect(asides).toEqual([4, 0, -4])

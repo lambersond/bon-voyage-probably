@@ -108,7 +108,7 @@ export function Game({
           )
         }
       >
-        <ViewOverlay state={state} isReady={ready} />
+        <ViewOverlay state={state} isReady={ready} picked={picked} />
         <div className='pointer-events-none absolute inset-x-2 top-2 z-10 flex flex-col items-start gap-1.5'>
           {isQuiet && !tip && <FirstSteps actions={session.actions} />}
           <Tips text={tip?.text} onMore={showHealth} />

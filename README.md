@@ -72,8 +72,8 @@ npx playwright install chromium
 
 It plays a whole voyage with real key presses, signs up, signs in through a
 stand-in for Google and Discord, tries to cheat, clicks without reading, leans
-on the railing, goes offline, reloads, and uses a tablet, small phones and a
-split screen.
+on the railing, swims, picks a task, looks at the iceberg, goes offline,
+reloads, and uses a tablet, small phones and a split screen.
 `npm run e2e -- phone` runs one part. The test build is removed afterwards, so
 run `npm run build` again before `npm start`.
 

@@ -8,9 +8,9 @@ import { awake, settleDown } from '@/test-utils/player'
 import type { GameState } from '../types'
 
 /** Someone with everything to do. In this ship, some passengers lock doors. */
-function eager() {
-  const p = awake('lead-1')
-  const [goal] = drawGoals('lead-1', p.state.ship)
+function eager(seed = 'lead-1') {
+  const p = awake(seed)
+  const [goal] = drawGoals(seed, p.state.ship)
   const goals = GOALS.map(({ id }) => ({ ...goal!, id }))
   p.state = { ...p.state, goals }
   return p
@@ -46,6 +46,37 @@ describe('the place for a goal', () => {
     settleDown(watcher, 'railing')
     expect(goalPlace(watcher.state, 'sunset')).toBeUndefined()
     expect(goalPlace(watcher.state, 'laps')).toBeUndefined()
+  })
+
+  it('is never under something, for a walk on the deck', () => {
+    // Deck chairs and a fountain are right beside the pool of this ship.
+    const { state } = eager('under-43')
+    const { props, tiles, width } = state.ship
+    for (const [i, tile] of tiles.entries()) {
+      if (tile !== 'pool') continue
+      const player = { ...state.player, x: i % width, y: Math.floor(i / width) }
+      const spot = goalPlace({ ...state, player }, 'laps')!
+      expect(props.some(p => p.x === spot.x && p.y === spot.y)).toBe(false)
+    }
+  })
+
+  it('is not where someone stands, for a walk on the deck', () => {
+    const { state } = eager()
+    const { npcs } = state.ship
+    const spot = goalPlace(state, 'laps')!
+    const inTheWay = npcs.map(n => (n === npcs[0] ? { ...n, ...spot } : n))
+    const ship = { ...state.ship, npcs: inTheWay }
+    expect(goalPlace({ ...state, ship }, 'laps')).not.toEqual(spot)
+  })
+
+  it('is nowhere after a talk with all the passengers, or all the crew', () => {
+    const { state } = eager()
+    const passengersMet = having(state, n => !n.staff)
+    expect(goalPlace(passengersMet, 'gossip')).toBeUndefined()
+    expect(goalPlace(passengersMet, 'crew')).toBeDefined()
+    const crewMet = having(state, n => n.staff)
+    expect(goalPlace(crewMet, 'crew')).toBeUndefined()
+    expect(goalPlace(crewMet, 'gossip')).toBeDefined()
   })
 
   it('is the door for a passenger behind a locked one', () => {

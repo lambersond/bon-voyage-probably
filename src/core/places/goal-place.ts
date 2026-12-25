@@ -27,8 +27,9 @@ function placesFor(s: GameState, { id, at, offer, room }: GoalDef): number[] {
     rooms.find(r => r.id === thing.roomId)!
 
   if (at) {
-    // Where a life ring hangs, there is no room to lean on the railing.
-    const taken = new Set(props.map(p => tileOf(p)))
+    // Nobody can walk where something or someone stands. A bare railing also
+    // beats one with a life ring, which asks what to do.
+    const taken = new Set([...props, ...npcs].map(p => tileOf(p)))
     const free = tiles.flatMap((tile, i) =>
       tile === at && !taken.has(i) ? [i] : [],
     )

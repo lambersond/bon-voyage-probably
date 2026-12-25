@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react'
 import { ViewOverlay } from './view-overlay'
-import { createGame } from '@/core'
+import { createGame, type GameState } from '@/core'
 import { restingSession } from '@/test-utils/client/sessions'
 
 describe('components/play/game/view-overlay', () => {
@@ -24,6 +24,26 @@ describe('components/play/game/view-overlay', () => {
     render(<ViewOverlay state={state} isReady />)
     expect(screen.getByRole('alert')).toHaveTextContent('Get to a toilet')
     expect(screen.getByText('7 min')).toBeInTheDocument()
+  })
+
+  it('should name what the player is led to, unless more is going on', () => {
+    const state = { ...createGame('deck'), dialogue: undefined }
+    const goal = { ...state.goals[0]!, opensAt: state.clock + 60 }
+    const show = (now: GameState, picked?: string) => (
+      <ViewOverlay state={{ ...now, goals: [goal] }} isReady picked={picked} />
+    )
+    const { rerender } = render(show(state))
+    expect(screen.queryByText(goal.label)).not.toBeInTheDocument()
+
+    rerender(show(state, goal.id))
+    expect(screen.getByText(goal.label)).toBeInTheDocument()
+    expect(screen.getByText('from 9:00 AM')).toBeInTheDocument()
+    rerender(show({ ...state, clock: goal.opensAt }, goal.id))
+    expect(screen.getByText('now')).toBeInTheDocument()
+
+    const urgent = { label: 'Get to a toilet', minutesLeft: 7 }
+    rerender(show({ ...state, urgent }, goal.id))
+    expect(screen.queryByText(goal.label)).not.toBeInTheDocument()
   })
 
   it('should say how long the player has rested, or how far they are', () => {

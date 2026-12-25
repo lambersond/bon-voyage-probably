@@ -1,14 +1,21 @@
 import { Banner } from './banner'
 import { timeOf } from './utils'
-import { describeTarget, type GameState } from '@/core'
+import { describeTarget, formatClock, type GameState } from '@/core'
 import { sceneFor } from '@/game/deck/scene-picture'
 
-/** On top of the ship: a countdown, a rest, and what the E key would do. */
+/** On top of the ship: what is going on, and what the E key would do. */
 export function ViewOverlay({
   state,
   isReady,
-}: Readonly<{ state: GameState; isReady: boolean }>) {
-  const { pastime, urgent } = state
+  picked,
+}: Readonly<{
+  state: GameState
+  isReady: boolean
+  /** The id of the goal that the arrow leads to. */
+  picked?: string
+}>) {
+  const { clock, goals, pastime, urgent } = state
+  const goal = goals.find(g => g.id === picked && g.status === 'open')
   const prompt = describeTarget(state)
   const scene = sceneFor(state)
   return (
@@ -39,6 +46,19 @@ export function ViewOverlay({
           />
         )}
         {pastime && <Banner label={pastime.label} time={timeOf(pastime)} />}
+        {goal && !scene && !urgent && !pastime && (
+          // Long names would cover half of a very small picture.
+          <div className='w-full @max-[250px]:hidden'>
+            <Banner
+              label={goal.label}
+              time={
+                clock < goal.opensAt
+                  ? `from ${formatClock(goal.opensAt)}`
+                  : 'now'
+              }
+            />
+          </div>
+        )}
       </div>
     </>
   )

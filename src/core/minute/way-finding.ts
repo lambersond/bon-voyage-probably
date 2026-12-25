@@ -4,15 +4,20 @@ import type { GameState } from '../types'
 
 const here = ({ player, ship }: GameState) => player.y * ship.width + player.x
 
-const stepsFrom = (s: GameState): Int16Array =>
-  distances(lookup(s.ship).walk, s.ship.width, here(s))
+/** Steps to every tile where a walk can end, which is never in the water. */
+const stepsFrom = (s: GameState): Int16Array => {
+  const { tiles, width } = s.ship
+  const dist = distances(lookup(s.ship).walk, width, here(s))
+  return dist.map((steps, i) => (tiles[i] === 'pool' ? -1 : steps))
+}
 
-/** Nearest of some tiles, with the steps to stand beside it. */
+/** Nearest of some tiles, with the steps to stand on it, or else beside it. */
 export function nearestOf(s: GameState, tiles: readonly number[]) {
   const dist = stepsFrom(s)
   let best = { at: here(s), steps: -1 }
   for (const at of tiles) {
-    const steps = stepsBeside(dist, s.ship.width, at)
+    const onIt = dist[at]!
+    const steps = onIt < 0 ? stepsBeside(dist, s.ship.width, at) : onIt
     if (steps >= 0 && (best.steps < 0 || steps < best.steps)) {
       best = { at, steps }
     }
