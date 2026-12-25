@@ -13,10 +13,20 @@ import { utcDate } from '@/utils/utc-date'
 import type { ShipView } from '../ship-view'
 
 jest.mock('@/lib/auth-client', () => ({}))
-// Phaser needs a real canvas. What lies on top of the picture stays.
+// Phaser needs a real canvas. What lies on top of the picture stays, and so
+// does the walker, who goes by its frames.
 jest.mock('../ship-view', () => ({
-  ShipView: ({ children, below, onReady }: ComponentProps<typeof ShipView>) => {
+  ShipView: ({
+    walker,
+    children,
+    below,
+    onReady,
+  }: ComponentProps<typeof ShipView>) => {
     useEffect(() => onReady(), [onReady])
+    useEffect(() => {
+      const timer = setInterval(() => walker.update(10), 10)
+      return () => clearInterval(timer)
+    }, [walker])
     return (
       <>
         {children}
@@ -68,6 +78,21 @@ const skipToAnswers = () => {
   wait(200)
   clickThere(screen.getByRole('button', { name: 'Skip' }))
   return screen.getAllByRole('listitem')[0]!.querySelector('button')!
+}
+
+const isOnMap = (text: string) => {
+  press(/map/i)
+  const mark = screen.queryByText(text)
+  press('Close')
+  return mark !== null
+}
+
+const pickFirstGoal = () => {
+  fireEvent.keyDown(document.body, { key: 'l' })
+  const list = screen.getByRole('dialog', { name: 'Your list for today' })
+  const [first] = within(list).getAllByRole('button', { name: /Still open/ })
+  fireEvent.click(first!)
+  expect(list).not.toBeInTheDocument()
 }
 
 describe('components/play/game', () => {
@@ -210,6 +235,15 @@ describe('components/play/game', () => {
     const map = within(screen.getByRole('dialog', { name }))
     expect(map.getByText('Home. Be here by midnight')).toBeInTheDocument()
     expect(map.getByText('Buffet, not seen')).toBeInTheDocument()
+  })
+
+  it('should show the way to a goal until it is picked again', () => {
+    show(exploringSession())
+    expect(isOnMap('GO')).toBe(false)
+    pickFirstGoal()
+    expect(isOnMap('GO')).toBe(true)
+    pickFirstGoal()
+    expect(isOnMap('GO')).toBe(false)
   })
 
   it('should walk at the pace from the menu, on this voyage and the next', () => {

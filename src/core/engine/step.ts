@@ -1,7 +1,8 @@
 import { PACES } from '../constants'
 import { buildScene, closeDialogue, sysOf, type Ctx } from '../context'
-import { lookup, STEP } from '../grid'
+import { isWalkable, isWater, STEP } from '../grid'
 import { minute, stride } from '../minute'
+import { swim } from '../pastimes'
 import { knock, talk, useProp, useTile } from '../places'
 import { RULEBOOK } from '../rulebook'
 import { settle, underfoot } from './after-action'
@@ -11,8 +12,8 @@ import type { Action, Dir, GameState, StepResult } from '../types'
 const WAIT_MINUTES = 5
 
 /** How long one wait takes. Shorter while there is something to watch. */
-export const waitMinutes = ({ urgent, pastime }: GameState) =>
-  urgent || pastime ? 1 : WAIT_MINUTES
+export const waitMinutes = ({ urgent, pastime, ship, player }: GameState) =>
+  urgent || pastime || isWater(ship, player.x, player.y) ? 1 : WAIT_MINUTES
 
 /**
  * Plays one action. Never changes `state`. An action that does nothing
@@ -35,7 +36,7 @@ export function step(state: GameState, action: Action): StepResult {
       return wait(state)
     }
     case 'interact': {
-      return state.pastime
+      return state.pastime?.stop
         ? { state: getUp(state), events: [] }
         : interact(state)
     }
@@ -51,7 +52,7 @@ export function step(state: GameState, action: Action): StepResult {
 const unchanged = (state: GameState): StepResult => ({ state, events: [] })
 
 const getUp = (state: GameState): GameState =>
-  state.pastime ? { ...state, pastime: undefined } : state
+  state.pastime?.stop ? { ...state, pastime: undefined } : state
 
 const isDir = (value: unknown): value is Dir =>
   value === 'up' || value === 'down' || value === 'left' || value === 'right'
@@ -76,6 +77,7 @@ function turnPage(state: GameState): StepResult {
   }
   if (dialogue.choices.length > 0) return unchanged(state)
   closeDialogue(c)
+  swim(c)
   settle(c)
   return done(c)
 }
@@ -93,6 +95,7 @@ function choose(state: GameState, i: number): StepResult {
   if (!choice || choice.disabled) return unchanged(state)
   closeDialogue(c)
   choice.run(c)
+  swim(c)
   settle(c)
   return done(c)
 }
@@ -102,18 +105,18 @@ function move(
   { t, dir }: Extract<Action, { dir: Dir }>,
 ): StepResult {
   if (!isDir(dir)) return unchanged(state)
-  const { player, ship } = state
-  const [dx, dy] = STEP[dir]
-  const x = player.x + dx
-  const y = player.y + dy
   if (t === 'face') return turn(state, dir, [])
-  if (lookup(ship).walk[y * ship.width + x] !== 1) {
-    return turn(state, dir, [{ t: 'bumped' }])
-  }
+  const [dx, dy] = STEP[dir]
+  const x = state.player.x + dx
+  const y = state.player.y + dy
+  if (!isWalkable(state, x, y)) return turn(state, dir, [{ t: 'bumped' }])
   const c = draft(state)
   c.s.player = { x, y, facing: dir }
   c.ev.push({ t: 'moved' })
-  stride(c)
+  swim(c)
+  // The minutes of a swimmer go by one `wait` at a time, however they move.
+  const isStroke = state.pastime?.id === 'swim' && c.s.pastime !== undefined
+  if (!isStroke) stride(c)
   if (!c.s.result) underfoot(c)
   settle(c)
   return done(c)
@@ -134,6 +137,7 @@ function wait(state: GameState): StepResult {
   const c = draft(state)
   const { queue } = c.y
   const minutes = waitMinutes(state)
+  swim(c)
   for (let n = 0; n < minutes && c.y.queue === queue; n++) minute(c)
   settle(c)
   return done(c)

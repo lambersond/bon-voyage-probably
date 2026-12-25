@@ -3,13 +3,28 @@ import { PHONE } from '../constants'
 import { KEYS, withKeys } from '../drivers'
 import { act, boardSeed, readState } from '../game'
 import { play } from '../play'
-import { lockedRoomAt, roomAt, STEP, type Action, type Dir } from '@/core'
+import {
+  isWater,
+  lockedRoomAt,
+  roomAt,
+  STEP,
+  type Action,
+  type Dir,
+} from '@/core'
 import { Player, settleDown } from '@/test-utils/player'
 import type { Page, Scenario, Tools } from '../types'
 
 /** A ship with a locked cabin near the cabin of the player. */
 const SEED = 'restful'
 const TIP = 'A minute goes by every second while you rest'
+
+const DIRS = Object.keys(STEP) as Dir[]
+const BACK: Record<Dir, Dir> = {
+  up: 'down',
+  down: 'up',
+  left: 'right',
+  right: 'left',
+}
 
 const readClock = async (page: Page) => {
   const { clock } = await readState(page)
@@ -84,7 +99,7 @@ async function knock({ check }: Tools, page: Page) {
       player.act({ t: 'move', dir })
     }
     const { x, y } = player.state.player
-    toward = (Object.keys(STEP) as Dir[]).find(dir =>
+    toward = DIRS.find(dir =>
       doors.some(d => d.x === x + STEP[dir][0] && d.y === y + STEP[dir][1]),
     )
     player.act({ t: 'face', dir: toward! })
@@ -119,19 +134,13 @@ async function setPace(page: Page, steps: number) {
 const stroll = (player: Player, steps: number) => {
   const { ship } = player.state
   const start = { ...player.state.player }
-  const dir = (Object.keys(STEP) as Dir[]).find(way => {
+  const dir = DIRS.find(way => {
     const [dx, dy] = STEP[way]
     const isFloor = (n: number) =>
       roomAt(ship, start.x + dx * n, start.y + dy * n)?.kind === 'corridor'
     return isFloor(1) && isFloor(2)
   })!
-  const back: Record<Dir, Dir> = {
-    up: 'down',
-    down: 'up',
-    left: 'right',
-    right: 'left',
-  }
-  const way: Action[] = [dir, dir, back[dir], back[dir]].map(to => ({
+  const way: Action[] = [dir, dir, BACK[dir], BACK[dir]].map(to => ({
     t: 'move',
     dir: to,
   }))
@@ -199,6 +208,95 @@ async function rest({ check }: Tools, page: Page) {
   await page.keyboard.up(toRailing)
 }
 
+/** To the edge of the pool, facing a way with room for a few strokes. */
+async function walkToPool(page: Page) {
+  const player = new Player(await readState(page))
+  const { ship } = player.state
+  const wayIn = (x: number, y: number) =>
+    DIRS.find(dir => {
+      const [dx, dy] = STEP[dir]
+      return [1, 2, 3].every(n => isWater(ship, x + dx * n, y + dy * n))
+    })
+  for (;;) {
+    readOn(player)
+    const { dir } = player.toward((x, y) => wayIn(x, y) !== undefined)!
+    if (!dir) break
+    player.act({ t: 'move', dir })
+  }
+  const dir = wayIn(player.state.player.x, player.state.player.y)!
+  player.act({ t: 'face', dir })
+  await act(page, player.log)
+  return dir
+}
+
+const isSwimming = async (page: Page) => {
+  const { swimming } = await readView(page)
+  return swimming
+}
+
+/** Holds a key until the player is on another tile. */
+async function moveOn(page: Page, dir: Dir) {
+  const [key] = KEYS[dir]
+  const { player } = await readState(page)
+  await page.keyboard.down(key)
+  await page.waitForFunction(({ x, y }: { x: number; y: number }) => {
+    const now = globalThis.__game!.state()!.player
+    return now.x !== x || now.y !== y
+  }, player)
+  await page.keyboard.up(key)
+}
+
+async function swim({ check }: Tools, page: Page) {
+  const dir = await walkToPool(page)
+  const isEarly = await isSwimming(page)
+  await moveOn(page, dir)
+  const start = await readClock(page)
+  const startedAt = Date.now()
+  const isDrawn = await isSwimming(page)
+  check('a key that is held leads to a swim in the pool', !isEarly && isDrawn)
+
+  for (const way of [dir, BACK[dir], dir, BACK[dir], dir, BACK[dir]])
+    await moveOn(page, way)
+  const minutes = (await readClock(page)) - start
+  const seconds = (Date.now() - startedAt) / 1000
+  check(
+    'no matter how far, a minute of it takes a second',
+    minutes > 0 && Math.abs(minutes - seconds) < 1.5,
+    `${minutes} min in ${seconds} s`,
+  )
+  check('and the player is still swimming', await isSwimming(page))
+
+  while (await isSwimming(page)) await moveOn(page, BACK[dir])
+  // The key may have started one more step.
+  await page.waitForTimeout(500)
+  const end = await readClock(page)
+  await page.waitForTimeout(1500)
+  check('no time goes by on dry land', (await readClock(page)) === end)
+}
+
+/** An arrow leads to what is picked on the list. */
+async function pickGoal({ check }: Tools, page: Page) {
+  const leads = async (isLeading: boolean) => {
+    await page.waitForFunction(
+      (is: boolean) => globalThis.__game!.view!().arrow === is,
+      isLeading,
+    )
+  }
+  await leads(false)
+  await page.locator('.play-goals button').first().click()
+  await leads(true)
+  check('an arrow leads to a task that is picked', true)
+  await page.keyboard.press('Space')
+  await page.waitForTimeout(300)
+  await leads(true)
+  check('the next press is for the ship again', true)
+  await page.keyboard.press('KeyL')
+  const list = page.getByRole('dialog', { name: 'Your list for today' })
+  await list.getByRole('button', { pressed: true }).click()
+  await leads(false)
+  check('it goes when the task is picked again', (await list.count()) === 0)
+}
+
 /** Whether a text lies over the middle of the player. */
 const isHidden = (page: Page) =>
   page.evaluate(() => {
@@ -247,6 +345,8 @@ async function run(tools: Tools) {
   await knock(tools, page)
   await changePace(tools, page)
   await rest(tools, page)
+  await swim(tools, page)
+  await pickGoal(tools, page)
   check('no console errors', errors.length === 0, errors)
   await restOnPhone(tools)
 }

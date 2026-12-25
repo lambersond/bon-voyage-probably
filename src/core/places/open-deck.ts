@@ -1,6 +1,6 @@
 import { isCodeRed } from '../code-red'
-import { removeProps, setFlag, toast, type SceneFn } from '../context'
-import { leave, offers } from './offers'
+import { ahead, removeProps, setFlag, toast, type SceneFn } from '../context'
+import { busy, leave, offers } from './offers'
 import { prose } from './prose'
 import { rest } from './rest'
 
@@ -13,7 +13,14 @@ export const openDeckScenes: Record<string, SceneFn> = {
     ],
     choices: [
       ...offers(c, 'pool'),
-      rest(c, 'swim', 'Go for a swim', 'Restful. Germs can swim, too'),
+      {
+        label: 'Go for a swim',
+        hint: 'Restful. Swim where you like. So do the germs',
+        disabled: busy(c),
+        run: q => {
+          q.s.player = { ...q.s.player, ...ahead(q) }
+        },
+      },
       rest(c, 'poolside', 'Sit on the edge', 'Restful. Only the feet get wet'),
       leave('Stay dry'),
     ],

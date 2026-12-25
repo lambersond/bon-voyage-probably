@@ -3,6 +3,7 @@ import { GoalList } from '../goal-list'
 import { PauseMenu, type Walking } from '../pause-menu'
 import { Modal } from '@/components/common/modal'
 import { Help, HealthGuide } from '@/components/help'
+import { destination } from '@/game/deck/guide'
 import { canBeRanked, type GameSession } from '@/game/session'
 import type { PanelName } from './types'
 import type { GameState } from '@/core'
@@ -13,6 +14,8 @@ export function GamePanel({
   session,
   state,
   walking,
+  picked,
+  onPick,
   onOpen,
   onClose,
   onLeave,
@@ -22,6 +25,8 @@ export function GamePanel({
   session: GameSession
   state: GameState
   walking: Walking
+  picked?: string
+  onPick: (id: string) => void
   onOpen: (panel: PanelName) => void
   onClose: () => void
   onLeave: () => void
@@ -60,14 +65,24 @@ export function GamePanel({
     case 'goals': {
       return (
         <Modal title='Your list for today' onClose={onClose}>
-          <GoalList goals={state.goals} clock={state.clock} onPaper />
+          <GoalList
+            goals={state.goals}
+            clock={state.clock}
+            picked={picked}
+            onPick={onPick}
+            onPaper
+          />
         </Modal>
       )
     }
     case 'map': {
       return (
         <Modal title={state.ship.name} onClose={onClose} wide>
-          <DeckMap state={state} visited={session.visited} />
+          <DeckMap
+            state={state}
+            target={destination(state, picked)}
+            visited={session.visited}
+          />
         </Modal>
       )
     }

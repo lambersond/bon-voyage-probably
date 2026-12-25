@@ -1,5 +1,5 @@
 import type { Ctx } from '../context'
-import type { PastimeId, RoomKind } from '../types'
+import type { PastimeId, PropKind, RoomKind, TileKind } from '../types'
 
 /** A goal done by one choice at a place. */
 export interface GoalOffer {
@@ -33,6 +33,8 @@ export interface GoalDef {
   pastime?: GoalPastime
   /** Where to go, if the name of the room does not say it. */
   where?: string
+  /** What to walk up to, if there is no offer that says it. */
+  at?: PropKind | TileKind
 }
 
 /** A goal as a choice. `spend` lets the time pass. */

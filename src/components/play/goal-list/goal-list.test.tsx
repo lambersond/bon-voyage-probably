@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 import { GoalList } from './goal-list'
 
 describe('components/play/goal-list', () => {
@@ -11,6 +11,7 @@ describe('components/play/goal-list', () => {
           { ...goal, id: 'b', label: 'Sing', status: 'done' },
           { ...goal, id: 'c', label: 'Win trivia', status: 'missed' },
         ]}
+        onPick={jest.fn()}
       />,
     )
     const [open, done, missed] = screen.getAllByRole('listitem')
@@ -28,10 +29,33 @@ describe('components/play/goal-list', () => {
           { ...goal, id: 'a', label: 'See the matinee', opensAt: 840 },
           { ...goal, id: 'b', label: 'Sing', opensAt: 841 },
         ]}
+        onPick={jest.fn()}
       />,
     )
     const [now, later] = screen.getAllByRole('listitem')
     expect(now).toHaveTextContent('Now: Here')
     expect(later).not.toHaveTextContent('Now')
+  })
+
+  it('should let the player pick any goal that is still open', () => {
+    const goal = { hint: '', points: 1, opensAt: 840 }
+    const onPick = jest.fn()
+    render(
+      <GoalList
+        goals={[
+          { ...goal, id: 'a', label: 'See the matinee', status: 'open' },
+          { ...goal, id: 'b', label: 'Sing', status: 'open' },
+          { ...goal, id: 'c', label: 'Win trivia', status: 'done' },
+        ]}
+        picked='b'
+        onPick={onPick}
+      />,
+    )
+    const [matinee, song, ...others] = screen.getAllByRole('button')
+    expect(others).toEqual([])
+    expect(matinee).toHaveAttribute('aria-pressed', 'false')
+    expect(song).toHaveAttribute('aria-pressed', 'true')
+    fireEvent.click(matinee!)
+    expect(onPick).toHaveBeenCalledWith('a')
   })
 })

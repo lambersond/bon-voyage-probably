@@ -4,18 +4,21 @@ import { useEffect, useRef } from 'react'
 import { LISTED, PX } from './constants'
 import { drawMap } from './draw-map'
 import { MapLegend } from './map-legend'
-import type { GameState } from '@/core'
+import type { GameState, Spot } from '@/core'
 
 export function DeckMap({
   state,
+  target,
   visited,
 }: Readonly<{
   state: GameState
+  /** Where the arrow leads. */
+  target?: Spot
   /** Ids of the rooms the player has been in or looked into. */
   visited: ReadonlySet<string>
 }>) {
   const ref = useRef<HTMLCanvasElement>(null)
-  const { ship, player, urgent } = state
+  const { ship, player } = state
   const { width, height, rooms } = ship
   const listed = LISTED.flatMap(kind =>
     rooms.filter(room => room.kind === kind),
@@ -58,10 +61,10 @@ export function DeckMap({
             {i + 1}
           </span>
         ))}
-        {urgent?.target && (
+        {target && (
           <span
             className='font-pixel blink absolute z-10 -translate-1/2 bg-coral px-1 pt-1 pb-0.5 text-[0.625rem] leading-none text-white'
-            style={place(urgent.target.x + 0.5, urgent.target.y + 0.5)}
+            style={place(target.x + 0.5, target.y + 0.5)}
           >
             GO
           </span>

@@ -1,5 +1,6 @@
 import { PRICES, WINDOWS } from './constants'
-import type { Player, Spot } from '../player'
+import type { Player } from '../player'
+import type { Spot } from '@/core'
 
 /** Soonest deadline that can still be met, preferring what is open now. */
 export function nextGoal(p: Player): string | undefined {

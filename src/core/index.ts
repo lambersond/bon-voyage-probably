@@ -38,14 +38,16 @@ export {
 } from './engine'
 export {
   contains,
+  isOnTheWay,
   isOpenAir,
   isWalkable,
+  isWater,
   lockedRoomAt,
   roomAt,
   roomsBeside,
   STEP,
 } from './grid'
-export { gains } from './places'
+export { gains, goalPlace } from './places'
 export {
   dailySeed,
   decodeActions,

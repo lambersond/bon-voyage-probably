@@ -1,10 +1,5 @@
 import type { Dir } from '@/core'
 
-export interface Spot {
-  x: number
-  y: number
-}
-
 /** The start of a shortest path. No direction means already there. */
 export interface Way {
   dir?: Dir

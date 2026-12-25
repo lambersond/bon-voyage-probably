@@ -1,5 +1,5 @@
 import { DIRS, SPRITES } from './characters'
-import { CHAR_H, CHAR_W, PROP_H, PROP_W, TILE } from './constants'
+import { CHAR_H, CHAR_W, PROP_H, PROP_W, SWIM_SIZE, TILE } from './constants'
 import { EMOTES, ICONS } from './icons'
 import { PROP_COUNT } from './prop-frame'
 import { TILE_COUNT } from './tile-index'
@@ -29,6 +29,14 @@ export const SHEETS = {
     frameHeight: CHAR_H,
     columns: 12,
     count: SPRITES.length * DIRS.length * 3,
+  },
+  swimmer: {
+    key: 'swimmer',
+    url: '/art/swimmer.png',
+    frameWidth: SWIM_SIZE,
+    frameHeight: SWIM_SIZE,
+    columns: DIRS.length * 3,
+    count: DIRS.length * 3,
   },
   icons: {
     key: 'icons',

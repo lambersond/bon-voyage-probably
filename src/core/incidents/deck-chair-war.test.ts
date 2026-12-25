@@ -59,7 +59,8 @@ describe('the deck chair war', () => {
   })
 
   it('is no matter for those who are not after a chair', () => {
-    const { state } = told()
+    const p = told()
+    const { state } = p
     const at = (id: PastimeId): GameState => ({
       ...state,
       pastime: { id, label: '', stop: '', at: state.player, minutes: 1 },
@@ -68,5 +69,11 @@ describe('the deck chair war', () => {
     expect(isReady(at('deckChair'))).toBe(true)
     expect(isReady(at('swim'))).toBe(false)
     expect(isReady(at('railing'))).toBe(false)
+    // A warning ends the pastime, but does not take them out of the water.
+    const inThePool = p.tiles('pool').map(spot => ({
+      ...state,
+      player: { ...state.player, ...spot },
+    }))
+    expect(inThePool.filter(s => isReady(s))).toEqual([])
   })
 })

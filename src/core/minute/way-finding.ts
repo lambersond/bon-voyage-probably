@@ -1,21 +1,18 @@
 import { distances, isOpenTile, lookup, stepsBeside } from '../grid'
 import type { Ctx } from '../context'
+import type { GameState } from '../types'
 
-const here = (c: Ctx) => c.s.player.y * c.s.ship.width + c.s.player.x
+const here = ({ player, ship }: GameState) => player.y * ship.width + player.x
 
-function stepsFrom(c: Ctx): Int16Array {
-  return distances(lookup(c.s.ship).walk, c.s.ship.width, here(c))
-}
+const stepsFrom = (s: GameState): Int16Array =>
+  distances(lookup(s.ship).walk, s.ship.width, here(s))
 
-/** Nearest prop of a kind, with the steps to stand beside it. */
-export function nearestProp(c: Ctx, kind: string) {
-  const { ship } = c.s
-  const dist = stepsFrom(c)
-  let best = { at: here(c), steps: -1 }
-  for (const p of ship.props) {
-    if (p.kind !== kind) continue
-    const at = p.y * ship.width + p.x
-    const steps = stepsBeside(dist, ship.width, at)
+/** Nearest of some tiles, with the steps to stand beside it. */
+export function nearestOf(s: GameState, tiles: readonly number[]) {
+  const dist = stepsFrom(s)
+  let best = { at: here(s), steps: -1 }
+  for (const at of tiles) {
+    const steps = stepsBeside(dist, s.ship.width, at)
     if (steps >= 0 && (best.steps < 0 || steps < best.steps)) {
       best = { at, steps }
     }
@@ -23,10 +20,20 @@ export function nearestProp(c: Ctx, kind: string) {
   return best
 }
 
+/** Nearest prop of a kind, with the steps to stand beside it. */
+export function nearestProp({ s }: Ctx, kind: string) {
+  const { props, width } = s.ship
+  const found = props.filter(p => p.kind === kind)
+  return nearestOf(
+    s,
+    found.map(p => p.y * width + p.x),
+  )
+}
+
 /** Nearest free tile that passes a test. */
-export function nearestTile(c: Ctx, test: (i: number) => boolean) {
-  const dist = stepsFrom(c)
-  let best = { at: here(c), steps: -1 }
+export function nearestTile({ s }: Ctx, test: (i: number) => boolean) {
+  const dist = stepsFrom(s)
+  let best = { at: here(s), steps: -1 }
   for (const [i, element] of dist.entries()) {
     const steps = element!
     if (steps < 0 || (best.steps >= 0 && steps >= best.steps)) continue

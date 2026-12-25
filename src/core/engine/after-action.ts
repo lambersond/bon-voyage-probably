@@ -10,6 +10,7 @@ import {
   type Ctx,
 } from '../context'
 import { countLap } from '../goals'
+import { isWater } from '../grid'
 import { checkIncidents, reachMuster } from '../incidents'
 import { cleanUp } from '../minute'
 
@@ -20,7 +21,7 @@ const STUMBLE = 14
 export function underfoot(c: Ctx) {
   const { s } = c
   const outside = isOutside(c)
-  if (outside) countLap(c)
+  if (outside && !isWater(s.ship, s.player.x, s.player.y)) countLap(c)
   if (flag(c, 'hopUntil') < s.clock && isInPuddle(c)) {
     expose(c, 45)
     harm(c, 2, 'injury')

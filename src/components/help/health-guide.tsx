@@ -66,7 +66,10 @@ export function HealthGuide() {
           Lean on a railing, swim, sit down or lie on a deck chair. You heal 1
           point in {resting} minutes that way, and 1 in {awake} on your feet.
         </li>
-        <li>A minute goes by every second while you rest, until you get up.</li>
+        <li>
+          A minute goes by every second while you rest, until you get up, or out
+          of the pool.
+        </li>
       </Part>
       <Part icon='outbreak' title='Keep the germs off'>
         <li>

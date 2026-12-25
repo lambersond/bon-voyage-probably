@@ -61,6 +61,7 @@ export function TopBar({
         type='button'
         onClick={onGoals}
         className='btn btn-paper btn-small only-small whitespace-nowrap sideways:order-3 sideways:col-span-2'
+        title='Your list (L)'
       >
         List: {left}
       </button>

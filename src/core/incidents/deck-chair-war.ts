@@ -12,7 +12,7 @@ import {
   type Ctx,
   type SceneFn,
 } from '../context'
-import { DIRS, STEP } from '../grid'
+import { DIRS, isWater, STEP } from '../grid'
 import { nearestProp, nearestTile, pass } from '../minute'
 import { settleDown } from '../pastimes'
 import { timeAt } from '../time'
@@ -20,7 +20,8 @@ import { followUp } from './follow-up'
 import type { Incident, Rule } from './types'
 
 /** Nobody in the pool or at the railing has taken a chair. */
-const isAfterChairs = ({ s }: Ctx) => !s.pastime || s.pastime.id === 'deckChair'
+const isAfterChairs = ({ s: { pastime, player, ship } }: Ctx) =>
+  pastime ? pastime.id === 'deckChair' : !isWater(ship, player.x, player.y)
 
 const rule: Rule = {
   from: [timeAt(9, 30), timeAt(13)],

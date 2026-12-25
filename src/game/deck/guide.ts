@@ -1,18 +1,25 @@
 import { TILE } from '../atlas'
 import { routeTo } from './route'
+import { goalPlace, type GameState } from '@/core'
 import type { ArrowPose, Point } from './types'
-import type { GameState } from '@/core'
 
 /** How far along the walk the arrow points. */
 const LOOK_AHEAD = 5
 /** A goal this close, in tiles, is on the screen. */
 const IN_VIEW = { x: 6, y: 4 }
 
-/** The tile the arrow points at while a countdown runs. */
-export const tileAhead = (state: GameState): Point | undefined => {
-  const { player, urgent } = state
-  const target = urgent?.target
-  if (!target) return
+/** Where the arrow leads. A countdown comes before the goal they picked. */
+export const destination = (
+  state: GameState,
+  picked?: string,
+): Point | undefined => {
+  if (state.urgent) return state.urgent.target
+  return picked === undefined ? undefined : goalPlace(state, picked)
+}
+
+/** The tile the arrow points at on the way there. */
+export const tileAhead = (state: GameState, target: Point): Point => {
+  const { player } = state
   const route = routeTo(state, target)
   const isInView =
     Math.abs(target.x - player.x) <= IN_VIEW.x &&

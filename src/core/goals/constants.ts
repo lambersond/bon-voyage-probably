@@ -44,7 +44,7 @@ export const GOALS: readonly GoalDef[] = [
       label: 'Join the stretch class',
       hint: '60 minutes, +6 health, -10 water',
       minutes: 60,
-      props: ['pool', 'deckChair'],
+      props: ['deckChair', 'pool'],
       effect: c => {
         stat(c, 'health', 6)
         stat(c, 'hydration', -10)
@@ -162,11 +162,12 @@ export const GOALS: readonly GoalDef[] = [
     from: timeAt(10),
     by: timeAt(17),
     room: 'pool',
+    at: 'pool',
     pastime: {
       id: 'swim',
       minutes: 30,
       text: [
-        'You get out. Your fingers have aged forty years.',
+        'Half an hour. Your fingers have aged forty years.',
         'You floated. For once you and the ship had the same job.',
       ],
     },
@@ -179,6 +180,7 @@ export const GOALS: readonly GoalDef[] = [
     by: timeAt(16),
     room: 'pool',
     where: 'Any deck chair',
+    at: 'deckChair',
     pastime: {
       id: 'deckChair',
       minutes: 45,
@@ -235,6 +237,7 @@ export const GOALS: readonly GoalDef[] = [
     by: timeAt(20),
     room: 'outerDeck',
     where: 'Lean on any railing',
+    at: 'railing',
     pastime: {
       id: 'railing',
       minutes: 30,
@@ -289,6 +292,7 @@ export const GOALS: readonly GoalDef[] = [
     by: timeAt(13),
     room: 'outerDeck',
     where: 'Open deck, 90 steps',
+    at: 'deck',
   },
 ]
 

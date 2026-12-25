@@ -1,8 +1,8 @@
 /** @jest-environment node */
 import { describeTarget } from '../engine'
 import { isWalkable, lockedRoomAt } from '../grid'
-import { awake, type Player, type Spot } from '@/test-utils/player'
-import type { RoomKind, Ship } from '../types'
+import { awake, type Player } from '@/test-utils/player'
+import type { RoomKind, Ship, Spot } from '../types'
 
 const lockedRooms = ({ rooms }: Ship, kind: RoomKind) =>
   rooms.filter(r => r.kind === kind && r.locked)

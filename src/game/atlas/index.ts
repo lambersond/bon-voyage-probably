@@ -3,8 +3,16 @@
  * scripts/make-art.ts draws into the frame numbers defined here, so this folder
  * is the only place that knows the sheet layout.
  */
-export { CHAR_OFFSET, charFrame, DIRS, SPRITES, WALK_CYCLE } from './characters'
-export { CHAR_H, CHAR_W, PROP_H, PROP_W, TILE } from './constants'
+export {
+  CHAR_OFFSET,
+  charFrame,
+  DIRS,
+  SPRITES,
+  SWIM_OFFSET,
+  swimFrame,
+  WALK_CYCLE,
+} from './characters'
+export { CHAR_H, CHAR_W, PROP_H, PROP_W, SWIM_SIZE, TILE } from './constants'
 export { emoteFrame, EMOTES, iconFrame, ICONS } from './icons'
 export { JOIN } from './joins'
 export { PALETTE } from './palette'

@@ -10,6 +10,7 @@ import type { CSSProperties, ReactNode, Ref } from 'react'
 export function ShipView({
   session,
   walker,
+  picked,
   onReady,
   viewRef,
   children,
@@ -17,6 +18,8 @@ export function ShipView({
 }: Readonly<{
   session: GameSession
   walker: Walker
+  /** The id of the goal that the arrow leads to. */
+  picked?: string
   onReady: () => void
   viewRef: Ref<HTMLDivElement>
   /** Shown on top of the picture. */
@@ -25,7 +28,7 @@ export function ShipView({
   below: ReactNode
 }>) {
   const { stageRef, fit, space } = useFit()
-  const { hostRef, failed, retry } = useDeck(session, walker, onReady)
+  const { hostRef, failed, retry } = useDeck(session, walker, picked, onReady)
 
   return (
     <div

@@ -10,8 +10,8 @@ export const PASTIME_TEXT: Record<PastimeId, readonly string[]> = {
   ],
   swim: [
     'The water is warm. You decide to think it is heated.',
-    'A bandage floats by. You swim around it, with respect.',
-    'You do a length. It is a short pool. You do another.',
+    'A bandage floats by. You give it the right of way.',
+    'It is a short pool. You meet yourself coming back.',
     'Somebody jumps in. The pool gets shallower for a moment.',
   ],
   poolside: [

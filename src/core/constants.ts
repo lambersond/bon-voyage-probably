@@ -1,11 +1,11 @@
-import type { Remedy } from './types'
+import type { Remedy, RoomKind } from './types'
 
 /**
  * Raise this whenever a change could alter the result of an existing action
  * log, and run `npm run golden`. A test replays recorded voyages and fails on
  * most such changes, but nothing notices all of them.
  */
-export const RULES_VERSION = 2
+export const RULES_VERSION = 3
 
 /** Steps that take one minute, unless the player picks another pace. */
 export const STANDARD_PACE = 2
@@ -52,6 +52,9 @@ export const REMEDIES = {
 
 /** The medic only patches up people with less health than this. */
 export const BANDAGE_BELOW = 70
+
+/** Rooms where guests get noticed. */
+export const CREW_ONLY: ReadonlySet<RoomKind> = new Set(['crew', 'bridge'])
 
 /** Made up, like everyone who works for it. */
 export const COMPANY = 'Small Print Cruises'

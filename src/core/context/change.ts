@@ -20,7 +20,7 @@ export const toast = (c: Ctx, text: string) => {
   c.ev.push({ t: 'toast', text })
 }
 
-/** A warning. It also makes the player get up, wherever they are lying. */
+/** A warning. It also ends a rest, or a swim until the next stroke. */
 export function warn(c: Ctx, text: string) {
   c.s.pastime = undefined
   toast(c, text)

@@ -1,6 +1,6 @@
 export interface Pastime {
   /** What the player is doing, e.g. "Swimming". */
   label: string
-  /** How to put an end to it, e.g. "Get out". */
-  stop: string
+  /** What to press "use" for, if that puts an end to it, e.g. "Get up". */
+  stop?: string
 }

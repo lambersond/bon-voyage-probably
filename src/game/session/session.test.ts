@@ -69,6 +69,18 @@ describe('game/session', () => {
     })
   })
 
+  it('should let a swimmer turn without getting out', () => {
+    const session = restingSession('swim')
+    const { facing } = session.getState().player
+    const other = DIRS.find(dir => dir !== facing)!
+    const before = session.actions.length
+
+    session.dispatch({ t: 'face', dir: other })
+
+    expect(session.getState().pastime).toMatchObject({ id: 'swim' })
+    expect(session.actions.slice(before)).toEqual([{ t: 'face', dir: other }])
+  })
+
   it('should know a room from its doorway on, and from then on', () => {
     const session = exploringSession()
     const player = new Player(session.getState())

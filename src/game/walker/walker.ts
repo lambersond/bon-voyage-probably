@@ -1,11 +1,15 @@
-import { isWalkable, STEP, type Dir } from '@/core'
+import { isWalkable, isWater, STEP, type Dir, type GameState } from '@/core'
 import type { GameSession } from '../session'
 
 /** One pixel per frame at 60 Hz, so walking stays perfectly even. */
 export const STEP_MS = (1000 / 60) * 16
 const BRISK_STEP_MS = STEP_MS / 2
+/** A stroke, or a step into or out of the water, takes so many times as long. */
+const STROKE = 2
 /** Holding a new direction this long turns a turn into a walk. */
 export const TURN_MS = 90
+/** A key has to be held this long at the rim to lead in or out of the water. */
+export const RIM_MS = 350
 const BUMP_MS = 180
 const MAX_TAPS = 2
 /** Pressing on after the end of a talk must not start it again. */
@@ -28,7 +32,9 @@ export class Walker {
   #taps: Dir[] = []
   #use = false
   #wait = false
+  #rest = false
   #dir: Dir | undefined
+  #isStroke = false
   #elapsed = 0
   #chained = false
   #pauseLeft = 0
@@ -65,12 +71,18 @@ export class Walker {
     this.#wait = true
   }
 
+  /** Lets a minute go by for someone at rest, after any step under way. */
+  rest() {
+    this.#rest = true
+  }
+
   /** Forget all input. A step already under way still finishes. */
   clear() {
     this.#held = []
     this.#taps = []
     this.#use = false
     this.#wait = false
+    this.#rest = false
     this.#hurry = false
   }
 
@@ -89,7 +101,8 @@ export class Walker {
   }
 
   get #stepMs() {
-    return this.#brisk === this.#hurry ? STEP_MS : BRISK_STEP_MS
+    const ms = this.#brisk === this.#hurry ? STEP_MS : BRISK_STEP_MS
+    return this.#isStroke ? ms * STROKE : ms
   }
 
   update(ms: number) {
@@ -123,6 +136,12 @@ export class Walker {
   }
 
   #next(ms: number) {
+    if (this.#rest) {
+      this.#rest = false
+      // They may have got up just now. Then a wait would take five minutes.
+      const isResting = this.#session.getState().pastime !== undefined
+      if (isResting) this.#session.dispatch({ t: 'wait' })
+    }
     const state = this.#session.getState()
     if (state.phase !== 'explore') {
       this.clear()
@@ -137,7 +156,7 @@ export class Walker {
         this.#chained = false
         this.#session.dispatch({ t: 'interact' })
         // A key that is still down would end a rest as soon as it begins.
-        if (this.#session.getState().pastime) this.clear()
+        if (this.#session.getState().pastime?.stop) this.clear()
         return
       }
     }
@@ -147,7 +166,11 @@ export class Walker {
       this.#session.dispatch({ t: 'wait' })
       return
     }
+    this.#walk(state, ms)
+  }
 
+  /** Turns, starts a step, or runs into something. */
+  #walk(state: GameState, ms: number) {
     const tap = this.#taps.shift()
     const dir = tap ?? this.#held.at(-1)
     if (!dir) {
@@ -156,10 +179,20 @@ export class Walker {
     }
     // Whoever walks on means the next press.
     this.#useFrom = 0
-    const { player } = state
-    if (dir !== player.facing && !this.#chained) {
+    const { player, ship } = state
+    const [dx, dy] = STEP[dir]
+    const x = player.x + dx
+    const y = player.y + dy
+    const isOpen = isWalkable(state, x, y)
+    const isWet = isWater(ship, player.x, player.y)
+    const isAtRim = isOpen && isWater(ship, x, y) !== isWet
+    const isTurn = dir !== player.facing
+    if (isAtRim ? isTurn || this.#chained : isTurn && !this.#chained) {
       this.#session.dispatch({ t: 'face', dir })
-      this.#pauseLeft = TURN_MS
+      this.#chained = false
+      this.#pauseLeft = isAtRim ? RIM_MS : TURN_MS
+      // One press too many on the way there is no reason to fall in.
+      if (isAtRim) this.#taps = []
       return
     }
     if (tap) this.#pauseLeft = 0
@@ -167,10 +200,8 @@ export class Walker {
       this.#pauseLeft -= ms
       return
     }
-    const [dx, dy] = STEP[dir]
-    if (isWalkable(state, player.x + dx, player.y + dy)) {
-      // Up first, or a minute of rest could still pass during the step.
-      if (state.pastime) this.#session.dispatch({ t: 'interact' })
+    if (isOpen) {
+      this.#isStroke = isWet || isAtRim
       this.#dir = dir
       this.#elapsed = 0
       return

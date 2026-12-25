@@ -4,7 +4,7 @@
  * All art is original and made here, pixel by pixel. No randomness other than
  * fixed seeds, so the output is the same on every run.
  */
-import { drawCharacters } from './art/characters/draw-characters'
+import { drawCharacters, drawSwimmer } from './art/characters/draw-characters'
 import { drawIcons } from './art/icons/draw-icons'
 import { drawBrochure } from './art/pictures/draw-brochure'
 import { drawIceberg } from './art/pictures/draw-iceberg'
@@ -17,6 +17,7 @@ import { drawTiles } from './art/tiles/draw-tiles'
 drawTiles()
 drawProps()
 drawCharacters()
+drawSwimmer()
 drawIcons()
 drawTitle()
 drawIceberg()

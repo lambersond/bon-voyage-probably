@@ -32,7 +32,7 @@ export function Help() {
       <ul className='list-disc space-y-1.5 pl-5'>
         <li>
           {STANDARD_PACE} steps take a minute, unless you pick another number in
-          the menu. Time only moves when you do, and while you rest.
+          the menu. Time only moves when you do, and while you rest or swim.
         </li>
         <li>
           Rooms are dark until you have looked inside. Most crew rooms and most
@@ -43,23 +43,26 @@ export function Help() {
           want a word.
         </li>
         <li>
-          When a countdown starts, follow the yellow arrow. From 9:00 PM you can
-          end the day in your own bed.
+          Pick a task on your list, and a yellow arrow leads you to it. When a
+          countdown starts, it leads you to safety first.
         </li>
+        <li>From 9:00 PM you can end the day in your own bed.</li>
       </ul>
       <ul className='space-y-2 pointer-coarse:hidden'>
-        <Row keys={['W', 'A', 'S', 'D']}>Walk. Arrow keys work too</Row>
+        <Row keys={['W', 'A', 'S', 'D']}>Walk and swim. Or arrow keys</Row>
         <Row keys={['E', 'Enter']}>Talk, use, next page. Or Space</Row>
         <Row keys={['1', '2', '3']}>Pick an answer</Row>
         <Row keys={['Shift']}>Hold to hurry</Row>
         <Row keys={['R']}>Wait five minutes. One in a countdown or at rest</Row>
+        <Row keys={['L']}>Your list. Pick a task to be led to it</Row>
         <Row keys={['M']}>Deck map</Row>
         <Row keys={['H']}>How to stay healthy</Row>
         <Row keys={['Esc']}>Menu</Row>
       </ul>
       <p className='hidden pointer-coarse:block'>
-        Slide your thumb on the pad to walk. A tap turns you around, holding it
-        walks. Press Use to talk to people and use things.
+        Slide your thumb on the pad to walk or swim. A tap turns you around,
+        holding it walks. Press Use to talk to people and use things, and List
+        to pick a task and be led to it.
       </p>
       <h2 className='heading border-t-4 border-dashed border-teak pt-5 text-xs sm:text-sm'>
         How to stay healthy

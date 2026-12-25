@@ -28,6 +28,8 @@ export interface DeckOptions {
   reducedMotion: () => boolean
   /** Whether the talk box covers the lower half of the picture right now. */
   covered: () => boolean
+  /** The id of the goal that the player picked, to be led to it. */
+  picked: () => string | undefined
   onReady: () => void
   onError: () => void
 }
