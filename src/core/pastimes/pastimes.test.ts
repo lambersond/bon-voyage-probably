@@ -304,4 +304,16 @@ describe('pastimes', () => {
       text: 'Missed: Watch the sunset from the railing',
     })
   })
+
+  it('is missed once there is no time left to finish it', () => {
+    const p = settled('railing', { clock: timeAt(19, 40) })
+    p.state = { ...p.state, goals: sunset(p) }
+    wait(p, 7)
+    p.act({ t: 'interact' })
+    p.state = { ...p.state, clock: timeAt(20, 2) }
+    wait(p, 1)
+    expect(p.state.goals[0]!.status).toBe('open')
+    wait(p, 1)
+    expect(p.state.goals[0]!.status).toBe('missed')
+  })
 })

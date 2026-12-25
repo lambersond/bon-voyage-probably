@@ -21,12 +21,14 @@ export const destination = (
 export const tileAhead = (state: GameState, target: Point): Point => {
   const { player, ship } = state
   const route = routeTo(state, target)
+  // A swimmer has to see the way out first, however near the goal is.
+  if (isWater(ship, player.x, player.y)) {
+    return route.find(({ x, y }) => !isWater(ship, x, y)) ?? target
+  }
   const isInView =
     Math.abs(target.x - player.x) <= IN_VIEW.x &&
     Math.abs(target.y - player.y) <= IN_VIEW.y
-  const isNear = isInView && route.length <= LOOK_AHEAD + 1
-  // A swimmer has to see the way out first, however near the goal is.
-  if (isNear && !isWater(ship, player.x, player.y)) return target
+  if (isInView && route.length <= LOOK_AHEAD + 1) return target
   return route[Math.min(LOOK_AHEAD, route.length) - 1] ?? target
 }
 
@@ -41,9 +43,8 @@ export const arrowPose = (
     const x = ahead.x * TILE
     const y = ahead.y * TILE
     const reach = 12 + bob * 2
-    // Over the goal, it would hang in the face of whoever is right above.
-    const isAbove =
-      Math.abs(player.x - x) < TILE && Math.abs(player.y + TILE - y) < TILE
+    // Over the goal, it would hang in the face of whoever passes right above.
+    const isAbove = Math.abs(player.y + TILE - y) < TILE
     return {
       texture: 'straight',
       angle: isAbove ? -90 : 90,

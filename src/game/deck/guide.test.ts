@@ -1,13 +1,13 @@
 import { arrowPose, destination, tileAhead } from './guide'
 import { routeTo } from './route'
-import { goalPlace, STEP, type Dir } from '@/core'
+import { goalPlace, isWater, STEP, type Dir } from '@/core'
 import { GOAL_LABELS, WINDOWS } from '@/test-utils/bot/constants'
 import { exploringSession, openWay } from '@/test-utils/client/sessions'
 import { awake, type Player } from '@/test-utils/player'
 
 /** Most have a locked bridge. In one, a chair is nearest from outside. */
 const SEEDS = ['lead-1', 'lead-5', 'lead-7', 'lead-11']
-/** Two of these stand right by the water, on both sides of the pool. */
+/** Four of these stand right by the water, on both sides of the pool. */
 const CHAIRS_ALL_AROUND = 'follow-56'
 const DIRS = Object.keys(STEP) as Dir[]
 
@@ -115,6 +115,18 @@ describe('game/deck/guide', () => {
     expect(destination({ ...state, urgent }, goal.id)).toBeUndefined()
   })
 
+  it('should point a swimmer at the rim of the pool', () => {
+    for (const p of swimmers(CHAIRS_ALL_AROUND, 'show')) {
+      const { player, ship } = p.state
+      const { x, y } = tileAhead(p.state, destination(p.state, 'show')!)
+      const isWet = isWater(ship, x, y)
+      const isRim = DIRS.some(d =>
+        isWater(ship, x + STEP[d][0], y + STEP[d][1]),
+      )
+      expect([player, isWet, isRim]).toEqual([player, false, true])
+    }
+  })
+
   it('should point at a goal that is close by', () => {
     const state = exploringSession().getState()
     const [dx, dy] = STEP[openWay(state, 2)]
@@ -147,7 +159,7 @@ describe('game/deck/guide', () => {
   it.each([
     ['who is right above it', { x: 48, y: 16 }],
     ['on the way there from above', { x: 48, y: 8 }],
-    ['on the way there from the side', { x: 40, y: 16 }],
+    ['who goes past it, one row above', { x: 32, y: 16 }],
   ])('should hang under the goal for someone %s', (_, player) => {
     expect(arrowPose(player, { x: 3, y: 2 }, true, 1)).toEqual({
       texture: 'straight',

@@ -49,7 +49,7 @@ describe('the place for a goal', () => {
   })
 
   it('is never under something, for a walk on the deck', () => {
-    // Deck chairs and a fountain are right beside the pool of this ship.
+    // Three deck chairs touch the pool of this ship, and a fountain is near.
     const { state } = eager('under-43')
     const { props, tiles, width } = state.ship
     for (const [i, tile] of tiles.entries()) {

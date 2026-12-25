@@ -47,6 +47,8 @@ async function run({ check, visit }: Tools) {
   await page.route('**/iceberg.png', (route: any) =>
     route.fulfill({ status: 404 }),
   )
+  // Never answered, which must not hold up the start.
+  await page.route('**/rogue-wave.png', () => {})
   await meetIceberg(page)
   // Long enough to see what Phaser draws for a missing picture.
   await page.waitForTimeout(500)

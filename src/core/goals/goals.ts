@@ -72,21 +72,23 @@ export function expireGoals(c: Ctx) {
 }
 
 /** Whoever has settled down in time may take the rest of their time. */
-const lastMinuteOf = (c: Ctx, { id, by, pastime }: GoalDef) =>
-  pastime && flag(c, `rested:${id}`) > 0 ? by + pastime.minutes : by
+const lastMinuteOf = (c: Ctx, { id, by }: GoalDef) =>
+  by + flag(c, `rested:${id}`)
 
-/** The goal that a pastime counts for at this time of day, if any. */
-const goalOf = (c: Ctx, id: PastimeId) =>
-  GOALS.find(
-    g => g.pastime?.id === id && c.s.clock >= g.from && goalOpen(c, g.id),
-  )
+/** The open goal that a pastime is for, if any. */
+const openGoalOf = (c: Ctx, id: PastimeId) =>
+  GOALS.find(g => g.pastime?.id === id && goalOpen(c, g.id))
+
+/** The same, once it counts. */
+const goalOf = (c: Ctx, id: PastimeId) => {
+  const g = openGoalOf(c, id)
+  return g && c.s.clock >= g.from ? g : undefined
+}
 
 /** Says once when a pastime starts to count, to whoever is too early. */
 export function warnEarly(c: Ctx, id: PastimeId) {
-  const g = GOALS.find(
-    q => q.pastime?.id === id && c.s.clock < q.from && goalOpen(c, q.id),
-  )
-  if (!g || flag(c, `early:${id}`)) return
+  const g = openGoalOf(c, id)
+  if (!g || c.s.clock >= g.from || flag(c, `early:${id}`)) return
   setFlag(c, `early:${id}`)
   toast(c, `This counts for your list from ${formatClock(g.from)}.`)
 }

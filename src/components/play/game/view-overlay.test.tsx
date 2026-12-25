@@ -41,10 +41,30 @@ describe('components/play/game/view-overlay', () => {
     rerender(show({ ...state, clock: goal.opensAt }, goal.id))
     expect(screen.getByText('now')).toBeInTheDocument()
 
+    const { dialogue } = createGame('deck')
+    const { pastime } = restingSession().getState()
     const urgent = { label: 'Get to a toilet', minutesLeft: 7 }
-    rerender(show({ ...state, urgent }, goal.id))
-    expect(screen.queryByText(goal.label)).not.toBeInTheDocument()
+    for (const more of [{ dialogue }, { pastime }, { urgent }]) {
+      rerender(show({ ...state, ...more }, goal.id))
+      expect(screen.queryByText(goal.label)).not.toBeInTheDocument()
+    }
   })
+
+  it.each(['done', 'missed'] as const)(
+    'should not name a goal any more that is %s',
+    status => {
+      const state = { ...createGame('deck'), dialogue: undefined }
+      const goal = { ...state.goals[0]!, status }
+      render(
+        <ViewOverlay
+          state={{ ...state, goals: [goal] }}
+          isReady
+          picked={goal.id}
+        />,
+      )
+      expect(screen.queryByText(goal.label)).not.toBeInTheDocument()
+    },
+  )
 
   it('should say how long the player has rested, or how far they are', () => {
     const state = restingSession().getState()

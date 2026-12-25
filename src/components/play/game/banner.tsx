@@ -1,6 +1,6 @@
 import clsx from 'clsx'
 
-/** What is going on, and for how long, along the bottom of the picture. */
+/** What is going on or what comes next, along the bottom of the picture. */
 export function Banner({
   label,
   time,

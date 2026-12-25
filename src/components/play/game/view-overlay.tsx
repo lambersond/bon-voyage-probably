@@ -1,6 +1,7 @@
+import clsx from 'clsx'
 import { Banner } from './banner'
-import { timeOf } from './utils'
-import { describeTarget, formatClock, type GameState } from '@/core'
+import { startOf, timeOf } from './utils'
+import { describeTarget, type GameState } from '@/core'
 import { sceneFor } from '@/game/deck/scene-picture'
 
 /** On top of the ship: what is going on, and what the E key would do. */
@@ -14,10 +15,11 @@ export function ViewOverlay({
   /** The id of the goal that the arrow leads to. */
   picked?: string
 }>) {
-  const { clock, goals, pastime, urgent } = state
+  const { clock, dialogue, goals, pastime, urgent } = state
   const goal = goals.find(g => g.id === picked && g.status === 'open')
   const prompt = describeTarget(state)
   const scene = sceneFor(state)
+  const isBusy = Boolean(dialogue ?? urgent ?? pastime)
   return (
     <>
       {!isReady && (
@@ -46,17 +48,16 @@ export function ViewOverlay({
           />
         )}
         {pastime && <Banner label={pastime.label} time={timeOf(pastime)} />}
-        {goal && !scene && !urgent && !pastime && (
-          // Long names would cover half of a very small picture.
-          <div className='w-full @max-[250px]:hidden'>
-            <Banner
-              label={goal.label}
-              time={
-                clock < goal.opensAt
-                  ? `from ${formatClock(goal.opensAt)}`
-                  : 'now'
-              }
-            />
+        {goal && !isBusy && (
+          // A small picture has room for this or the prompt, and a very small
+          // one only for the prompt.
+          <div
+            className={clsx(
+              'w-full @max-[250px]:hidden',
+              prompt && '@max-[500px]:hidden',
+            )}
+          >
+            <Banner label={goal.label} time={startOf(goal, clock)} />
           </div>
         )}
       </div>

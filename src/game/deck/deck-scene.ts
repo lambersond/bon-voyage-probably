@@ -95,18 +95,9 @@ export class DeckScene extends Phaser.Scene {
   }
 
   preload() {
-    this.load.on(
-      Phaser.Loader.Events.FILE_LOAD_ERROR,
-      ({ key }: Phaser.Loader.File) => {
-        // A story can be told without its picture.
-        const isNeeded = SCENE_PICTURES.every(picture => picture.key !== key)
-        if (isNeeded) this.#o.onError()
-      },
-    )
+    this.load.once(Phaser.Loader.Events.FILE_LOAD_ERROR, this.#o.onError)
     const { tiles, props, characters, swimmer, emotes } = SHEETS
-    for (const { key, url } of [tiles, ...SCENE_PICTURES]) {
-      this.load.image(key, url)
-    }
+    this.load.image(tiles.key, tiles.url)
     for (const { key, url, frameWidth, frameHeight } of [
       props,
       characters,
@@ -159,6 +150,7 @@ export class DeckScene extends Phaser.Scene {
     this.events.once(Phaser.Scenes.Events.DESTROY, () => this.#stop())
     this.update(0, 0)
     this.#o.onReady()
+    this.#loadScenes()
   }
 
   update(time: number, delta: number) {
@@ -211,6 +203,13 @@ export class DeckScene extends Phaser.Scene {
       fps: Math.round(this.game.loop.actualFps),
       webgl: this.renderer.type === Phaser.WEBGL,
     }
+  }
+
+  /** A voyage does not wait for these pictures, nor end without them. */
+  #loadScenes() {
+    this.load.off(Phaser.Loader.Events.FILE_LOAD_ERROR, this.#o.onError)
+    for (const { key, url } of SCENE_PICTURES) this.load.image(key, url)
+    this.load.start()
   }
 
   #picture(key: string, frame?: number) {

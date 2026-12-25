@@ -197,8 +197,8 @@ export class Walker {
       return
     }
     if (isOpen) {
-      const ms = this.#brisk === this.#hurry ? STEP_MS : BRISK_STEP_MS
-      this.#stepMs = isWet || isAtRim ? ms * STROKE : ms
+      const stepMs = this.#brisk === this.#hurry ? STEP_MS : BRISK_STEP_MS
+      this.#stepMs = isWet || isAtRim ? stepMs * STROKE : stepMs
       this.#dir = dir
       this.#elapsed = 0
       return

@@ -293,7 +293,8 @@ WHERE u.is_anonymous AND u.created_at < now() - interval '30 days'
 - **Nothing checks a pull request by itself.** Run `npm run lint`,
   `npm run typecheck`, `npm test` and `npm run e2e` by hand.
 - **No sound or music.**
-- **Only tested in Chromium.** Safari, Firefox, real phones and screen readers
+- **Only tested in Chromium.** In Firefox and WebKit, only the pictures of
+  incidents have been looked at. Safari itself, real phones and screen readers
   have not been tried.
 - On a phone held sideways, and in very small windows, conversations cover most
   of the ship.
