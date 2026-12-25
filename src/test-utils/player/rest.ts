@@ -1,6 +1,5 @@
 import type { Player } from './player'
-import type { Spot } from './types'
-import type { PastimeId } from '@/core'
+import type { PastimeId, Spot } from '@/core'
 
 /** What each kind of rest is done on, and the answer that starts it. */
 const WAYS: Record<PastimeId, [(p: Player) => Spot[], answer?: string]> = {

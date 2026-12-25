@@ -6,3 +6,6 @@ export const PROP_H = 32
 
 export const CHAR_W = 16
 export const CHAR_H = 24
+
+/** Cells of the swimmer: square, with room for the arms around the tile. */
+export const SWIM_SIZE = 24

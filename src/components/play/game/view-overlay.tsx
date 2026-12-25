@@ -1,16 +1,25 @@
 import clsx from 'clsx'
 import { Banner } from './banner'
-import { lightAt, sceneFor, timeOf } from './utils'
+import { startOf, timeOf } from './utils'
 import { describeTarget, type GameState } from '@/core'
+import { sceneFor } from '@/game/deck/scene-picture'
 
-/** On top of the ship: a scene, a countdown, and what the E key would do. */
+/** On top of the ship: what is going on, and what the E key would do. */
 export function ViewOverlay({
   state,
   isReady,
-}: Readonly<{ state: GameState; isReady: boolean }>) {
-  const { clock, pastime, urgent } = state
+  picked,
+}: Readonly<{
+  state: GameState
+  isReady: boolean
+  /** The id of the goal that the arrow leads to. */
+  picked?: string
+}>) {
+  const { clock, dialogue, goals, pastime, urgent } = state
+  const goal = goals.find(g => g.id === picked && g.status === 'open')
   const prompt = describeTarget(state)
   const scene = sceneFor(state)
+  const isBusy = Boolean(dialogue ?? urgent ?? pastime)
   return (
     <>
       {!isReady && (
@@ -19,17 +28,7 @@ export function ViewOverlay({
         </p>
       )}
       {isReady && scene && (
-        <div
-          className={clsx('appear absolute isolate', scene.place)}
-          style={scene.isDaylit ? { background: lightAt(clock) } : undefined}
-        >
-          {/* eslint-disable-next-line @next/next/no-img-element -- next/image blurs pixel art */}
-          <img
-            src={scene.url}
-            alt={scene.alt}
-            className='pixelated size-full mix-blend-multiply'
-          />
-        </div>
+        <div role='img' aria-label={scene.alt} className='absolute inset-0' />
       )}
       <div className='absolute inset-x-0 bottom-0 z-10 flex flex-col items-center'>
         {isReady && prompt && (
@@ -49,6 +48,18 @@ export function ViewOverlay({
           />
         )}
         {pastime && <Banner label={pastime.label} time={timeOf(pastime)} />}
+        {goal && !isBusy && (
+          // A small picture has room for this or the prompt, and a very small
+          // one only for the prompt.
+          <div
+            className={clsx(
+              'w-full @max-[250px]:hidden',
+              prompt && '@max-[500px]:hidden',
+            )}
+          >
+            <Banner label={goal.label} time={startOf(goal, clock)} />
+          </div>
+        )}
       </div>
     </>
   )

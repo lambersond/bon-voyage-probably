@@ -11,8 +11,12 @@ export interface TestHook {
     player: { x: number; y: number }
     camera: { x: number; y: number }
     moving: boolean
+    /** Whether the player is drawn as a swimmer. */
+    swimming: boolean
     dark: number
     arrow: boolean
+    /** The picture that covers the ship while an incident is told. */
+    scene?: string
     /** Rooms that are still covered. */
     unknown: number
     /** Things and people that cannot be seen in them. */

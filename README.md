@@ -5,11 +5,12 @@ wrong is scheduled for today.
 
 Drink water, wash your hands, don't annoy the crew, and be back in your cabin by
 midnight. Nothing moves until you do. Two steps take a minute, and the menu has
-a setting for one to four. Lean on the railing, go for a swim or sit by the
-pool, and a minute goes by every second.
+a setting for one to four. Lean on the railing, sit by the pool or swim around
+in it, and a minute goes by every second.
 
 - A new ship for every voyage, and one **daily voyage** that is the same for
   everyone
+- Six things to do each day. Pick one on your list, and an arrow leads you to it
 - Rooms stay dark until you have looked inside, and three in four crew rooms and
   cabins of others are locked
 - Thirteen incidents, among them an iceberg, a rogue wave and a dodgy shrimp
@@ -19,10 +20,11 @@ pool, and a minute goes by every second.
 
 | Key | Does |
 |---|---|
-| `W` `A` `S` `D` or arrows | Walk. Hold `Shift` to hurry |
+| `W` `A` `S` `D` or arrows | Walk or swim. Hold `Shift` to hurry |
 | `E`, `Enter` or `Space` | Talk, use, next page |
 | `1` to `9` | Pick an answer |
 | `R` | Wait five minutes, or one in a countdown or at rest |
+| `L` | Your list. Pick a task to be led to it |
 | `M` | Deck map |
 | `H` | How to stay healthy |
 | `Esc` | Menu |
@@ -70,8 +72,8 @@ npx playwright install chromium
 
 It plays a whole voyage with real key presses, signs up, signs in through a
 stand-in for Google and Discord, tries to cheat, clicks without reading, leans
-on the railing, goes offline, reloads, and uses a tablet, small phones and a
-split screen.
+on the railing, swims, picks a task, looks at the iceberg, goes offline,
+reloads, and uses a tablet, small phones and a split screen.
 `npm run e2e -- phone` runs one part. The test build is removed afterwards, so
 run `npm run build` again before `npm start`.
 
@@ -291,7 +293,8 @@ WHERE u.is_anonymous AND u.created_at < now() - interval '30 days'
 - **Nothing checks a pull request by itself.** Run `npm run lint`,
   `npm run typecheck`, `npm test` and `npm run e2e` by hand.
 - **No sound or music.**
-- **Only tested in Chromium.** Safari, Firefox, real phones and screen readers
+- **Only tested in Chromium.** In Firefox and WebKit, only the pictures of
+  incidents have been looked at. Safari itself, real phones and screen readers
   have not been tried.
 - On a phone held sideways, and in very small windows, conversations cover most
   of the ship.

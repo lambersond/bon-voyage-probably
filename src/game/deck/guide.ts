@@ -1,19 +1,30 @@
 import { TILE } from '../atlas'
 import { routeTo } from './route'
+import { goalPlace, isWater, type GameState } from '@/core'
 import type { ArrowPose, Point } from './types'
-import type { GameState } from '@/core'
 
 /** How far along the walk the arrow points. */
 const LOOK_AHEAD = 5
 /** A goal this close, in tiles, is on the screen. */
 const IN_VIEW = { x: 6, y: 4 }
 
-/** The tile the arrow points at while a countdown runs. */
-export const tileAhead = (state: GameState): Point | undefined => {
-  const { player, urgent } = state
-  const target = urgent?.target
-  if (!target) return
+/** Where the arrow leads. A countdown comes before the goal they picked. */
+export const destination = (
+  state: GameState,
+  picked?: string,
+): Point | undefined => {
+  if (state.urgent) return state.urgent.target
+  return picked === undefined ? undefined : goalPlace(state, picked)
+}
+
+/** The tile the arrow points at on the way there. */
+export const tileAhead = (state: GameState, target: Point): Point => {
+  const { player, ship } = state
   const route = routeTo(state, target)
+  // A swimmer has to see the way out first, however near the goal is.
+  if (isWater(ship, player.x, player.y)) {
+    return route.find(({ x, y }) => !isWater(ship, x, y)) ?? target
+  }
   const isInView =
     Math.abs(target.x - player.x) <= IN_VIEW.x &&
     Math.abs(target.y - player.y) <= IN_VIEW.y
@@ -21,7 +32,7 @@ export const tileAhead = (state: GameState): Point | undefined => {
   return route[Math.min(LOOK_AHEAD, route.length) - 1] ?? target
 }
 
-/** Hangs over the goal, or circles the player and points along the walk. */
+/** Hangs at the goal, or circles the player and points along the walk. */
 export const arrowPose = (
   player: Point,
   ahead: Point,
@@ -29,11 +40,16 @@ export const arrowPose = (
   bob: number,
 ): ArrowPose => {
   if (isGoal) {
+    const x = ahead.x * TILE
+    const y = ahead.y * TILE
+    const reach = 12 + bob * 2
+    // Over the goal, it would hang in the face of whoever passes right above.
+    const isAbove = Math.abs(player.y + TILE - y) < TILE
     return {
       texture: 'straight',
-      angle: 90,
-      x: ahead.x * TILE + 8,
-      y: ahead.y * TILE - 12 - bob * 2,
+      angle: isAbove ? -90 : 90,
+      x: x + 8,
+      y: isAbove ? y + TILE + reach : y - reach,
     }
   }
   const toX = ahead.x * TILE - player.x

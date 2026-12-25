@@ -1,4 +1,12 @@
-import type { Dir, GameState, Room, RoomKind, Ship, TileKind } from '../types'
+import type {
+  Dir,
+  GameState,
+  Room,
+  RoomKind,
+  Ship,
+  Spot,
+  TileKind,
+} from '../types'
 import type { Lookup } from './types'
 
 export const STEP: Record<Dir, readonly [number, number]> = {
@@ -27,14 +35,22 @@ export const isOpenTile = (tile: TileKind | undefined) =>
 export const isDoor = (tile: TileKind | undefined) =>
   tile === 'door' || tile === 'crewDoor'
 
+/** What `Lookup.walk` holds for a tile the player can be on. */
+const DRY = 1
+const WATER = 2
+
 /** Ships are never mutated, so derived grids can be cached per object. */
 const cache = new WeakMap<Ship, Lookup>()
 
-/** Where there is room to stand, locked doors or not. */
+const footing = (tile: TileKind) => {
+  if (tile === 'pool') return WATER
+  return isOpenTile(tile) ? DRY : 0
+}
+
+/** Where there is room to stand or to swim, locked doors or not. */
 export function buildWalk(ship: Ship): Uint8Array {
   const { width, tiles } = ship
-  const walk = new Uint8Array(tiles.length)
-  for (let i = 0; i < tiles.length; i++) walk[i] = isOpenTile(tiles[i]) ? 1 : 0
+  const walk = Uint8Array.from(tiles, tile => footing(tile))
   for (const p of ship.props) if (p.solid) walk[p.y * width + p.x] = 0
   for (const n of ship.npcs) walk[n.y * width + n.x] = 0
   return walk
@@ -80,10 +96,28 @@ export function lookup(ship: Ship): Lookup {
 const inside = (ship: Ship, x: number, y: number) =>
   x >= 0 && y >= 0 && x < ship.width && y < ship.height
 
+/** Whether the player can step onto a tile, or into the water there. */
 export function isWalkable(state: GameState, x: number, y: number): boolean {
   const { ship } = state
-  return inside(ship, x, y) && lookup(ship).walk[y * ship.width + x] === 1
+  return inside(ship, x, y) && lookup(ship).walk[y * ship.width + x] !== 0
 }
+
+/** Routes lead out of the water, but never into it. */
+const leadsOn = (walk: Uint8Array, from: number, to: number) =>
+  walk[to] === DRY || (walk[to] === WATER && walk[from] === WATER)
+
+/** Whether a route may go on from one tile to the next. */
+export const isOnTheWay = (
+  { ship }: GameState,
+  from: Spot,
+  to: Spot,
+): boolean =>
+  inside(ship, to.x, to.y) &&
+  leadsOn(
+    lookup(ship).walk,
+    from.y * ship.width + from.x,
+    to.y * ship.width + to.x,
+  )
 
 export function tileAt(ship: Ship, x: number, y: number): TileKind {
   return inside(ship, x, y) ? ship.tiles[y * ship.width + x]! : 'sea'
@@ -131,6 +165,9 @@ export const roomKindAt = (
   y: number,
 ): RoomKind | undefined => roomAt(ship, x, y)?.kind
 
+export const isWater = (ship: Ship, x: number, y: number) =>
+  tileAt(ship, x, y) === 'pool'
+
 export function isOpenAir(ship: Ship, x: number, y: number): boolean {
   const tile = tileAt(ship, x, y)
   return tile === 'deck' || tile === 'pool' || tile === 'railing'
@@ -151,7 +188,7 @@ export function distances(
     const at = queue[head]!
     for (const move of [-width, width, -1, 1]) {
       const to = at + move
-      if (walk[to] !== 1 || dist[to] !== -1) continue
+      if (dist[to] !== -1 || !leadsOn(walk, at, to)) continue
       dist[to] = dist[at]! + 1
       queue[tail++] = to
     }

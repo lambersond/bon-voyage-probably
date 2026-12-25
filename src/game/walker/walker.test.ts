@@ -1,11 +1,18 @@
-import { AFTER_TALK_MS, INSISTING_MS, STEP_MS, TURN_MS, Walker } from './walker'
+import {
+  AFTER_TALK_MS,
+  INSISTING_MS,
+  RIM_MS,
+  STEP_MS,
+  TURN_MS,
+  Walker,
+} from './walker'
+import { isWater, STEP, type Dir, type PastimeId } from '@/core'
 import {
   clearTiles,
   exploringSession,
   openWay,
   restingSession,
 } from '@/test-utils/client/sessions'
-import type { Dir, PastimeId } from '@/core'
 
 const FRAME_MS = 1000 / 60
 const OTHER: Record<Dir, Dir> = {
@@ -151,6 +158,15 @@ describe('game/walker', () => {
     },
   )
 
+  it('should finish a step at the speed it began with', () => {
+    const { dir, walker, run } = setUp()
+    walker.press(dir)
+    run(STEP_MS / 2)
+    const half = walker.progress
+    walker.setHurry(true)
+    expect(walker.progress).toBe(half)
+  })
+
   it('should tell the game about a bump once, then pause', () => {
     const { session, walker, run } = setUp()
     const wall = (['up', 'down', 'left', 'right'] as const).find(
@@ -199,17 +215,79 @@ describe('game/walker', () => {
     expect(session.getState().pastime).toBeUndefined()
   })
 
-  it('should get the player up before the step off a chair', () => {
-    const { session, walker, run, facing, x, y } = setUpAtRest('chair')
+  it('should let no minute of rest go by for someone who got up', () => {
+    const { session, walker, run, facing } = setUpAtRest('chair')
+    const start = session.getState()
+    walker.rest()
+    run(FRAME_MS)
+    expect(session.getState().clock).toBe(start.clock + 1)
+
     walker.press(facing)
     walker.release(facing)
     run(FRAME_MS)
-    expect(walker.moving).toBe(true)
-    expect(session.getState().pastime).toBeUndefined()
-    expect(session.getState().player).toMatchObject({ x, y })
-
+    walker.rest()
     run(STEP_MS)
-    expect(session.getState().player).not.toMatchObject({ x, y })
+    expect(session.getState().player).not.toEqual(start.player)
+    expect(session.getState().clock).toBeLessThanOrEqual(start.clock + 2)
+  })
+
+  it('should swim at half the speed, with the minutes between strokes', () => {
+    const { session, walker, run, facing } = setUpAtRest('swim')
+    const { clock, player } = session.getState()
+    walker.press(facing)
+    run(FRAME_MS)
+    walker.rest()
+    run(STEP_MS * 2 - FRAME_MS * 2)
+    expect(session.getState()).toMatchObject({ clock, player })
+
+    run(FRAME_MS * 3)
+    expect(session.getState().clock).toBe(clock + 1)
+    expect(session.getState().player).not.toEqual(player)
+    expect(walker.moving).toBe(true)
+  })
+
+  it('should not stop a swimmer who finds nothing to use', () => {
+    const { session, walker, run, facing } = setUpAtRest('swim')
+    walker.press(facing)
+    walker.use()
+    run(FRAME_MS * 2)
+    expect(walker.moving).toBe(true)
+    expect(session.getState().pastime).toMatchObject({ id: 'swim' })
+  })
+
+  it('should stop at the rim until the key was held for a moment', () => {
+    const { session, walker, run, facing } = setUpAtRest('swim')
+    const [dx, dy] = STEP[facing]
+    const isAtRim = () => {
+      const { player, ship } = session.getState()
+      return !isWater(ship, player.x + dx, player.y + dy)
+    }
+    walker.press(facing)
+    while (!isAtRim()) run(FRAME_MS)
+    run(RIM_MS)
+    expect(walker.moving).toBe(false)
+    run(FRAME_MS * 2)
+    expect(walker.moving).toBe(true)
+  })
+
+  it('should not take a player into the water by a slip', () => {
+    const { session, walker, run, facing, x, y } = setUpAtRest('poolside')
+    const away = facing === 'up' ? 'down' : 'up'
+    session.dispatch({ t: 'face', dir: away })
+    walker.press(facing)
+    walker.press(facing)
+    run(RIM_MS / 2)
+    walker.release(facing)
+    run(RIM_MS)
+    expect(session.getState().player).toMatchObject({ x, y, facing })
+    expect(walker.moving).toBe(false)
+
+    walker.press(facing)
+    run(FRAME_MS)
+    expect(walker.moving).toBe(true)
+    // Climbing in takes as long as two steps.
+    run(STEP_MS * 2 - FRAME_MS * 2)
+    expect(session.getState().player).toMatchObject({ x, y })
   })
 
   it('should finish the step under way after clear, and then stop', () => {

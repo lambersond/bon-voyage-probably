@@ -34,7 +34,8 @@ export class Bubbles {
     this.#keep(bubble => bubble.left > 0)
     for (const { image, over, left } of this.#bubbles) {
       const lift = calm ? 0 : hop(SHOWN_MS - left)
-      image.setPosition(over.x, over.y - 14 - lift)
+      const middle = over.x + (over.width - image.width) / 2
+      image.setPosition(middle, over.y - 14 - lift)
     }
   }
 

@@ -96,6 +96,7 @@ One deck, one day from 8:00 AM to midnight, about 10 minutes to play.
   The menu changes that to one, three or four
 - Leaning on the railing, swimming, sitting and lying down pass a minute every
   second. Whoever rests heals three times as fast
+- The pool is there to swim around in, with a way in and out on every side
 - Rooms are dark, also on the map, until the player has looked inside. The pool
   and the deck around the ship are in the open
 - Three in four crew rooms and cabins of others are locked. Passengers talk
@@ -104,7 +105,8 @@ One deck, one day from 8:00 AM to midnight, about 10 minutes to play.
 - Health, hydration, money and crew suspicion, plus a ship-wide outbreak level
 - A guide to staying healthy, and five short tips, each at the moment when it is
   of use
-- Six goals a day from a pool of 16. Some overlap, so nobody finishes them all
+- Six goals a day from a pool of 16. Some overlap, so nobody finishes them all.
+  An arrow leads to the one that the player picks
 - Thirteen incidents (below), eight or nine of them planned for each run. A
   player usually meets seven or eight
 - Accounts, a daily voyage, leaderboards and 19 achievements

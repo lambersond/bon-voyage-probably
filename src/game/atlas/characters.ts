@@ -1,4 +1,4 @@
-import { CHAR_H, TILE } from './constants'
+import { CHAR_H, SWIM_SIZE, TILE } from './constants'
 import type { WalkFrame } from './types'
 import type { Dir, SpriteKind } from '@/core/types'
 
@@ -27,3 +27,13 @@ export const charFrame = (sprite: SpriteKind, dir: Dir, frame: WalkFrame = 0) =>
 
 /** Add to a tile's top-left pixel to place a character standing on it. */
 export const CHAR_OFFSET = { dx: 0, dy: TILE - CHAR_H - 1 } as const
+
+/** 0 treads water, 1 and 2 are strokes with one arm and the other. */
+export const swimFrame = (dir: Dir, frame: WalkFrame = 0) =>
+  DIRS.indexOf(dir) * 3 + frame
+
+/** Add to a tile's top-left pixel to place someone who swims in it. */
+export const SWIM_OFFSET = {
+  dx: (TILE - SWIM_SIZE) / 2,
+  dy: TILE - SWIM_SIZE,
+} as const

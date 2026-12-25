@@ -111,8 +111,8 @@ export class GameSession {
       this.#log.push(action)
       return
     }
-    // A turn also gets the player up. That must not go when the turn does.
-    if (this.#state.pastime) this.#log.push({ t: 'interact' })
+    // A turn also ends a rest. That must not go when the turn does.
+    if (this.#state.pastime?.stop) this.#log.push({ t: 'interact' })
     if (this.#log.at(-1)?.t === 'face') this.#log.pop()
     else this.#turnedFrom = this.#state.player.facing
     if (action.dir !== this.#turnedFrom) this.#log.push(action)

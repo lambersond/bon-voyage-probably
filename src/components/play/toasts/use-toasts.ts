@@ -11,7 +11,11 @@ const MOST = 3
 const badgeName = (id: string) =>
   ACHIEVEMENTS.find(achievement => achievement.id === id)?.name ?? id
 
-/** Short messages from the game, oldest first. Each goes away by itself. */
+/**
+ * Short messages from the game, oldest first. Each goes away by itself. A long
+ * action can bring many at once, so the rest wait for their turn. A key that is
+ * pressed over and over does not bring the same one again.
+ */
 export const useToasts = (session: GameSession, notice?: string) => {
   const nextId = useRef(1)
   const [toasts, setToasts] = useState<Toast[]>(() =>
@@ -22,7 +26,9 @@ export const useToasts = (session: GameSession, notice?: string) => {
 
   const add = (text: string, prize: boolean) => {
     const toast = { id: nextId.current++, text, prize }
-    setToasts(old => [...old, toast].slice(-MOST))
+    setToasts(old =>
+      old.some(other => other.text === text) ? old : [...old, toast],
+    )
   }
 
   useGameEvents(session, event => {
@@ -39,5 +45,5 @@ export const useToasts = (session: GameSession, notice?: string) => {
     return () => clearTimeout(timer)
   }, [oldest, crowded])
 
-  return toasts
+  return toasts.slice(0, MOST)
 }

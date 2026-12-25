@@ -15,6 +15,7 @@ import {
   shipPropFrame,
   shipTiles,
   SPRITES,
+  swimFrame,
   TILE_ANIM_FRAMES,
   tileFrame,
   tileIndex,
@@ -102,6 +103,10 @@ describe('game/atlas', () => {
       ),
     )
     expect(people).toEqual(upTo(SHEETS.characters.count))
+    const swimmers = DIRS.flatMap(dir =>
+      ([0, 1, 2] as const).map(frame => swimFrame(dir, frame)),
+    )
+    expect(swimmers).toEqual(upTo(SHEETS.swimmer.count))
     expect(ICONS.map(name => iconFrame(name))).toEqual(upTo(ICONS.length))
     expect(EMOTES.map(name => emoteFrame(name))).toEqual(upTo(EMOTES.length))
   })

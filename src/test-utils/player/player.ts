@@ -1,5 +1,6 @@
 import {
-  isWalkable,
+  isOnTheWay,
+  isWater,
   roomAt,
   STEP,
   step,
@@ -8,9 +9,10 @@ import {
   type GameEvent,
   type GameState,
   type PropKind,
+  type Spot,
   type TileKind,
 } from '@/core'
-import type { Picker, Spot, TileTest, Way } from './types'
+import type { Picker, TileTest, Way } from './types'
 
 const DIRS = Object.keys(STEP) as Dir[]
 
@@ -64,30 +66,35 @@ export class Player {
     const queue = [start]
     steps[start] = 0
     for (const at of queue) {
+      const here = { x: at % width, y: Math.floor(at / width) }
       for (const [n, dir] of DIRS.entries()) {
-        const x = (at % width) + STEP[dir][0]
-        const y = Math.floor(at / width) + STEP[dir][1]
-        const to = y * width + x
+        const next = { x: here.x + STEP[dir][0], y: here.y + STEP[dir][1] }
+        const to = next.y * width + next.x
         const isKnown = steps[to] !== -1 || avoid.has(to)
-        if (isKnown || !isWalkable(this.state, x, y)) continue
+        if (isKnown || !isOnTheWay(this.state, here, next)) continue
         steps[to] = steps[at]! + 1
         first[to] = at === start ? n : first[at]!
-        if (test(x, y)) return { dir: DIRS[first[to]], steps: steps[to] }
+        if (test(next.x, next.y)) {
+          return { dir: DIRS[first[to]], steps: steps[to] }
+        }
         queue.push(to)
       }
     }
     return undefined
   }
 
-  /** The way to stand next to the nearest of these. */
+  /** The way to stand next to the nearest of these, on dry land. */
   towardAny(spots: Spot[]): Way | undefined {
-    const { width } = this.state.ship
+    const { ship } = this.state
+    const { width } = ship
     const beside = new Set(
       spots.flatMap(({ x, y }) =>
         Object.values(STEP).map(([dx, dy]) => (y + dy) * width + x + dx),
       ),
     )
-    return this.toward((x, y) => beside.has(y * width + x))
+    return this.toward(
+      (x, y) => beside.has(y * width + x) && !isWater(ship, x, y),
+    )
   }
 
   /** Walk one step, or face and use the target. True when used. */

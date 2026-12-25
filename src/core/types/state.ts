@@ -1,5 +1,5 @@
 import type { RunResult } from './result'
-import type { Dir, Ship } from './ship'
+import type { Dir, Ship, Spot } from './ship'
 
 /** 0-100 each, except money (whole dollars, may go negative). */
 export interface Stats {
@@ -67,24 +67,25 @@ export interface UrgentView {
   label: string
   minutesLeft: number
   /** Where to go. Nothing while the player is safe where they are. */
-  target?: { x: number; y: number }
+  target?: Spot
 }
 
 /** What a player can settle down to, by the thing it is done on. */
 export type PastimeId = 'railing' | 'swim' | 'poolside' | 'deckChair' | 'chair'
 
 /**
- * Something the player does until they get up. Each `wait` is one minute of it.
- * Whoever draws the game is meant to send one every second.
+ * Something the player does until they get up, or until they leave the water.
+ * Each `wait` is one minute of it. Whoever draws the game is meant to send one
+ * every second.
  */
 export interface PastimeView {
   id: PastimeId
   /** What the player is doing, e.g. "Swimming". */
   label: string
-  /** How to put an end to it, e.g. "Get out". */
-  stop: string
+  /** How to put an end to it, e.g. "Get up". A swimmer is free to move. */
+  stop?: string
   /** The tile it is done on: the chair, the railing or the water. */
-  at: { x: number; y: number }
+  at: Spot
   minutes: number
   /** Minutes so far and in all, if it counts for a goal right now. */
   goal?: { done: number; of: number }

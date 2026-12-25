@@ -20,6 +20,7 @@ const DIRS: Record<string, Dir> = {
 const PANELS: Record<string, PanelName> = {
   escape: 'pause',
   h: 'health',
+  l: 'goals',
   m: 'map',
 }
 

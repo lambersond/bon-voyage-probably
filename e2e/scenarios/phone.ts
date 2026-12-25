@@ -66,12 +66,15 @@ async function walk(tools: Tools, page: Page) {
   await holdPad(tools, page, clearWay(await readState(page))!)
 }
 
+/** The list scrolls, so its buttons may be out of sight. */
+const BUTTONS = '.play button:not(.play-goals *)'
+
 /** What does not fit: the width of the page, or buttons of the game. */
 const cutOff = (page: Page): Promise<string[]> =>
-  page.evaluate(() => {
+  page.evaluate((buttons: string) => {
     const { clientWidth, clientHeight, scrollWidth } = document.documentElement
     const wide = scrollWidth > clientWidth ? ['page'] : []
-    const out = [...document.querySelectorAll('.play button')]
+    const out = [...document.querySelectorAll(buttons)]
       .filter(button => {
         const { width, left, right, top, bottom } =
           button.getBoundingClientRect()
@@ -84,13 +87,13 @@ const cutOff = (page: Page): Promise<string[]> =>
       })
       .map(button => button.textContent)
     return [...wide, ...out]
-  })
+  }, BUTTONS)
 
 /** Buttons, and parts of the pad, with something else in front of them. */
 const covered = (page: Page): Promise<string[]> =>
-  page.evaluate(() => {
+  page.evaluate((buttons: string) => {
     const quarters = [0.25, 0.5, 0.75]
-    return [...document.querySelectorAll('.play button, .pad > *')]
+    return [...document.querySelectorAll(`${buttons}, .pad > *`)]
       .filter(part => {
         const { x, y, width, height } = part.getBoundingClientRect()
         const isFree = quarters.every(across =>
@@ -103,7 +106,7 @@ const covered = (page: Page): Promise<string[]> =>
         return width > 0 && !isFree
       })
       .map(part => part.textContent || 'pad')
-  })
+  }, BUTTONS)
 
 const isAsked = ({ dialogue }: GameState) =>
   dialogue !== undefined &&

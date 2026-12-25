@@ -1,5 +1,11 @@
 export type Dir = 'up' | 'down' | 'left' | 'right'
 
+/** A tile, by its column and row. */
+export interface Spot {
+  x: number
+  y: number
+}
+
 export type RoomKind =
   | 'cabin'
   | 'playerCabin'

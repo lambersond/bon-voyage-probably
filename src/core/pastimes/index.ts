@@ -1,1 +1,1 @@
-export { settleDown, unwind } from './pastimes'
+export { settleDown, swim, unwind } from './pastimes'

@@ -1,8 +1,15 @@
 import { FOOLISH, GOAL_LABELS, WINDOWS, WISE } from './constants'
 import { goalTargets, nextGoal } from './goals'
 import { whims } from './whims'
-import { roomAt, WATER, type Dir, type GameState, type Npc } from '@/core'
-import type { Player, Spot } from '../player'
+import {
+  roomAt,
+  WATER,
+  type Dir,
+  type GameState,
+  type Npc,
+  type Spot,
+} from '@/core'
+import type { Player } from '../player'
 import type { Script, Style } from './types'
 
 const DIRS: readonly Dir[] = ['up', 'down', 'left', 'right']
@@ -122,7 +129,7 @@ class DayBot {
   /** Stays put for as long as that counts for a goal. */
   private relax(): boolean {
     const { pastime } = this.p.state
-    if (!pastime) return false
+    if (!pastime?.goal && !pastime?.stop) return false
     this.p.act({ t: pastime.goal ? 'wait' : 'interact' })
     return true
   }

@@ -1,6 +1,6 @@
-import { isOpenAir, roomAt, roomKindAt } from '../grid'
+import { isOpenAir, roomAt, roomKindAt, STEP } from '../grid'
 import type { Mood } from '../content'
-import type { ConditionId, GameState } from '../types'
+import type { ConditionId, GameState, Spot } from '../types'
 import type { Ctx, Sys } from './types'
 
 export const sysOf = (s: GameState) => s.sys as Sys
@@ -14,6 +14,13 @@ export const isIll = ({ conditions }: GameState) =>
 
 export const hereKind = (c: Ctx) =>
   roomKindAt(c.s.ship, c.s.player.x, c.s.player.y)
+
+/** The tile in front of the player. */
+export function ahead({ s }: Ctx): Spot {
+  const { x, y, facing } = s.player
+  const [dx, dy] = STEP[facing]
+  return { x: x + dx, y: y + dy }
+}
 
 export const isOutside = (c: Ctx) =>
   isOpenAir(c.s.ship, c.s.player.x, c.s.player.y)

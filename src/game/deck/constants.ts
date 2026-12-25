@@ -9,6 +9,7 @@ export const LAYER = {
   sorted: 10,
   dark: 9000,
   mark: 9500,
+  scene: 9900,
 }
 
 /** The sheet of darkness is larger than the view, so shaking shows no edge. */

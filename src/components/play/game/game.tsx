@@ -39,11 +39,12 @@ export function Game({
   const { walker, brisk, changeBrisk } = useWalker(session)
   const { pace, changePace } = usePace(session, state)
   const [panel, setPanel] = useState<PanelName>()
+  const [picked, setPicked] = useState<string>()
   const [ready, setReady] = useState(false)
   const talk = useRef<TalkHandle>(null)
   const view = useRef<HTMLDivElement>(null)
 
-  const { dialogue, pastime, ship, goals } = state
+  const { dialogue, goals, pastime, ship } = state
   const talking = ready && dialogue !== undefined
   const free = ready && !talking && panel === undefined
 
@@ -57,17 +58,23 @@ export function Game({
     setPanel(name)
   }
   const showHealth = () => openPanel('health')
+  const focusView = () => view.current?.focus({ preventScroll: true })
+  const pick = (id: string) => {
+    setPicked(id === picked ? undefined : id)
+    setPanel(undefined)
+    focusView()
+  }
 
   const repeatGuard = useRepeatGuard(talk)
   useControls({ walker, talk, talking, panel, setPanel: openPanel })
 
   // Whenever nothing else wants the keyboard, the ship gets it back.
   useEffect(() => {
-    if (free) view.current?.focus({ preventScroll: true })
+    if (free) focusView()
   }, [free])
 
   const isResting = free && pastime !== undefined
-  usePastime(session, isResting)
+  usePastime(walker, isResting)
   useWakeLock(isResting)
 
   return (
@@ -80,13 +87,14 @@ export function Game({
         onGoals={() => setPanel('goals')}
         onWait={() => {
           walker.wait()
-          view.current?.focus({ preventScroll: true })
+          focusView()
         }}
       />
 
       <ShipView
         session={session}
         walker={walker}
+        picked={picked}
         viewRef={view}
         onReady={() => setReady(true)}
         below={
@@ -100,7 +108,7 @@ export function Game({
           )
         }
       >
-        <ViewOverlay state={state} isReady={ready} />
+        <ViewOverlay state={state} isReady={ready} picked={picked} />
         <div className='pointer-events-none absolute inset-x-2 top-2 z-10 flex flex-col items-start gap-1.5'>
           {isQuiet && !tip && <FirstSteps actions={session.actions} />}
           <Tips text={tip?.text} onMore={showHealth} />
@@ -112,10 +120,15 @@ export function Game({
         <StatsPanel session={session} state={state} onHealth={showHealth} />
         <section
           aria-label='Your list for today'
-          className='play-goals min-h-0 flex-1 overflow-y-auto bg-navy p-3'
+          className='play-goals min-h-0 flex-1 overflow-y-auto bg-navy px-3 py-2'
         >
-          <h2 className='pixel-label mb-3 text-sun'>Your list for today</h2>
-          <GoalList goals={goals} clock={state.clock} />
+          <h2 className='pixel-label mb-1 text-sun'>Your list for today</h2>
+          <GoalList
+            goals={goals}
+            clock={state.clock}
+            picked={picked}
+            onPick={pick}
+          />
         </section>
       </div>
 
@@ -132,6 +145,8 @@ export function Game({
           session={session}
           state={state}
           walking={{ brisk, changeBrisk, pace, changePace }}
+          picked={picked}
+          onPick={pick}
           onOpen={openPanel}
           onClose={() => setPanel(undefined)}
           onLeave={onLeave}

@@ -11,12 +11,14 @@ const UNDER = '(width < 564px), (width < 900px) and (height > 500px)'
 export const useDeck = (
   session: GameSession,
   walker: Walker,
+  picked: string | undefined,
   onReady: () => void,
 ) => {
   const hostRef = useRef<HTMLDivElement>(null)
   const [failed, setFailed] = useState(false)
   const [attempt, setAttempt] = useState(0)
   const ready = useEffectEvent(onReady)
+  const pickedNow = useEffectEvent(() => picked)
 
   useEffect(() => {
     const host = hostRef.current
@@ -38,6 +40,7 @@ export const useDeck = (
           reducedMotion: prefersReducedMotion,
           covered: () =>
             session.getState().dialogue !== undefined && !under.matches,
+          picked: () => pickedNow(),
           onReady: () => {
             if (!canceled) ready()
           },

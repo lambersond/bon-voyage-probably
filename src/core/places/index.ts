@@ -1,5 +1,6 @@
 export { knock } from './doors'
 export { gains } from './gains'
+export { goalPlace } from './goal-place'
 export { placeScenes } from './scenes'
 export { talk } from './talk'
 export { useProp } from './use-prop'

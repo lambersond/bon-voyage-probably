@@ -1,16 +1,130 @@
-import { arrowPose, tileAhead } from './guide'
+import { arrowPose, destination, tileAhead } from './guide'
 import { routeTo } from './route'
-import { STEP, type GameState } from '@/core'
+import { goalPlace, isWater, STEP, type Dir } from '@/core'
+import { GOAL_LABELS, WINDOWS } from '@/test-utils/bot/constants'
 import { exploringSession, openWay } from '@/test-utils/client/sessions'
+import { awake, type Player } from '@/test-utils/player'
 
-const hurryTo = (state: GameState, target: { x: number; y: number }) => ({
-  ...state,
-  urgent: { label: 'Run', minutesLeft: 20, target },
-})
+/** Most have a locked bridge. In one, a chair is nearest from outside. */
+const SEEDS = ['lead-1', 'lead-5', 'lead-7', 'lead-11']
+/** Four of these stand right by the water, on both sides of the pool. */
+const CHAIRS_ALL_AROUND = 'follow-56'
+const DIRS = Object.keys(STEP) as Dir[]
+
+/** Someone with one thing to do, at the time for it, and with no trouble. */
+function eager(seed: string, id: string) {
+  const p = awake(seed)
+  const { clock, stats, sys } = p.state
+  const [opensAt] = WINDOWS[id]!
+  p.state = {
+    ...p.state,
+    clock: Math.max(clock, opensAt),
+    goals: [{ id, label: id, points: 1, hint: '', status: 'open', opensAt }],
+    stats: { ...stats, health: 90, hydration: 90 },
+    sys: { ...(sys as object), sched: [] },
+  }
+  return p
+}
+
+/** The same on every tile of the pool, one after the other. */
+function swimmers(seed: string, id: string) {
+  const { tiles, width } = awake(seed).state.ship
+  return tiles.flatMap((tile, i) => {
+    if (tile !== 'pool') return []
+    const p = eager(seed, id)
+    const spot = { x: i % width, y: Math.floor(i / width) }
+    p.state = { ...p.state, player: { ...p.state.player, ...spot } }
+    return [p]
+  })
+}
+
+/** One step along the arrow, or whatever can be done at the end of it. */
+function follow(p: Player, id: string) {
+  const answers = [GOAL_LABELS[id] ?? '-', 'Ask for a visitor sticker']
+  const { dialogue, player } = p.state
+  const target = destination(p.state, id)
+  if (dialogue) {
+    p.answer((labels, open) => {
+      const isWanted = (i: number) =>
+        answers.some(answer => labels[i]!.startsWith(answer))
+      return open.find(i => isWanted(i)) ?? open.at(-1)!
+    })
+  } else if (target) {
+    // Only by the way that the arrow takes, or a wrong one would not show.
+    const [next = target] = routeTo(p.state, target)
+    const dir = DIRS.find(
+      d => player.x + STEP[d][0] === next.x && player.y + STEP[d][1] === next.y,
+    )!
+    p.act({ t: next === target ? 'face' : 'move', dir })
+    if (next === target) p.act({ t: 'interact' })
+  } else p.act({ t: 'wait' })
+}
+
+/** How the goal stands after going where the arrow leads. */
+function outcome(p: Player, id: string) {
+  for (let n = 0; n < 500 && p.state.goals[0]!.status === 'open'; n++) {
+    follow(p, id)
+  }
+  return p.state.goals[0]!.status
+}
 
 describe('game/deck/guide', () => {
-  it('should point nowhere without a countdown', () => {
-    expect(tileAhead(exploringSession().getState())).toBeUndefined()
+  it.each(Object.keys(WINDOWS).filter(id => id !== 'laps'))(
+    'should lead to where a goal can be done: %s',
+    id => {
+      for (const seed of SEEDS) {
+        expect([seed, outcome(eager(seed, id), id)]).toEqual([seed, 'done'])
+      }
+    },
+  )
+
+  it.each(['sunbathe', 'stretch'])(
+    'should lead a swimmer out of the pool to a deck chair: %s',
+    id => {
+      for (const p of swimmers(CHAIRS_ALL_AROUND, id)) {
+        const { player } = p.state
+        const chair = destination(p.state, id)!
+        expect(tileAhead(p.state, chair)).not.toEqual(chair)
+        expect([player, outcome(p, id)]).toEqual([player, 'done'])
+      }
+    },
+  )
+
+  it('should lead a swimmer to the deck without a detour', () => {
+    for (const p of swimmers(CHAIRS_ALL_AROUND, 'laps')) {
+      const { player } = p.state
+      const { length } = routeTo(p.state, destination(p.state, 'laps')!)
+      for (let n = 0; n < length; n++) follow(p, 'laps')
+      expect([player, destination(p.state, 'laps')]).toEqual([
+        player,
+        undefined,
+      ])
+    }
+  })
+
+  it('should lead to a goal that was picked, but first out of danger', () => {
+    const state = exploringSession().getState()
+    const goal = state.goals.find(({ id }) => goalPlace(state, id))!
+    const urgent = { label: 'Run', minutesLeft: 20 }
+    const target = { x: 9, y: 9 }
+
+    expect(destination(state)).toBeUndefined()
+    expect(destination(state, goal.id)).toEqual(goalPlace(state, goal.id))
+    const hurried = { ...state, urgent: { ...urgent, target } }
+    expect(destination(hurried, goal.id)).toEqual(target)
+    expect(destination({ ...state, urgent }, goal.id)).toBeUndefined()
+  })
+
+  it('should point a swimmer at the rim of the pool', () => {
+    for (const p of swimmers(CHAIRS_ALL_AROUND, 'show')) {
+      const { player, ship } = p.state
+      const { x, y } = tileAhead(p.state, destination(p.state, 'show')!)
+      const isWet = isWater(ship, x, y)
+      const isRim = DIRS.some(d =>
+        isWater(ship, x + STEP[d][0], y + STEP[d][1]),
+      )
+      expect([player, isWet, isRim]).toEqual([player, false, true])
+    }
   })
 
   it('should point at a goal that is close by', () => {
@@ -20,7 +134,7 @@ describe('game/deck/guide', () => {
       x: state.player.x + dx * 2,
       y: state.player.y + dy * 2,
     }
-    expect(tileAhead(hurryTo(state, target))).toEqual(target)
+    expect(tileAhead(state, target)).toEqual(target)
   })
 
   it('should point along the walk when the goal is far away', () => {
@@ -30,7 +144,7 @@ describe('game/deck/guide', () => {
     const route = routeTo(state, target)
     expect(route.length).toBeGreaterThan(6)
 
-    expect(tileAhead(hurryTo(state, target))).toEqual(route[4])
+    expect(tileAhead(state, target)).toEqual(route[4])
   })
 
   it('should hang over the goal once it is in sight', () => {
@@ -39,6 +153,19 @@ describe('game/deck/guide', () => {
       angle: 90,
       x: 56,
       y: 18,
+    })
+  })
+
+  it.each([
+    ['who is right above it', { x: 48, y: 16 }],
+    ['on the way there from above', { x: 48, y: 8 }],
+    ['who goes past it, one row above', { x: 32, y: 16 }],
+  ])('should hang under the goal for someone %s', (_, player) => {
+    expect(arrowPose(player, { x: 3, y: 2 }, true, 1)).toEqual({
+      texture: 'straight',
+      angle: -90,
+      x: 56,
+      y: 62,
     })
   })
 

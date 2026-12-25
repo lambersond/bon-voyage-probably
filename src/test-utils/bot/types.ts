@@ -1,4 +1,5 @@
-import type { Player, Spot } from '../player'
+import type { Player } from '../player'
+import type { Spot } from '@/core'
 
 export interface Style {
   /** Drink below this. */

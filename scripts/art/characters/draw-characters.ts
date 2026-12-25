@@ -10,7 +10,15 @@ import {
 } from './passengers'
 import { player } from './player'
 import { bartender, cook, musician, steward } from './service-crew'
-import { charFrame, DIRS, frameRect, SHEETS, SPRITES } from '@/game/atlas'
+import { swimmer } from './swimmer'
+import {
+  charFrame,
+  DIRS,
+  frameRect,
+  SHEETS,
+  SPRITES,
+  swimFrame,
+} from '@/game/atlas'
 import type { Look, View } from './types'
 import type { Dir, SpriteKind } from '@/core/types'
 
@@ -47,5 +55,16 @@ export const drawCharacters = () => {
         const r = frameRect(spec, charFrame(sprite, dir, frame))
         sheet.blit(img, r.x, r.y, dir === 'right')
       }
+  savePng(sheet, spec.url)
+}
+
+export const drawSwimmer = () => {
+  const spec = SHEETS.swimmer
+  const sheet = newSheet(spec)
+  for (const dir of DIRS)
+    for (const frame of [0, 1, 2] as const) {
+      const r = frameRect(spec, swimFrame(dir, frame))
+      sheet.blit(swimmer(VIEWS[dir], frame), r.x, r.y, dir === 'right')
+    }
   savePng(sheet, spec.url)
 }

@@ -9,12 +9,12 @@ import {
   type Ctx,
   type SceneFn,
 } from '../context'
-import { buildWalk, roomAt, STEP } from '../grid'
+import { roomAt, STEP } from '../grid'
 import { pass } from '../minute'
 import { validateShip } from '../ship'
 import { timeAt } from '../time'
 import { freeTile } from './free-tile'
-import type { Ship } from '../types'
+import type { Ship, Spot } from '../types'
 import type { Incident, Rule } from './types'
 
 /** Chairs further off than this may be out of sight. */
@@ -24,8 +24,7 @@ const IN_REACH = 5
 function nudgeChair(c: Ctx) {
   const { ship, player } = c.s
   const kind = isOutside(c) ? 'deckChair' : 'chair'
-  const reach = (p: { x: number; y: number }) =>
-    Math.abs(p.x - player.x) + Math.abs(p.y - player.y)
+  const reach = (p: Spot) => Math.abs(p.x - player.x) + Math.abs(p.y - player.y)
   const chairs = ship.props
     .filter(p => p.kind === kind && reach(p) <= IN_REACH)
     .toSorted((a, b) => reach(a) - reach(b))
@@ -39,7 +38,6 @@ function nudgeChair(c: Ctx) {
         ...ship,
         props: ship.props.map(p => (p === chair ? { ...p, x, y } : p)),
       }
-      if (buildWalk(moved)[player.y * ship.width + player.x] !== 1) continue
       if (validateShip(moved).length > 0) continue
       c.s.ship = moved
       c.ev.push({ t: 'shipChanged' })

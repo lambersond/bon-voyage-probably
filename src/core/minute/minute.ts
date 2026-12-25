@@ -1,5 +1,5 @@
 import { pickUpGerms, stat } from '../body'
-import { SHIP_SPEAKERS } from '../constants'
+import { CREW_ONLY, SHIP_SPEAKERS } from '../constants'
 import {
   flag,
   has,
@@ -43,7 +43,7 @@ export function minute(c: Ctx) {
   const kind = hereKind(c)
   needs(c)
   if (s.result) return
-  if (kind === 'crew' || kind === 'bridge') trespass(c)
+  if (kind && CREW_ONLY.has(kind)) trespass(c)
   else if (s.clock % 30 === 0 && s.stats.suspicion > SMALL_TALK) {
     s.stats.suspicion--
   }
