@@ -1,28 +1,21 @@
 import { render, screen } from '@testing-library/react'
-import { lightAt } from './utils'
 import { ViewOverlay } from './view-overlay'
-import { createGame, type IncidentId } from '@/core'
+import { createGame } from '@/core'
 import { restingSession } from '@/test-utils/client/sessions'
 
-const EVENING = 21 * 60
-
-/** The frame of the picture that goes with an incident. */
-const showScene = (incident: IncidentId, clock: number) => {
-  const dialogue = { incident, pages: ['One.', 'Two.'], page: 0, choices: [] }
-  const state = { ...createGame('deck'), clock, dialogue }
-  render(<ViewOverlay state={state} isReady />)
-  return screen.getByRole('img').parentElement
-}
-
 describe('components/play/game/view-overlay', () => {
-  it('should show the iceberg in the light of the hour', () => {
-    expect(showScene('iceberg', EVENING)).toHaveStyle({
-      background: lightAt(EVENING),
-    })
-  })
-
-  it('should leave a picture alone that has its own light', () => {
-    expect(showScene('rogueWave', EVENING)).not.toHaveAttribute('style')
+  it('should say what is in the picture of an incident', () => {
+    const dialogue = {
+      incident: 'iceberg' as const,
+      pages: ['One.'],
+      page: 0,
+      choices: [],
+    }
+    const state = { ...createGame('deck'), dialogue }
+    render(<ViewOverlay state={state} isReady />)
+    expect(
+      screen.getByRole('img', { name: 'An iceberg beside the ship.' }),
+    ).toBeInTheDocument()
   })
 
   it('should count down when something is urgent', () => {

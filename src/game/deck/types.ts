@@ -1,3 +1,4 @@
+import type { Picture } from '../atlas'
 import type { GameSession } from '../session'
 import type { Walker } from '../walker'
 import type { Dir, Npc } from '@/core'
@@ -44,6 +45,15 @@ export interface Pose extends Point {
   rows: number
   /** The bottom of the tile it is on, in pixels. */
   footY: number
+}
+
+/** A picture shown over the ship while an incident is told. */
+export interface ScenePicture extends Picture, Point {
+  alt: string
+  /** Drawn at noon, so it takes the color of the hour like the open deck. */
+  isDaylit?: boolean
+  /** Gone on the last page, when someone behind it starts to talk. */
+  makesWay?: boolean
 }
 
 /** What lies over a room that nobody has seen yet. */

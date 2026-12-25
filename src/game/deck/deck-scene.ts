@@ -19,6 +19,7 @@ import { Fog } from './fog'
 import { arrowPose, tileAhead } from './guide'
 import { daylight, WHITE } from './light'
 import { restingPose } from './pose'
+import { SCENE_PICTURES, sceneFor } from './scene-picture'
 import { ShipLayer } from './ship-layer'
 import { paintTextures } from './textures'
 import {
@@ -36,6 +37,7 @@ import type { DeckOptions, NpcSprite, Point, PropSprite } from './types'
 
 const PROP_ANIM_MS = 520
 const SHAKE_MS = 650
+const APPEARS_IN_MS = 700
 /** The longest frame that counts, so walking survives a slow moment. */
 const MAX_FRAME_MS = 60
 /** How far the picture slides up to keep people in sight while they talk. */
@@ -62,6 +64,7 @@ export class DeckScene extends Phaser.Scene {
   #dark!: Phaser.GameObjects.Image
   #marker!: Phaser.GameObjects.Image
   #arrow!: Phaser.GameObjects.Image
+  #scene!: Phaser.GameObjects.Image
   #props: PropSprite[] = []
   #npcs: NpcSprite[] = []
   #ship: GameState['ship'] | undefined
@@ -83,7 +86,9 @@ export class DeckScene extends Phaser.Scene {
   preload() {
     this.load.once(Phaser.Loader.Events.FILE_LOAD_ERROR, this.#o.onError)
     const { tiles, props, characters, emotes } = SHEETS
-    this.load.image(tiles.key, tiles.url)
+    for (const { key, url } of [tiles, ...SCENE_PICTURES]) {
+      this.load.image(key, url)
+    }
     for (const { key, url, frameWidth, frameHeight } of [
       props,
       characters,
@@ -111,6 +116,10 @@ export class DeckScene extends Phaser.Scene {
     this.#arrow = this.#picture('straight')
       .setDepth(LAYER.mark)
       .setVisible(false)
+    this.#scene = this.#picture('iceberg')
+      .setDepth(LAYER.scene)
+      .setScrollFactor(0)
+      .setAlpha(0)
     this.#npcs = ship.npcs.map(npc => ({
       npc,
       roomId: npc.roomId,
@@ -160,6 +169,7 @@ export class DeckScene extends Phaser.Scene {
     this.#pointAhead(state, player, bob)
     this.#chatter(state, player, time)
     this.#bubbles.update(delta, isCalm)
+    this.#showScene(state, delta, isCalm)
   }
 
   /** Where things are on screen, for the end-to-end tests. */
@@ -170,6 +180,7 @@ export class DeckScene extends Phaser.Scene {
       moving: this.#o.walker.moving,
       dark: this.#dark.alpha,
       arrow: this.#arrow.visible,
+      scene: this.#scene.alpha > 0 ? this.#scene.texture.key : undefined,
       unknown: this.#fog.size,
       hidden: [...this.#props, ...this.#npcs].filter(
         ({ image }) => image.alpha === 0,
@@ -342,6 +353,22 @@ export class DeckScene extends Phaser.Scene {
       .setOrigin(0.5)
       .setAngle(pose.angle)
       .setPosition(pose.x, pose.y)
+  }
+
+  /** Covers the ship with the picture of what is being told. */
+  #showScene(state: GameState, delta: number, isCalm: boolean) {
+    const scene = sceneFor(state)
+    if (!scene) {
+      this.#scene.setAlpha(0)
+      return
+    }
+    this.#scene
+      .setTexture(scene.key)
+      .setPosition(scene.x, scene.y)
+      .setTint(scene.isDaylit ? daylight(state.clock) : WHITE)
+      .setAlpha(
+        approach(this.#scene.alpha, 1, isCalm ? 1 : delta / APPEARS_IN_MS),
+      )
   }
 
   #onEvent(event: GameEvent) {

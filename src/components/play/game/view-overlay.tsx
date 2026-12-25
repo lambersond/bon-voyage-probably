@@ -1,14 +1,14 @@
-import clsx from 'clsx'
 import { Banner } from './banner'
-import { lightAt, sceneFor, timeOf } from './utils'
+import { timeOf } from './utils'
 import { describeTarget, type GameState } from '@/core'
+import { sceneFor } from '@/game/deck/scene-picture'
 
-/** On top of the ship: a scene, a countdown, and what the E key would do. */
+/** On top of the ship: a countdown, a rest, and what the E key would do. */
 export function ViewOverlay({
   state,
   isReady,
 }: Readonly<{ state: GameState; isReady: boolean }>) {
-  const { clock, pastime, urgent } = state
+  const { pastime, urgent } = state
   const prompt = describeTarget(state)
   const scene = sceneFor(state)
   return (
@@ -19,17 +19,7 @@ export function ViewOverlay({
         </p>
       )}
       {isReady && scene && (
-        <div
-          className={clsx('appear absolute isolate', scene.place)}
-          style={scene.isDaylit ? { background: lightAt(clock) } : undefined}
-        >
-          {/* eslint-disable-next-line @next/next/no-img-element -- next/image blurs pixel art */}
-          <img
-            src={scene.url}
-            alt={scene.alt}
-            className='pixelated size-full mix-blend-multiply'
-          />
-        </div>
+        <div role='img' aria-label={scene.alt} className='absolute inset-0' />
       )}
       <div className='absolute inset-x-0 bottom-0 z-10 flex flex-col items-center'>
         {isReady && prompt && (

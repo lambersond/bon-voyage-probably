@@ -13,6 +13,8 @@ export interface TestHook {
     moving: boolean
     dark: number
     arrow: boolean
+    /** The picture that covers the ship while an incident is told. */
+    scene?: string
     /** Rooms that are still covered. */
     unknown: number
     /** Things and people that cannot be seen in them. */

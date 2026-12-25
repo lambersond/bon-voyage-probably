@@ -1,4 +1,4 @@
-import { lightAt, sceneFor } from './utils'
+import { sceneFor } from './scene-picture'
 import { createGame, type IncidentId } from '@/core'
 
 /** The picture on each page of a talk with three pages. */
@@ -10,24 +10,17 @@ const pictures = (incident?: IncidentId) =>
       choices: [],
       incident,
     }
-    return sceneFor({ ...createGame('deck'), dialogue })?.alt
+    return sceneFor({ ...createGame('deck'), dialogue })?.key
   })
 
-describe('components/play/game/utils', () => {
+describe('game/deck/scene-picture', () => {
   it('should show the picture of an incident for as long as it is told', () => {
-    const iceberg = 'An iceberg beside the ship.'
-    expect(pictures('iceberg')).toEqual([iceberg, iceberg, iceberg])
+    expect(pictures('iceberg')).toEqual(['iceberg', 'iceberg', 'iceberg'])
     expect(pictures('billUnderDoor')).toEqual([undefined, undefined, undefined])
     expect(pictures()).toEqual([undefined, undefined, undefined])
   })
 
   it('should take the brochure down before the man behind it talks', () => {
-    const brochure = 'A framed brochure: The unsinkable ship, with a star.'
-    expect(pictures('unsinkable')).toEqual([brochure, brochure, undefined])
-  })
-
-  it('should give the color of the hour as CSS', () => {
-    expect(lightAt(12 * 60)).toBe('#ffffff')
-    expect(lightAt(21 * 60)).toMatch(/^#[4-7][\da-f]{5}$/)
+    expect(pictures('unsinkable')).toEqual(['brochure', 'brochure', undefined])
   })
 })
