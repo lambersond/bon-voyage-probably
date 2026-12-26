@@ -1,4 +1,4 @@
-import { getTrustedOrigins } from './env'
+import { getBaseUrl, getTrustedOrigins } from './env'
 import type { ApiErrorBody, ApiErrorCode } from '@/types/api'
 import type { ZodType } from 'zod'
 
@@ -48,12 +48,17 @@ export async function respond(
 
 /**
  * Blocks requests sent from other websites. Browsers put Origin on every POST
- * and page scripts cannot change it.
+ * and page scripts cannot change it. Our own pages are blocked too when
+ * BETTER_AUTH_URL is not where they are, so the answer names that address.
  */
 export function assertSameOrigin(request: Request) {
   const origin = request.headers.get('origin')
   if (!origin || !getTrustedOrigins().includes(origin)) {
-    throw new ApiError(403, 'bad_origin', 'This request came from elsewhere.')
+    throw new ApiError(
+      403,
+      'bad_origin',
+      `The shore office only answers at ${getBaseUrl()}.`,
+    )
   }
 }
 

@@ -87,11 +87,13 @@ function play(session: GameSession, notice?: string) {
 
 /** What to say when a voyage has to begin without the server. */
 function whyAlone(mode: RunMode, error: unknown) {
-  if (mode === 'daily') {
+  const reason = error instanceof RequestError ? error : undefined
+  // From the wrong address, nothing can be sent at the end either.
+  if (mode === 'daily' && reason?.code !== 'bad_origin') {
     return 'The shore office is busy or out of reach. Your score is sent at the end.'
   }
-  return error instanceof RequestError && error.code !== 'offline'
-    ? `Not ranked: ${error.message}`
+  return reason && reason.code !== 'offline'
+    ? `Not ranked: ${reason.message}`
     : 'Not ranked: the ship cannot reach the shore office.'
 }
 

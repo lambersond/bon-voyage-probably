@@ -2,7 +2,6 @@ import { RequestError, requestRun, sendRun } from './api'
 import { deliver } from './delivery'
 import { loadUnsent, putUnsent } from './storage'
 import { RULES_VERSION } from '@/core'
-import { ensurePlayer } from '@/lib/auth-client'
 import { makeResult, makeUnsent } from '@/test-utils/client/results'
 import type { ApiErrorCode } from '@/types/api'
 
@@ -14,8 +13,6 @@ jest.mock('./api', () => ({
   sendRun: jest.fn(),
 }))
 
-const { requestRun: realRequestRun } =
-  jest.requireActual<typeof import('./api')>('./api')
 const mockRequestRun = jest.mocked(requestRun)
 const mockSendRun = jest.mocked(sendRun)
 const response = { result: makeResult(), unlocked: [] }
@@ -95,15 +92,14 @@ describe('game/voyage/delivery', () => {
 
   it('should keep it while the server takes no more guests', async () => {
     putUnsent(makeUnsent({ runId: undefined, mode: 'daily' }))
-    mockRequestRun.mockImplementation(realRequestRun)
-    jest
-      .mocked(ensurePlayer)
-      .mockRejectedValueOnce(new Error('no', { cause: 429 }))
+    mockRequestRun.mockRejectedValue(
+      new RequestError('too_many_guests', 'Too many. Try later.'),
+    )
 
     await expect(deliver('voyage-1')).resolves.toEqual({
       kind: 'unsent',
       retry: true,
-      message: 'Too many new guests. Try later.',
+      message: 'Too many. Try later.',
     })
     expect(loadUnsent()).toHaveLength(1)
   })

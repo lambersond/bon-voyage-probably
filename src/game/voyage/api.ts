@@ -24,6 +24,12 @@ export class RequestError extends Error {
 const offline = () =>
   new RequestError('offline', 'The ship cannot reach the shore office.')
 
+/** The reason in an answer of our own server, if there is one. */
+const reasonIn = (answer: unknown) => {
+  const error = (answer as Partial<ApiErrorBody> | null | undefined)?.error
+  return error?.code ? new RequestError(error.code, error.message) : undefined
+}
+
 const within = <T>(work: Promise<T>): Promise<T> => {
   let timer: ReturnType<typeof setTimeout>
   return Promise.race([
@@ -49,10 +55,10 @@ const post = async <T>(url: string, body: unknown): Promise<T> => {
     throw offline()
   }
   if (response.ok) return json as T
-  const error = (json as Partial<ApiErrorBody> | null)?.error
-  throw error?.code
-    ? new RequestError(error.code, error.message)
-    : new RequestError('server_error', 'Something broke on our side.')
+  throw (
+    reasonIn(json) ??
+    new RequestError('server_error', 'Something broke on our side.')
+  )
 }
 
 /** Signs in as a guest first if nobody is signed in. */
@@ -60,10 +66,7 @@ export const requestRun = async (mode: RunMode): Promise<StartRunResponse> => {
   try {
     await within(ensurePlayer())
   } catch (error) {
-    const isTooMany = error instanceof Error && error.cause === 429
-    throw isTooMany
-      ? new RequestError('too_many_guests', 'Too many new guests. Try later.')
-      : offline()
+    throw reasonIn(error instanceof Error && error.cause) ?? offline()
   }
   const body: StartRunRequest = { mode }
   return post('/api/runs', body)
