@@ -6,6 +6,7 @@
  */
 import { drawCharacters, drawSwimmer } from './art/characters/draw-characters'
 import { drawIcons } from './art/icons/draw-icons'
+import { drawItems } from './art/items/draw-items'
 import { drawBrochure } from './art/pictures/draw-brochure'
 import { drawIceberg } from './art/pictures/draw-iceberg'
 import { drawRogueWave } from './art/pictures/draw-rogue-wave'
@@ -20,6 +21,7 @@ drawProps()
 drawCharacters()
 drawSwimmer()
 drawIcons()
+drawItems()
 drawTitle()
 drawIceberg()
 drawRogueWave()

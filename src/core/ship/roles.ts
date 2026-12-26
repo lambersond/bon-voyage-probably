@@ -46,6 +46,13 @@ export const LEADS: readonly Role[] = [
     names: ['Lionel, first trumpet', 'Cressida, first trumpet'],
   },
   {
+    id: 'clerk',
+    sprite: 'clerk',
+    staff: true,
+    rooms: ['shop'],
+    names: ['Merrill at the till', 'Bunty at the till', 'Osric at the till'],
+  },
+  {
     id: 'security',
     sprite: 'officer',
     staff: true,
@@ -93,7 +100,7 @@ export const EXTRAS: readonly Role[] = [
   extra('birder', 'passengerC', ['outerDeck'], 'Mr. Wick, birder'),
   extra('conspiracist', 'passengerD', ['cabin', 'muster'], 'Lyle, not Lyle'),
   extra('quizzer', 'passengerB', ['bar', 'theatre'], 'Quizmaster John'),
-  extra('lost', 'passengerA', ['corridor', 'muster'], 'A lost woman, Trudy'),
+  extra('lost', 'passengerA', ['corridor', 'muster'], 'Trudy, out for a towel'),
 ]
 
 function extra(

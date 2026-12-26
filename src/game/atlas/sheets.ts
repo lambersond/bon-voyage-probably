@@ -1,6 +1,7 @@
 import { DIRS, SPRITES } from './characters'
 import { CHAR_H, CHAR_W, PROP_H, PROP_W, SWIM_SIZE, TILE } from './constants'
 import { EMOTES, ICONS } from './icons'
+import { ITEM_IDS } from './items'
 import { PROP_COUNT } from './prop-frame'
 import { TILE_COUNT } from './tile-index'
 import type { Picture, Sheet } from './types'
@@ -47,6 +48,14 @@ export const SHEETS = {
     frameHeight: 16,
     columns: ICONS.length,
     count: ICONS.length,
+  },
+  items: {
+    key: 'items',
+    url: '/art/items.png',
+    frameWidth: 16,
+    frameHeight: 16,
+    columns: ITEM_IDS.length,
+    count: ITEM_IDS.length,
   },
   emotes: {
     key: 'emotes',

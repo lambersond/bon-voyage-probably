@@ -2,12 +2,17 @@ import { harm, stat } from '../body'
 import { isCodeRed } from '../code-red'
 import { NOTICE_BOARD } from '../constants'
 import { moodOf, narrate, type Ctx, type SceneFn } from '../context'
+import { favorsOf, isDone, noticeOf } from '../favors'
 import { leave, offers, withLeave } from './offers'
 import { rest } from './rest'
 
 function notices(c: Ctx): string[] {
   const m = moodOf(c)
-  const out = ['TODAY: Everything is on. Bring this notice and any witnesses.']
+  const favors = favorsOf(c.s).filter(favor => !isDone(favor))
+  const out = [
+    'TODAY: Everything is on. Bring this notice and any witnesses.',
+    ...favors.flatMap(favor => noticeOf(favor) ?? []),
+  ]
   if (isCodeRed(m.outbreak)) {
     out.push('CODE RED. Wash with SOAP. The gel is there to cheer you up.')
   }

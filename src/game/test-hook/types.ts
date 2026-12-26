@@ -26,6 +26,10 @@ export interface TestHook {
     hidden: number
     /** Padlocks on the doors. */
     locks: number
+    /** Signs on what is out of order, where the player can see them. */
+    signs: number
+    /** Marks that stay over people's heads, such as a question mark. */
+    marks: number
     tint: number
     fps: number
     webgl: boolean

@@ -250,6 +250,10 @@ export const STAFF_LINES: Record<string, readonly Line[]> = {
       text: 'They stay for the whole set. We have had to learn a tenth song.',
       when: m => m.zombies > 0,
     },
+    {
+      text: 'The solo is back. One man has cried already. He had ordered a trivia night.',
+      when: m => m.flag('done:trumpet'),
+    },
   ],
   security: [
     { text: 'We are Guest Relations. We relate to guests. At length.' },
@@ -270,7 +274,7 @@ export const STAFF_LINES: Record<string, readonly Line[]> = {
     },
     {
       text: 'You have seen no boxes. The boxes agree.',
-      when: m => m.flag('evidence'),
+      when: m => m.carries('names'),
     },
     {
       text: 'In the dark, all guests are equally suspicious. It is restful.',
@@ -290,6 +294,41 @@ export const STAFF_LINES: Record<string, readonly Line[]> = {
     },
     {
       text: 'Nothing but complaints again. I feel like myself.',
+      when: m => m.flag('spoiled'),
+    },
+  ],
+  clerk: [
+    { text: 'Everything here has the name of the ship on it. So you know.' },
+    { text: 'The mugs are made by hand. I may not say whose.' },
+    { text: 'That is the price with the discount. Nobody has seen the other.' },
+    { text: 'No refunds. No exchanges. We do sighing on request.' },
+    { text: 'You break it, you buy it. It breaks you, the same.' },
+    {
+      text: 'We took in four hundred ICEBERG mugs today. Nobody will say why.',
+      when: m => m.due('iceberg'),
+    },
+    {
+      text: 'New in: the dent, as a fridge magnet. We had them ready.',
+      when: m => m.seen('iceberg'),
+    },
+    {
+      text: 'The till is out. I can still take your money. I have pockets.',
+      when: m => m.dark,
+    },
+    {
+      text: 'All of it has been wiped down. Not the stamps. Those you lick.',
+      when: m => isCodeRed(m.outbreak),
+    },
+    {
+      text: 'We sell a mug with your face on it. Guest Relations ordered one.',
+      when: m => m.suspicion >= 50,
+    },
+    {
+      text: 'They do not come in here. They have seen the prices.',
+      when: m => m.zombies > 0,
+    },
+    {
+      text: 'Happy guests buy nothing. Angry ones want proof. Welcome back.',
       when: m => m.flag('spoiled'),
     },
   ],
@@ -345,6 +384,10 @@ export const STAFF_LINES: Record<string, readonly Line[]> = {
     {
       text: 'A guest shouted at me today. I nearly cried. It was lovely.',
       when: m => m.flag('spoiled'),
+    },
+    {
+      text: 'I hear that I repaired something today. I was very good, they say.',
+      when: m => m.flag('credited'),
     },
   ],
 }

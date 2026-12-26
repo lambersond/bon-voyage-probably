@@ -63,7 +63,7 @@ describe('game/deck/route', () => {
   })
 
   it('should go around a zombie, unless that takes too long', () => {
-    const { state, toilet } = setUp('chase')
+    const { state, toilet } = setUp('detour')
     const usual = routeTo(state, toilet)
 
     const routes = usual.map(tile => routeTo(withZombie(state, tile), toilet))

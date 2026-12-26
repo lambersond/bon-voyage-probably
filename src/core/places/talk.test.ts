@@ -1,6 +1,7 @@
 /** @jest-environment node */
-import { LINES } from '../content'
+import { LINES, type Line } from '../content'
 import { moodOf, sysOf, type Ctx } from '../context'
+import { GIFTS, LOST } from '../favors'
 import { createGame } from '@/core'
 import { awake, Player } from '@/test-utils/player'
 import type { ConditionId } from '../types'
@@ -10,6 +11,19 @@ function topicsAtTheBar(conditions: ConditionId[]) {
   const { state } = awake('chatty')
   const mood = moodOf({ s: { ...state, conditions }, y: sysOf(state) } as Ctx)
   return LINES.bartender!.filter(line => line.when?.(mood)).map(q => q.text)
+}
+
+/** Everybody who has a favor to ask, and has nothing to say about it later. */
+function silentOnes() {
+  const { state } = awake('chatty')
+  const y = sysOf(state)
+  return Object.entries({ ...GIFTS, ...LOST }).flatMap(([id, { owner }]) => {
+    const before = moodOf({ s: state, y } as Ctx)
+    const flags = { ...y.flags, [`done:${id}`]: 1 }
+    const after = moodOf({ s: state, y: { ...y, flags } } as Ctx)
+    const isNews = ({ when }: Line) => when?.(after) && !when(before)
+    return LINES[owner]!.some(line => isNews(line)) ? [] : id
+  })
 }
 
 describe('talk', () => {
@@ -25,6 +39,10 @@ describe('talk', () => {
       p.approach(p.npc('mate'))
     }
     expect(said.size).toBeGreaterThanOrEqual(4)
+  })
+
+  it('comes back to a favor that is done, whoever asked for it', () => {
+    expect(silentOnes()).toEqual([])
   })
 
   it('is about looking happy, once somebody is bitten', () => {

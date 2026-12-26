@@ -1,3 +1,4 @@
+import type { ItemId } from './item'
 import type { RunResult } from './result'
 import type { Dir, Ship, Spot } from './ship'
 
@@ -39,12 +40,8 @@ export type ConditionId =
   | 'foodPoisoning'
   | 'urgent'
   | 'dark'
-  /** Carrying a glow stick, for as long as it is dark. */
-  | 'glow'
   /** By a zombie, or by the shrimp. The player is starting to like it here. */
   | 'bitten'
-  /** Carrying the final bill of everybody aboard. */
-  | 'bills'
 
 export interface GoalView {
   id: string
@@ -111,6 +108,8 @@ export interface GameState {
   /** Ship-wide share of passengers ill, 0-100. "Code Red" from 3. */
   outbreak: number
   conditions: ConditionId[]
+  /** What the player carries, one of each, in the order they got it. */
+  bag: ItemId[]
   goals: GoalView[]
   dialogue?: DialogueView
   urgent?: UrgentView

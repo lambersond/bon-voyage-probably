@@ -1,16 +1,26 @@
 import { expose, stat } from '../body'
 import { REMEDIES } from '../constants'
 import { has, narrate, open, toast, type Ctx } from '../context'
+import { favorsOf, hear, LOST, noticeOf, repairOf } from '../favors'
 import { reachToilet } from '../incidents'
 import { pass } from '../minute'
 import { settleDown } from '../pastimes'
 import { offers } from './offers'
+import { pickUp } from './pick-up'
 import { prose } from './prose'
-import type { Prop } from '../types'
+import type { Prop, PropKind } from '../types'
 
 const QUICK_TOILET = 'You sit for a while, for no reason. It is peaceful.'
 
+/** What belongs to somebody with a secret, for whoever has got that far. */
+const secretOf = (kind: PropKind) =>
+  Object.values(LOST).find(({ secret }) => secret?.props === kind)!.secret!
+
 export function useProp(c: Ctx, prop: Prop) {
+  if (prop.isBroken) {
+    open(c, 'broken')
+    return hear(c, repairOf(c.s))
+  }
   switch (prop.kind) {
     case 'waterFountain': {
       if (has(c, 'dark')) return toast(c, 'The pump is off. It gurgles sadly.')
@@ -57,6 +67,20 @@ export function useProp(c: Ctx, prop: Prop) {
     case 'lifeboat':
     case 'puddle': {
       return narrate(c, prose(c, prop.kind, prop.x + prop.y))
+    }
+    case 'thing': {
+      return pickUp(c, prop)
+    }
+    case 'portrait':
+    case 'hats':
+    case 'towels':
+    case 'notes': {
+      return narrate(c, secretOf(prop.kind).text)
+    }
+    case 'noticeBoard': {
+      open(c, 'noticeBoard')
+      for (const favor of favorsOf(c.s)) if (noticeOf(favor)) hear(c, favor)
+      return
     }
     default: {
       return open(c, prop.kind, prop.id)

@@ -97,7 +97,7 @@ describe('fair play', () => {
   })
 
   it('lights a glow stick for as long as it is dark', () => {
-    const lit = all.filter(s => s.conditions.includes('glow'))
+    const lit = all.filter(s => s.bag.includes('glowStick'))
     expect(lit.length).toBeGreaterThan(20)
     expect(lit.every(s => s.conditions.includes('dark'))).toBe(true)
   })

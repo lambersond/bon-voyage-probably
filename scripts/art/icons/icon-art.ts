@@ -103,6 +103,40 @@ export const ICON_ART: Record<IconName, string> = {
     ...KOOOOOOOOK...
     ....KKKKKKKK....
     ................`,
+  list: `
+    ................
+    ..KKKKKKKKKKKK..
+    ..KWWWWWWWWWWK..
+    ..KWRRWNNNNNWK..
+    ..KWRRWWWWWWWK..
+    ..KWWWWWWWWWWK..
+    ..KWRRWNNNNWWK..
+    ..KWRRWWWWWWWK..
+    ..KWWWWWWWWWWK..
+    ..KWRRWNNNNNWK..
+    ..KWRRWWWWWWWK..
+    ..KWWWWWWWWWWK..
+    ..KWWWWWWWWssK..
+    ..KssssssssssK..
+    ..KKKKKKKKKKKK..
+    ................`,
+  bag: `
+    ................
+    .....KKKKKK.....
+    ....KooooooK....
+    ...KoKKKKKKoK...
+    ...KoK....KoK...
+    ..KKKKKKKKKKKK..
+    ..KWWWWWWWWWWK..
+    ..KBBBBBBBBBBK..
+    ..KWWWWWWWWWWK..
+    ..KBBBBBBBBBBK..
+    ..KWWWWWWWWWsK..
+    ..KBBBBBBBBBDK..
+    ...KWWWWWWWsK...
+    ...KBBBBBBBDK...
+    ...KKKKKKKKKK...
+    ................`,
 }
 
 export const BUBBLE = `

@@ -50,6 +50,17 @@ describe('the deck chair war', () => {
     expect(p.props('deckChair')).toContainEqual(expect.objectContaining(chair))
   })
 
+  it('is not won on a chair that is out of order', () => {
+    const { x, y } = lieDown(told()).pastime!.at
+    const p = told()
+    const { ship } = p.state
+    const props = ship.props.map(q =>
+      q.x === x && q.y === y ? { ...q, isBroken: true } : q,
+    )
+    p.state = { ...p.state, ship: { ...ship, props } }
+    expect(lieDown(p).pastime?.at).not.toEqual({ x, y })
+  })
+
   it('leaves nobody under the winner', () => {
     const { x, y } = lieDown(told()).player
     const p = told()

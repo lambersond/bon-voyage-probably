@@ -140,6 +140,12 @@ export const lockedRoomAt = (
 ): Room | undefined =>
   inside(ship, x, y) ? lookup(ship).locked.get(y * ship.width + x) : undefined
 
+/** The tiles of the locked doors to a room. */
+export const doorsTo = (ship: Ship, roomId: string): number[] =>
+  [...lookup(ship).locked].flatMap(([i, { id }]) => (id === roomId ? [i] : []))
+
+export const tileOf = ({ width }: Ship, { x, y }: Spot) => y * width + x
+
 /** Whether a room, or any rectangle of tiles, has a tile in it. */
 export const contains = (
   rect: Pick<Room, 'x' | 'y' | 'w' | 'h'>,

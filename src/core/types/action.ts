@@ -1,3 +1,4 @@
+import type { ItemId } from './item'
 import type { RunResult } from './result'
 import type { Dir } from './ship'
 import type { ConditionId, GameState, IncidentId, Stats } from './state'
@@ -21,6 +22,8 @@ export type GameEvent =
   | { t: 'incident'; id: IncidentId }
   | { t: 'stat'; stat: keyof Stats; delta: number }
   | { t: 'condition'; id: ConditionId; on: boolean }
+  /** Into the bag, or out of it. */
+  | { t: 'item'; id: ItemId; got: boolean }
   | { t: 'goal'; id: string; done: boolean }
   | { t: 'shake' }
   | { t: 'shipChanged' }

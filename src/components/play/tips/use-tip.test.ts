@@ -18,7 +18,7 @@ const show = (state: GameState) => {
   )
   return {
     text: () => result.current.tip?.text,
-    markAsRead: () => act(() => result.current.markAsRead()),
+    open: (panel: string) => act(() => result.current.readIn(panel)),
     next: (now: GameState, isFree = true) => rerender({ now, isFree }),
   }
 }
@@ -39,12 +39,17 @@ describe('components/play/tips/use-tip', () => {
     expect(show(well).text()).toBeUndefined()
   })
 
+  it('should not say of keys that anything like them would do', () => {
+    expect(show({ ...well, bag: ['jacket', 'keys'] }).text()).toBeUndefined()
+  })
+
   it.each<[string, Partial<GameState>, string]>([
     ['a zombie', { ship: { ...ship, npcs: [zombie] } }, 'every 2 of yours'],
     ['norovirus', { conditions: ['norovirus'] }, 'Being ill stops you'],
     ['bad food', { conditions: ['foodPoisoning'] }, 'Being ill stops you'],
     ['bruises', { stats: { ...well.stats, health: 69 } }, 'Rest to get well'],
     ['a buffet', { player: { ...well.player, ...buffet } }, 'Wash your hands'],
+    ['the first find', { bag: ['tape'] }, 'something sticky, metal'],
   ])('should have a word about %s', (_, change, text) => {
     expect(show({ ...well, ...change }).text()).toContain(text)
   })
@@ -116,10 +121,14 @@ describe('components/play/tips/use-tip', () => {
     expect(text()).toContain('Below 50 water')
   })
 
-  it('should be done once it is marked as read, even while hidden', () => {
-    const { text, markAsRead, next } = show(thirsty)
+  it('should be done once the player opens what it leads to', () => {
+    const { text, open, next } = show(thirsty)
     next(thirsty, false)
-    markAsRead()
+    open('bag')
+    next(thirsty)
+    expect(text()).toContain('Below 50 water')
+    next(thirsty, false)
+    open('health')
     next(thirsty)
     expect(text()).toBeUndefined()
   })

@@ -1,6 +1,7 @@
 import { stat } from '../body'
 import { GUEST_RELATIONS, TWO_OF_THE_CREW } from '../constants'
 import {
+  carries,
   flag,
   narrate,
   npcName,
@@ -83,7 +84,7 @@ export const suspicionScenes: Record<string, SceneFn> = {
             narrate(q, 'Heads turn. The two crew remember a different job.')
           },
         },
-        ...(flag(c, 'evidence') && !flag(c, 'played')
+        ...(carries(c, 'names') && !flag(c, 'played')
           ? [
               {
                 label: 'Mention the list of names',

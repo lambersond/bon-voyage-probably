@@ -1,7 +1,7 @@
 import { isOpenAir, roomAt, roomKindAt, STEP } from '../grid'
 import { zombiesOf } from '../undead'
 import type { Mood } from '../content'
-import type { ConditionId, GameState, Spot } from '../types'
+import type { ConditionId, GameState, ItemId, Spot } from '../types'
 import type { Ctx, Sys } from './types'
 
 export const sysOf = (s: GameState) => s.sys as Sys
@@ -9,6 +9,8 @@ export const sysOf = (s: GameState) => s.sys as Sys
 export const flag = (c: Ctx, name: string) => c.y.flags[name] ?? 0
 
 export const has = (c: Ctx, id: ConditionId) => c.s.conditions.includes(id)
+
+export const carries = (c: Ctx, id: ItemId) => c.s.bag.includes(id)
 
 export const isIll = ({ conditions }: GameState) =>
   conditions.includes('norovirus') || conditions.includes('foodPoisoning')
@@ -67,5 +69,6 @@ export function moodOf(c: Ctx): Mood {
     seen: id => y.seen.includes(id),
     due: id => y.sched.some(q => q.id === id && q.to > s.clock),
     flag: name => (y.flags[name] ?? 0) > 0,
+    carries: id => s.bag.includes(id),
   }
 }

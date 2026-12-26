@@ -2,9 +2,10 @@
 
 import { useEffect, useRef } from 'react'
 import clsx from 'clsx'
+import { ItemPicture } from '@/components/common/item-picture'
 import { Person } from '@/components/common/person'
 import { PropPicture } from '@/components/common/prop-picture'
-import { COMPANY, type RunResult } from '@/core'
+import { COMPANY, ITEMS, type ItemId, type RunResult } from '@/core'
 import { causeName, formatScore, outcomeName } from '@/utils/format'
 
 const HEADLINES = {
@@ -29,12 +30,40 @@ const Souvenir = ({ outcome, cause }: Readonly<RunResult>) => {
   )
 }
 
+/** What is still in the bag. Nobody aboard wants it back. */
+const Leftovers = ({
+  bag,
+  lived,
+}: Readonly<{ bag: ItemId[]; lived: boolean }>) => (
+  <div className='mt-6'>
+    <h2 className='pixel-label text-slate'>
+      {lived ? 'Came home with you' : 'Found in your bag'}
+    </h2>
+    <ul className='mt-2 flex flex-wrap gap-x-4 gap-y-2'>
+      {bag.map(id => (
+        <li key={id} className='flex items-center gap-2'>
+          <span className='flex bg-teak p-1'>
+            <ItemPicture id={id} scale={2} />
+          </span>
+          {ITEMS[id].name}
+        </li>
+      ))}
+    </ul>
+  </div>
+)
+
 /** How it ended, and what that was worth. Takes the focus when it appears. */
 export function FinalBill({
   shipName,
   result,
+  bag,
   isRanked,
-}: Readonly<{ shipName: string; result: RunResult; isRanked: boolean }>) {
+}: Readonly<{
+  shipName: string
+  result: RunResult
+  bag: ItemId[]
+  isRanked: boolean
+}>) {
   const headline = useRef<HTMLHeadingElement>(null)
   useEffect(() => headline.current?.focus(), [])
 
@@ -91,6 +120,7 @@ export function FinalBill({
             </dd>
           </div>
         </dl>
+        {bag.length > 0 && <Leftovers bag={bag} lived={lived} />}
       </div>
     </section>
   )

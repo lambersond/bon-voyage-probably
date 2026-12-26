@@ -23,13 +23,14 @@ function inAHurry(
     clock,
     conditions: ['norovirus', kind === 'fee' ? 'bitten' : 'urgent'],
     stats: { health: 50, hydration: 80, suspicion: 40, money: 200 },
+    bag: ['ice'],
     urgent: { label: 'Hurry', minutesLeft: 60 },
     sys: {
       ...sys,
       sched: [],
       noroDone: true,
       noroUntil: clock + 300,
-      flags: { ice: 1, rival: 1 },
+      flags: { rival: 1 },
       urgent: { kind, until: clock + 60 },
     },
   }

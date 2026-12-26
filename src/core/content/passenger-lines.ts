@@ -42,6 +42,10 @@ export const PASSENGER_LINES: Record<string, readonly Line[]> = {
       text: 'There is a sign on our door. They read it. Nobody ever reads it.',
       when: m => m.zombies > 0,
     },
+    {
+      text: 'The gifts are packed. I took out my shoes to make room. You packed shoes, yes?',
+      when: m => m.flag('done:mateGifts'),
+    },
   ],
   chairman: [
     { text: 'This one was facing north. Now it is facing north by a bit.' },
@@ -80,6 +84,10 @@ export const PASSENGER_LINES: Record<string, readonly Line[]> = {
       text: 'They bump the chairs. Always to the left. I follow with a ruler.',
       when: m => m.zombies > 0,
     },
+    {
+      text: 'Listen. Nothing rattles. I do not trust it.',
+      when: m => m.flag('done:wrench'),
+    },
   ],
   rival: [
     { text: 'I was up at four. The towel does not lay itself.' },
@@ -113,6 +121,10 @@ export const PASSENGER_LINES: Record<string, readonly Line[]> = {
     {
       text: 'They never sit down. I have nine chairs and no enemies. It is paradise.',
       when: m => m.zombies > 0,
+    },
+    {
+      text: 'Nine chairs, and all of them held. I count them on the hour. And between hours.',
+      when: m => m.flag('done:towel'),
     },
   ],
   widow: [
@@ -148,6 +160,14 @@ export const PASSENGER_LINES: Record<string, readonly Line[]> = {
       text: 'Cheerful, are they? Show them a price, dear, and stand well back.',
       when: m => m.zombies > 0,
     },
+    {
+      text: 'The keys go under my pillow tonight, dear. The captains will have to move up.',
+      when: m => m.flag('done:captains'),
+    },
+    {
+      text: 'Somebody has been in my cabin, dear. The captains are looking the other way.',
+      when: m => m.flag('done:captains') && m.flag('secret:captains'),
+    },
   ],
   expert: [
     { text: 'This is my forty-first cruise. I have never once enjoyed it.' },
@@ -181,6 +201,14 @@ export const PASSENGER_LINES: Record<string, readonly Line[]> = {
     {
       text: 'Nobody comes back from that buffet smiling. I would walk faster.',
       when: m => m.zombies > 0,
+    },
+    {
+      text: 'On a good ship, the keys would have found me.',
+      when: m => m.flag('done:hats'),
+    },
+    {
+      text: 'Somebody has moved my hats. I can tell. I know them all by name. Their names.',
+      when: m => m.flag('done:hats') && m.flag('secret:hats'),
     },
   ],
   honeymoon: [
@@ -244,6 +272,10 @@ export const PASSENGER_LINES: Record<string, readonly Line[]> = {
       text: 'I finally have real followers. They are slow, but they never leave.',
       when: m => m.zombies > 0,
     },
+    {
+      text: 'I unboxed the gifts for a video. Now they will not go back in.',
+      when: m => m.flag('done:influencerGifts'),
+    },
   ],
   lawyer: [
     { text: 'I am on vacation. That will be ninety dollars.' },
@@ -264,7 +296,7 @@ export const PASSENGER_LINES: Record<string, readonly Line[]> = {
     },
     {
       text: 'You saw a door you should not have? Say nothing. Loudly.',
-      when: m => m.flag('evidence'),
+      when: m => m.carries('names'),
     },
     {
       text: 'If they invite you to the laundry, decline. Get witnesses.',
@@ -273,6 +305,14 @@ export const PASSENGER_LINES: Record<string, readonly Line[]> = {
     {
       text: 'If one bites you, do not say thank you. Legally, that is a tip.',
       when: m => m.zombies > 0,
+    },
+    {
+      text: 'If anybody asks, the keys were never lost. They were on a fact-finding mission.',
+      when: m => m.flag('done:towels'),
+    },
+    {
+      text: 'Somebody has seen the towels. I have already written to them. I only need a name.',
+      when: m => m.flag('done:towels') && m.flag('secret:towels'),
     },
   ],
   buffeteer: [
@@ -308,6 +348,10 @@ export const PASSENGER_LINES: Record<string, readonly Line[]> = {
       text: 'They cut the line. I respect the hunger. I do not respect that.',
       when: m => m.zombies > 0,
     },
+    {
+      text: 'I put the gifts on a plate, out of habit. I have been back for seconds.',
+      when: m => m.flag('done:buffeteerGifts'),
+    },
   ],
   birder: [
     { text: 'That is a gull. That is also a gull. This is going very well.' },
@@ -338,6 +382,10 @@ export const PASSENGER_LINES: Record<string, readonly Line[]> = {
       text: 'They walk like herons. I have listed them as herons.',
       when: m => m.zombies > 0,
     },
+    {
+      text: 'A gull has been through the gifts. It left a review. It is on my hat.',
+      when: m => m.flag('done:birderGifts'),
+    },
   ],
   conspiracist: [
     {
@@ -352,7 +400,7 @@ export const PASSENGER_LINES: Record<string, readonly Line[]> = {
     },
     {
       text: 'You looked inside! Were the boxes numbered? Do not tell me. Do.',
-      when: m => m.flag('evidence'),
+      when: m => m.carries('names'),
     },
     {
       text: 'They turned it off to count us. I am standing on one leg.',
@@ -404,6 +452,10 @@ export const PASSENGER_LINES: Record<string, readonly Line[]> = {
       text: 'How many of them are there? Take your time. They will.',
       when: m => m.zombies > 0,
     },
+    {
+      text: 'Question two. Who forgot the wrapping paper? I withdraw the question.',
+      when: m => m.flag('done:quizzerGifts'),
+    },
   ],
   lost: [
     { text: 'I went to get a towel on day one. What day is it?' },
@@ -433,6 +485,14 @@ export const PASSENGER_LINES: Record<string, readonly Line[]> = {
     {
       text: 'I followed a group that seemed to know the way. It was the buffet.',
       when: m => m.zombies > 0,
+    },
+    {
+      text: 'I have the keys now. I try them on every door. People are very nice about it.',
+      when: m => m.flag('done:notes'),
+    },
+    {
+      text: 'Somebody has been in my cabin! What does it look like?',
+      when: m => m.flag('done:notes') && m.flag('secret:notes'),
     },
   ],
 }

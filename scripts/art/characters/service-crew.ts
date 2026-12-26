@@ -133,6 +133,50 @@ export const steward: Look = {
   },
 }
 
+export const clerk: Look = {
+  skin: '3',
+  shade: '4',
+  hair: 's',
+  shirt: 'l',
+  shirtShade: 'e',
+  sleeve: 'short',
+  legs: 'M',
+  legShade: 'r',
+  shoes: 'W',
+  coat: 'M',
+  coatShade: 'r',
+  shape: (img, v, y) => {
+    // A bun on top, and an apron with a pocket.
+    img.ellipse(v === 'side' ? 9.5 : 7.5, y - 2.5, 2.2, 1.8, 's')
+    if (v === 'front') img.rect(5, y + 8, 6, 8, 'M')
+    if (v === 'side') img.rect(5, y + 8, 3, 8, 'M')
+  },
+  detail: (img, v, y) => {
+    img.set(v === 'side' ? 9 : 7, y - 3, 'W')
+    if (v === 'front') {
+      img.rect(5, y + 7, 1, 2, 'M')
+      img.rect(10, y + 7, 1, 2, 'M')
+      img.rect(6, y + 11, 4, 2, 'P')
+      img.set(8, y + 11, 'Y')
+      img.rect(5, y + 3, 3, 2, 'W')
+      img.rect(8, y + 3, 3, 2, 'W')
+      img.set(6, y + 4, 'K')
+      img.set(9, y + 4, 'K')
+      img.rect(7, y + 3, 2, 1, 'R')
+      img.set(5, y + 3, 'R')
+      img.set(10, y + 3, 'R')
+    }
+    if (v === 'side') {
+      img.rect(4, y + 3, 3, 1, 'R')
+      img.rect(5, y + 11, 2, 2, 'P')
+    }
+    if (v === 'back') {
+      img.rect(5, y + 10, 6, 1, 'M')
+      img.rect(7, y + 10, 2, 3, 'M')
+    }
+  },
+}
+
 export const musician: Look = {
   skin: '2',
   shade: '3',

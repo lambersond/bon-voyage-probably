@@ -1,15 +1,19 @@
 /** @jest-environment node */
+import { CREW_ONLY } from '../constants'
 import { SYMPTOMS } from '../content'
 import { sysOf, type Ctx } from '../context'
 import { DIRS, doorsOf, isWalkable, isWater, roomKindAt, STEP } from '../grid'
 import { MIDNIGHT } from '../time'
 import { payUp } from './bite'
-import { BITE, FEE_MINUTES, FEES, FIRST, SIGNED } from './constants'
+import { BITE, FEE_MINUTES, FEES, FIRST } from './constants'
 import { canTurn, firstToTurn } from './guests'
 import { awake, outbreak, settleDown, type Player } from '@/test-utils/player'
-import type { Dir, GameState, Npc, RoomKind, Spot } from '../types'
+import type { Dir, GameState, Npc, PropKind, RoomKind, Spot } from '../types'
 
 const gap = (a: Spot, b: Spot) => Math.abs(a.x - b.x) + Math.abs(a.y - b.y)
+
+/** Rooms that no zombie sets foot in. */
+const SHUT: RoomKind[] = [...CREW_ONLY, 'playerCabin', 'shop']
 
 /** The first of so many free tiles in a row on the open deck. */
 function lane(state: GameState, length: number) {
@@ -80,15 +84,14 @@ function doorstep(kind: RoomKind): Spot[] {
   return sides.toSorted((a, b) => +isInside(b) - +isInside(a))
 }
 
-/** A tile in the pool, and one on dry land right beside it. */
-function poolside(): Spot[] {
+/** Every tile on dry land beside the pool, each with the wet one next to it. */
+function poolside(): Spot[][] {
   const pool = awake('chase').tiles('pool')
-  const pairs = pool.flatMap(wet =>
+  return pool.flatMap(wet =>
     tilesAround(wet)
       .filter(({ x, y }) => !isWater(deserted.ship, x, y))
-      .map(dry => [wet, dry]),
+      .map(dry => [dry, wet]),
   )
-  return pairs[0]!
 }
 
 /**
@@ -212,7 +215,7 @@ describe('a zombie', () => {
   })
 
   it('leaves the chair to whoever sits down, and gets them up', () => {
-    const p = awake('chase')
+    const p = awake('sit down')
     settleDown(p, 'chair')
     const { player, pastime, ship } = p.state
     const { at } = pastime!
@@ -258,8 +261,8 @@ describe('a zombie', () => {
   })
 
   it.each<[string, Spot[]]>([
-    ['pool', poolside()],
-    ...[...SIGNED].map((kind): [string, Spot[]] => [kind, doorstep(kind)]),
+    ['pool', poolside()[0]!.toReversed()],
+    ...SHUT.map((kind): [string, Spot[]] => [kind, doorstep(kind)]),
   ])('leaves people alone in the %s', (_, spots) => {
     const p = meeting(spots)
     linger(p, 20)
@@ -282,7 +285,7 @@ describe('a zombie', () => {
   })
 
   it('ends the swim of whoever squeezes past it onto the deck', () => {
-    const [wet, dry] = poolside()
+    const [[dry, wet]] = poolside() as [Spot[]]
     const p = meeting([wet!, dry!], LEFT_ALONE)
     linger(p, 1)
     expect(p.state.pastime?.id).toBe('swim')
@@ -315,7 +318,7 @@ describe('a zombie', () => {
       const middle = awake('chase')
         .tiles('pool')
         .find(spot => tilesAround(spot).every(tile => isWet(tile)))!
-      const [, dry] = poolside()
+      const [[dry]] = poolside() as [Spot[]]
       const p = meeting([deserted.player, middle])
       const pushed: Npc = { ...zombieOf(p), undead, home: dry }
       p.state.ship = { ...ship, npcs: [pushed] }
@@ -325,10 +328,13 @@ describe('a zombie', () => {
   )
 
   it('gets out of the pool before it bites somebody at the edge', () => {
-    const [wet, dry] = poolside()
-    const p = meeting([dry!, wet!])
-    linger(p, 10)
-    expect(bites(p)).toBe(1)
+    const people = poolside().map(spots => meeting(spots))
+    const bittenAfter = (minutes: number) => {
+      for (const p of people) linger(p, minutes)
+      return people.filter(p => bites(p) > 0).length
+    }
+    expect(bittenAfter(2)).toBe(0)
+    expect(bittenAfter(10)).toBeGreaterThan(0)
   })
 
   it('gets out of a doorway with a sign', () => {
@@ -353,16 +359,26 @@ describe('a zombie', () => {
 })
 
 describe('a bite', () => {
-  it('is cured by anything that costs money', () => {
+  it.each<[PropKind, string]>([
+    ['barCounter', 'Buy water'],
+    ['giftCounter', 'Buy the postcard'],
+  ])('is cured by anything that costs money: %s', (till, answer) => {
     const p = bitten()
     expect(p.state.conditions).toEqual(['bitten'])
     expect(p.state.urgent?.minutesLeft).toBeGreaterThanOrEqual(FEE_MINUTES)
     while (p.state.conditions.length > 0 && !p.over) {
-      if (p.state.dialogue) listen(p, 'Buy water')
-      else p.approach(p.props('barCounter'))
+      if (p.state.dialogue) listen(p, answer)
+      else p.approach(p.props(till))
     }
     expect(p.over).toBe(false)
     expect(p.state.urgent).toBeUndefined()
+  })
+
+  it('can be paid for without money', () => {
+    const p = bitten()
+    p.state = { ...p.state, stats: { ...p.state.stats, money: 0 } }
+    orderAt(p, 'Ask about the one who woke up')
+    expect(p.state.conditions).toEqual([])
   })
 
   it('is the end of whoever pays for nothing', () => {
@@ -423,19 +439,20 @@ describe('a bite', () => {
   })
 
   it('makes someone with the bills read their own', () => {
-    const p = chased(2, { conditions: ['bills'] })
+    const p = chased(2, { bag: ['bills'] })
     const { money } = p.state.stats
     linger(p, 2)
     expect(bites(p)).toBe(1)
     expect(p.state.stats.money).toBe(money - FEES.reading)
-    expect(p.state.conditions).toEqual(['bills'])
+    expect(p.state.bag).toEqual(['bills'])
+    expect(p.state.conditions).toEqual([])
     expect(p.state.urgent).toBeUndefined()
   })
 })
 
 describe('a bill', () => {
   it('cures whoever the player walks into, and nobody is in the way', () => {
-    const p = chased(1, { conditions: ['bills'] })
+    const p = chased(1, { bag: ['bills'] })
     const { x } = p.state.player
     walk(p, 'right')
     const { id, name, undead } = zombieOf(p)
@@ -449,7 +466,7 @@ describe('a bill', () => {
   })
 
   it('cures those, too, who leave the player alone right now', () => {
-    const p = chased(1, { ...LEFT_ALONE, conditions: ['bills'] })
+    const p = chased(1, { ...LEFT_ALONE, bag: ['bills'] })
     walk(p, 'right')
     expect(zombieOf(p).undead).toBe('cured')
   })
@@ -460,7 +477,7 @@ describe('a bill', () => {
     const [before] = p.state.goals
     expect(before!.id).toBe('bills')
     expect(orderAt(p, ask)).toContain(ask)
-    expect(p.state.conditions).toContain('bills')
+    expect(p.state.bag).toContain('bills')
     const [after] = p.state.goals
     expect(after!.id).toBe('bills')
     expect(after!.label).not.toBe(before!.label)
@@ -473,7 +490,7 @@ describe('a bill', () => {
   it('for everybody ends the outbreak, and they all go home', () => {
     const p = outbreak('deck')
     const before = spotsOf(p)
-    p.state = { ...p.state, conditions: ['bills'] }
+    p.state = { ...p.state, bag: ['bills'] }
     for (let n = 0; n < 900 && !p.over && p.zombies().length > 0; n++) {
       if (p.state.dialogue) listen(p)
       else p.approach(p.zombies())
@@ -490,7 +507,7 @@ describe('a bill', () => {
 
 describe('an angry guest', () => {
   it('stays to complain, and only then goes home', () => {
-    const p = chased(1, { conditions: ['bills'] })
+    const p = chased(1, { bag: ['bills'] })
     const { x, y } = zombieOf(p)
     const home = { x: x + 3, y }
     p.state.ship = { ...p.state.ship, npcs: [{ ...zombieOf(p), home }] }
@@ -594,7 +611,9 @@ describe('an outbreak', () => {
         wrong.push(
           ...ship.npcs.filter(({ x, y, home }) => {
             const kind = roomKindAt(ship, x, y)
-            return home && (isWater(ship, x, y) || (kind && SIGNED.has(kind)))
+            return (
+              home && (isWater(ship, x, y) || (kind && SHUT.includes(kind)))
+            )
           }),
         )
       }

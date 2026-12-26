@@ -1,14 +1,16 @@
 import clsx from 'clsx'
 import { Icon } from '../common/icon'
+import { ItemPicture } from '../common/item-picture'
 import { Person } from '../common/person'
 import { PropPicture } from '../common/prop-picture'
 import { TOWEL } from '@/game/atlas'
-import type { AchievementDef, PropKind } from '@/core/types'
+import type { AchievementDef, ItemId, PropKind } from '@/core/types'
 import type { ReactNode } from 'react'
 
 const prop = (kind: PropKind, variant = 0) => (
   <PropPicture kind={kind} variant={variant} scale={2} />
 )
+const item = (id: ItemId) => <ItemPicture id={id} scale={3} />
 
 /** What each badge shows, by achievement id. */
 const PICTURES: Record<string, ReactNode> = {
@@ -16,6 +18,7 @@ const PICTURES: Record<string, ReactNode> = {
   refundDenied: prop('lifeRing'),
   activities: prop('noticeBoard'),
   overbooked: prop('stage'),
+  intern: item('wrench'),
   soap: prop('sink'),
   moist: prop('waterFountain'),
   muster: prop('lifeboat'),
@@ -31,6 +34,7 @@ const PICTURES: Record<string, ReactNode> = {
   chairs: prop('deckChair'),
   towels: prop('towelAnimal', TOWEL.watching),
   helm: prop('helm'),
+  inspection: item('keys'),
   witness: prop('crate'),
   retail: <Person sprite='player' scale={2} isZombie />,
 }

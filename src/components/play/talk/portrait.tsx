@@ -1,10 +1,12 @@
 import clsx from 'clsx'
+import { ItemPicture } from '@/components/common/item-picture'
 import { Person } from '@/components/common/person'
 import { PropPicture } from '@/components/common/prop-picture'
 import { Sprite } from '@/components/common/sprite'
 import {
   GUEST_RELATIONS,
   isZombie,
+  ITEMS,
   NOTICE_BOARD,
   SHIP_SPEAKERS,
   TOWEL_ANIMAL,
@@ -13,7 +15,7 @@ import {
   type PropKind,
   type SpriteKind,
 } from '@/core'
-import { emoteFrame, SHEETS } from '@/game/atlas'
+import { emoteFrame, ITEM_IDS, SHEETS } from '@/game/atlas'
 
 /** Speakers that are not on the map, and things that seem to talk. */
 const OFFICES = new Set([GUEST_RELATIONS, TWO_OF_THE_CREW])
@@ -61,6 +63,8 @@ export function Portrait({
   if (speaker === SHIP_SPEAKERS) return <Megaphone />
   const thing = speaker === undefined ? undefined : THINGS.get(speaker)
   if (thing) return <PropPicture kind={thing} scale={3} />
+  const found = ITEM_IDS.find(id => ITEMS[id].name === speaker)
+  if (found) return <ItemPicture id={found} scale={3} />
 
   const known = lookOf(speaker, state)
   const look = known ?? { sprite: 'passengerA' }

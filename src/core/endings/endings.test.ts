@@ -3,7 +3,7 @@ import { sysOf } from '../context'
 import { MIDNIGHT } from '../time'
 import { OUTBREAK_EPITAPHS } from './constants'
 import { awake, outbreak, type Player } from '@/test-utils/player'
-import type { Stats } from '../types'
+import type { ItemId, Stats } from '../types'
 
 /** The bill for somebody who is in their cabin at midnight. */
 function billFor(p: Player, stats?: Partial<Stats>) {
@@ -15,6 +15,14 @@ function billFor(p: Player, stats?: Partial<Stats>) {
   p.act({ t: 'wait' })
   return p.state.result!
 }
+
+/** The last lines of many days, for somebody with this in the bag. */
+const linesWith = (bag: ItemId[]) =>
+  Array.from({ length: 60 }, (_, i) => {
+    const p = awake(`line-${i}`)
+    p.state = { ...p.state, bag }
+    return billFor(p).epitaph
+  }).join(' ')
 
 describe('the end of the day', () => {
   it('is no danger at home, whatever the crew has on file', () => {
@@ -35,6 +43,22 @@ describe('the end of the day', () => {
     expect(stopped).not.toMatch(/screaming/)
     expect(stayed).toMatch(/screaming/)
     expect(stayed).not.toMatch(/paperwork/)
+  })
+
+  it('ends with a line about something only if it came home', () => {
+    expect(linesWith([])).not.toMatch(/a mug|a lobster|the keys/)
+    expect(linesWith(['mug'])).toMatch(/a mug/)
+    expect(linesWith(['copy'])).toMatch(/the keys/)
+  })
+
+  it('counts everybody who was met', () => {
+    const p = awake('deck')
+    const met = Array.from({ length: 19 }, (_, n) => `person-${n}`)
+    p.state = { ...p.state, sys: { ...sysOf(p.state), met } }
+    expect(billFor(p).breakdown).toContainEqual({
+      label: 'People met: 19',
+      points: 152,
+    })
   })
 
   it('has a surcharge and a last line for whoever survived zombies', () => {

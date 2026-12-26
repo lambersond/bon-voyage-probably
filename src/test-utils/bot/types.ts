@@ -14,6 +14,8 @@ export interface Style {
   jacket: boolean
   /** Goes after goals at all. */
   goals: boolean
+  /** Does favors while no goal calls. */
+  helps: boolean
   /** Goes home from this time on, whatever is left to do. */
   bedtime: number
 }

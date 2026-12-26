@@ -26,4 +26,5 @@ export const FEES = { printing: 10, asking: 15, reading: 20 } as const
 export const SIGNED: ReadonlySet<RoomKind> = new Set([
   ...CREW_ONLY,
   'playerCabin',
+  'shop',
 ])

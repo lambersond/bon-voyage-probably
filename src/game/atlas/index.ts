@@ -14,6 +14,7 @@ export {
 } from './characters'
 export { CHAR_H, CHAR_W, PROP_H, PROP_W, SWIM_SIZE, TILE } from './constants'
 export { emoteFrame, EMOTES, iconFrame, ICONS } from './icons'
+export { ITEM_IDS, itemFrame } from './items'
 export { JOIN } from './joins'
 export { PALETTE } from './palette'
 export {

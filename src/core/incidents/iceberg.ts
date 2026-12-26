@@ -3,6 +3,7 @@ import { SHIP_SPEAKERS } from '../constants'
 import {
   addProps,
   award,
+  carries,
   flag,
   later,
   npcName,
@@ -10,6 +11,7 @@ import {
   roomName,
   say,
   setFlag,
+  take,
   toast,
   type Ctx,
   type SceneFn,
@@ -93,7 +95,7 @@ const scene: SceneFn = c => {
     pages: [
       'You may have felt a bump. That was an iceberg. It was very large.',
       `Everyone to ${roomName(c, 'muster')}, please. This is not a drill.`,
-      flag(c, 'jacket')
+      carries(c, 'jacket')
         ? 'If you are late, you will be swimming. You do have your jacket.'
         : 'If you are late, you will drown. You have no life jacket.',
     ],
@@ -108,7 +110,7 @@ const scene: SceneFn = c => {
         hint: 'Costs 4 minutes. It is very good ice',
         disabled: minutes - walk < 7,
         run: q => {
-          setFlag(q, 'ice')
+          take(q, 'ice')
           start(q, 4)
           toast(q, 'You have iceberg in your pockets. Now run.')
         },
@@ -150,7 +152,7 @@ export function reachMuster(c: Ctx) {
 }
 
 export function missedMuster(c: Ctx) {
-  if (!flag(c, 'jacket')) return die(c, 'iceberg')
+  if (!carries(c, 'jacket')) return die(c, 'iceberg')
   setFlag(c, 'mustered', 0)
   harm(c, 45, 'iceberg')
   later(c, {

@@ -7,7 +7,7 @@ import { GameSession } from '@/game/session'
 import { retryDelivery, type Delivery } from '@/game/voyage'
 import { authClient } from '@/lib/auth-client'
 import { makeResult } from '@/test-utils/client/results'
-import type { RunResult } from '@/core'
+import type { ItemId, RunResult } from '@/core'
 import type { FinishRunResponse, RunMode } from '@/types/api'
 
 jest.mock('@/lib/auth-client', () => ({
@@ -20,27 +20,30 @@ const mockUseSession = jest.mocked(authClient.useSession) as jest.Mock
 const setUp = ({
   result = makeResult(),
   delivery = { kind: 'sending' },
+  bag = [],
   mode = 'daily',
   player = { isAnonymous: false, username: 'deckhand' },
 }: {
   result?: RunResult
   delivery?: Delivery
+  bag?: ItemId[]
   mode?: RunMode
   player?: { isAnonymous: boolean; username?: string }
 } = {}) => {
   mockUseSession.mockReturnValue({ data: { user: player } })
   const onAgain = jest.fn()
   const onTitle = jest.fn()
+  const session = new GameSession({
+    runId: 'run-1',
+    seed: 'deck',
+    mode,
+    date: '2030-05-01',
+  })
+  const state = { ...session.getState(), bag }
+  jest.spyOn(session, 'getState').mockReturnValue(state)
   render(
     <EndScreen
-      session={
-        new GameSession({
-          runId: 'run-1',
-          seed: 'deck',
-          mode,
-          date: '2030-05-01',
-        })
-      }
+      session={session}
       result={result}
       delivery={delivery}
       onAgain={onAgain}
@@ -68,6 +71,20 @@ describe('components/play/end-screen', () => {
       screen.getByText('234'),
     )
     expect(screen.getByText(/^Sending your bill/)).toBeInTheDocument()
+  })
+
+  it.each([
+    { outcome: 'survived' as const, name: 'Came home with you' },
+    { outcome: 'died' as const, name: 'Found in your bag' },
+  ])('should show what is left in the bag: $outcome', ({ outcome, name }) => {
+    setUp({ bag: ['lobster', 'slipper'], result: makeResult({ outcome }) })
+    const heading = screen.getByRole('heading', { name })
+    expect(heading.nextSibling).toHaveTextContent('Singing lobsterSlipper')
+  })
+
+  it('should say nothing about an empty bag', () => {
+    setUp()
+    expect(screen.queryByText(/Came home|Found in/)).not.toBeInTheDocument()
   })
 
   it('should name the cause of death', () => {

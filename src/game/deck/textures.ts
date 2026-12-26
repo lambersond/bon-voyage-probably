@@ -42,6 +42,21 @@ const SIGNS = {
     'KOOOOOOK',
     'KKKKKKKK',
   ],
+  /** Hangs on whatever is out of order. */
+  broken: [
+    '.....KK.....',
+    '....K..K....',
+    '...K....K...',
+    'KKKKKKKKKKKK',
+    'KYYYYYYYYYYK',
+    'KYKKYYYYKKYK',
+    'KYYKKYYKKYYK',
+    'KYYYKKKKYYYK',
+    'KYYKKYYKKYYK',
+    'KYKKYYYYKKYK',
+    'KOOOOOOOOOOK',
+    'KKKKKKKKKKKK',
+  ],
   /** Lies around someone in the water. */
   ripple: ['..aaaaaaaaaaaa..', 'aaa..........aaa', '..aaaaa..aaaaa..'],
   /** One piece of what covers the rooms that nobody has seen. */

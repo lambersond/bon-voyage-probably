@@ -1,13 +1,33 @@
-import { formatClock, type GoalView, type PastimeView } from '@/core'
+import {
+  favorViews,
+  formatClock,
+  type GameState,
+  type GoalView,
+  type PastimeView,
+} from '@/core'
+import { destination } from '@/game/deck/guide'
 import { canBeRanked, type VoyageInfo } from '@/game/session'
 
 /** How long the player has rested, or how far they are if it is a goal. */
 export const timeOf = ({ minutes, goal }: PastimeView) =>
   goal ? `${goal.done} of ${goal.of} min` : `${minutes} min`
 
-/** When a goal can be done, seen from now. */
-export const startOf = ({ opensAt }: GoalView, clock: number) =>
-  clock < opensAt ? `from ${formatClock(opensAt)}` : 'now'
+/** What the banner says about the goal or the favor that they are led to. */
+export function leadOf(state: GameState, picked?: string) {
+  const isPicked = ({ id, status }: GoalView) =>
+    id === picked && status === 'open'
+  const goal = state.goals.find(g => isPicked(g))
+  if (goal) {
+    const { label, opensAt } = goal
+    const isLater = state.clock < opensAt
+    return { label, time: isLater ? `from ${formatClock(opensAt)}` : 'now' }
+  }
+  const favor = favorViews(state).find(f => isPicked(f))
+  if (!favor) return
+  // The arrow leads to the right room. The rest is searching.
+  const isThere = !destination(state, picked)
+  return { label: favor.label, time: isThere ? 'look around' : undefined }
+}
 
 /** What the menu says about a voyage that cannot count. */
 export const standingOf = (info: VoyageInfo) => {

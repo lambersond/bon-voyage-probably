@@ -3,12 +3,12 @@ import { SHIP_SPEAKERS } from '../constants'
 import { FURY } from '../content'
 import {
   award,
+  carries,
   flag,
-  has,
   later,
   say,
-  setCondition,
   setFlag,
+  take,
   withoutTitle,
   type Ctx,
 } from '../context'
@@ -25,37 +25,42 @@ export function printBills(c: Ctx) {
   stat(c, 'money', -FEES.printing)
   pass(c, 2)
   if (c.s.result) return
-  setCondition(c, 'bills', true)
+  take(c, 'bills')
   openBills(c)
 }
 
 /** What the player does with a zombie in front of them. */
 export function meet(c: Ctx, npc: Npc) {
-  if (has(c, 'bills')) handOver(c, npc)
+  if (carries(c, 'bills')) handOver(c, npc)
   else squeezePast(c, npc)
 }
 
 /** It takes a minute. The others do not wait for that. */
-function handOver(c: Ctx, { id, name }: Npc) {
+function handOver(c: Ctx, npc: Npc) {
   minute(c)
   if (c.s.result) return
+  setFlag(c, 'billed', flag(c, 'billed') + 1)
+  stat(c, 'suspicion', 2)
+  wakeUp(c, npc, FURY[npc.id]!)
+  spoilTheMood(c)
+}
+
+/** Somebody is well again, and says so. Or this is said of them. */
+export function wakeUp(c: Ctx, { id, name }: Npc, text: string) {
   const { ship } = c.s
   const npcs = ship.npcs.map((npc): Npc =>
     npc.id === id ? { ...npc, undead: 'cured' } : npc,
   )
   c.s.ship = { ...ship, npcs }
-  setFlag(c, 'billed', flag(c, 'billed') + 1)
-  stat(c, 'suspicion', 2)
   c.ev.push({ t: 'spoke', npcId: id })
   countPeople(c, id)
   shuffle(c, id)
-  if (c.s.result) return
-  say(c, name, FURY[id]!)
-  if (zombiesOf(c.s.ship).length === 0) spoilTheMood(c)
+  say(c, name, text)
 }
 
-/** Everybody has their bill. */
-function spoilTheMood(c: Ctx) {
+/** Once everybody is well, the ship says so. */
+export function spoilTheMood(c: Ctx) {
+  if (c.s.result || zombiesOf(c.s.ship).length > 0) return
   finishGoal(c, 'bills')
   setFlag(c, 'spoiled')
   award(c, 'killjoy')

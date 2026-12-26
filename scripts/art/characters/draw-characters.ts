@@ -9,7 +9,7 @@ import {
   passengerD,
 } from './passengers'
 import { player } from './player'
-import { bartender, cook, musician, steward } from './service-crew'
+import { bartender, clerk, cook, musician, steward } from './service-crew'
 import { swimmer } from './swimmer'
 import { zombie } from './zombie'
 import {
@@ -33,6 +33,7 @@ const LOOKS: Record<SpriteKind, Look> = {
   bartender,
   steward,
   musician,
+  clerk,
   passengerA,
   passengerB,
   passengerC,

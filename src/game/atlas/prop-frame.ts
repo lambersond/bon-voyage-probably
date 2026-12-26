@@ -1,4 +1,5 @@
 import { PROP_H, TILE } from './constants'
+import { ITEM_IDS, itemFrame } from './items'
 import { JOIN, mask4, mod } from './joins'
 import type { PropFrame, PropOptions, PropSpec, PropSpecs } from './types'
 import type { Dir, Prop, PropKind } from '@/core/types'
@@ -12,6 +13,7 @@ export const PROP_SPECS: PropSpecs = {
   chair: { joins: 0, variants: 4, anim: 1 },
   buffetCounter: { joins: 4, variants: 3, anim: 1 },
   barCounter: { joins: 4, variants: 2, anim: 1 },
+  giftCounter: { joins: 4, variants: 3, anim: 1 },
   waterFountain: { joins: 0, variants: 1, anim: 2 },
   sink: { joins: 0, variants: 1, anim: 1 },
   toilet: { joins: 0, variants: 1, anim: 1 },
@@ -29,6 +31,11 @@ export const PROP_SPECS: PropSpecs = {
   crate: { joins: 0, variants: 2, anim: 1 },
   puddle: { joins: 0, variants: 3, anim: 1, flat: true },
   iceChunk: { joins: 0, variants: 2, anim: 1 },
+  thing: { joins: 0, variants: ITEM_IDS.length, anim: 2, flat: true },
+  portrait: { joins: 0, variants: 2, anim: 1, flat: true },
+  hats: { joins: 0, variants: 2, anim: 1, flat: true },
+  towels: { joins: 0, variants: 2, anim: 1, flat: true },
+  notes: { joins: 0, variants: 2, anim: 1, flat: true },
 }
 
 /** How many looks the neighbors of a prop can give it. */
@@ -109,6 +116,7 @@ export const shipPropFrame = (
     variant = CHAIR_FACING.indexOf(chairFacing(props, prop))
   }
   if (prop.kind === 'puddle') variant = PUDDLE.sick
+  if (prop.item) variant = itemFrame(prop.item)
   return propFrame(prop.kind, {
     join: near(props, prop, prop.kind),
     variant,

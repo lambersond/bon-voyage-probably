@@ -37,6 +37,11 @@ export class Bubbles {
     this.#bubbles.push({ image, over, left: SHOWN_MS, isHeld, aside })
   }
 
+  /** How many stay for as long as there is a reason to. */
+  get held() {
+    return this.#bubbles.filter(bubble => bubble.isHeld()).length
+  }
+
   update(delta: number, calm: boolean) {
     for (const bubble of this.#bubbles) {
       if (bubble.left > delta || !bubble.isHeld()) bubble.left -= delta

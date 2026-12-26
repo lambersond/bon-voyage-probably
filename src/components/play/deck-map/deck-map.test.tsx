@@ -22,6 +22,7 @@ describe('components/play/deck-map', () => {
     render(<DeckMap state={state} visited={new Set()} />)
     expect(screen.getByText('Buffet, not seen')).toBeInTheDocument()
     expect(screen.getByText('Pool')).toBeInTheDocument()
+    expect(screen.getByText('Gift shop, not seen')).toBeInTheDocument()
   })
 
   it('should explain the green squares once there are any', () => {

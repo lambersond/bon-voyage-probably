@@ -2,6 +2,7 @@ import { render } from '@testing-library/react'
 import { Portrait } from './portrait'
 import {
   GUEST_RELATIONS,
+  ITEMS,
   NOTICE_BOARD,
   SHIP_SPEAKERS,
   TOWEL_ANIMAL,
@@ -43,6 +44,10 @@ describe('components/play/talk/portrait', () => {
     const picture = pictureOf(speaker)
     expect(picture).toContain(url)
     expect(picture).toContain(`${-(frame % columns) * frameWidth * 3}px`)
+  })
+
+  it('should show what the player has found', () => {
+    expect(pictureOf(ITEMS.jacket.name)).toContain(SHEETS.items.url)
   })
 
   it('should put crew in uniform and hide strangers', () => {

@@ -24,7 +24,7 @@ export function EndScreen({
   onSame?: () => void
   onTitle: () => void
 }>) {
-  const { ship } = session.getState()
+  const { bag, ship } = session.getState()
   const unlocked = delivery.kind === 'sent' ? delivery.response.unlocked : []
   const badges = ACHIEVEMENTS.filter(({ id }) => unlocked.includes(id))
 
@@ -34,6 +34,7 @@ export function EndScreen({
         <FinalBill
           shipName={ship.name}
           result={result}
+          bag={bag}
           isRanked={delivery.kind !== 'unsent'}
         />
 

@@ -1,4 +1,4 @@
-import type { IncidentId } from '../types'
+import type { IncidentId, ItemId } from '../types'
 
 /** What a line may depend on. */
 export interface Mood {
@@ -15,6 +15,7 @@ export interface Mood {
   /** Scheduled for later in this run and still to come. */
   due: (id: IncidentId) => boolean
   flag: (name: string) => boolean
+  carries: (id: ItemId) => boolean
 }
 
 export interface Line {

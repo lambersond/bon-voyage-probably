@@ -359,6 +359,16 @@
 /* ------------------------------------------------------------- play page */
 
 .play {
+  --pad: 0px;
+  /*
+   * The list gets the width that the picture cannot use. The picture is half as
+   * wide again as it is high, and as high as the bar and the pad let it be.
+   */
+  --side: clamp(
+    280px,
+    100vw - 24px - 1.5 * (100dvh - 70px - var(--pad)),
+    420px
+  );
   position: fixed;
   inset: 0;
   display: grid;
@@ -371,7 +381,7 @@
   grid-template:
     'top top' auto
     'stage side' minmax(0, 1fr)
-    / minmax(0, 1fr) 280px;
+    / minmax(0, 1fr) var(--side);
   background: var(--color-ink);
   color: var(--color-paper);
 }
@@ -468,11 +478,12 @@
 /* Fingers always get a pad. By default it is under everything, as on a tablet. */
 @media (pointer: coarse) {
   .play {
+    --pad: calc(min(168px, 25dvh) + 8px);
     grid-template:
       'top top' auto
       'stage side' minmax(0, 1fr)
       'touch touch' auto
-      / minmax(0, 1fr) 280px;
+      / minmax(0, 1fr) var(--side);
   }
 
   .play-touch {
@@ -534,7 +545,7 @@
   }
 
   /* A second line of buttons would take the room of the picture or the pad. */
-  @media (width < 360px), (width < 520px) and (pointer: fine) {
+  @media (width < 420px), (width < 560px) and (pointer: fine) {
     .play-top {
       gap: 2px;
     }
@@ -544,12 +555,28 @@
     }
   }
 
+  /* Nor may there be one when both numbers in it have two digits. */
+  @media (width < 340px) {
+    .play-top p {
+      padding-inline: 4px;
+    }
+
+    .play-top p span {
+      font-size: 0.625rem;
+    }
+  }
+
   .play-stats {
     grid-area: stats;
   }
 
   .play-side {
     display: contents;
+  }
+
+  /* A button in the bar at the top stands for it. */
+  .play-bag {
+    display: none;
   }
 
   .play-goals {
@@ -625,6 +652,7 @@
     display: contents;
   }
 
+  .play-bag,
   .play-goals {
     display: none;
   }

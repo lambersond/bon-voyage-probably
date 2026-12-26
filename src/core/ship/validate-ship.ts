@@ -20,6 +20,7 @@ const REQUIRED: readonly [RoomKind, number][] = [
   ['medical', 1],
   ['muster', 1],
   ['theatre', 1],
+  ['shop', 1],
   ['restroom', 1],
   ['bridge', 1],
   ['crew', 1],
@@ -44,6 +45,7 @@ const STAFFED: readonly RoomKind[] = [
   'medical',
   'muster',
   'theatre',
+  'shop',
   'bridge',
 ]
 
@@ -101,7 +103,7 @@ function checkPeople({ rooms, npcs, props }: Ship): string[] {
     const ids = new Set(rooms.filter(r => r.kind === kind).map(r => r.id))
     return !npcs.some(n => n.staff && ids.has(n.roomId))
   }).map(kind => `no staff in ${kind}`)
-  if (npcs.length < 12 || npcs.length > 18) bad.push('npc count')
+  if (npcs.length < 13 || npcs.length > 19) bad.push('npc count')
   const chairman = npcs.find(n => n.id === 'chairman')
   const chairs = props.filter(
     p =>

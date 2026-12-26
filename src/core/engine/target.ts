@@ -1,4 +1,13 @@
+import {
+  cureFor,
+  fitting,
+  isSomebodys,
+  keysTo,
+  labelOf,
+  repairOf,
+} from '../favors'
 import { isWater, lockedRoomAt, STEP, tileAt } from '../grid'
+import { inText } from '../items'
 import { isCalm, isZombie } from '../undead'
 import type { GameState, Npc, Prop } from '../types'
 import type { Target } from './types'
@@ -10,6 +19,7 @@ const VERBS: Partial<Record<Prop['kind'], string>> = {
   bed: 'Bed',
   buffetCounter: 'Buffet',
   barCounter: 'Bar',
+  giftCounter: 'Gifts',
   noticeBoard: 'Read',
   wardrobe: 'Wardrobe',
   chair: 'Sit down',
@@ -44,15 +54,28 @@ export function targetOf(state: GameState): Target | undefined {
 
 /** Whether `interact` would take the player past a zombie. */
 export function isSqueeze(state: GameState) {
-  if (state.pastime?.stop || state.conditions.includes('bills')) return false
+  if (state.pastime?.stop || state.bag.includes('bills')) return false
   const npc = targetOf(state)?.npc
-  return npc !== undefined && isZombie(npc)
+  return npc !== undefined && isZombie(npc) && !cureFor(state, npc.id)
 }
 
 function describePerson(state: GameState, npc: Npc) {
   if (!isZombie(npc)) return `Talk to ${npc.name.replace(/^Your /, 'your ')}`
+  const cure = cureFor(state, npc.id)
+  if (cure) return `Give the ${inText(cure)}`
   if (!isSqueeze(state)) return 'Hand over the bill'
   return isCalm(state) ? 'Squeeze past' : 'Squeeze past, for a bite'
+}
+
+function describeProp(state: GameState, prop: Prop) {
+  const { isBroken, item, kind } = prop
+  if (item) {
+    const verb = isSomebodys(state, prop) ? "Take somebody's" : 'Pick up the'
+    return `${verb} ${inText(item)}`
+  }
+  if (!isBroken) return VERBS[kind] ?? 'Look'
+  const favor = repairOf(state)
+  return fitting(state, favor).length > 0 ? labelOf(favor.id) : 'Out of order'
 }
 
 /** A short prompt for the thing `interact` would use, or undefined. */
@@ -62,7 +85,11 @@ export function describeTarget(state: GameState): string | undefined {
   const target = targetOf(state)
   if (!target) return undefined
   if (target.npc) return describePerson(state, target.npc)
-  if (target.prop) return VERBS[target.prop.kind] ?? 'Look'
-  if (target.door) return 'Locked. Knock'
+  if (target.prop) return describeProp(state, target.prop)
+  if (target.door) {
+    return keysTo(state, target.door)
+      ? `Unlock ${target.door.name}`
+      : 'Locked. Knock'
+  }
   return target.tile === 'pool' ? 'Pool' : 'Lean on the railing'
 }

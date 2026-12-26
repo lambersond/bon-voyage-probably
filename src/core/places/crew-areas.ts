@@ -1,10 +1,12 @@
 import { stat } from '../body'
 import {
+  carries,
   flag,
   narrate,
   npcName,
   say,
   setFlag,
+  take,
   toast,
   type SceneFn,
 } from '../context'
@@ -53,14 +55,14 @@ export const crewAreaScenes: Record<string, SceneFn> = {
 
   crate: c => ({
     pages: [prose(c, 'crate', c.s.player.x * 3 + c.s.player.y)],
-    choices: flag(c, 'evidence')
+    choices: carries(c, 'names')
       ? []
       : [
           {
             label: 'Look inside',
             hint: 'You will not be able to unknow it',
             run: q => {
-              setFlag(q, 'evidence')
+              take(q, 'names')
               stat(q, 'suspicion', 15)
               narrate(
                 q,

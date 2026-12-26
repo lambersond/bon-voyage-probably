@@ -8,7 +8,10 @@ import { EXPERT, playDay, playRandom, SENSIBLE } from '@/test-utils/bot'
 import { goldenLog, type GoldenFile } from '@/test-utils/golden'
 import { awake } from '@/test-utils/player'
 
-/** The first voyages see the whole day, at any pace. The others press anything. */
+/**
+ * The first voyages see the whole day, at any pace, and do what others ask for.
+ * The rest press anything.
+ */
 const CAREFUL = 12
 /** Enough to give nearly every answer in the game at least once. */
 const TRIES = 300
@@ -25,7 +28,8 @@ for (let i = 0; i < TRIES; i++) {
   }
   if (i < CAREFUL) {
     player.act({ t: 'pace', steps: PACES[i % PACES.length]! })
-    playDay(player, i % 3 === 0 ? EXPERT : SENSIBLE, i + 1)
+    const style = i % 3 === 0 ? EXPERT : SENSIBLE
+    playDay(player, { ...style, helps: true }, i + 1)
   } else playRandom(player, i + 1)
 
   // Only voyages with an answer that no earlier one gave are worth keeping.

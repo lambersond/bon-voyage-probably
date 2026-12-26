@@ -2,15 +2,16 @@ import { fireEvent, render, screen } from '@testing-library/react'
 import { GoalList } from './goal-list'
 
 describe('components/play/goal-list', () => {
-  it('should say in words how each goal stands', () => {
+  it('should say in words how each goal stands, open ones first', () => {
     const goal = { hint: 'Encore Hall', points: 150, opensAt: 840 }
     render(
       <GoalList
         goals={[
-          { ...goal, id: 'a', label: 'See the matinee', status: 'open' },
           { ...goal, id: 'b', label: 'Sing', status: 'done' },
           { ...goal, id: 'c', label: 'Win trivia', status: 'missed' },
+          { ...goal, id: 'a', label: 'See the matinee', status: 'open' },
         ]}
+        favors={[]}
         onPick={jest.fn()}
       />,
     )
@@ -29,6 +30,7 @@ describe('components/play/goal-list', () => {
           { ...goal, id: 'a', label: 'See the matinee', opensAt: 840 },
           { ...goal, id: 'b', label: 'Sing', opensAt: 841 },
         ]}
+        favors={[]}
         onPick={jest.fn()}
       />,
     )
@@ -47,6 +49,7 @@ describe('components/play/goal-list', () => {
           { ...goal, id: 'b', label: 'Sing', status: 'open' },
           { ...goal, id: 'c', label: 'Win trivia', status: 'done' },
         ]}
+        favors={[]}
         picked='b'
         onPick={onPick}
       />,
@@ -61,7 +64,7 @@ describe('components/play/goal-list', () => {
 
   it('should not offer to lead anywhere once nothing is open', () => {
     const goal = { hint: '', points: 1, opensAt: 840 }
-    const props = { onPick: jest.fn() }
+    const props = { favors: [], onPick: jest.fn() }
     const song = { ...goal, id: 'a', label: 'Sing' }
     const { rerender } = render(
       <GoalList {...props} goals={[{ ...song, status: 'open' }]} />,
@@ -69,5 +72,29 @@ describe('components/play/goal-list', () => {
     expect(screen.getByText(/be led to it/)).toBeVisible()
     rerender(<GoalList {...props} goals={[{ ...song, status: 'done' }]} />)
     expect(screen.queryByText(/be led to it/)).toBeNull()
+  })
+
+  it('should put favors first, which have no hours, until they are done', () => {
+    const goal = { points: 1, status: 'open', opensAt: 480 } as const
+    const onPick = jest.fn()
+    render(
+      <GoalList
+        clock={540}
+        favors={[
+          { ...goal, id: 'y', label: 'Gifts', hint: '', status: 'done' },
+          { ...goal, id: 'x', label: 'Fix it', hint: 'Find tape' },
+        ]}
+        goals={[{ ...goal, id: 'a', label: 'Sing', hint: 'Encore Hall' }]}
+        onPick={onPick}
+      />,
+    )
+    const [favor, song, gifts] = screen.getAllByRole('listitem')
+    expect(favor).toHaveTextContent('Fix it. Still open. Find tape')
+    expect(song).toHaveTextContent('Sing. Still open. Now: Encore Hall')
+    const headings = screen.getAllByRole('heading').map(h => h.textContent)
+    expect(gifts).toHaveTextContent('Gifts. Done.')
+    expect(headings).toEqual(['Favors', 'Goals', 'Favors done'])
+    fireEvent.click(screen.getByRole('button', { name: /Fix it/ }))
+    expect(onPick).toHaveBeenCalledWith('x')
   })
 })

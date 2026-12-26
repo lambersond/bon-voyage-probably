@@ -1,5 +1,11 @@
 import { Icon } from '@/components/common/icon'
-import { formatClock, roomAt, waitMinutes, type GameState } from '@/core'
+import {
+  favorViews,
+  formatClock,
+  roomAt,
+  waitMinutes,
+  type GameState,
+} from '@/core'
 
 export function TopBar({
   state,
@@ -7,6 +13,7 @@ export function TopBar({
   onPause,
   onMap,
   onGoals,
+  onBag,
   onWait,
 }: Readonly<{
   state: GameState
@@ -14,12 +21,14 @@ export function TopBar({
   onPause: () => void
   onMap: () => void
   onGoals: () => void
+  onBag: () => void
   onWait: () => void
 }>) {
-  const { ship, player, clock, goals } = state
+  const { ship, player, clock, goals, bag } = state
   const room = roomAt(ship, player.x, player.y)
   const minutes = waitMinutes(state)
-  const left = goals.filter(goal => goal.status === 'open').length
+  const toDo = [...favorViews(state), ...goals]
+  const left = toDo.filter(({ status }) => status === 'open').length
   return (
     <header className='play-top flex flex-wrap items-center justify-end gap-2 max-sm:gap-1.5 sideways:grid sideways:grid-cols-2 sideways:content-start sideways:gap-1'>
       <button
@@ -30,7 +39,7 @@ export function TopBar({
         Menu
       </button>
       <p className='flex items-center gap-2 bg-navy py-1.5 pr-3 pl-2 max-md:mr-auto max-sm:gap-1 max-sm:pr-1.5 max-sm:pl-1.5 sideways:col-span-2 sideways:mr-0'>
-        <span className='flex max-[389px]:hidden'>
+        <span className='flex max-[399px]:hidden'>
           <Icon name='clock' />
         </span>
         {/* Always as wide as "12:00 PM", or the bar would jump at ten. */}
@@ -43,7 +52,7 @@ export function TopBar({
         <span className='text-silver max-[900px]:hidden'>, {ship.name}</span>
       </p>
       {unranked && (
-        <span className='pixel-label bg-tang px-2 pt-1.5 pb-1 text-ink max-sm:hidden sideways:hidden'>
+        <span className='pixel-label bg-tang px-2 pt-1.5 pb-1 text-ink max-md:hidden sideways:hidden'>
           Not ranked
         </span>
       )}
@@ -60,10 +69,22 @@ export function TopBar({
       <button
         type='button'
         onClick={onGoals}
-        className='btn btn-paper btn-small only-small whitespace-nowrap sideways:order-3 sideways:col-span-2'
+        className='btn btn-paper btn-small only-small items-center gap-1 sideways:order-3'
         title='Your list (L)'
       >
-        List: {left}
+        <Icon name='list' />
+        <span className='sr-only'>Your list: </span>
+        {left}
+      </button>
+      <button
+        type='button'
+        onClick={onBag}
+        className='btn btn-paper btn-small only-small items-center gap-1 sideways:order-3'
+        title='Your bag (B)'
+      >
+        <Icon name='bag' />
+        <span className='sr-only'>Your bag: </span>
+        {bag.length}
       </button>
       <button
         type='button'

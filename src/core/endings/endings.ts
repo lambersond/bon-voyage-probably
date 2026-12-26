@@ -1,13 +1,16 @@
 import {
   award,
+  carries,
   closeDialogue,
   flag,
   inCabin,
+  moodOf,
   pickFor,
   sysOf,
   type Ctx,
   type Sys,
 } from '../context'
+import { FAVOR_POINTS, favorsOf, isDone } from '../favors'
 import { DAY_START, formatClock, MIDNIGHT } from '../time'
 import {
   ABANDONED_EPITAPH,
@@ -39,6 +42,8 @@ function breakdown(s: GameState, y: Sys, outcome: Outcome) {
   const lived = outcome === 'survived'
   const goals = doneGoals(s)
   const { billed = 0, zombies = 0 } = y.flags
+  const favors = favorsOf(s)
+  const helped = favors.filter(f => isDone(f)).length
   const lines = [
     endingLine(s, y, outcome),
     {
@@ -51,9 +56,15 @@ function breakdown(s: GameState, y: Sys, outcome: Outcome) {
     },
     {
       label: `People met: ${y.met.length}`,
-      points: 8 * cap(y.met.length, 18),
+      points: 8 * y.met.length,
     },
   ]
+  if (helped > 0) {
+    lines.push({
+      label: `Favors done: ${helped} of ${favors.length}`,
+      points: FAVOR_POINTS * helped,
+    })
+  }
   if (billed > 0) {
     lines.push({ label: `Guests disappointed: ${billed}`, points: 10 * billed })
   }
@@ -118,14 +129,16 @@ export function die(c: Ctx, cause: DeathCause) {
 }
 
 /** One of those that are true. */
-const lastLine = (c: Ctx, lines: readonly Epitaph[]) =>
-  pickFor(
+function lastLine(c: Ctx, lines: readonly Epitaph[]) {
+  const mood = moodOf(c)
+  return pickFor(
     c,
     lines.flatMap(line => {
       if (typeof line === 'string') return line
-      return line.when(name => flag(c, name) > 0) ? line.text : []
+      return line.when(mood) ? line.text : []
     }),
   )
+}
 
 /** Bedtime or midnight, whichever comes first. */
 export function endDay(c: Ctx) {
@@ -147,13 +160,14 @@ function awardSurvivor(c: Ctx) {
   if (y.flags.home) award(c, 'survivor')
   if (done >= 4) award(c, 'activities')
   if (done >= 5) award(c, 'overbooked')
+  if (favorsOf(s).every(f => isDone(f))) award(c, 'intern')
   if (flag(c, 'washes') >= 5 && !flag(c, 'infected')) award(c, 'soap')
   if (!flag(c, 'wasDry')) award(c, 'moist')
   if (s.stats.suspicion === 0) award(c, 'model')
   if (s.stats.money <= 0) award(c, 'broke')
   if (y.seen.length >= 8) award(c, 'eventful')
   if (flag(c, 'steered')) award(c, 'helm')
-  if (flag(c, 'evidence')) award(c, 'witness')
+  if (carries(c, 'names')) award(c, 'witness')
   if (flag(c, 'paidUp')) award(c, 'retail')
 }
 

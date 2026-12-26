@@ -5,7 +5,7 @@ export function Banner({
   label,
   time,
   isUrgent = false,
-}: Readonly<{ label: string; time: string; isUrgent?: boolean }>) {
+}: Readonly<{ label: string; time?: string; isUrgent?: boolean }>) {
   return (
     <p
       role={isUrgent ? 'alert' : undefined}
@@ -18,9 +18,11 @@ export function Banner({
       <span className='@max-[330px]:font-body @max-[330px]:text-xs @max-[330px]:leading-tight @max-[330px]:font-semibold'>
         {label}
       </span>
-      <span className='bg-ink px-2 pt-1.5 pb-1 whitespace-nowrap text-sun'>
-        {time}
-      </span>
+      {time && (
+        <span className='bg-ink px-2 pt-1.5 pb-1 whitespace-nowrap text-sun'>
+          {time}
+        </span>
+      )}
     </p>
   )
 }

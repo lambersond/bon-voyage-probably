@@ -1,7 +1,7 @@
 import { harm, stat } from '../body'
 import {
+  carries,
   chance,
-  flag,
   inEarshot,
   isOutside,
   narrate,
@@ -84,11 +84,11 @@ const railingClimb: SceneFn = c => ({
     },
     {
       label: 'Both arms up',
-      hint: flag(c, 'jacket')
+      hint: carries(c, 'jacket')
         ? 'Wet rail. People fall in like this. You have a life jacket'
         : 'Wet rail. People fall in like this. You have no life jacket',
       run: q => {
-        if (!flag(q, 'jacket')) return die(q, 'overboard')
+        if (!carries(q, 'jacket')) return die(q, 'overboard')
         harm(q, 45, 'overboard')
         stat(q, 'suspicion', 15)
         pass(q, 30)

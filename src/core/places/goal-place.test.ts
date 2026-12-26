@@ -48,6 +48,17 @@ describe('the place for a goal', () => {
     expect(goalPlace(watcher.state, 'laps')).toBeUndefined()
   })
 
+  it('is never something that is out of order', () => {
+    const { state } = eager()
+    const { ship } = state
+    const { x, y } = goalPlace(state, 'stretch')!
+    const props = ship.props.map(p =>
+      p.x === x && p.y === y ? { ...p, isBroken: true } : p,
+    )
+    const next = goalPlace({ ...state, ship: { ...ship, props } }, 'stretch')
+    expect(next).not.toEqual({ x, y })
+  })
+
   it('is never under something, for a walk on the deck', () => {
     // Three deck chairs touch the pool of this ship, and a fountain is near.
     const { state } = eager('under-43')
@@ -86,7 +97,7 @@ describe('the place for a goal', () => {
     expect(props.find(p => p.x === bar?.x && p.y === bar.y)?.kind).toBe(
       'barCounter',
     )
-    const guest = goalPlace({ ...state, conditions: ['bills'] }, 'bills')
+    const guest = goalPlace({ ...state, bag: ['bills'] }, 'bills')
     expect(npcs.find(n => n.x === guest?.x && n.y === guest.y)?.undead).toBe(
       'roaming',
     )

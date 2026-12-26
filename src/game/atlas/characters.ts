@@ -11,6 +11,7 @@ export const SPRITES: readonly SpriteKind[] = [
   'bartender',
   'steward',
   'musician',
+  'clerk',
   'passengerA',
   'passengerB',
   'passengerC',

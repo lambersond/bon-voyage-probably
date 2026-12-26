@@ -1,4 +1,4 @@
-import type { GameEvent, GameState, IncidentId } from '../types'
+import type { GameEvent, GameState, IncidentId, Quality } from '../types'
 
 export type UrgentKind = 'toilet' | 'muster' | 'wave' | 'fee'
 
@@ -11,6 +11,19 @@ export interface Scheduled {
 export interface Queued {
   scene?: { id: string; arg: string }
   text?: { speaker?: string; pages: string[] }
+}
+
+/** Something that somebody would like done. The texts are in core/favors. */
+export interface Favor {
+  id: string
+  /** What is still missing. Once nothing is, it is done. */
+  wants: Quality[]
+  /** Whether the player has heard of it, so that it is on the list. */
+  isKnown: boolean
+  /** Where it is: what was lost, what is broken, or whoever asks. */
+  roomId: string
+  /** What the lost keys open. */
+  cabinId?: string
 }
 
 /**
@@ -37,6 +50,7 @@ export interface Sys {
   darkUntil: number
   urgent?: { kind: UrgentKind; until: number }
   sched: Scheduled[]
+  favors: Favor[]
   followUps: { id: string; at: number }[]
   lastIncident: number
   seen: IncidentId[]

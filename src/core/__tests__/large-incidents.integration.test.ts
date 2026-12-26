@@ -18,19 +18,18 @@ const isSaved = (p: Player) =>
 const isLastCall = (e: GameEvent) =>
   e.t === 'toast' && e.text.startsWith('Five minutes left')
 
-/** How long the walk to where the countdown leads takes. */
-function minutesThere(state: GameState) {
-  const { target } = state.urgent!
-  const way = new Player(state).toward(
-    (x, y) => x === target?.x && y === target.y,
-  )
-  return Math.ceil(way!.steps / state.pace)
-}
+/** The arrow leads around a zombie if that takes three minutes at most. */
+const DETOUR = 3
 
-const withoutZombies = (state: GameState): GameState => {
-  const { ship } = state
+/** How long the straight way to where the countdown leads takes. */
+function minutesThere(state: GameState) {
+  const { ship, urgent, pace } = state
   const npcs = ship.npcs.filter(npc => !isZombie(npc))
-  return { ...state, ship: { ...ship, npcs } }
+  const props = ship.props.filter(({ kind }) => kind !== 'puddle')
+  const way = new Player({ ...state, ship: { ...ship, npcs, props } }).toward(
+    (x, y) => x === urgent?.target?.x && y === urgent.target.y,
+  )
+  return Math.ceil(way!.steps / pace)
 }
 
 describe('large incidents', () => {
@@ -50,9 +49,9 @@ describe('large incidents', () => {
         if (!urgent.label.startsWith('Get to ')) return
         if (urgent.label.includes('toilet')) return
         const { hint } = before.dialogue!.choices[0]!
-        const straight = minutesThere(withoutZombies(after))
-        const isTold = hint?.startsWith(`It is ${howFar(straight)}.`)
-        const isInTime = minutesThere(after) <= urgent.minutesLeft
+        const walk = minutesThere(after)
+        const isTold = hint?.startsWith(`It is ${howFar(walk)}.`)
+        const isInTime = walk + DETOUR <= urgent.minutesLeft
         if (!isTold || !isInTime) wrong.push(`berg-${i}`)
         met++
       }

@@ -2,11 +2,12 @@ import { expose, poison, stat } from '../body'
 import { REMEDIES } from '../constants'
 import {
   award,
+  carries,
   chance,
   flag,
-  has,
   npcName,
   open,
+  part,
   say,
   setFlag,
   toast,
@@ -26,7 +27,7 @@ const STEW = { minutes: 10, health: 16, water: -4 }
 
 /** The bartender knows what helps. */
 const hearsay = (c: Ctx): SceneChoice[] =>
-  zombiesOf(c.s.ship).length === 0 || has(c, 'bills')
+  zombiesOf(c.s.ship).length === 0 || carries(c, 'bills')
     ? []
     : [
         {
@@ -52,14 +53,14 @@ export function barMenu(c: Ctx): SceneChoice[] {
         toast(q, 'It tastes of nothing. It is perfect.')
       },
     },
-    ...(flag(c, 'ice')
+    ...(carries(c, 'ice')
       ? [
           {
             label: 'Hand over the iceberg',
             hint: '10 minutes. A free drink, on the actual rocks',
             disabled: busy(c),
             run: (q: Ctx) => {
-              setFlag(q, 'ice', 0)
+              part(q, 'ice')
               setFlag(q, 'iceDrink')
               pass(q, 10)
               stat(q, 'health', 8)

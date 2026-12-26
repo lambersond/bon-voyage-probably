@@ -1,1 +1,1 @@
-export type PanelName = 'pause' | 'map' | 'goals' | 'help' | 'health'
+export type PanelName = 'pause' | 'map' | 'goals' | 'bag' | 'help' | 'health'

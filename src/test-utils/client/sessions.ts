@@ -1,4 +1,4 @@
-import { awake, settleDown } from '../player'
+import { awake, Player, settleDown, visit } from '../player'
 import {
   isWalkable,
   STEP,
@@ -41,6 +41,20 @@ export const restingSession = (id: PastimeId = 'railing') => {
   const session = newSession(seed)
   for (const action of p.log) session.dispatch(action)
   return session
+}
+
+/** Walks to the wardrobe in the cabin and puts on what hangs in it. */
+export const takeJacket = (session: GameSession) => {
+  const p = new Player(session.getState())
+  visit(p, p.props('wardrobe', 'playerCabin'), 'Wear the life jacket')
+  for (const action of p.log) session.dispatch(action)
+}
+
+/** Picks up what lies on the floor of the cabin. */
+export const findSomething = (session: GameSession) => {
+  const p = new Player(session.getState())
+  visit(p, p.props('thing', 'playerCabin'))
+  for (const action of p.log) session.dispatch(action)
 }
 
 /** Waits for the day to pass, answering whatever comes up. */

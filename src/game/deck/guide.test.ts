@@ -1,6 +1,6 @@
 import { arrowPose, destination, tileAhead } from './guide'
 import { routeTo } from './route'
-import { goalPlace, isWater, STEP, type Dir } from '@/core'
+import { goalPlace, isWalkable, isWater, STEP, type Dir } from '@/core'
 import { GOAL_LABELS, WINDOWS } from '@/test-utils/bot/constants'
 import { exploringSession, openWay } from '@/test-utils/client/sessions'
 import { awake, outbreak, type Player } from '@/test-utils/player'
@@ -45,6 +45,8 @@ function follow(p: Player, id: string) {
     GOAL_LABELS[id] ?? '-',
     'Ask for a visitor sticker',
     'Print everybody',
+    // What helps against a bite.
+    'Buy water',
   ]
   const target = destination(p.state, id)
   if (dialogue) {
@@ -59,8 +61,10 @@ function follow(p: Player, id: string) {
     const dir = DIRS.find(
       d => player.x + STEP[d][0] === next.x && player.y + STEP[d][1] === next.y,
     )!
-    p.act({ t: next === target ? 'face' : 'move', dir })
-    if (next === target) p.act({ t: 'interact' })
+    // Somebody may stand in a doorway. The only way is to squeeze past them.
+    const isUsed = next === target || !isWalkable(p.state, next.x, next.y)
+    p.act({ t: isUsed ? 'face' : 'move', dir })
+    if (isUsed) p.act({ t: 'interact' })
   } else p.act({ t: 'wait' })
 }
 

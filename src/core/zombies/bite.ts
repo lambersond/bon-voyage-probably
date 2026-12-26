@@ -1,6 +1,7 @@
 import { harm, stat } from '../body'
 import { RAVES } from '../content'
 import {
+  carries,
   flag,
   has,
   later,
@@ -44,7 +45,7 @@ export function bite(c: Ctx, name: string, how = SMALL_BITE) {
   keepCalm(c)
   harm(c, BITE.hurts, 'satisfied')
   if (c.s.result) return
-  if (has(c, 'bills')) {
+  if (carries(c, 'bills')) {
     stat(c, 'money', -FEES.reading)
     warnNow(
       c,
@@ -55,7 +56,10 @@ export function bite(c: Ctx, name: string, how = SMALL_BITE) {
   } else startToLikeIt(c, how)
 }
 
-/** From now on the player has an hour to pay for something, or a bit more. */
+/**
+ * From now on the player has an hour to pay for something, or a bit more. The
+ * way leads to the bar, which has something for people without money, too.
+ */
 export function startToLikeIt(c: Ctx, how: string) {
   const { npcs, props, width } = c.s.ship
   const bar = [

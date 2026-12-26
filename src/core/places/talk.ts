@@ -1,20 +1,32 @@
 import { expose } from '../body'
 import { LINES } from '../content'
-import { flag, moodOf, open, type Ctx } from '../context'
+import { flag, moodOf, open, setFlag, type Ctx } from '../context'
+import { cureFor, giftsFor, hear, wantedBy } from '../favors'
 import { countPeople } from '../goals'
 import { minute } from '../minute'
 import { hash } from '../rng'
 import { isZombie } from '../undead'
 import { meet } from '../zombies'
+import { wakeWith } from './favors'
 import type { Npc } from '../types'
 
 export function talk(c: Ctx, npc: Npc) {
-  if (isZombie(npc)) return meet(c, npc)
+  if (isZombie(npc)) {
+    const cure = cureFor(c.s, npc.id)
+    return cure ? wakeWith(c, npc, cure) : meet(c, npc)
+  }
   minute(c)
   if (c.s.result) return
   c.ev.push({ t: 'spoke', npcId: npc.id })
   countPeople(c, npc.id)
   if (npc.id === 'mate' && flag(c, 'mateSick')) expose(c, 15)
+  const favor = wantedBy(c.s, npc.id)
+  const isWaiting = giftsFor(c.s, npc.id).length > 0
+  if (favor && (isWaiting || !flag(c, `asked:${favor.id}`))) {
+    open(c, 'npc', `${npc.id}:wish`)
+    setFlag(c, `asked:${favor.id}`)
+    return hear(c, favor)
+  }
   const line = nextLine(c, npc.id)
   open(c, 'npc', `${npc.id}:${line}`)
 }

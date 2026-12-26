@@ -1,3 +1,4 @@
+import { Icon } from '../common/icon'
 import { HealthGuide } from './health-guide'
 import { STANDARD_PACE } from '@/core'
 import type { ReactNode } from 'react'
@@ -46,6 +47,12 @@ export function Help() {
           Pick a task on your list, and a yellow arrow leads you to it. When a
           countdown starts, it leads you to safety first.
         </li>
+        <li>
+          People lose things, want gifts, and put up with broken chairs. Look
+          for question marks, yellow signs and notice boards. What they need is
+          lying about somewhere, or something like it is in the gift shop. An
+          exclamation mark means that it is in your bag.
+        </li>
         <li>From 9:00 PM you can end the day in your own bed.</li>
       </ul>
       <ul className='space-y-2 pointer-coarse:hidden'>
@@ -55,14 +62,18 @@ export function Help() {
         <Row keys={['Shift']}>Hold to hurry</Row>
         <Row keys={['R']}>Wait five minutes. One at rest or in trouble</Row>
         <Row keys={['L']}>Your list. Pick a task to be led to it</Row>
+        <Row keys={['B']}>Your bag, and what each thing is good for</Row>
         <Row keys={['M']}>Deck map</Row>
         <Row keys={['H']}>How to stay healthy</Row>
         <Row keys={['Esc']}>Menu</Row>
       </ul>
       <p className='hidden pointer-coarse:block'>
         Slide your thumb on the pad to walk or swim. A tap turns you around,
-        holding it walks. Press Use to talk to people and use things, and List
-        to pick a task and be led to it.
+        holding it walks. Press Use to talk to people and use things. At the top
+        are your list <Icon name='list' className='align-middle' />, where you
+        pick a task to be led to it, and your bag{' '}
+        <Icon name='bag' className='align-middle' />, which says what each thing
+        is good for.
       </p>
       <h2 className='heading border-t-4 border-dashed border-teak pt-5 text-xs sm:text-sm'>
         How to stay healthy

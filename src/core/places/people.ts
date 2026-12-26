@@ -1,10 +1,13 @@
 import { stat } from '../body'
+import { CREW_ONLY } from '../constants'
 import { LINES } from '../content'
 import {
+  carries,
   flag,
   npcName,
   say,
   setFlag,
+  take,
   toast,
   unlock,
   type Ctx,
@@ -13,9 +16,11 @@ import {
 } from '../context'
 import { makePeace, rearrange } from '../incidents'
 import { pass } from '../minute'
+import { handOvers, wishPages } from './favors'
 import { barMenu } from './food'
 import { doctorMenu } from './medical'
 import { busy, leave, offers } from './offers'
+import { shopMenu } from './shop'
 import type { Npc } from '../types'
 
 const tips = (c: Ctx, thanks: string): SceneChoice[] =>
@@ -34,7 +39,7 @@ const tips = (c: Ctx, thanks: string): SceneChoice[] =>
       ]
 
 const stickers = (c: Ctx): SceneChoice[] =>
-  flag(c, 'sticker')
+  carries(c, 'sticker')
     ? []
     : [
         {
@@ -43,8 +48,8 @@ const stickers = (c: Ctx): SceneChoice[] =>
           disabled: busy(c),
           run: q => {
             pass(q, 10)
-            setFlag(q, 'sticker')
-            unlock(q, 'crew', 'bridge')
+            take(q, 'sticker')
+            unlock(q, r => CREW_ONLY.has(r.kind))
             say(
               q,
               npcName(q, 'muster'),
@@ -113,6 +118,9 @@ function services(c: Ctx, npc: Npc): SceneChoice[] {
     case 'bartender': {
       return [...barMenu(c), ...tips(c, 'The jar says thank you.')]
     }
+    case 'clerk': {
+      return shopMenu(c)
+    }
     case 'doctor': {
       return [...offers(c, 'staff'), ...doctorMenu(c)]
     }
@@ -137,16 +145,20 @@ function services(c: Ctx, npc: Npc): SceneChoice[] {
   }
 }
 
+function lineOf(id: string, line: string) {
+  const text = LINES[id]?.[Number(line)]?.text ?? '...'
+  return typeof text === 'string' ? [text] : [...text]
+}
+
 export const peopleScenes: Record<string, SceneFn> = {
-  /** arg is "npcId:line". */
+  /** arg is "npcId:line", or "npcId:wish" for what they would like. */
   npc: (c, arg) => {
     const [id = '', line = '0'] = arg.split(':')
     const npc = c.s.ship.npcs.find(n => n.id === id)!
-    const text = LINES[id]?.[Number(line)]?.text ?? '...'
-    const choices = services(c, npc)
+    const choices = [...handOvers(c, id), ...services(c, npc)]
     return {
       speaker: npc.name,
-      pages: typeof text === 'string' ? [text] : [...text],
+      pages: line === 'wish' ? wishPages(c, id) : lineOf(id, line),
       choices: choices.length > 0 ? [...choices, leave('Goodbye')] : [],
     }
   },

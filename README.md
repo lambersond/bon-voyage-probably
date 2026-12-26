@@ -11,6 +11,9 @@ in it, and a minute goes by every second.
 - A new ship for every voyage, and one **daily voyage** that is the same for
   everyone
 - Six things to do each day. Pick one on your list, and an arrow leads you to it
+- Things to find, buy and use, in a bag: tools, souvenirs, somebody's keys
+- Three favors a day, for whoever asks: find what they lost, get gifts for back
+  home, repair what is out of order
 - Rooms stay dark until you have looked inside, and three in four crew rooms and
   cabins of others are locked
 - Thirteen incidents, among them an iceberg, a rogue wave and a dodgy shrimp
@@ -28,6 +31,7 @@ in it, and a minute goes by every second.
 | `L` | Your list. Pick a task to be led to it |
 | `M` | Deck map |
 | `H` | How to stay healthy |
+| `B` | Your bag, and what each thing is good for |
 | `Esc` | Menu |
 
 ### Testing on random ships
@@ -72,8 +76,8 @@ folder to start over.
 ### Browser tests
 
 `npm run e2e` makes a test build and plays it on port 4402 with an empty
-temporary database. It takes about three minutes. Playwright is not a
-dependency, so install it on your machine once:
+temporary database. It takes a few minutes. Playwright is not a dependency, so
+install it on your machine once:
 
 ```bash
 npm install -g playwright
@@ -83,8 +87,8 @@ npx playwright install chromium
 It plays a whole voyage with real key presses, signs up, signs in through a
 stand-in for Google and Discord, tries to cheat, clicks without reading, leans
 on the railing, swims, picks a task, looks at the iceberg, gets bitten by a
-zombie, tests random ships, goes offline, reloads, and uses a tablet, small
-phones and a split screen.
+zombie, finds things and does favors, tests random ships, goes offline, reloads,
+and uses a tablet, small phones and a split screen.
 `npm run e2e -- phone` runs one part. The test build is removed afterwards, so
 run `npm run build` again before `npm start`.
 

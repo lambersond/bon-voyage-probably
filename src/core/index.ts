@@ -37,6 +37,7 @@ export {
   type Target,
   waitMinutes,
 } from './engine'
+export { favorViews, noteOf, purposesOf, wishSign } from './favors'
 export {
   contains,
   isOnTheWay,
@@ -48,6 +49,7 @@ export {
   roomsBeside,
   STEP,
 } from './grid'
+export { inText, ITEMS, likenessOf, PRICE_LIST } from './items'
 export { gains, goalPlace } from './places'
 export {
   dailySeed,
