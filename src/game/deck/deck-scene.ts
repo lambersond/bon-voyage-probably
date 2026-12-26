@@ -286,10 +286,10 @@ export class DeckScene extends Phaser.Scene {
     this.#ripple.setVisible(water.depth > 0 && water.depth < 1)
     this.#player.setDepth(depth)
     if (water.depth === 1) {
-      const stroke = isLate ? 2 : 1
+      const foam = isLate ? 2 : 1
       const bob = moving ? 0 : Math.floor(time / BOB_MS) % 2
       this.#player
-        .setTexture(SHEETS.swimmer.key, swimFrame(facing, moving ? stroke : 0))
+        .setTexture(SHEETS.swimmer.key, swimFrame(facing, moving ? foam : 0))
         .setCrop()
         .setPosition(aside + SWIM_OFFSET.dx, y + SWIM_OFFSET.dy - bob)
       return { x, y }
