@@ -1,4 +1,5 @@
-import { distances } from '../grid'
+import { distances, DRY } from '../grid'
+import type { TileKind } from '../types'
 import type { Builder } from './builder'
 
 /** Rings of the hull that are told apart. Rooms need the third or deeper. */
@@ -12,12 +13,32 @@ export function shapeHull(
   stern: number,
   bowRight: boolean,
 ) {
+  fillHull(b, bow, stern, bowRight, ['railing', 'deck'])
+  trimTip(b)
+}
+
+/** The outline further down. There is no way out, and there are no windows. */
+export function closeHull(
+  b: Builder,
+  bow: number,
+  stern: number,
+  bowRight: boolean,
+) {
+  fillHull(b, bow, stern, bowRight, ['hull', 'wall'])
+}
+
+function fillHull(
+  b: Builder,
+  bow: number,
+  stern: number,
+  bowRight: boolean,
+  [skin, inside]: readonly [TileKind, TileKind],
+) {
   measureDepth(b, silhouette(b, bow, stern, bowRight))
   for (let i = 0; i < b.tiles.length; i++) {
-    if (b.depth[i] === 1) b.tiles[i] = 'railing'
-    else if (b.depth[i]! > 1) b.tiles[i] = 'deck'
+    if (b.depth[i] === 1) b.tiles[i] = skin
+    else if (b.depth[i]! > 1) b.tiles[i] = inside
   }
-  trimTip(b)
 }
 
 /** 1 for every tile of the ship, seen from above. */
@@ -64,9 +85,9 @@ const isSurrounded = (ring: Uint8Array, width: number, i: number) =>
 /** The tip can pinch off a stray tile of deck. */
 function trimTip(b: Builder) {
   const { width, height, tiles } = b
-  const walk = Uint8Array.from(tiles, t => (t === 'deck' ? 1 : 0))
+  const walk = Uint8Array.from(tiles, t => (t === 'deck' ? DRY : 0))
   const start = b.at(Math.floor(width / 2), Math.floor(height / 2))
-  const dist = distances(walk, width, start)
+  const dist = distances({ width, walk, stairs: new Map() }, start)
   for (let i = 0; i < tiles.length; i++) {
     if (walk[i] && dist[i] === -1) tiles[i] = 'railing'
   }

@@ -772,6 +772,11 @@
   animation: appear 0.7s steps(8) both;
 }
 
+/* Stays for as long as a remark does, or that would move while it is read. */
+.pass-by {
+  animation: pass-by 4.2s steps(16) both;
+}
+
 @keyframes pop {
   from {
     opacity: 0;
@@ -802,6 +807,20 @@
   }
 }
 
+@keyframes pass-by {
+  0%,
+  100% {
+    opacity: 0;
+    visibility: hidden;
+  }
+
+  12%,
+  80% {
+    opacity: 1;
+    visibility: visible;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .pop,
   .drift,
@@ -817,6 +836,10 @@
 
   .blink {
     animation: none;
+  }
+
+  .pass-by {
+    animation-timing-function: step-end;
   }
 
   .meter > span {

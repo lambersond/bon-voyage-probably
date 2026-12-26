@@ -1,4 +1,4 @@
-import { routeTo } from './route'
+import { legTo, routeTo } from './route'
 import { isWalkable, type GameState } from '@/core'
 import {
   clearTiles,
@@ -88,6 +88,23 @@ describe('game/deck/route', () => {
   it('should give up on a place nobody can reach', () => {
     const { state } = setUp()
     expect(routeTo(state, { x: -5, y: -5 })).toEqual([])
+  })
+
+  it('should lead to the stairs first when the goal is on another deck', () => {
+    const { state } = setUp()
+    const { player, ship } = state
+    const [down, up] = ship.stairs
+    const foot = { x: down!.x, y: down!.y + 1 }
+    const whole = routeTo(state, up!)
+    expect(whole).toContainEqual(down!.to)
+
+    const { route, goal } = legTo(state, up!)
+
+    expect(goal).toBe(down)
+    expect(route.at(-1)).toEqual(foot)
+    expect(brokenSteps(state, route)).toEqual([])
+    const below: GameState = { ...state, player: { ...player, ...down!.to } }
+    expect(legTo(below, foot)).toEqual({ route: [], goal: up })
   })
 
   it('should be empty for the tile the player stands on', () => {

@@ -1,7 +1,6 @@
-import { pickUpGerms, stat } from '../body'
-import { CREW_ONLY, SHIP_SPEAKERS } from '../constants'
+import { pickUpGerms } from '../body'
+import { SHIP_SPEAKERS } from '../constants'
 import {
-  carries,
   flag,
   has,
   hereKind,
@@ -21,7 +20,9 @@ import { zombiesOf } from '../undead'
 import { illness } from './illness'
 import { needs } from './needs'
 import { spread } from './outbreak'
+import { trespass, watchAt } from './trespass'
 import { countdown } from './urgent'
+import { minutesHome } from './way-finding'
 import type { RoomKind } from '../types'
 
 /** Rooms where people leave their germs behind. */
@@ -45,9 +46,10 @@ export function minute(c: Ctx) {
   if (s.result) return
   s.clock++
   const kind = hereKind(c)
+  const { every } = watchAt(s, s.player)
   needs(c)
   if (s.result) return
-  if (kind && CREW_ONLY.has(kind)) trespass(c)
+  if (every > 0) trespass(c, every)
   else if (s.clock % 30 === 0 && s.stats.suspicion > SMALL_TALK) {
     s.stats.suspicion--
   }
@@ -66,15 +68,6 @@ export function minute(c: Ctx) {
 
 export function pass(c: Ctx, minutes: number) {
   for (let i = 0; i < minutes && !c.s.result; i++) minute(c)
-}
-
-function trespass(c: Ctx) {
-  if (carries(c, 'sticker') || has(c, 'dark')) return
-  if (!flag(c, 'warnedCrew')) {
-    setFlag(c, 'warnedCrew')
-    toast(c, 'CREW ONLY. Every minute here gets you noticed.')
-  }
-  stat(c, 'suspicion', 1)
 }
 
 /** Shared rooms are as germy as the ship. */
@@ -112,6 +105,25 @@ function announce(c: Ctx) {
       },
     })
   }
-  if (clock === timeAt(23, 15))
-    warn(c, '45 minutes to midnight. Get to your cabin.')
+  if (clock > BEDTIME && clock % 15 === 0) callHome(c)
+}
+
+/** The last call for bed comes this long before midnight, or even sooner. */
+const LAST_CALL = 45
+/** What is left at least for whoever starts to walk at the last call. */
+const SPARE = 15
+
+/** Sends the player home while there is time for the walk. */
+function callHome(c: Ctx) {
+  if (flag(c, 'calledHome')) return
+  const left = MIDNIGHT - c.s.clock
+  const walk = minutesHome(c.s)
+  // The next chance to say so is in a quarter of an hour.
+  if (left > LAST_CALL && left - 15 >= walk + SPARE) return
+  setFlag(c, 'calledHome')
+  const advice =
+    hereKind(c) === 'playerCabin'
+      ? 'Stay in your cabin.'
+      : `The walk to your cabin takes ${walk}.`
+  warn(c, `${left} minutes to midnight. ${advice}`)
 }

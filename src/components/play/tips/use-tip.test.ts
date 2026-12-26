@@ -1,6 +1,7 @@
 import { act, renderHook } from '@testing-library/react'
 import { useTip } from './use-tip'
 import { exploringSession, restingSession } from '@/test-utils/client/sessions'
+import { onDeck } from '@/test-utils/player'
 import type { GameState } from '@/core'
 
 jest.mock('@/lib/auth-client', () => ({}))
@@ -50,6 +51,8 @@ describe('components/play/tips/use-tip', () => {
     ['bruises', { stats: { ...well.stats, health: 69 } }, 'Rest to get well'],
     ['a buffet', { player: { ...well.player, ...buffet } }, 'Wash your hands'],
     ['the first find', { bag: ['tape'] }, 'something sticky, metal'],
+    ['a file', { stats: { ...well.stats, suspicion: 50 } }, 'a file on you'],
+    ['decks for the crew', onDeck(11).state, 'faster on every deck'],
   ])('should have a word about %s', (_, change, text) => {
     expect(show({ ...well, ...change }).text()).toContain(text)
   })

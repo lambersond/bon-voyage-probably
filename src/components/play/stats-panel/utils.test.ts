@@ -1,5 +1,6 @@
 import { chipsOf, dollars, warningFor } from './utils'
 import { createGame, type GameState } from '@/core'
+import { onDeck } from '@/test-utils/player'
 
 const state = createGame('panel')
 const guest = state.ship.npcs.find(({ staff }) => !staff)
@@ -29,6 +30,24 @@ describe('components/play/stats-panel/utils', () => {
     expect(chips({ conditions: ['dark', 'norovirus'] })).toEqual([
       'Norovirus',
       'Power cut',
+    ])
+  })
+
+  it('should say how closely the player is watched, or why nobody looks', () => {
+    const below = onDeck(14).state
+    const washer = below.ship.props.find(({ kind }) => kind === 'washer')!
+    const inLaundry = { ...below, player: { ...below.player, ...washer } }
+    const states: GameState[] = [
+      below,
+      { ...below, bag: ['sticker'] },
+      { ...below, conditions: ['dark'] },
+      inLaundry,
+    ]
+    expect(states.map(s => chipsOf(s)[0])).toEqual([
+      'Noticed: +1 a minute',
+      'Noticed: +1 in 2 minutes',
+      'Too dark to be noticed',
+      'Nobody looks in here',
     ])
   })
 

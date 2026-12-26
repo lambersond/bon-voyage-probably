@@ -389,13 +389,13 @@ export const PASSENGER_LINES: Record<string, readonly Line[]> = {
   ],
   conspiracist: [
     {
-      text: 'Count the decks. Then count them again. Same number. Suspicious.',
+      text: 'Count the decks. Nine, ten, eleven, twelve, fourteen. Suspicious.',
     },
     { text: 'The carpet pattern is a map. It leads to more carpet.' },
     { text: 'I am not Lyle. If Lyle asks, I am also not here.' },
     { text: 'Ask yourself who profits from soup.' },
     {
-      text: 'The latch on the crew door will give up today. I did not tell you. Lyle did.',
+      text: 'The latch on the office door will give up today. I did not tell you. Lyle did.',
       when: m => m.due('wrongDoor'),
     },
     {

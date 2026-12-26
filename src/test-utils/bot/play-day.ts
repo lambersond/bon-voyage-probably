@@ -3,6 +3,8 @@ import { goalTargets, nextGoal } from './goals'
 import { whims } from './whims'
 import {
   blockersOf,
+  deckAt,
+  depthOf,
   favorViews,
   goalPlace,
   inText,
@@ -10,7 +12,7 @@ import {
   ITEMS,
   PRICE_LIST,
   roomAt,
-  roomsBeside,
+  roomsInSight,
   STEP,
   WATER,
   wishSign,
@@ -100,8 +102,17 @@ class DayBot {
     return roomAt(this.p.state.ship, x, y)?.locked === true
   }
 
+  /** Those that are no deeper in the restricted area than the bot is. */
+  private allowed<T extends Spot>(spots: T[]): T[] {
+    const { player, ship } = this.p.state
+    const depthAt = (spot: Spot) => depthOf(deckAt(ship, spot))
+    return spots.filter(spot => depthAt(spot) <= depthAt(player))
+  }
+
   /** Approach the nearest target. True when there, with the talking done. */
-  private use(targets: Spot[], label?: string): boolean {
+  private use(all: Spot[], label?: string): boolean {
+    const allowed = this.allowed(all)
+    const targets = allowed.length > 0 ? allowed : all
     if (targets.every(spot => this.isShut(spot))) {
       this.use(this.p.npc('muster'), 'Ask for a visitor sticker')
       return false
@@ -315,7 +326,7 @@ class DayBot {
   /** What lies about in sight, unless it is in the cabin of somebody else. */
   private finds() {
     const { ship, player } = this.p.state
-    const rooms = roomsBeside(ship, player.x, player.y).filter(
+    const rooms = roomsInSight(ship, player.x, player.y).filter(
       ({ kind }) => kind !== 'cabin',
     )
     return ship.props.filter(
@@ -365,7 +376,7 @@ class DayBot {
   }
 
   private strangers() {
-    return this.p.state.ship.npcs.filter(
+    return this.allowed(this.p.state.ship.npcs).filter(
       n => !this.talked.has(n.id) && !this.isShut(n),
     )
   }

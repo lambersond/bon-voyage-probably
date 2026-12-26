@@ -4,6 +4,8 @@ import {
   type GameState,
   type GoalView,
   type PastimeView,
+  HOME,
+  wayHome,
 } from '@/core'
 import { destination } from '@/game/deck/guide'
 import { canBeRanked, type VoyageInfo } from '@/game/session'
@@ -14,6 +16,7 @@ export const timeOf = ({ minutes, goal }: PastimeView) =>
 
 /** What the banner says about the goal or the favor that they are led to. */
 export function leadOf(state: GameState, picked?: string) {
+  if (picked === HOME) return wayHome(state, picked)
   const isPicked = ({ id, status }: GoalView) =>
     id === picked && status === 'open'
   const goal = state.goals.find(g => isPicked(g))

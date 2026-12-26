@@ -137,6 +137,23 @@ export const ICON_ART: Record<IconName, string> = {
     ...KBBBBBBBDK...
     ...KKKKKKKKKK...
     ................`,
+  stairs: `
+    ................
+    ...........KKKK.
+    ...........KWWK.
+    ...........KWsK.
+    ........KKKKsgK.
+    ........KWWWsgK.
+    ........KWsssgK.
+    .....KKKKsgggGK.
+    .....KWWWsgggGK.
+    .....KWssssggGK.
+    ..KKKKsggggggGK.
+    ..KWWWsggggggGK.
+    ..KWssssggggGGK.
+    ..KsggggggggGGK.
+    ..KKKKKKKKKKKKK.
+    ................`,
 }
 
 export const BUBBLE = `

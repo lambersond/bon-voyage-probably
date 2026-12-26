@@ -1,5 +1,7 @@
+import { CREW_ROOMS } from '../constants'
 import { narrate, npcName, roomName, toast, type Ctx } from '../context'
 import { keysTo } from '../favors'
+import { offLimits } from '../grid'
 import { openCabin } from './favors'
 import { prose } from './prose'
 import { talk } from './talk'
@@ -11,11 +13,14 @@ export function knock(c: Ctx, room: Room) {
   const lost = keysTo(c.s, room)
   if (lost) return openCabin(c, room, lost)
   if (room.kind !== 'cabin') {
+    const sign = offLimits(c.s.ship, room) > 0 ? 'crewDoor' : 'officeDoor'
+    const advice =
+      `Visitors with a sticker may go in. Ask ${npcName(c, 'muster')} at ` +
+      `${roomName(c, 'muster')}.`
     return narrate(
       c,
-      prose(c, 'crewDoor', x + y),
-      `Visitors with a sticker may go in. Ask ${npcName(c, 'muster')} at ` +
-        `${roomName(c, 'muster')}.`,
+      prose(c, sign, x + y),
+      ...(CREW_ROOMS.has(room.kind) ? [advice] : []),
     )
   }
   const guests = c.s.ship.npcs.filter(n => n.roomId === room.id)

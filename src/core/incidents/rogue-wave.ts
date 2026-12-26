@@ -12,7 +12,7 @@ import {
   type SceneFn,
 } from '../context'
 import { die } from '../endings'
-import { tileAt } from '../grid'
+import { isOnMainDeck, tileAt } from '../grid'
 import { isIndoors, minutesFor, nearestTile, pass, setUrgent } from '../minute'
 import { timeAt } from '../time'
 import { howFar } from './utils'
@@ -64,16 +64,22 @@ const scene: SceneFn = c => {
           pass(q, minutes)
         },
       },
-      {
-        label: outside ? 'Stay out here and film it' : 'Go out and film it',
-        hint: 'By the rail you will be swept off without a life jacket',
-        run: q => {
-          start(q)
-          setFlag(q, 'filming')
-          if (outside) pass(q, minutes)
-          else toast(q, 'You check your battery. The sea checks yours.')
-        },
-      },
+      ...(isOnMainDeck(c.s.ship, c.s.player)
+        ? [
+            {
+              label: outside
+                ? 'Stay out here and film it'
+                : 'Go out and film it',
+              hint: 'By the rail you will be swept off without a life jacket',
+              run: (q: Ctx) => {
+                start(q)
+                setFlag(q, 'filming')
+                if (outside) pass(q, minutes)
+                else toast(q, 'You check your battery. The sea checks yours.')
+              },
+            },
+          ]
+        : []),
     ],
   }
 }

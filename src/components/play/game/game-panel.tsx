@@ -5,7 +5,7 @@ import { PauseMenu, type Walking } from '../pause-menu'
 import { standingOf } from './utils'
 import { Modal } from '@/components/common/modal'
 import { Help, HealthGuide } from '@/components/help'
-import { favorViews, type GameState } from '@/core'
+import { favorViews, wayHome, type GameState } from '@/core'
 import { destination } from '@/game/deck/guide'
 import type { PanelName } from './types'
 import type { GameSession } from '@/game/session'
@@ -70,6 +70,7 @@ export function GamePanel({
           <GoalList
             goals={state.goals}
             favors={favorViews(state)}
+            home={wayHome(state, picked)}
             clock={state.clock}
             picked={picked}
             onPick={onPick}

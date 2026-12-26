@@ -56,6 +56,7 @@ export const WISE = [
   'Stand here and smile',
   'Get down',
   'Get indoors',
+  'Step over the rope',
   'Carry on, but stay',
   'Go to the muster',
   'Ask how many',

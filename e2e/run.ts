@@ -13,6 +13,7 @@ import path from 'node:path'
 import { launch, visit } from './browser'
 import { betaTest } from './scenarios/beta-test'
 import { cheating } from './scenarios/cheating'
+import { decks } from './scenarios/decks'
 import { dev } from './scenarios/dev'
 import { favors } from './scenarios/favors'
 import { impatient } from './scenarios/impatient'
@@ -32,6 +33,7 @@ const BESIDE = [
   leisure,
   resuming,
   betaTest,
+  decks,
   favors,
   offline,
   cheating,

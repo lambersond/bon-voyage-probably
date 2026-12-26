@@ -11,6 +11,7 @@ import { Tips, useTip } from '../tips'
 import { Toasts, useToasts } from '../toasts'
 import { TopBar } from '../top-bar'
 import { TouchControls } from '../touch-controls'
+import { DeckSign } from './deck-sign'
 import { FirstSteps } from './first-steps'
 import { GamePanel } from './game-panel'
 import { useControls } from './use-controls'
@@ -21,7 +22,14 @@ import { useRepeatGuard } from './use-repeat-guard'
 import { useWakeLock } from './use-wake-lock'
 import { useWalker } from './use-walker'
 import { ViewOverlay } from './view-overlay'
-import { describeTarget, favorViews, waitMinutes } from '@/core'
+import {
+  deckAt,
+  describeTarget,
+  favorViews,
+  HOME,
+  waitMinutes,
+  wayHome,
+} from '@/core'
 import { canBeRanked, type GameSession } from '@/game/session'
 import type { PanelName } from './types'
 
@@ -48,6 +56,10 @@ export function Game({
   const { dialogue, goals, pastime } = state
   const talking = ready && dialogue !== undefined
   const free = ready && !talking && panel === undefined
+
+  // Whoever was led home and is there is not sent back at the door.
+  const home = wayHome(state, picked)
+  if (picked === HOME && !home) setPicked(undefined)
 
   // One text at a time, or together they cover the player on a phone.
   const toasts = useToasts(session, notice)
@@ -110,6 +122,7 @@ export function Game({
       >
         <ViewOverlay state={state} isReady={ready} picked={picked} />
         <div className='pointer-events-none absolute inset-x-2 top-2 z-10 flex flex-col items-start gap-1.5'>
+          {ready && <DeckSign deck={deckAt(state.ship, state.player)} />}
           {isQuiet && !tip && <FirstSteps actions={session.actions} />}
           <Tips tip={tip} onMore={openPanel} />
           <Toasts toasts={toasts} />
@@ -131,6 +144,7 @@ export function Game({
           <GoalList
             goals={goals}
             favors={favorViews(state)}
+            home={home}
             clock={state.clock}
             picked={picked}
             onPick={pick}

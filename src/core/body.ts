@@ -26,9 +26,9 @@ export function stat(c: Ctx, key: keyof Stats, delta: number) {
 
 function watchSuspicion(c: Ctx, before: number, after: number) {
   const crossed = (n: number) => before < n && after >= n
-  if (crossed(80)) toast(c, 'The crew stops talking when you walk by.')
+  if (crossed(80)) warn(c, 'The crew stops talking when you walk by.')
   else if (crossed(60)) later(c, { scene: { id: 'file', arg: '' } })
-  else if (crossed(35)) toast(c, 'A steward writes something down. Near you.')
+  else if (crossed(35)) warn(c, 'A steward writes something down. Near you.')
 }
 
 /** Whether health comes back by itself. */

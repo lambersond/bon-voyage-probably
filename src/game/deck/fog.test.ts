@@ -31,7 +31,7 @@ const scene = {
 
 describe('game/deck/fog', () => {
   it('should cover every room indoors that was not seen', () => {
-    const fog = new Fog(scene, ship, new Set([here!.id]))
+    const fog = new Fog(scene, ship.rooms, new Set([here!.id]))
     expect(fog.size).toBe(ship.rooms.length - 3)
     expect(fog.clarity(here!.id)).toBe(1)
     expect(fog.clarity(there!.id)).toBe(0)
@@ -47,7 +47,7 @@ describe('game/deck/fog', () => {
   })
 
   it('should lift bit by bit, and stay away', () => {
-    const fog = new Fog(scene, ship, new Set())
+    const fog = new Fog(scene, ship.rooms, new Set())
     const { size } = fog
     const seen = new Set([here!.id])
     fog.update(seen, 100, false)
@@ -61,7 +61,7 @@ describe('game/deck/fog', () => {
   })
 
   it('should lift at once for people who want less motion', () => {
-    const fog = new Fog(scene, ship, new Set())
+    const fog = new Fog(scene, ship.rooms, new Set())
     fog.update(new Set([here!.id]), 1, true)
     expect(fog.clarity(here!.id)).toBe(1)
   })

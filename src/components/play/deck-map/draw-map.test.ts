@@ -21,7 +21,8 @@ const drawShip = (aboard: Ship, visited: string[]) => {
       colors.set(square.join(','), pen.fillStyle)
     },
   }
-  drawMap(pen as unknown as CanvasRenderingContext2D, aboard, new Set(visited))
+  const canvas = pen as unknown as CanvasRenderingContext2D
+  drawMap(canvas, aboard, aboard.decks[0]!, new Set(visited))
   return ({ x, y }: { x: number; y: number }) => colors.get(`${x},${y}`)
 }
 
@@ -76,7 +77,7 @@ describe('components/play/deck-map/draw-map', () => {
 
   it('should mark the doors that are locked, and no others', () => {
     const colorAt = draw()
-    for (const i of ship.tiles.keys()) {
+    for (let i = 0; i < ship.width * ship.decks[0]!.h; i++) {
       const x = i % ship.width
       const y = Math.floor(i / ship.width)
       expect(colorAt({ x, y }) === LOCKED).toBe(!!lockedRoomAt(ship, x, y))

@@ -19,6 +19,11 @@ export const PROP_TEXT: Partial<Record<string, readonly string[]>> = {
     'Locked. You hear a hair dryer, an argument, then only the hair dryer.',
     'Nobody answers. The peephole goes dark, then light again.',
   ],
+  officeDoor: [
+    'Locked. OPEN ALL DAY, says the sign. It does not say which day.',
+    'You knock. Somebody inside says that nobody is inside.',
+    'Locked. BACK IN 5 MINUTES. The ink has faded.',
+  ],
   crewDoor: [
     'Locked. The sign says CREW ONLY. The door says it too, by not opening.',
     'You try the handle. Somewhere behind it, a chair scrapes. Then nothing.',
@@ -51,11 +56,75 @@ export const PROP_TEXT: Partial<Record<string, readonly string[]>> = {
     'Forty boxes of brochures that say UNSINKABLE. Lightly damp.',
   ],
   puddle: ['It is exactly what you think it is.'],
+  bunk: [
+    'Three beds high. The company calls it a penthouse arrangement.',
+    'The top bunk has a seat belt. You decide not to ask.',
+    'The pillow says DAY SHIFT. The other side says NIGHT SHIFT.',
+  ],
+  locker: [
+    'A locker. It smells of boots and plans.',
+    'The brochure is taped up inside. Somebody has drawn themselves in.',
+    'VALUABLES ONLY, says the sign. It is empty. That was honest.',
+  ],
+  rota: [
+    'The rota. Every shift says ALL OF YOU.',
+    'A notice: SMILING STARTS AT DECK 10. NOT BEFORE.',
+    'Crew picnic: Sunday. Under it, in pen: WHICH SUNDAY?',
+  ],
+  washer: [
+    'So this is the laundry. It is mostly laundry. You are almost let down.',
+    'It is on a cycle called FORGET.',
+    'Round and round. The same sock looks at you each time.',
+  ],
+  cart: [
+    'A cart of swans, before folding.',
+    'Towels, still warm. You put your face near them. You are only human.',
+    'It has four wheels. They would like to go to four places.',
+  ],
+  shelf: [
+    'Nine hundred tins. Each label says SEAFOOD, MOSTLY.',
+    'Spare life jackets, all in size M. It stands for MAYBE.',
+    'Boxes of signs that say OUT OF ORDER. They are nearly out.',
+  ],
+  engine: [
+    'It goes thunk. Then it thinks about it. Then it goes thunk.',
+    'The engine is loud, warm and better fed than you are.',
+    'DO NOT TOUCH, says the plate. It is shiny from being touched.',
+  ],
+  boiler: [
+    'The needle is in the red. Somebody has painted more red further along.',
+    'All the hot water of the ship. Nobody upstairs has met it.',
+    'It hisses. You say sorry.',
+  ],
+  pump: [
+    'It pumps the sea out. A sign asks it to please go on doing that.',
+    'A red wheel. All of you wants to turn it.',
+    'The arrows say IN and OUT. Somebody has swapped them, in pen.',
+  ],
+  controls: [
+    'Nine dials. Eight of them agree.',
+    'A lever goes from SLOW to SORRY.',
+    'A light says ALL IS WELL. It is held on with tape.',
+  ],
+  workbench: [
+    'Everything here is halfway through being fixed. So is the bench.',
+    'Half a toaster, next to half a radar. You hope it stays that way.',
+    'Each tool has its outline on the wall. Mostly it is outlines.',
+  ],
+  barrel: [
+    'It says OIL. A second label says NOT OLIVE. There was a day.',
+    'Grease, grade B. Grade A goes to the buffet.',
+    'It is empty, and it is locked. Somebody worked late.',
+  ],
   sink: [
     'A sink with real soap. The most effective thing on this ship.',
     'A sink. A sign says EMPLOYEES MUST. It does not say must what.',
     'The soap is chained to the wall. That is how good it is.',
     'A sink and soap. Nobody is waiting. That is the worrying part.',
+  ],
+  sinkBelow: [
+    'The soap is not on a chain. Down here, they trust each other.',
+    'A sink, and soap with a dent in it. Down here, people use it.',
   ],
   washed: [
     'You sing the song twice. Your hands are holy.',

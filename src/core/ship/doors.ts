@@ -1,4 +1,4 @@
-import { CREW_ONLY } from '../constants'
+import { CREW_ROOMS } from '../constants'
 import { Retry, type Builder } from './builder'
 import type { Room, RoomKind } from '../types'
 
@@ -56,7 +56,7 @@ function openRoom(b: Builder, room: Room, hallTiles: ReadonlySet<number>) {
   const best = open.toSorted(
     (p, q) => Number(isInward(q)) - Number(isInward(p)),
   )
-  const staffOnly = CREW_ONLY.has(room.kind)
+  const staffOnly = CREW_ROOMS.has(room.kind)
   const single =
     staffOnly || room.w * room.h < 18 || room.kind === 'playerCabin'
   for (const side of best.slice(0, single ? 1 : 2)) {

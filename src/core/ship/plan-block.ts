@@ -1,6 +1,7 @@
 import { Retry, type Builder } from './builder'
 import type { Rng } from '../rng'
-import type { Cut, Rect, Strip } from './types'
+import type { TileKind } from '../types'
+import type { BlockStyle, Cut, Rect, Strip } from './types'
 
 /** Smallest depth of a strip of rooms. */
 const MIN_DEPTH = 3
@@ -60,9 +61,9 @@ function drawCutCount(r: Rng, along: number): number {
 }
 
 /** Cross passages cut every strip and lead to the open deck on both sides. */
-function drawCuts(r: Rng, along: number): Cut[] {
+function drawCuts(r: Rng, along: number, least: number): Cut[] {
   const cuts: Cut[] = []
-  const wanted = drawCutCount(r, along)
+  const wanted = Math.max(least, drawCutCount(r, along))
   for (let tries = 0; cuts.length < wanted && tries < 20; tries++) {
     const w = r.chance(60) ? 2 : 1
     const u = r.int(5, along - 6 - w)
@@ -73,8 +74,8 @@ function drawCuts(r: Rng, along: number): Cut[] {
   return cuts.toSorted((p, q) => p.u - q.u)
 }
 
-function addCorridor(b: Builder, rect: Rect) {
-  b.fill(rect, 'carpet')
+function addCorridor(b: Builder, rect: Rect, floor: TileKind) {
+  b.fill(rect, floor)
   b.rooms.push({
     id: `corridor${b.rooms.length + 1}`,
     kind: 'corridor',
@@ -83,8 +84,17 @@ function addCorridor(b: Builder, rect: Rect) {
   })
 }
 
-/** Fill one block of the superstructure with corridors, leaving strips. */
-export function planBlock(b: Builder, block: Rect): Strip[] {
+const GUEST_BLOCK: BlockStyle = { floor: 'carpet', isClosed: false }
+
+/**
+ * Fill one block of a deck with corridors, leaving strips for rooms. If there
+ * is no open deck around it, the corridors have to lead to each other.
+ */
+export function planBlock(
+  b: Builder,
+  block: Rect,
+  { floor, isClosed } = GUEST_BLOCK,
+): Strip[] {
   const { r } = b
   if (b.cells(block).some(i => b.depth[i]! < 3)) throw new Retry('overhang')
   b.fill(block, 'wall')
@@ -101,7 +111,7 @@ export function planBlock(b: Builder, block: Rect): Strip[] {
   const widths = drawLaneWidths(r, lanes, deep)
   const used = widths.reduce((sum, w) => sum + w + 2, 0)
   const thick = split(r, deep - used, lanes + 1, MIN_DEPTH)
-  const cuts = drawCuts(r, along)
+  const cuts = drawCuts(r, along, isClosed && lanes > 1 ? 1 : 0)
 
   const corridors: Rect[] = []
   const strips: Strip[] = []
@@ -119,7 +129,7 @@ export function planBlock(b: Builder, block: Rect): Strip[] {
     v += width + 1
   }
   for (const cut of cuts) corridors.push(rect(cut.u, 0, cut.w, deep))
-  for (const corridor of corridors) addCorridor(b, corridor)
+  for (const corridor of corridors) addCorridor(b, corridor, floor)
   return strips.flatMap(s => halve(r, s))
 }
 

@@ -14,6 +14,9 @@ in it, and a minute goes by every second.
 - Things to find, buy and use, in a bag: tools, souvenirs, somebody's keys
 - Three favors a day, for whoever asks: find what they lost, get gifts for back
   home, repair what is out of order
+- Five decks, and a higher number is further down. Below deck 10 are the crew
+  quarters, the stores and the engines, and a guest gets noticed there, faster
+  on every deck
 - Rooms stay dark until you have looked inside, and three in four crew rooms and
   cabins of others are locked
 - Thirteen incidents, among them an iceberg, a rogue wave and a dodgy shrimp
@@ -87,10 +90,10 @@ npx playwright install chromium
 It plays a whole voyage with real key presses, signs up, signs in through a
 stand-in for Google and Discord, tries to cheat, clicks without reading, leans
 on the railing, swims, picks a task, looks at the iceberg, gets bitten by a
-zombie, finds things and does favors, tests random ships, goes offline, reloads,
-and uses a tablet, small phones and a split screen.
-`npm run e2e -- phone` runs one part. The test build is removed afterwards, so
-run `npm run build` again before `npm start`.
+zombie, finds things and does favors, goes down to the engines and back up,
+tests random ships, goes offline, reloads, and uses a tablet, small phones and a
+split screen. `npm run e2e -- phone` runs one part. The test build is removed
+afterwards, so run `npm run build` again before `npm start`.
 
 ## Settings
 

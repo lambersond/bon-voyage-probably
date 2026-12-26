@@ -31,7 +31,7 @@ const seedsWhere = (test: (day: Day) => boolean) =>
 
 const inReach = (ship: Ship, spots: readonly Prop[]) => {
   const { spawn, width } = ship
-  const dist = distances(lookup(ship).walk, width, tileOf(ship, spawn))
+  const dist = distances(lookup(ship), tileOf(ship, spawn))
   return spots.every(spot => {
     const at = tileOf(ship, spot)
     return dist[at]! > 0 || stepsBeside(dist, width, at) >= 0

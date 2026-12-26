@@ -39,6 +39,24 @@ describe('components/play/goal-list', () => {
     expect(later).not.toHaveTextContent('Now')
   })
 
+  it('should put the way home above everything else', () => {
+    const goal = { hint: 'Here', points: 1, status: 'open' } as const
+    const onPick = jest.fn()
+    render(
+      <GoalList
+        clock={540}
+        home={{ ...goal, id: 'home', label: 'Your cabin', opensAt: 480 }}
+        goals={[{ ...goal, id: 'a', label: 'Sing', opensAt: 840 }]}
+        favors={[{ ...goal, id: 'x', label: 'Fix it', opensAt: 480 }]}
+        onPick={onPick}
+      />,
+    )
+    const [first] = screen.getAllByRole('button')
+    expect(first).toHaveTextContent('Your cabin. Still open. Here')
+    fireEvent.click(first!)
+    expect(onPick).toHaveBeenCalledWith('home')
+  })
+
   it('should let the player pick any goal that is still open', () => {
     const goal = { hint: '', points: 1, opensAt: 840 }
     const onPick = jest.fn()

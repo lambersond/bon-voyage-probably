@@ -1,5 +1,6 @@
 /** @jest-environment node */
 import { generateShip } from '../ship'
+import { canTurn } from '../zombies/guests'
 import { LINES } from './lines'
 import { PASTIME_TEXT } from './pastime-text'
 import { PROP_TEXT } from './prop-text'
@@ -33,12 +34,15 @@ describe('LINES', () => {
   )
 
   it('covers everyone on every ship', () => {
-    const people = Array.from({ length: 200 }, (_, i) =>
+    const ships = Array.from({ length: 200 }, (_, i) =>
       generateShip(`cast-${i}`),
-    ).flatMap(ship => ship.npcs)
+    )
+    const people = ships.flatMap(ship => ship.npcs)
     expect(people.filter(n => !LINES[n.id])).toEqual([])
-    const guests = people.filter(n => !n.staff && n.id !== 'mate')
-    expect(guests.filter(n => !FURY[n.id])).toEqual([])
     expect(people.filter(n => !isPlain(n.name))).toEqual([])
+    const guests = ships.flatMap(ship =>
+      ship.npcs.filter(n => canTurn({ ...ship, rooms: [] }, n)),
+    )
+    expect(guests.filter(n => !FURY[n.id])).toEqual([])
   })
 })

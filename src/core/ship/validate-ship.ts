@@ -1,13 +1,17 @@
 import {
-  buildWalk,
   contains,
+  deckAt,
   distances,
+  DRY,
+  groundOf,
   isDoor,
   isOpenTile,
+  isStairs,
   lookup,
   stepsBeside,
+  tileOf,
 } from '../grid'
-import type { PropKind, Room, RoomKind, Ship } from '../types'
+import type { PropKind, Room, RoomKind, Ship, Spot } from '../types'
 import type { Survey } from './types'
 
 const REQUIRED: readonly [RoomKind, number][] = [
@@ -51,25 +55,43 @@ const STAFFED: readonly RoomKind[] = [
 
 /** Longest walk from the player's cabin that still leaves a playable day. */
 const FAR = 75
+/** How much longer it may be for every deck further down. */
+const FAR_BELOW = 45
 
 /**
  * Reads the finished ship only, with no knowledge of how it was built.
  * Returns the problems found.
  */
 export function validateShip(ship: Ship): string[] {
-  const { width, height, tiles, rooms, spawn } = ship
+  const { width, height, tiles } = ship
   if (tiles.length !== width * height) return ['tile count']
-  const bad = [...checkShape(ship), ...checkRooms(ship)]
+  const main = mainDeckOf(ship)
+  return [
+    ...checkShape(main),
+    ...checkRooms(main),
+    ...checkPeople(main),
+    ...checkSupplies(main),
+    ...checkStairs(ship),
+    ...validateDeck(ship),
+  ]
+}
+
+/** What has to be true of any part of a ship, seen from where one starts. */
+export function validateDeck(ship: Ship): string[] {
+  const { width, height, rooms, spawn } = ship
   const outside = rooms.find(
     r => r.x < 1 || r.y < 1 || r.x + r.w >= width || r.y + r.h >= height,
   )
-  if (outside) return [...bad, `${outside.id} out of bounds`]
-  bad.push(...checkPeople(ship), ...checkPlaces(ship), ...checkSupplies(ship))
-
-  const walk = buildWalk(ship)
-  const start = spawn.y * width + spawn.x
-  if (walk[start] !== 1) return [...bad, 'spawn blocked']
-  const survey: Survey = { ship, walk, dist: distances(walk, width, start) }
+  if (outside) return [`${outside.id} out of bounds`]
+  const bad = [...checkIds(ship), ...checkPlaces(ship)]
+  const ground = groundOf(ship)
+  const start = tileOf(ship, spawn)
+  if (ground.walk[start] !== DRY) return [...bad, 'spawn blocked']
+  const survey: Survey = {
+    ship,
+    walk: ground.walk,
+    dist: distances(ground, start),
+  }
   return [
     ...bad,
     ...checkHull(survey),
@@ -77,6 +99,20 @@ export function validateShip(ship: Ship): string[] {
     ...checkThingReach(survey),
     ...checkLocks(ship, start),
   ]
+}
+
+/** The deck with the player's cabin, as a ship of its own. */
+function mainDeckOf(ship: Ship): Ship {
+  const [main] = ship.decks
+  const isHere = (spot: Spot) => deckAt(ship, spot) === main
+  return {
+    ...ship,
+    height: main!.h,
+    tiles: ship.tiles.slice(0, ship.width * main!.h),
+    rooms: ship.rooms.filter(room => isHere(room)),
+    props: ship.props.filter(prop => isHere(prop)),
+    npcs: ship.npcs.filter(npc => isHere(npc)),
+  }
 }
 
 function checkShape({ width, height, tiles }: Ship): string[] {
@@ -88,13 +124,39 @@ function checkShape({ width, height, tiles }: Ship): string[] {
   return bad
 }
 
-function checkRooms({ rooms }: Ship): string[] {
-  const bad = REQUIRED.filter(
+const checkRooms = ({ rooms }: Ship): string[] =>
+  REQUIRED.filter(
     ([kind, count]) => rooms.filter(r => r.kind === kind).length < count,
   ).map(([kind]) => `missing ${kind}`)
-  if (new Set(rooms.map(r => r.id)).size !== rooms.length) {
-    bad.push('room ids repeat')
-  }
+
+const checkIds = ({ rooms, props, npcs }: Ship): string[] =>
+  Object.entries({ rooms, props, npcs })
+    .filter(([, list]) => new Set(list.map(q => q.id)).size !== list.length)
+    .map(([name]) => `${name} with the same id`)
+
+/** Every flight ends at the foot of another one. All but the lift lead back. */
+function checkStairs(ship: Ship): string[] {
+  const { decks, stairs, tiles, props, npcs } = ship
+  const bad = stairs.flatMap((flight, n) => {
+    const { to } = flight
+    const tile = tiles[tileOf(ship, flight)]
+    const back = stairs.find(s => s.x === to.x && s.y === to.y - 1)
+    const leadsBack = back?.to.x === flight.x && back.to.y === flight.y + 1
+    const isTaken = [...props, ...npcs].some(
+      q => q.x === to.x && q.y === to.y && !('solid' in q && !q.solid),
+    )
+    return [
+      ...(isStairs(tile) ? [] : [`no stairs ${n}`]),
+      ...(back && (leadsBack || tile === 'lift')
+        ? []
+        : [`one-way stairs ${n}`]),
+      ...(isTaken ? [`stairs ${n} blocked`] : []),
+    ]
+  })
+  const cut = tiles.filter(tile => isStairs(tile)).length
+  if (cut !== stairs.length) bad.push('stairs to nowhere')
+  if (stairs.length < 2 * (decks.length - 1)) bad.push('too few stairs')
+  if (decks.length > 1 && !tiles.includes('lift')) bad.push('no lift')
   return bad
 }
 
@@ -182,7 +244,8 @@ function checkRoomReach({ ship, dist }: Survey): string[] {
   return ship.rooms.flatMap(room => {
     const nearest = nearestSteps(room, ship.width, dist)
     if (nearest === Infinity) return [`${room.id} unreachable`]
-    return nearest > FAR ? [`${room.id} too far`] : []
+    const far = FAR + FAR_BELOW * ship.decks.indexOf(deckAt(ship, room))
+    return nearest > far ? [`${room.id} too far`] : []
   })
 }
 
@@ -206,7 +269,7 @@ const checkThingReach = ({ ship, dist }: Survey): string[] =>
 function checkLocks(ship: Ship, start: number): string[] {
   const shut = new Set(ship.rooms.filter(r => r.locked).map(r => r.id))
   const isOpen = ({ roomId }: { roomId: string }) => !shut.has(roomId)
-  const { walk } = lookup(ship)
+  const ground = lookup(ship)
   const survey: Survey = {
     ship: {
       ...ship,
@@ -214,8 +277,8 @@ function checkLocks(ship: Ship, start: number): string[] {
       props: ship.props.filter(p => isOpen(p)),
       npcs: ship.npcs.filter(n => isOpen(n)),
     },
-    walk,
-    dist: distances(walk, ship.width, start),
+    walk: ground.walk,
+    dist: distances(ground, start),
   }
   return [...checkRoomReach(survey), ...checkThingReach(survey)].map(
     problem => `locks: ${problem}`,

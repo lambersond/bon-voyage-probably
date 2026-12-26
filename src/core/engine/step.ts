@@ -1,15 +1,22 @@
 import { PACES } from '../constants'
-import { buildScene, closeDialogue, sysOf, type Ctx } from '../context'
-import { isWalkable, isWater, STEP } from '../grid'
+import { buildScene, closeDialogue, open, sysOf, type Ctx } from '../context'
+import { canStep, deckAt, isWater, stairsAhead, STEP, stepFrom } from '../grid'
 import { minute, stride } from '../minute'
 import { swim } from '../pastimes'
-import { knock, talk, useProp, useTile } from '../places'
+import {
+  isRopedOff,
+  knock,
+  takeStairs,
+  talk,
+  useProp,
+  useTile,
+} from '../places'
 import { RULEBOOK } from '../rulebook'
 import { zombiesOf } from '../undead'
 import { changePlaces, follow, shuffle } from '../zombies'
 import { settle, underfoot } from './after-action'
 import { targetOf } from './target'
-import type { Action, Dir, GameState, StepResult } from '../types'
+import type { Action, Dir, GameState, Stairs, StepResult } from '../types'
 
 const WAIT_MINUTES = 5
 
@@ -18,7 +25,7 @@ export const waitMinutes = ({ urgent, pastime, ship, player }: GameState) =>
   urgent ||
   pastime ||
   isWater(ship, player.x, player.y) ||
-  zombiesOf(ship).length > 0
+  zombiesOf(ship).some(npc => deckAt(ship, npc) === deckAt(ship, player))
     ? 1
     : WAIT_MINUTES
 
@@ -113,19 +120,21 @@ function move(
 ): StepResult {
   if (!isDir(dir)) return unchanged(state)
   if (t === 'face') return turn(state, dir, [])
-  const [dx, dy] = STEP[dir]
-  const x = state.player.x + dx
-  const y = state.player.y + dy
-  if (!isWalkable(state, x, y)) {
+  const { bag, player, ship } = state
+  if (!canStep(state, dir)) {
     const bumped = turn(state, dir, [{ t: 'bumped' }])
+    const x = player.x + STEP[dir][0]
+    const y = player.y + STEP[dir][1]
     const isHandingOver =
-      state.bag.includes('bills') &&
-      zombiesOf(state.ship).some(npc => npc.x === x && npc.y === y)
+      bag.includes('bills') &&
+      zombiesOf(ship).some(npc => npc.x === x && npc.y === y)
     return isHandingOver ? interact(bumped.state) : bumped
   }
   const c = draft(state)
-  c.s.player = { ...state.player, facing: dir }
-  const passedId = changePlaces(c, { x, y })
+  const stairs = stairsAhead(ship, player, dir)
+  if (stairs) return goThrough(c, stairs)
+  c.s.player = { ...player, facing: dir }
+  const passedId = changePlaces(c, stepFrom(ship, player, dir))
   c.ev.push({ t: 'moved' })
   swim(c)
   // The minutes of a swimmer go by one `wait` at a time, however they move.
@@ -133,6 +142,19 @@ function move(
   if (!isStroke) stride(c)
   if (!c.s.result) underfoot(c)
   if (!isStroke) follow(c, passedId)
+  settle(c)
+  return done(c)
+}
+
+/** A step to another deck, unless there is something to read first. */
+function goThrough(c: Ctx, stairs: Stairs): StepResult {
+  if (isRopedOff(c, stairs)) {
+    open(c, 'rope')
+    return done(c)
+  }
+  const passedId = takeStairs(c, stairs)
+  if (!c.s.result) underfoot(c)
+  follow(c, passedId)
   settle(c)
   return done(c)
 }
@@ -164,6 +186,7 @@ function wait(state: GameState): StepResult {
 function interact(state: GameState): StepResult {
   const target = targetOf(state)
   if (!target) return unchanged(state)
+  if (target.stairs) return move(state, { t: 'move', dir: 'up' })
   const c = draft(state)
   if (target.npc) talk(c, target.npc)
   else if (target.prop) useProp(c, target.prop)

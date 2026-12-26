@@ -1,6 +1,8 @@
 import {
   BANDAGE_BELOW,
   canHeal,
+  deckAt,
+  depthOf,
   isIll,
   isZombie,
   likenessOf,
@@ -46,6 +48,18 @@ export const TIPS: readonly Tip[] = [
     text: `A minute goes by every second while you rest, and you heal ${awake / resting} times as fast.`,
     panel: 'health',
     isDue: state => canHeal(state) && state.pastime !== undefined,
+  },
+  {
+    id: 'below',
+    text: 'Below deck 10 the crew notices you, faster on every deck. A visitor sticker halves that. Nobody looks in the laundry.',
+    panel: 'health',
+    isDue: ({ ship, player }) => depthOf(deckAt(ship, player)) > 0,
+  },
+  {
+    id: 'watched',
+    text: 'The crew has a file on you. Leave somebody a tip, do a favor, or have the file corrected by Guest Relations.',
+    panel: 'health',
+    isDue: ({ stats }) => stats.suspicion >= 50,
   },
   {
     id: 'bag',

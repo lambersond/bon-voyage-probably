@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 import { DeckMap } from './deck-map'
 import { drawMap } from './draw-map'
 import { exploringSession } from '@/test-utils/client/sessions'
@@ -43,5 +43,30 @@ describe('components/play/deck-map', () => {
     rerender(<DeckMap state={{ ...state }} visited={visited} />)
     expect(drawMap).toHaveBeenCalledTimes(2)
     expect(screen.getByText('Buffet')).toBeInTheDocument()
+  })
+
+  it('should show the deck of the player first, and others on request', () => {
+    const [here, below] = state.ship.decks
+    const target = { x: 5, y: below!.y + 5 }
+    render(<DeckMap state={state} visited={new Set()} target={target} />)
+    const plan = `of the ${state.ship.name}`
+    expect(
+      screen.getByRole('img', { name: `Plan of deck ${here!.number} ${plan}` }),
+    ).toHaveTextContent('YOU')
+    expect(screen.getAllByText('GO')).toHaveLength(1)
+
+    fireEvent.click(
+      screen.getByRole('button', { name: `Deck ${below!.number} GO` }),
+    )
+    expect(
+      screen.getByRole('img', {
+        name: `Plan of deck ${below!.number} ${plan}`,
+      }),
+    ).toHaveTextContent('GO')
+    expect(screen.queryByText('YOU')).not.toBeInTheDocument()
+    expect(screen.queryByText(/^Buffet/)).not.toBeInTheDocument()
+    expect(
+      screen.getByRole('button', { name: /you are here$/ }),
+    ).toHaveAttribute('aria-pressed', 'false')
   })
 })

@@ -10,7 +10,7 @@ import type { Loose } from './types'
 function freeFloor(ship: Ship, r: Rng): number[] {
   const { width, props, npcs, spawn } = ship
   const taken = new Set([...props, ...npcs, spawn].map(p => tileOf(ship, p)))
-  const dist = distances(lookup(ship).walk, width, tileOf(ship, spawn))
+  const dist = distances(lookup(ship), tileOf(ship, spawn))
   const free = [...dist.keys()].filter(i => dist[i]! > 0 && !taken.has(i))
   const isHidden = (i: number) => taken.has(i + width)
   return r

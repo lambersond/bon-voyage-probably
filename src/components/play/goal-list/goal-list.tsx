@@ -2,10 +2,14 @@ import clsx from 'clsx'
 import { GoalRows } from './goal-rows'
 import type { GoalView } from '@/core'
 
-/** What people have asked for, then what is on today, then what is behind. */
+/**
+ * The way home, what people have asked for, then what is on today, then what
+ * is behind.
+ */
 export function GoalList({
   goals,
   favors,
+  home,
   clock,
   picked,
   onPick,
@@ -14,6 +18,8 @@ export function GoalList({
   goals: GoalView[]
   /** Those that the player has heard of. */
   favors: GoalView[]
+  /** The way to the player's own cabin, while it is worth a line. */
+  home?: GoalView
   /** The time, to mark what can be done now. */
   clock?: number
   /** The id of the goal or favor that the arrow leads to. */
@@ -35,6 +41,7 @@ export function GoalList({
           Pick one to be led to it.
         </p>
       )}
+      {home && <GoalRows {...rows} goals={[home]} />}
       {asked.length > 0 && (
         <>
           <h3 className={heading}>Favors</h3>

@@ -2,7 +2,7 @@ import { TILE } from '../atlas'
 import { approach } from './approach'
 import { LAYER } from './constants'
 import type { Cover } from './types'
-import type { Ship } from '@/core'
+import type { Room } from '@/core'
 import type Phaser from 'phaser'
 
 const LIFTS_IN_MS = 350
@@ -13,7 +13,7 @@ export class Fog {
 
   constructor(
     scene: Phaser.Scene,
-    { rooms }: Ship,
+    rooms: readonly Room[],
     visited: ReadonlySet<string>,
   ) {
     this.#covers = rooms
@@ -26,6 +26,10 @@ export class Fog {
           .setOrigin(0)
           .setDepth(LAYER.fog),
       }))
+  }
+
+  destroy() {
+    for (const { sheet } of this.#covers) sheet.destroy()
   }
 
   /** How many rooms are still unknown. */

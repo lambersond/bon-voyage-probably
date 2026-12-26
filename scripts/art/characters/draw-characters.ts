@@ -1,4 +1,5 @@
 import { newSheet, savePng } from '../png'
+import { deckhand, engineer, launderer, mechanic } from './below-deck'
 import { figure } from './figure'
 import { captain, doctor, officer } from './officers'
 import {
@@ -39,6 +40,10 @@ const LOOKS: Record<SpriteKind, Look> = {
   passengerC,
   passengerD,
   cabinMate,
+  engineer,
+  mechanic,
+  launderer,
+  deckhand,
 }
 
 const VIEWS: Record<Dir, View> = {

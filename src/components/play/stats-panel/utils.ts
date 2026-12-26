@@ -1,4 +1,12 @@
-import { satisfaction, WATER, type ConditionId, type GameState } from '@/core'
+import {
+  paceOf,
+  satisfaction,
+  WATER,
+  watchAt,
+  type ConditionId,
+  type GameState,
+  type Watch,
+} from '@/core'
 import type { MeterStat } from './types'
 
 /** Words for when a meter gets serious, so color is never the only sign. */
@@ -29,10 +37,26 @@ const CONDITIONS: readonly (readonly [ConditionId, string])[] = [
   ['dark', 'Power cut'],
 ]
 
+/** Why nobody minds a guest where none should be. */
+const BLIND: Record<NonNullable<Watch['blind']>, string> = {
+  dark: 'Too dark to be noticed',
+  laundry: 'Nobody looks in here',
+  sticker: 'Your sticker is good here',
+}
+
+/** What it costs to be where the player is, or why it costs nothing. */
+const watchOf = (state: GameState) => {
+  const { every, blind } = watchAt(state, state.player)
+  if (every > 0) return [`Noticed: ${paceOf(every)}`]
+  return blind ? [BLIND[blind]] : []
+}
+
 /** What else there is to know right now. A countdown has its own banner. */
-export const chipsOf = ({ conditions, ship }: GameState) => {
+export const chipsOf = (state: GameState) => {
+  const { conditions, ship } = state
   const satisfied = satisfaction(ship)
   return [
+    ...watchOf(state),
     ...CONDITIONS.filter(([id]) => conditions.includes(id)).map(
       ([, label]) => label,
     ),

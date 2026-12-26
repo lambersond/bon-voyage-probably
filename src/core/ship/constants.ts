@@ -40,7 +40,22 @@ export const ROOM_NAMES: Partial<Record<RoomKind, readonly string[]>> = {
   shop: ['Duty and Fees', 'The Regrettable Mug', 'Last Chance Souvenirs'],
   restroom: ['The Restroom', 'The Head', 'The Comfort Station'],
   bridge: ['The Bridge'],
-  crew: ['Crew Only', 'Crew Quarters'],
+  crew: ['Guest Relations', 'Complaints'],
+  mess: ['The Crew Mess', 'The Other Buffet', 'The Mess, Officially'],
+  laundry: ['The Laundry', 'The Big Wash', 'Linen Services'],
+  stores: [
+    'Dry Stores',
+    'Cold Stores',
+    'Linen Stores',
+    'The Luggage Hold',
+    'Spare Towels',
+    'Paint and Rope',
+    'Lost and Kept',
+  ],
+  engine: ['The Engine Room', 'Main Engines'],
+  boilers: ['The Boiler Room', 'Pumps and Boilers'],
+  control: ['Engine Control', 'The Control Room'],
+  workshop: ['The Workshop', 'Parts and Repairs'],
 }
 
 export const FLOORS: Partial<Record<RoomKind, TileKind>> = {
@@ -53,4 +68,11 @@ export const FLOORS: Partial<Record<RoomKind, TileKind>> = {
   restroom: 'tileFloor',
   bridge: 'crewFloor',
   crew: 'crewFloor',
+  mess: 'tileFloor',
+  laundry: 'tileFloor',
+  stores: 'crewFloor',
+  engine: 'crewFloor',
+  boilers: 'crewFloor',
+  control: 'crewFloor',
+  workshop: 'crewFloor',
 }

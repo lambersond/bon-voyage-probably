@@ -1,4 +1,5 @@
-import type { RoomKind, Ship, SpriteKind } from '../types'
+import type { Rng } from '../rng'
+import type { RoomKind, Ship, SpriteKind, TileKind } from '../types'
 
 export interface Rect {
   x: number
@@ -15,9 +16,19 @@ export interface Need {
   side: number
 }
 
+/** What becomes of space that is left over, of so many tiles. */
+export type Filler = (r: Rng, area: number) => RoomKind
+
 export interface Strip extends Rect {
   /** Rooms are laid out left to right, otherwise top to bottom. */
   across: boolean
+}
+
+export interface BlockStyle {
+  /** What lies in the corridors. */
+  floor: TileKind
+  /** Whether there is no other way from one corridor to the next. */
+  isClosed: boolean
 }
 
 /** A cross passage, by where it starts and how wide it is. */
@@ -31,6 +42,20 @@ export interface Slot {
   depth: number
   left: number
   rooms: { kind: RoomKind; size: number }[]
+}
+
+/** What a deck below the main one is made of. */
+export interface DeckPlan {
+  number: number
+  name: string
+  bowRight: boolean
+  /** What lies in the corridors. */
+  floor: TileKind
+  /** Rooms it always has, hardest to place first. */
+  needs: readonly Need[]
+  /** What becomes of the space that is left over. */
+  fill: readonly RoomKind[]
+  people: readonly Role[]
 }
 
 export interface Role {

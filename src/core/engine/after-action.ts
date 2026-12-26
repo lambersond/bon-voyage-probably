@@ -15,6 +15,7 @@ import { countLap } from '../goals'
 import { isWater } from '../grid'
 import { checkIncidents, reachMuster } from '../incidents'
 import { cleanUp } from '../minute'
+import { passStairs } from '../places'
 import { payUp } from '../zombies'
 
 /** Steps in the dark between bruises. */
@@ -25,6 +26,7 @@ export function underfoot(c: Ctx) {
   const { s } = c
   const outside = isOutside(c)
   if (outside && !isWater(s.ship, s.player.x, s.player.y)) countLap(c)
+  passStairs(c)
   if (flag(c, 'hopUntil') < s.clock && isInPuddle(c)) {
     expose(c, 45)
     harm(c, 2, 'injury')

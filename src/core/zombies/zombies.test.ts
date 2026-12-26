@@ -1,5 +1,5 @@
 /** @jest-environment node */
-import { CREW_ONLY } from '../constants'
+import { CREW_ROOMS } from '../constants'
 import { SYMPTOMS } from '../content'
 import { sysOf, type Ctx } from '../context'
 import { DIRS, doorsOf, isWalkable, isWater, roomKindAt, STEP } from '../grid'
@@ -13,7 +13,7 @@ import type { Dir, GameState, Npc, PropKind, RoomKind, Spot } from '../types'
 const gap = (a: Spot, b: Spot) => Math.abs(a.x - b.x) + Math.abs(a.y - b.y)
 
 /** Rooms that no zombie sets foot in. */
-const SHUT: RoomKind[] = [...CREW_ONLY, 'playerCabin', 'shop']
+const SHUT: RoomKind[] = [...CREW_ROOMS, 'playerCabin', 'shop']
 
 /** The first of so many free tiles in a row on the open deck. */
 function lane(state: GameState, length: number) {

@@ -4,12 +4,14 @@ import { KEYS, withKeys } from '../drivers'
 import { act, boardSeed, readState, readView } from '../game'
 import { go, readOn } from '../play'
 import {
+  deckAt,
   isWater,
   lockedRoomAt,
   roomAt,
   STEP,
   type Action,
   type Dir,
+  type Spot,
 } from '@/core'
 import { Player, settleDown } from '@/test-utils/player'
 import type { Page, Scenario, Tools } from '../types'
@@ -34,10 +36,12 @@ const readClock = async (page: Page) => {
 /** Rooms are dark until the player has looked inside. */
 async function explore({ check }: Tools, page: Page) {
   await go(page, player => readOn(player))
-  const { ship } = await readState(page)
+  const { ship, player: start } = await readState(page)
   const { unknown: dark, hidden, locks } = await readView(page)
+  // Only this deck is in the picture.
+  const isHere = (spot: Spot) => deckAt(ship, spot) === deckAt(ship, start)
   const indoors = ship.rooms.filter(
-    ({ kind }) => kind !== 'pool' && kind !== 'outerDeck',
+    room => isHere(room) && room.kind !== 'pool' && room.kind !== 'outerDeck',
   )
   check('all rooms but one are dark', dark === indoors.length - 1, dark)
   const home = ship.rooms.find(({ kind }) => kind === 'playerCabin')!
@@ -48,9 +52,9 @@ async function explore({ check }: Tools, page: Page) {
   const signs = unseen.filter(q => 'isBroken' in q && q.isBroken)
   const pictures = unseen.length + signs.length
   check('and hide what is in them', hidden === pictures, [hidden, pictures])
-  const shut = ship.tiles.filter((_, i) =>
-    lockedRoomAt(ship, i % ship.width, Math.floor(i / ship.width)),
-  )
+  const shut = ship.tiles
+    .map((_, i) => ({ x: i % ship.width, y: Math.floor(i / ship.width) }))
+    .filter(spot => isHere(spot) && lockedRoomAt(ship, spot.x, spot.y))
   check('padlocks hang on the locked doors', locks === shut.length, locks)
 
   const isDoorway = (x: number, y: number) => !roomAt(ship, x, y)

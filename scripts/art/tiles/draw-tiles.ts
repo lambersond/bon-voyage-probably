@@ -4,6 +4,7 @@ import { fieldTile, poolField, seaField, teakField } from './fields'
 import { carpetTile, crewFloorTile, floorTile, tileFloorTile } from './floors'
 import { hullTile, railingTile, seaTile } from './outside'
 import { poolTile } from './pool'
+import { liftTile, ropedStairsTile, stairsTile } from './stairs'
 import { wallCapTile, wallFaceTile } from './walls'
 import {
   BLOB_MASKS,
@@ -84,6 +85,11 @@ const drawWallsAndDoors = (at: Place) => {
     for (const sideways of BOOLS)
       for (const open of BOOLS)
         at(tileIndex.door(crew, sideways, open), doorTile(crew, sideways, open))
+  for (const up of BOOLS)
+    for (const crew of BOOLS)
+      at(tileIndex.stairs(up, crew), stairsTile(up, crew))
+  at(tileIndex.ropedStairs(), ropedStairsTile())
+  at(tileIndex.lift(), liftTile())
   for (const up of BOOLS) {
     for (const left of CAP_SIDES)
       for (const right of CAP_SIDES)

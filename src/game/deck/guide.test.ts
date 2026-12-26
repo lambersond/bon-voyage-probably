@@ -3,7 +3,7 @@ import { routeTo } from './route'
 import { goalPlace, isWalkable, isWater, STEP, type Dir } from '@/core'
 import { GOAL_LABELS, WINDOWS } from '@/test-utils/bot/constants'
 import { exploringSession, openWay } from '@/test-utils/client/sessions'
-import { awake, outbreak, type Player } from '@/test-utils/player'
+import { atStairs, awake, outbreak, type Player } from '@/test-utils/player'
 
 /** Most have a locked bridge. In one, a chair is nearest from outside. */
 const SEEDS = ['lead-1', 'lead-5', 'lead-7', 'lead-11']
@@ -99,7 +99,7 @@ describe('game/deck/guide', () => {
       for (const p of swimmers(CHAIRS_ALL_AROUND, id)) {
         const { player } = p.state
         const chair = destination(p.state, id)!
-        expect(tileAhead(p.state, chair)).not.toEqual(chair)
+        expect(tileAhead(p.state, chair).isGoal).toBe(false)
         expect([player, outcome(p, id)]).toEqual([player, 'done'])
       }
     },
@@ -149,7 +149,14 @@ describe('game/deck/guide', () => {
       x: state.player.x + dx * 2,
       y: state.player.y + dy * 2,
     }
-    expect(tileAhead(state, target)).toEqual(target)
+    expect(tileAhead(state, target)).toEqual({ ...target, isGoal: true })
+  })
+
+  it('should point at the stairs on the way to another deck', () => {
+    const p = atStairs('deck')
+    const [stairs] = p.state.ship.stairs
+    const { x, y, to } = stairs!
+    expect(tileAhead(p.state, to)).toEqual({ x, y, isGoal: true })
   })
 
   it('should point along the walk when the goal is far away', () => {
@@ -159,7 +166,7 @@ describe('game/deck/guide', () => {
     const route = routeTo(state, target)
     expect(route.length).toBeGreaterThan(6)
 
-    expect(tileAhead(state, target)).toEqual(route[4])
+    expect(tileAhead(state, target)).toEqual({ ...route[4], isGoal: false })
   })
 
   it('should hang over the goal once it is in sight', () => {

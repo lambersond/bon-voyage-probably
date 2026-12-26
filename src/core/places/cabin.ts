@@ -14,6 +14,7 @@ import {
   type SceneFn,
 } from '../context'
 import { endDay } from '../endings'
+import { isBelow } from '../grid'
 import { pass } from '../minute'
 import { BEDTIME, formatClock } from '../time'
 import { gains } from './gains'
@@ -37,6 +38,13 @@ function napHint(c: Ctx) {
   return has(c, 'norovirus')
     ? `${nap.minutes} minutes. The bug leaves an hour sooner`
     : `${gains(nap)}. No sightseeing`
+}
+
+/** What there is to say about the soap. */
+const soap = (c: Ctx) => {
+  const { player, ship } = c.s
+  const key = isBelow(ship, player) ? 'sinkBelow' : 'sink'
+  return prose(c, key, player.x + player.y)
 }
 
 export const cabinScenes: Record<string, SceneFn> = {
@@ -91,7 +99,7 @@ export const cabinScenes: Record<string, SceneFn> = {
   }),
 
   sink: c => ({
-    pages: [prose(c, 'sink', c.s.player.x + c.s.player.y)],
+    pages: [soap(c)],
     choices: [
       {
         label: 'Wash your hands',

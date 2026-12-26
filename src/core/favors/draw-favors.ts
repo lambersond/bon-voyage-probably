@@ -1,4 +1,4 @@
-import { CREW_ONLY } from '../constants'
+import { CREW_ROOMS } from '../constants'
 import { ITEMS } from '../items'
 import { makeRng, type Rng } from '../rng'
 import {
@@ -34,7 +34,7 @@ const isPromised = (kind: PropKind, room: Room) =>
 
 function breakable({ rooms, props }: Ship, kind: PropKind): Prop[] {
   const open = rooms.filter(
-    room => !CREW_ONLY.has(room.kind) && !isPromised(kind, room),
+    room => !CREW_ROOMS.has(room.kind) && !isPromised(kind, room),
   )
   return props.filter(
     p => p.kind === kind && open.some(({ id }) => id === p.roomId),

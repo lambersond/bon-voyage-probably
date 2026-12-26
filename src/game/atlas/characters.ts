@@ -17,6 +17,10 @@ export const SPRITES: readonly SpriteKind[] = [
   'passengerC',
   'passengerD',
   'cabinMate',
+  'engineer',
+  'mechanic',
+  'launderer',
+  'deckhand',
 ]
 
 export const DIRS: readonly Dir[] = ['down', 'up', 'left', 'right']

@@ -2,7 +2,7 @@ import { GameSession } from './session'
 import {
   replay,
   roomAt,
-  roomsBeside,
+  roomsInSight,
   RULES_VERSION,
   type Dir,
   type GameEvent,
@@ -99,13 +99,14 @@ describe('game/session', () => {
       session.dispatch(move)
     }
     const { x, y } = session.getState().player
-    const beside = roomsBeside(ship, x, y).map(({ id }) => id)
-    expect(beside).toHaveLength(2)
-    expect([...session.visited].toSorted()).toEqual(beside.toSorted())
+    const seen = roomsInSight(ship, x, y).map(({ id }) => id)
+    expect(seen).toContain(home.id)
+    expect(seen).not.toEqual([home.id])
+    expect([...session.visited].toSorted()).toEqual(seen.toSorted())
 
     // One step on, the room behind is out of sight.
     session.dispatch({ t: 'move', dir: session.getState().player.facing })
-    expect([...session.visited]).toEqual(expect.arrayContaining(beside))
+    expect([...session.visited]).toEqual(expect.arrayContaining(seen))
     const restored = GameSession.restore(session.toSaved())
     expect(restored?.visited).toEqual(session.visited)
   })

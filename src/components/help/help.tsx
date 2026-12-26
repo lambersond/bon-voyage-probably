@@ -40,6 +40,11 @@ export function Help() {
           cabins are locked, but you can always knock.
         </li>
         <li>
+          Stairs lead down to more decks. A higher number is further down.
+          Guests may go as far as deck 10. Below that, the crew notices you,
+          faster on every deck.
+        </li>
+        <li>
           Suspicion is what the crew thinks of you. If it fills up, they will
           want a word.
         </li>

@@ -26,6 +26,35 @@ describe('validateShip', () => {
     expect(noToilets).toContain('toilets')
   })
 
+  it('wants stairs that lead back, and nobody at the foot of them', () => {
+    const { to } = ship.stairs[0]!
+    const oneWay = problemsAfter(s => {
+      s.stairs[0]!.to.y++
+    })
+    expect(oneWay).toContain('one-way stairs 0')
+    const isolated = problemsAfter(s => {
+      s.stairs = s.stairs.slice(2)
+    })
+    expect(isolated).toContain('stairs to nowhere')
+    expect(isolated).toContain('too few stairs')
+    const blocked = problemsAfter(s => {
+      Object.assign(s.npcs[0]!, to)
+    })
+    expect(blocked).toContain('stairs 0 blocked')
+  })
+
+  it('wants a lift out of the laundry, which goes one way', () => {
+    const lift = ship.stairs.at(-1)!
+    const isPair = ship.stairs.some(
+      s => s.x === lift.to.x && s.y === lift.to.y - 1 && s.to.y === lift.y + 1,
+    )
+    expect(isPair).toBe(false)
+    const walled = problemsAfter(s => {
+      s.tiles[lift.y * s.width + lift.x] = 'wall'
+    })
+    expect(walled).toContain('no lift')
+  })
+
   it('keeps deck chairs beside the man who rearranges them', () => {
     const tidy = problemsAfter(s => {
       const { x, y } = s.npcs.find(n => n.id === 'chairman')!

@@ -1,6 +1,6 @@
-import { FLOORS, LOCKED, PURPOSE, UNKNOWN, ZOMBIE } from './constants'
+import { FLOORS, LOCKED, purposeOf, UNKNOWN, ZOMBIE } from './constants'
 import { Icon } from '@/components/common/icon'
-import { PALETTE } from '@/game/atlas'
+import { PALETTE, type IconName } from '@/game/atlas'
 import type { Room } from '@/core'
 
 const Marked = ({
@@ -13,6 +13,18 @@ const Marked = ({
       className='size-5 flex-none border-4 border-ink'
       style={{ background: color }}
     />
+    <span className='text-sm leading-tight font-bold'>{children}</span>
+  </li>
+)
+
+const Pictured = ({
+  icon,
+  children,
+}: Readonly<{ icon: IconName; children: string }>) => (
+  <li className='flex items-center gap-2.5'>
+    <span className='grid size-5 flex-none place-items-center bg-ink'>
+      <Icon name={icon} />
+    </span>
     <span className='text-sm leading-tight font-bold'>{children}</span>
   </li>
 )
@@ -48,20 +60,14 @@ export function MapLegend({
           <span className='min-w-0 text-sm leading-tight'>
             <span className='block font-bold'>{room.name}</span>
             <span className='text-slate'>
-              {PURPOSE[room.kind]}
+              {purposeOf(room)}
               {!isSeen(room) && ', not seen'}
             </span>
           </span>
         </li>
       ))}
-      <li className='flex items-center gap-2.5'>
-        <span className='grid size-5 flex-none place-items-center bg-ink'>
-          <Icon name='hydration' />
-        </span>
-        <span className='text-sm leading-tight font-bold'>
-          Drinking water, free
-        </span>
-      </li>
+      <Pictured icon='hydration'>Drinking water, free</Pictured>
+      <Pictured icon='stairs'>Stairs</Pictured>
       <Marked color={LOCKED}>Locked door</Marked>
       {hasZombies && <Marked color={ZOMBIE}>Satisfied guest</Marked>}
     </ol>

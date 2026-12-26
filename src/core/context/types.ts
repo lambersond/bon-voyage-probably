@@ -38,6 +38,8 @@ export interface Sys {
   thirst: number
   hurt: number
   heal: number
+  /** Sixteenths of a point of suspicion, carried over in the same way. */
+  noticed: number
   /** Contact with norovirus in tenths of a percent. 1000 means infected. */
   germs: number
   cleanUntil: number

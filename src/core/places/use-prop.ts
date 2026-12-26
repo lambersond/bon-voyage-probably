@@ -12,6 +12,25 @@ import type { Prop, PropKind } from '../types'
 
 const QUICK_TOILET = 'You sit for a while, for no reason. It is peaceful.'
 
+/** Things to look at. There is nothing else to do with them. */
+const SIGHTS: ReadonlySet<PropKind> = new Set<PropKind>([
+  'plant',
+  'lifeboat',
+  'puddle',
+  'bunk',
+  'locker',
+  'rota',
+  'washer',
+  'cart',
+  'shelf',
+  'engine',
+  'boiler',
+  'pump',
+  'controls',
+  'workbench',
+  'barrel',
+])
+
 /** What belongs to somebody with a secret, for whoever has got that far. */
 const secretOf = (kind: PropKind) =>
   Object.values(LOST).find(({ secret }) => secret?.props === kind)!.secret!
@@ -20,6 +39,9 @@ export function useProp(c: Ctx, prop: Prop) {
   if (prop.isBroken) {
     open(c, 'broken')
     return hear(c, repairOf(c.s))
+  }
+  if (SIGHTS.has(prop.kind)) {
+    return narrate(c, prose(c, prop.kind, prop.x + prop.y))
   }
   switch (prop.kind) {
     case 'waterFountain': {
@@ -62,11 +84,6 @@ export function useProp(c: Ctx, prop: Prop) {
       return offers(c, 'table').length > 0
         ? open(c, 'table')
         : narrate(c, prose(c, 'table', prop.x + prop.y))
-    }
-    case 'plant':
-    case 'lifeboat':
-    case 'puddle': {
-      return narrate(c, prose(c, prop.kind, prop.x + prop.y))
     }
     case 'thing': {
       return pickUp(c, prop)

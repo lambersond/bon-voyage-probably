@@ -1,9 +1,9 @@
 import { shows } from '../browser'
 import { BUY } from '../constants'
 import { act, boardSeed, planDay, readState, readView } from '../game'
-import { go, readOn } from '../play'
+import { go, readOn, skipTo } from '../play'
 import { inText, ITEMS } from '@/core'
-import { Player, visit } from '@/test-utils/player'
+import { visit } from '@/test-utils/player'
 import type { Page, Scenario, Tools } from '../types'
 
 /** A ship with a broken thing that nobody has to look for first. */
@@ -13,13 +13,6 @@ const LAPTOP = { viewport: { width: 1536, height: 730 } }
 const ALL = Object.keys(ITEMS) as (keyof typeof ITEMS)[]
 const GIVE = ALL.map(id => `Give the ${inText(id)}`)
 const USE = ALL.map(id => `Use the ${inText(id)}`)
-
-/** Does this at once, without keys. */
-async function skipTo(page: Page, plan: (player: Player) => void) {
-  const player = new Player(await readState(page))
-  plan(player)
-  await act(page, player.log)
-}
 
 async function findSomething({ check }: Tools, page: Page) {
   await go(page, player => readOn(player))

@@ -95,10 +95,11 @@ leaderboard.
 
 ## Milestone 1: one day (built)
 
-One deck, one day from 8:00 AM to midnight, about 10 minutes to play.
+Five decks, one day from 8:00 AM to midnight, about 10 minutes to play.
 
-- A new seeded deck layout each run, always checked to be walkable, with 16 to
-  19 people to talk to
+- A new seeded layout of every deck each run, always checked to be walkable,
+  with 16 to 19 people to talk to on the main deck and eleven below it
+- A restricted area at the bottom of the ship (below)
 - WASD, arrow keys, and touch buttons
 - Walking takes time, so **where things are matters**. Two steps take a minute.
   The menu changes that to one, three or four
@@ -108,10 +109,10 @@ One deck, one day from 8:00 AM to midnight, about 10 minutes to play.
 - Rooms are dark, also on the map, until the player has looked inside. The pool
   and the deck around the ship are in the open
 - Three in four crew rooms and cabins of others are locked. Passengers talk
-  through the door, and the muster officer has a sticker that opens the crew
-  rooms
+  through the door, and the muster officer has a sticker that opens the bridge
+  and Guest Relations
 - Health, hydration, money and crew suspicion, plus a ship-wide outbreak level
-- A guide to staying healthy, and seven short tips, each at the moment when it
+- A guide to staying healthy, and nine short tips, each at the moment when it
   is of use
 - Six goals a day from a pool of 16. Some overlap, so nobody finishes them all.
   An arrow leads to the one that the player picks
@@ -125,6 +126,31 @@ One deck, one day from 8:00 AM to midnight, about 10 minutes to play.
 Sixteen hours are more than most plans need. Resting, naps, waiting and going to
 bed from 9:00 PM pass the rest. Being outside your cabin at midnight costs
 points, and your life if the crew is already suspicious.
+
+### The lower decks
+
+The day begins on deck 9, and a higher number is further down. Deck 10 has more
+cabins for guests, deck 11 the crew quarters, deck 12 the stores and a workshop,
+and deck 14 the engines, the boilers and the laundry. Nobody aboard likes to
+talk about deck 13.
+
+- Guests may go down to deck 10. Everything below is the restricted area. A rope
+  hangs across the stairs there, and asks once
+- In the restricted area, suspicion grows by 1 every 4 minutes on deck 11, every
+  2 on deck 12 and every minute on deck 14. The stairs give the price before the
+  first step, and a label beside the meters says it for as long as it lasts
+- A visitor sticker halves that, and nobody notices a guest in the dark
+- The crew has threatened guests with the laundry since the first version. It is
+  warm and quiet, it is the one room down there where nobody looks, and it still
+  has to be reviewed. A lift for linen goes from it up to the main deck, one way
+- The crew eats well, and has a free plate for whoever gets that far
+- On the decks for guests, the rooms of the crew cost no suspicion. Each of them
+  is off limits on one day in fifty, with a red sign on the door
+- Whoever is caught below is walked up to deck 10
+- The rest of the day stays above: no goal, arrow or countdown sends anybody
+  into the restricted area, and zombies never take the stairs
+- Each deck has its own random numbers, so that a change to one of them leaves
+  the others as they are
 
 ### Incidents
 
@@ -161,7 +187,7 @@ the afternoon they are the first satisfied guests in the history of the company.
   it spreads, through doors and along corridors. The crew, the cabin mate and
   whoever has locked their door are safe
 - They obey every sign, and stay out of the player's cabin, the crew rooms, the
-  gift shop and the pool
+  gift shop and the pool. They never take the stairs
 - A bite costs health and starts a countdown of an hour or more, in which the
   player has to pay for something. Anything will do: being content is the
   illness, and the bill is the cure. Until then, the others take the player for
@@ -220,7 +246,7 @@ the virus gets it a little more often.
 | | Contents |
 |---|---|
 | **2. Email and upkeep** | Email for password reset and verification, automated checks on pull requests, cleaning up old guests |
-| **3. A longer voyage** | Seven days, several decks with stairs and elevators, ports and missing the ship, a named cabin party, starting classes that set difficulty |
+| **3. A longer voyage** | Seven days, ports and missing the ship, a named cabin party, starting classes that set difficulty |
 | **4. AI text** | A fresh set of personalities, dialogue and rumors per run, written in the background, checked before use, with a monthly spending limit. Never controls odds or deaths |
 | **5. Polish** | Music and sound, more incidents and chains between them, player-written plaques (needs moderation), sharing a voyage by link |
 

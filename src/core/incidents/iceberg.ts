@@ -34,7 +34,8 @@ import type { Incident, Rule } from './types'
 function iceTiles(c: Ctx): number[] {
   const { ship } = c.s
   const side = roll(c, 0, 1)
-  const half = ship.height / 2
+  const outside = ship.rooms.find(q => q.kind === 'outerDeck')!
+  const half = outside.y + outside.h / 2
   const deck: number[] = []
   for (let i = 0; i < ship.tiles.length; i++) {
     const y = Math.floor(i / ship.width)

@@ -1,14 +1,14 @@
 import {
   blockersOf,
+  DIRS,
   isOnTheWay,
   isWalkable,
   isWater,
-  STEP,
+  stairsAhead,
+  stepFrom,
   type GameState,
 } from '@/core'
 import type { Point } from './types'
-
-const STEPS = Object.values(STEP)
 
 /** How many more steps it may take to go around zombies. */
 const DETOUR = 6
@@ -25,6 +25,22 @@ export const routeTo = (state: GameState, goal: Point): Point[] => {
   const around = search(state, goal, blockers)
   const isShort = around.length <= direct.length + DETOUR
   return around.length > 0 && isShort ? around : direct
+}
+
+/**
+ * The part of the walk to a tile that is on this deck, and what it leads to:
+ * the tile, or the stairs on the way.
+ */
+export const legTo = (state: GameState, goal: Point) => {
+  const route = routeTo(state, goal)
+  const { player, ship } = state
+  for (const [i, tile] of route.entries()) {
+    const from = route[i - 1] ?? player
+    const stairs = stairsAhead(ship, from, 'up')
+    const isClimb = stairs?.to.x === tile.x && stairs.to.y === tile.y
+    if (isClimb) return { route: route.slice(0, i), goal: stairs }
+  }
+  return { route, goal }
 }
 
 const search = (
@@ -56,8 +72,8 @@ const search = (
       }
       return path.slice(1)
     }
-    for (const [dx, dy] of STEPS) {
-      const next = { x: here.x + dx, y: here.y + dy }
+    for (const dir of DIRS) {
+      const next = stepFrom(ship, here, dir)
       if (from.has(at(next)) || taken.has(at(next))) continue
       if (!isOnTheWay(state, here, next)) continue
       from.set(at(next), here)

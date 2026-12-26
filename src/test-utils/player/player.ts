@@ -1,11 +1,13 @@
 import {
   blockersOf,
+  DIRS,
   isOnTheWay,
   isWater,
   isZombie,
   roomAt,
   STEP,
   step,
+  stepFrom,
   type Action,
   type Dir,
   type GameEvent,
@@ -15,8 +17,6 @@ import {
   type TileKind,
 } from '@/core'
 import type { Picker, TileTest, Way } from './types'
-
-const DIRS = Object.keys(STEP) as Dir[]
 
 const isBeside = (spot: Spot, x: number, y: number) =>
   Math.abs(spot.x - x) + Math.abs(spot.y - y) === 1
@@ -69,7 +69,7 @@ export class Player {
     for (const at of queue) {
       const here = { x: at % width, y: Math.floor(at / width) }
       for (const [n, dir] of DIRS.entries()) {
-        const next = { x: here.x + STEP[dir][0], y: here.y + STEP[dir][1] }
+        const next = stepFrom(ship, here, dir)
         const to = next.y * width + next.x
         const isKnown = steps[to] !== -1 || avoid.has(to)
         if (isKnown || !isOnTheWay(this.state, here, next)) continue

@@ -54,11 +54,6 @@ const FEATS: Record<string, Plan> = {
     {
       errands: [
         {
-          when: p => clockOf(p) > 1000 && p.state.stats.money >= 10,
-          targets: p => p.npc('steward'),
-          label: 'Leave a tip',
-        },
-        {
           when: p => clockOf(p) > 1000 && p.state.stats.money >= 4,
           targets: propsOf('barCounter'),
           label: 'Buy water',

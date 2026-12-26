@@ -1,12 +1,25 @@
 import { Retry, type Builder } from './builder'
 import { FLOORS, NEEDS, ROOM_NAMES } from './constants'
+import type { Rng } from '../rng'
 import type { RoomKind } from '../types'
-import type { Need, Rect, Slot, Strip } from './types'
+import type { Filler, Need, Rect, Slot, Strip } from './types'
 
 const sizeFor = (need: Need, depth: number) =>
   Math.max(need.side, Math.ceil(need.area / depth))
 
-export function packRooms(b: Builder, strips: Strip[]) {
+/** Space that is left over becomes a cabin, or another restroom. */
+const guestRoom: Filler = (r: Rng, area: number) =>
+  r.chance(20) && area < 24 ? 'restroom' : 'cabin'
+
+export const packGuestRooms = (b: Builder, strips: Strip[]) =>
+  packRooms(b, strips, NEEDS, guestRoom)
+
+export function packRooms(
+  b: Builder,
+  strips: Strip[],
+  needs: readonly Need[],
+  filler: Filler,
+) {
   const { r } = b
   for (let tries = 0; tries < 120; tries++) {
     const slots: Slot[] = strips.map(strip => ({
@@ -15,12 +28,10 @@ export function packRooms(b: Builder, strips: Strip[]) {
       left: (strip.across ? strip.w : strip.h) + 1,
       rooms: [],
     }))
-    const ok = NEEDS.every(need => {
+    const ok = needs.every(need => {
       const open = slots.filter(s => {
         if (s.left < sizeFor(need, s.depth) + 1) return false
-        if (need.kind === 'theatre' || need.kind === 'buffet') {
-          return s.depth >= 4
-        }
+        if (need.area > 24) return s.depth >= 4
         const small = need.area <= 9
         return !(small && s.depth > 5 && r.chance(70))
       })
@@ -35,18 +46,17 @@ export function packRooms(b: Builder, strips: Strip[]) {
       return true
     })
     if (!ok) continue
-    for (const slot of slots) finishSlot(b, slot)
+    for (const slot of slots) finishSlot(b, slot, filler)
     return
   }
   throw new Retry('packing')
 }
 
-function finishSlot(b: Builder, slot: Slot) {
+function finishSlot(b: Builder, slot: Slot, filler: Filler) {
   const { r } = b
   while (slot.left >= 4 && (slot.rooms.length === 0 || r.chance(75))) {
     const size = slot.left < 8 ? slot.left - 1 : r.int(3, 4)
-    const kind = r.chance(20) && size * slot.depth < 24 ? 'restroom' : 'cabin'
-    slot.rooms.push({ kind, size })
+    slot.rooms.push({ kind: filler(r, size * slot.depth), size })
     slot.left -= size + 1
   }
   const big = slot.rooms.filter(
@@ -71,9 +81,13 @@ function finishSlot(b: Builder, slot: Slot) {
 function drawName(b: Builder, kind: RoomKind): string {
   if (kind === 'playerCabin') return 'Your Cabin'
   const names = ROOM_NAMES[kind]
-  if (names) return b.r.pick(names)
+  if (names) {
+    const free = names.filter(name => !b.rooms.some(q => q.name === name))
+    return b.r.pick(free.length > 0 ? free : names)
+  }
   // Somebody aboard is looking for Cabin 212. There is none.
-  return `Cabin ${b.r.int(3, 8)}${b.rooms.length + 10}`
+  const number = `${b.number}${b.r.int(3, 8)}${b.rooms.length + 10}`
+  return `${kind === 'bunks' ? 'Crew cabin' : 'Cabin'} ${number}`
 }
 
 export function addRoom(b: Builder, kind: RoomKind, rect: Rect) {

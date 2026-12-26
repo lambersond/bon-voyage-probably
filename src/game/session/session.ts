@@ -2,7 +2,7 @@ import {
   createGame,
   decodeActions,
   encodeActions,
-  roomsBeside,
+  roomsInSight,
   RULES_VERSION,
   step,
   type Action,
@@ -121,6 +121,6 @@ export class GameSession {
   #look() {
     const { ship, player } = this.#state
     const { x, y } = player
-    for (const { id } of roomsBeside(ship, x, y)) this.#visited.add(id)
+    for (const { id } of roomsInSight(ship, x, y)) this.#visited.add(id)
   }
 }

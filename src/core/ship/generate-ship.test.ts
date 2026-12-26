@@ -1,10 +1,13 @@
 /** @jest-environment node */
 import { tileAt } from '../grid'
-import { buildShip, generateShip } from './generate-ship'
+import { addLowerDecks, generateMainDeck, generateShip } from './generate-ship'
+import { buildMainDeck } from './main-deck'
 import { validateShip } from './validate-ship'
 import type { Ship } from '../types'
 
 const SEEDS = 3000
+/** Every so many of them get their lower decks, too. */
+const EACH = 10
 
 /** What a player would notice: where the rooms are. */
 const plan = (s: Ship) =>
@@ -36,8 +39,9 @@ describe('generateShip', () => {
     let worst = 0
     const plans = new Set<string>()
     for (let i = 0; i < SEEDS; i++) {
-      const { ship, attempts } = buildShip(`ship-${i}`)
-      if (validateShip(ship).length > 0) broken.push(ship.seed)
+      const { ship, attempts } = buildMainDeck(`ship-${i}`, 9)
+      const whole = i % EACH === 0 ? addLowerDecks(ship) : ship
+      if (validateShip(whole).length > 0) broken.push(ship.seed)
       worst = Math.max(worst, attempts)
       plans.add(plan(ship))
     }
@@ -47,7 +51,9 @@ describe('generateShip', () => {
   })
 
   it('gives different seeds clearly different layouts', () => {
-    const ships = Array.from({ length: 60 }, (_, i) => generateShip(`d${i}`))
+    const ships = Array.from({ length: 60 }, (_, i) =>
+      generateMainDeck(`d${i}`),
+    )
     const shares = ships.flatMap((ship, i) =>
       ships.slice(i + 1).map(other => sharedTiles(ship, other)),
     )
@@ -61,7 +67,14 @@ describe('generateShip', () => {
     ).flatMap(ship => ship.rooms)
     const locked = rooms.filter(r => r.locked)
     const kinds = new Set(locked.map(r => r.kind))
-    expect([...kinds].toSorted()).toEqual(['bridge', 'cabin', 'crew'])
+    expect([...kinds].toSorted()).toEqual([
+      'bridge',
+      'bunks',
+      'cabin',
+      'control',
+      'crew',
+      'stores',
+    ])
     for (const kind of kinds) {
       const share =
         locked.filter(r => r.kind === kind).length /
@@ -79,7 +92,7 @@ describe('generateShip', () => {
   })
 
   it('has a fallback that is itself valid', () => {
-    const { ship } = buildShip('harbor-master')
+    const { ship } = buildMainDeck('harbor-master', 9)
     expect(validateShip(ship)).toEqual([])
   })
 

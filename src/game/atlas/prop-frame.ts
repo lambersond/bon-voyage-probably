@@ -36,6 +36,18 @@ export const PROP_SPECS: PropSpecs = {
   hats: { joins: 0, variants: 2, anim: 1, flat: true },
   towels: { joins: 0, variants: 2, anim: 1, flat: true },
   notes: { joins: 0, variants: 2, anim: 1, flat: true },
+  bunk: { joins: 0, variants: 2, anim: 1 },
+  locker: { joins: 0, variants: 2, anim: 1 },
+  rota: { joins: 0, variants: 1, anim: 1 },
+  washer: { joins: 2, variants: 1, anim: 2 },
+  cart: { joins: 0, variants: 2, anim: 1 },
+  shelf: { joins: 2, variants: 3, anim: 1 },
+  engine: { joins: 4, variants: 1, anim: 2 },
+  boiler: { joins: 0, variants: 1, anim: 2 },
+  pump: { joins: 0, variants: 1, anim: 2 },
+  controls: { joins: 2, variants: 1, anim: 2 },
+  workbench: { joins: 2, variants: 2, anim: 1 },
+  barrel: { joins: 0, variants: 2, anim: 1 },
 }
 
 /** How many looks the neighbors of a prop can give it. */

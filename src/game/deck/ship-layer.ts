@@ -8,11 +8,17 @@ import {
 } from '../atlas'
 import { LAYER, VIEW_H, VIEW_W } from './constants'
 import { softer, WHITE } from './light'
-import { isOpenAir, lockedRoomAt, type Ship, type TileKind } from '@/core'
+import {
+  isOpenAir,
+  lockedRoomAt,
+  type Deck,
+  type Ship,
+  type TileKind,
+} from '@/core'
 import type { Point } from './types'
 import type Phaser from 'phaser'
 
-/** Sea drawn past the edge of the map, in tiles. */
+/** Sea drawn past the edge of a deck, in tiles. */
 const MARGIN = 9
 
 /** Tiles that are always outside, walkable or not. */
@@ -21,44 +27,58 @@ const WEATHER = new Set<TileKind>(['sea', 'hull', 'railing', 'deck', 'pool'])
 const isDoor = (kind: TileKind | undefined) =>
   kind === 'door' || kind === 'crewDoor'
 
-/** The floors, walls and doors, with the sea around them. */
+/** The floors, walls and doors of a deck, with the sea around them. */
 export class ShipLayer {
   #scene: Phaser.Scene
   #at: TileAt
+  #deck: Deck
+  /** The first row that is drawn. */
+  #top: number
   #layer: Phaser.Tilemaps.TilemapLayer
   #moving: Phaser.Tilemaps.Tile[] = []
   #tick = -1
   #open: Point[] = []
   #locks: Phaser.GameObjects.Image[] = []
 
-  constructor(scene: Phaser.Scene, ship: Ship) {
+  constructor(scene: Phaser.Scene, ship: Ship, deck: Deck) {
     this.#scene = scene
     this.#at = shipTiles(ship)
+    this.#deck = deck
+    this.#top = deck.y - MARGIN
+    const width = ship.width + MARGIN * 2
+    const height = deck.h + MARGIN * 2
     const map = scene.make.tilemap({
       tileWidth: TILE,
       tileHeight: TILE,
-      width: ship.width + MARGIN * 2,
-      height: ship.height + MARGIN * 2,
+      width,
+      height,
     })
     const tiles = map.addTilesetImage(SHEETS.tiles.key)!
-    const edge = -MARGIN * TILE
     this.#layer = map.createBlankLayer(
       'ship',
       tiles,
-      edge,
-      edge,
+      -MARGIN * TILE,
+      this.#top * TILE,
     )! as Phaser.Tilemaps.TilemapLayer
     this.#layer.setDepth(LAYER.floor)
-    for (let y = -MARGIN; y < ship.height + MARGIN; y++) {
-      for (let x = -MARGIN; x < ship.width + MARGIN; x++) {
-        const tile = this.#layer.putTileAt(
-          tileFrame(this.#at, x, y),
-          x + MARGIN,
-          y + MARGIN,
-        )
+    for (let row = 0; row < height; row++) {
+      for (let column = 0; column < width; column++) {
+        const { x, y } = this.#placeOf({ x: column, y: row })
+        const frame = tileFrame(this.#at, x, y)
+        const tile = this.#layer.putTileAt(frame, column, row)
         if (tile && isAnimatedTile(this.#at(x, y))) this.#moving.push(tile)
       }
     }
+  }
+
+  destroy() {
+    this.#layer.destroy()
+    for (const lock of this.#locks) lock.destroy()
+  }
+
+  /** Where a tile of the picture is on the ship. */
+  #placeOf({ x, y }: Point): Point {
+    return { x: x - MARGIN, y: y + this.#top }
   }
 
   /** Opens every door that somebody stands in, and closes the others. */
@@ -69,7 +89,7 @@ export class ShipLayer {
   }
 
   #drawDoor({ x, y }: Point, open: boolean) {
-    const tile = this.#layer.getTileAt(x + MARGIN, y + MARGIN)
+    const tile = this.#layer.getTileAt(x + MARGIN, y - this.#top)
     if (tile) tile.index = tileFrame(this.#at, x, y, 0, { open })
   }
 
@@ -81,15 +101,16 @@ export class ShipLayer {
   /** Hangs a padlock on each locked door, and takes down the old ones. */
   hangLocks(ship: Ship) {
     for (const lock of this.#locks) lock.destroy()
-    this.#locks = ship.tiles.flatMap((_, i) => {
+    const { y: top, h } = this.#deck
+    this.#locks = Array.from({ length: ship.width * h }, (_, i) => {
       const x = i % ship.width
-      const y = Math.floor(i / ship.width)
+      const y = top + Math.floor(i / ship.width)
       if (!lockedRoomAt(ship, x, y)) return []
       return this.#scene.add
         .image(x * TILE + 4, y * TILE + 3, 'lock')
         .setOrigin(0)
         .setDepth(LAYER.flat)
-    })
+    }).flat()
   }
 
   paintWeather(ship: Ship, tint: number) {
@@ -103,7 +124,8 @@ export class ShipLayer {
       return isFace && isOutside(x, y + 1) ? softer(tint) : WHITE
     }
     this.#layer.forEachTile(tile => {
-      tile.tint = tintAt(tile.x - MARGIN, tile.y - MARGIN)
+      const { x, y } = this.#placeOf(tile)
+      tile.tint = tintAt(x, y)
     })
   }
 
@@ -112,8 +134,7 @@ export class ShipLayer {
     if (tick === this.#tick) return
     this.#tick = tick
     for (const tile of this.#moving) {
-      const x = tile.x - MARGIN
-      const y = tile.y - MARGIN
+      const { x, y } = this.#placeOf(tile)
       if (
         Math.abs(x * TILE - centerX) < VIEW_W &&
         Math.abs(y * TILE - centerY) < VIEW_H

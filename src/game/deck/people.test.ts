@@ -23,6 +23,7 @@ const makeImage = () => {
     x: 0,
     y: 0,
     alpha: 1,
+    visible: true,
     depth: 0,
     tint: 0,
     key: '',
@@ -36,6 +37,7 @@ const makeImage = () => {
       Object.assign(image, { key, frame }),
     setCrop: (...crop: number[]) => Object.assign(image, { crop }),
     setPosition: (x: number, y: number) => Object.assign(image, { x, y }),
+    setVisible: (visible: boolean) => Object.assign(image, { visible }),
   }
   return image
 }
@@ -56,7 +58,10 @@ const setUp = ({
   const image = sprite.image as unknown as ReturnType<typeof makeImage>
   let now = ship
   const show = (ms = 0) =>
-    people.update({ ship: now, tint: NIGHT, fog: { clarity }, isCalm }, ms)
+    people.update(
+      { ship: now, deck: now.decks[0], tint: NIGHT, fog: { clarity }, isCalm },
+      ms,
+    )
   const become = (changes: Partial<Npc>) => {
     now = change(now, changes)
     return people.follow(now)

@@ -6,7 +6,7 @@ import { Purse } from './purse'
 import { useStatChanges } from './use-stat-changes'
 import { chipsOf } from './utils'
 import { Icon } from '@/components/common/icon'
-import { isCodeRed, roomAt, type GameState } from '@/core'
+import { isCodeRed, placeName, type GameState } from '@/core'
 import type { MeterStat } from './types'
 import type { GameSession } from '@/game/session'
 
@@ -78,7 +78,7 @@ export function StatsPanel({
             </span>
           </span>
           <span className='play-room pixel-label min-w-0 flex-1 truncate pr-1 text-right text-paper md:hidden'>
-            {roomAt(ship, player.x, player.y)?.name ?? 'Doorway'}
+            {placeName(ship, player)}
           </span>
         </div>
       </div>

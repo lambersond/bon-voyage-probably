@@ -59,7 +59,7 @@ export const STAFF_LINES: Record<string, readonly Line[]> = {
     {
       text: 'Wash your hands before the tongs. I do not say this for the tongs.',
     },
-    { text: 'I trained in Paris. Paris is a storeroom on this deck.' },
+    { text: 'I trained in Paris. Paris is a storeroom on deck 12.' },
     { text: 'Gravy is not a drink. I have had to make a sign.' },
     {
       text: 'The shrimp came aboard before I did. We do not make eye contact.',
@@ -258,7 +258,9 @@ export const STAFF_LINES: Record<string, readonly Line[]> = {
   security: [
     { text: 'We are Guest Relations. We relate to guests. At length.' },
     { text: 'You are not in trouble. That is a different form.' },
-    { text: 'This area is crew only. I am only going to say it kindly once.' },
+    {
+      text: 'Guests may go down to deck 10. I am only going to say it kindly once.',
+    },
     { text: 'I am not writing. My hand is resting. In sentences.' },
     {
       text: 'We have a file on you now. It is mostly question marks.',
@@ -287,6 +289,10 @@ export const STAFF_LINES: Record<string, readonly Line[]> = {
     {
       text: 'Not one complaint since lunch. I have had to invent some.',
       when: m => m.zombies > 0,
+    },
+    {
+      text: 'You have reviewed WHAT? We do not have a form for that. We are making one.',
+      when: m => m.flag('reviewed'),
     },
     {
       text: 'You are handing out bills? To happy guests? That goes in the file.',
@@ -335,7 +341,7 @@ export const STAFF_LINES: Record<string, readonly Line[]> = {
   steward: [
     { text: 'I folded your towel into a swan. Please do not name it.' },
     { text: 'If you need anything, I will be here, needing things also.' },
-    { text: 'The crew doors are for crew. The clue is in the paint.' },
+    { text: 'Below deck 10 it is crew only. The clue is in the smell.' },
     { text: 'I have mopped this ship end to end. It is winning.' },
     {
       text: 'Kindly be in your cabin by midnight. We tidy what is left out.',

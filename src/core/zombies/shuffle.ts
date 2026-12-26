@@ -9,7 +9,7 @@ import {
   withoutTitle,
   type Ctx,
 } from '../context'
-import { DIRS } from '../grid'
+import { asideOf, DIRS } from '../grid'
 import { isCalm, isZombie, satisfaction, zombiesOf } from '../undead'
 import { bite, leanIn } from './bite'
 import { SLOWER } from './constants'
@@ -105,18 +105,31 @@ function spreadTheWord(c: Ctx) {
 }
 
 /**
- * Whoever is there changes places with the player, and goes back later. Says
- * who that is.
+ * Whoever is there makes way for the player, and goes back later. They change
+ * places, unless there is another tile for them. Says who that is.
  */
-export function changePlaces(c: Ctx, { x, y }: Spot): string | undefined {
+export function changePlaces(
+  c: Ctx,
+  { x, y }: Spot,
+  aside: Spot = c.s.player,
+): string | undefined {
   const { ship, player } = c.s
   const passed = ship.npcs.find(npc => npc.x === x && npc.y === y)
   if (passed) {
     const home = passed.home ?? { x, y }
-    const moved = { ...passed, x: player.x, y: player.y, home }
+    const moved = { ...passed, x: aside.x, y: aside.y, home }
     const npcs = ship.npcs.map(npc => (npc === passed ? moved : npc))
     c.s.ship = { ...ship, npcs }
   }
   c.s.player = { ...player, x, y }
   return passed?.id
+}
+
+/**
+ * Takes the player to the foot of some stairs. They come out of a wall, and
+ * nobody has to change decks to make room there. Says who made way.
+ */
+export function climb(c: Ctx, to: Spot) {
+  c.s.player = { ...c.s.player, facing: 'down' }
+  return changePlaces(c, to, asideOf(c.s.ship, to))
 }

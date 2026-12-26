@@ -73,5 +73,6 @@ export type IconName =
   | 'clock'
   | 'list'
   | 'bag'
+  | 'stairs'
 
 export type EmoteName = 'alert' | 'question' | 'music' | 'sick' | 'star'

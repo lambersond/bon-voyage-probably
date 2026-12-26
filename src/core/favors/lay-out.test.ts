@@ -11,7 +11,7 @@ describe('layOut', () => {
   it('puts things on free floor in reach, whatever the locks', () => {
     const bad = Array.from({ length: 100 }, (_, n) => {
       const ship = generateShip(`floor-${n}`)
-      const { props, npcs, rooms, spawn, tiles, width } = ship
+      const { props, npcs, rooms, spawn, tiles } = ship
       const open = rooms.filter(r => !r.locked && r.kind !== 'outerDeck')
       const wanted = open.flatMap(room =>
         THINGS.map(item => ({ kind: 'thing' as const, item, room })),
@@ -20,7 +20,7 @@ describe('layOut', () => {
         props.length,
       )
       const taken = new Set([...props, ...npcs].map(p => tileOf(ship, p)))
-      const dist = distances(lookup(ship).walk, width, tileOf(ship, spawn))
+      const dist = distances(lookup(ship), tileOf(ship, spawn))
       return laid.filter((thing, i) => {
         const at = tileOf(ship, thing)
         const isBad =

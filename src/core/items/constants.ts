@@ -9,7 +9,7 @@ export const ITEMS: Record<ItemId, ItemDef> = {
   },
   sticker: {
     name: 'Visitor sticker',
-    note: 'HELLO I AM ALLOWED. Crew doors open, and nobody minds.',
+    note: 'HELLO I AM ALLOWED. Below deck 10: HALF ALLOWED.',
   },
   names: {
     name: 'List of names',

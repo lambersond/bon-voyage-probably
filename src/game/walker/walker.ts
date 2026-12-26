@@ -1,9 +1,10 @@
 import { STEP_MS } from './constants'
 import {
+  canStep,
   isSqueeze,
-  isWalkable,
   isWater,
-  STEP,
+  stairsAhead,
+  stepFrom,
   type Action,
   type Dir,
   type GameState,
@@ -12,11 +13,11 @@ import type { GameSession } from '../session'
 import type { Step } from './types'
 
 const BRISK_STEP_MS = STEP_MS / 2
-/** How much longer a stroke, a step at the rim or past a zombie takes. */
+/** How much longer a stroke, a step over an edge or past a zombie takes. */
 const STROKE = 2
 /** Holding a new direction this long turns a turn into a walk. */
 export const TURN_MS = 90
-/** A key has to be held this long at the rim to lead in or out of the water. */
+/** A key has to be held this long at the rim of the pool, or at stairs. */
 export const RIM_MS = 350
 const BUMP_MS = 180
 const MAX_TAPS = 2
@@ -24,6 +25,9 @@ const MAX_TAPS = 2
 export const AFTER_TALK_MS = 500
 /** But whoever is still pressing after this long means it. */
 export const INSISTING_MS = 2500
+
+const isClimb = ({ ship, player }: GameState, dir: Dir) =>
+  stairsAhead(ship, player, dir) !== undefined
 
 /**
  * Turns held keys and taps into steps. A step is played first and handed to
@@ -98,6 +102,11 @@ export class Walker {
     return this.#step !== undefined
   }
 
+  /** Whether the step under way leads to another deck. */
+  get climbing() {
+    return this.#step?.isClimb === true
+  }
+
   /** Which way to draw the player. */
   get facing(): Dir {
     return this.#step?.dir ?? this.#session.getState().player.facing
@@ -118,6 +127,8 @@ export class Walker {
       this.steps++
       this.#session.dispatch(step.action)
       this.#chained = true
+      // A key that is still down would lead straight back.
+      if (step.isClimb) this.clear()
       this.#next(0)
       // Carry the leftover time over, or long walks would stutter.
       if (this.#step) this.#elapsed = extra
@@ -128,7 +139,8 @@ export class Walker {
 
   #setOff(dir: Dir, action: Action, slower: number) {
     const ms = this.#brisk === this.#hurry ? STEP_MS : BRISK_STEP_MS
-    this.#step = { dir, action, ms: ms * slower }
+    const state = this.#session.getState()
+    this.#step = { dir, action, ms: ms * slower, isClimb: isClimb(state, dir) }
     this.#elapsed = 0
   }
 
@@ -163,8 +175,11 @@ export class Walker {
       this.#use = false
       if (this.#isMeant()) {
         this.#chained = false
-        if (isSqueeze(state)) {
-          this.#setOff(state.player.facing, { t: 'interact' }, STROKE)
+        const { facing } = state.player
+        const isStep =
+          isSqueeze(state) || (isClimb(state, facing) && canStep(state, facing))
+        if (isStep) {
+          this.#setOff(facing, { t: 'interact' }, STROKE)
           return
         }
         this.#session.dispatch({ t: 'interact' })
@@ -193,19 +208,18 @@ export class Walker {
     // Whoever walks on means the next press.
     this.#useFrom = 0
     const { player, ship } = state
-    const [dx, dy] = STEP[dir]
-    const x = player.x + dx
-    const y = player.y + dy
-    const isOpen = isWalkable(state, x, y)
+    const { x, y } = stepFrom(ship, player, dir)
+    const isOpen = canStep(state, dir)
     const isWet = isWater(ship, player.x, player.y)
-    const isAtRim = isOpen && isWater(ship, x, y) !== isWet
+    const isEdge =
+      isOpen && (isClimb(state, dir) || isWater(ship, x, y) !== isWet)
     const isTurn = dir !== player.facing
-    if (isAtRim ? isTurn || this.#chained : isTurn && !this.#chained) {
+    if (isEdge ? isTurn || this.#chained : isTurn && !this.#chained) {
       this.#session.dispatch({ t: 'face', dir })
       this.#chained = false
-      this.#pauseLeft = isAtRim ? RIM_MS : TURN_MS
+      this.#pauseLeft = isEdge ? RIM_MS : TURN_MS
       // One press too many on the way there is no reason to fall in.
-      if (isAtRim) this.#taps = []
+      if (isEdge) this.#taps = []
       return
     }
     if (tap) this.#pauseLeft = 0
@@ -214,7 +228,7 @@ export class Walker {
       return
     }
     if (isOpen) {
-      this.#setOff(dir, { t: 'move', dir }, isWet || isAtRim ? STROKE : 1)
+      this.#setOff(dir, { t: 'move', dir }, isWet || isEdge ? STROKE : 1)
       return
     }
     this.#session.dispatch({ t: 'move', dir })
