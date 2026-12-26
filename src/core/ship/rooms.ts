@@ -72,7 +72,8 @@ function drawName(b: Builder, kind: RoomKind): string {
   if (kind === 'playerCabin') return 'Your Cabin'
   const names = ROOM_NAMES[kind]
   if (names) return b.r.pick(names)
-  return `Cabin ${b.r.int(1, 8)}${b.rooms.length + 10}`
+  // Somebody aboard is looking for Cabin 212. There is none.
+  return `Cabin ${b.r.int(3, 8)}${b.rooms.length + 10}`
 }
 
 export function addRoom(b: Builder, kind: RoomKind, rect: Rect) {

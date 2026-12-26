@@ -1,7 +1,8 @@
 import { render, screen } from '@testing-library/react'
 import { ViewOverlay } from './view-overlay'
-import { createGame, type GameState } from '@/core'
+import { createGame, favorViews, goalPlace, type GameState } from '@/core'
 import { restingSession } from '@/test-utils/client/sessions'
+import { awake, visit } from '@/test-utils/player'
 
 describe('components/play/game/view-overlay', () => {
   it('should say what is in the picture of an incident', () => {
@@ -65,6 +66,23 @@ describe('components/play/game/view-overlay', () => {
       expect(screen.queryByText(goal.label)).not.toBeInTheDocument()
     },
   )
+
+  it('should name a favor, too, and say when it is time to look around', () => {
+    const p = awake('deck')
+    visit(p, p.props('noticeBoard'))
+    const [{ id, label } = { id: '', label: '' }] = favorViews(p.state)
+    const show = (state: GameState) => (
+      <ViewOverlay state={state} isReady picked={id} />
+    )
+    const { rerender } = render(show(p.state))
+    expect(screen.getByText(label)).toBeInTheDocument()
+    expect(screen.queryByText('look around')).not.toBeInTheDocument()
+
+    const player = { ...p.state.player, ...goalPlace(p.state, id) }
+    rerender(show({ ...p.state, player }))
+    expect(screen.getByText(label)).toBeInTheDocument()
+    expect(screen.getByText('look around')).toBeInTheDocument()
+  })
 
   it('should say how long the player has rested, or how far they are', () => {
     const state = restingSession().getState()

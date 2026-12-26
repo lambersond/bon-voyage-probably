@@ -3,10 +3,17 @@ import { goalTargets, nextGoal } from './goals'
 import { whims } from './whims'
 import {
   blockersOf,
+  favorViews,
+  goalPlace,
+  inText,
   isWalkable,
+  ITEMS,
+  PRICE_LIST,
   roomAt,
+  roomsBeside,
   STEP,
   WATER,
+  wishSign,
   type Dir,
   type GameState,
   type Npc,
@@ -29,6 +36,7 @@ class DayBot {
   /** The answer it came for. */
   private want?: string
   private talked = new Set<string>()
+  private hasRead = false
   private washed = LONG_AGO
   private treated = LONG_AGO
   private dressed: boolean
@@ -68,6 +76,7 @@ class DayBot {
       this.tip() ||
       this.turnIn() ||
       this.wash() ||
+      this.help() ||
       this.passTime() ||
       this.pursueGoal()
     )
@@ -136,12 +145,12 @@ class DayBot {
 
   /** A bill for whoever is about to bite. Without bills, a step or two away. */
   private defend(): boolean {
-    const { player, conditions } = this.p.state
+    const { player, bag } = this.p.state
     const zombies = blockersOf(this.p.state)
     const near = zombies.filter(n => stepsBetween(n, player) === 1)
     if (near.length === 0 || this.script.deaf) return false
     if (this.whim() < this.style.lost) return false
-    if (conditions.includes('bills')) return this.p.approach(near)
+    if (bag.includes('bills')) return this.p.approach(near)
     const roomFrom = (spot: Spot) =>
       Math.min(...zombies.map(n => stepsBetween(n, spot)))
     const [best] = DIRS.map(dir => {
@@ -281,6 +290,66 @@ class DayBot {
       this.washed = this.p.state.clock
     }
     return true
+  }
+
+  /** Does favors, by the signs over people, the list and the arrow. */
+  private help(): boolean {
+    if (!this.style.helps || this.goal) return false
+    const finds = this.finds()
+    const asking = this.asking()
+    if (finds.length > 0) {
+      this.use(finds)
+    } else if (asking.length > 0) {
+      this.chat(asking)
+    } else if (this.hasRead) {
+      return this.doFavor()
+    } else this.hasRead = this.use(this.p.props('noticeBoard'))
+    return true
+  }
+
+  /** Whoever has a sign over their head that is still a surprise. */
+  private asking() {
+    return this.strangers().filter(npc => wishSign(this.p.state, npc))
+  }
+
+  /** What lies about in sight, unless it is in the cabin of somebody else. */
+  private finds() {
+    const { ship, player } = this.p.state
+    const rooms = roomsBeside(ship, player.x, player.y).filter(
+      ({ kind }) => kind !== 'cabin',
+    )
+    return ship.props.filter(
+      ({ item, roomId }) => item && rooms.some(({ id }) => id === roomId),
+    )
+  }
+
+  private doFavor(): boolean {
+    const { state } = this.p
+    const favor = favorViews(state).find(({ status }) => status === 'open')
+    if (!favor) return false
+    const { id, hint } = favor
+    const place = goalPlace(state, id)
+    if (!place) throw new Error(`No way to go on: ${hint}`)
+    if (hint.includes(' seen ')) this.search(place)
+    else this.use([place], `Buy the ${this.missing(hint)}`)
+    return true
+  }
+
+  private search({ x, y }: Spot) {
+    this.p.go(this.p.toward((toX, toY) => toX === x && toY === y)!.dir!)
+  }
+
+  /** Something in the shop that a hint asks for. */
+  private missing(hint: string) {
+    const { bag } = this.p.state
+    const [id] =
+      PRICE_LIST.find(([item]) => {
+        const { quality = '' } = ITEMS[item]
+        return (
+          hint.includes(quality) && !bag.some(q => ITEMS[q].quality === quality)
+        )
+      }) ?? []
+    return id && inText(id)
   }
 
   /** Nothing to do. Meets people, or sleeps. */

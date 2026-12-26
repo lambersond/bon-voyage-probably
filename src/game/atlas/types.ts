@@ -65,6 +65,13 @@ export interface PropFrame {
 export type WalkFrame = 0 | 1 | 2
 
 export type IconName =
-  'health' | 'hydration' | 'money' | 'suspicion' | 'outbreak' | 'clock'
+  | 'health'
+  | 'hydration'
+  | 'money'
+  | 'suspicion'
+  | 'outbreak'
+  | 'clock'
+  | 'list'
+  | 'bag'
 
 export type EmoteName = 'alert' | 'question' | 'music' | 'sick' | 'star'

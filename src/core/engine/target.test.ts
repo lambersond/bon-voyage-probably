@@ -1,8 +1,9 @@
 /** @jest-environment node */
+import { favorsOf } from '../favors'
 import { isWater, STEP } from '../grid'
 import { createGame } from './create-game'
 import { describeTarget, isSqueeze, targetOf } from './target'
-import { awake } from '@/test-utils/player'
+import { awake, awakeOn } from '@/test-utils/player'
 import type { Dir, GameState, Npc } from '../types'
 
 describe('targetOf', () => {
@@ -64,17 +65,53 @@ describe('describeTarget', () => {
     }
     const promptFor = (
       undead: Npc['undead'],
-      conditions: GameState['conditions'] = [],
+      changes: Partial<GameState> = {},
     ) =>
       describeTarget({
         ...state,
-        conditions,
+        ...changes,
         ship: { ...ship, npcs: [{ ...npc, undead }] },
       })
     expect(promptFor('roaming')).toBe('Squeeze past, for a bite')
-    expect(promptFor('roaming', ['bitten'])).toBe('Squeeze past')
-    expect(promptFor('leaning', ['bills'])).toBe('Hand over the bill')
+    expect(promptFor('roaming', { conditions: ['bitten'] })).toBe(
+      'Squeeze past',
+    )
+    expect(promptFor('leaning', { bag: ['bills'] })).toBe('Hand over the bill')
     expect(promptFor('cured')).toBe('Talk to Brian, towel enthusiast')
+  })
+
+  it('says what a find is, and whether it helps', () => {
+    const { state } = awakeOn(s => favorsOf(s)[0]!.id === 'towel')
+    const { player, ship } = state
+    const [dx, dy] = STEP[player.facing]
+    const at = { x: player.x + dx, y: player.y + dy }
+    const promptFor = (
+      ahead: Partial<GameState['ship']>,
+      bag: GameState['bag'] = [],
+    ) => describeTarget({ ...state, bag, ship: { ...ship, ...ahead } })
+
+    const loose = ship.props.find(p => p.item === 'towel')!
+    expect(promptFor({ props: [{ ...loose, ...at }] })).toBe(
+      'Pick up the numbered towel',
+    )
+    const roomId = ship.rooms.find(r => r.kind === 'cabin')!.id
+    expect(promptFor({ props: [{ ...loose, ...at, roomId }] })).toBe(
+      "Take somebody's numbered towel",
+    )
+    const rival = ship.npcs.find(n => n.id === 'rival')!
+    const zombie: Npc = { ...rival, ...at, undead: 'roaming' }
+    expect(promptFor({ npcs: [zombie] }, ['towel'])).toBe(
+      'Give the numbered towel',
+    )
+    const near: GameState = { ...state, ship: { ...ship, npcs: [zombie] } }
+    expect(isSqueeze(near)).toBe(true)
+    expect(isSqueeze({ ...near, bag: ['towel'] })).toBe(false)
+    const broken = ship.props.find(p => p.isBroken)!
+    const props = [{ ...broken, ...at }]
+    expect(promptFor({ props })).toBe('Out of order')
+    expect(
+      promptFor({ props }, ['toffee', 'mug', 'pillow', 'postcard']),
+    ).toMatch(/^Fix the /)
   })
 
   it('is about getting up first, whoever stands there', () => {

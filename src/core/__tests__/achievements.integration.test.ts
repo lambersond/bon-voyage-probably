@@ -128,6 +128,8 @@ const FEATS: Record<string, Plan> = {
   ],
   witness: [EXPERT, { prefer: ['Read the list'] }],
   killjoy: [EXPERT, {}],
+  intern: [{ ...EXPERT, helps: true }, {}],
+  inspection: [{ ...EXPERT, helps: true }, {}],
   retail: [EXPERT, { prefer: ['Hold still'] }],
 }
 

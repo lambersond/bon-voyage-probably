@@ -1,7 +1,7 @@
 import { shows } from '../browser'
 import { act, boardSeed, playUntil, readState, readView } from '../game'
 import { go, readOn } from '../play'
-import { isZombie, satisfaction, STEP, type Dir } from '@/core'
+import { satisfaction, STEP, type Dir } from '@/core'
 import { Player } from '@/test-utils/player'
 import type { Page, Scenario, Tools } from '../types'
 
@@ -36,11 +36,6 @@ function meet(player: Player): Dir {
   )!
   player.act({ t: 'face', dir })
   return dir
-}
-
-const countZombies = async (page: Page) => {
-  const { ship } = await readState(page)
-  return ship.npcs.filter(npc => isZombie(npc)).length
 }
 
 async function hearTheNews({ check }: Tools, page: Page) {
@@ -99,13 +94,13 @@ async function pay({ check }: Tools, page: Page) {
 }
 
 async function disappointSomebody({ check }: Tools, page: Page) {
-  const before = await countZombies(page)
   await go(page, player => {
     player.act({ t: 'move', dir: meet(player) })
     readOn(player)
   })
-  const after = await countZombies(page)
-  check('a bill turns one of them back', after === before - 1, after)
+  const { ship } = await readState(page)
+  const cured = ship.npcs.filter(({ undead }) => undead === 'cured')
+  check('a bill turns one of them back', cured.length === 1, cured.length)
 }
 
 async function run(tools: Tools) {

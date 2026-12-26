@@ -1,4 +1,4 @@
-import { getVoyage, startLocalVoyage } from '../voyage'
+import { getVoyage } from '../voyage'
 
 const session = () => {
   const voyage = getVoyage()
@@ -13,7 +13,6 @@ export const installTestHook = () => {
     status: () => getVoyage().status,
     state: () => session()?.getState(),
     actions: () => session()?.actions ?? [],
-    start: startLocalVoyage,
     act: (...actions) => {
       for (const action of actions) session()?.dispatch(action)
     },

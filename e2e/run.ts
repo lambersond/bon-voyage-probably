@@ -11,8 +11,10 @@ import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { launch, visit } from './browser'
+import { betaTest } from './scenarios/beta-test'
 import { cheating } from './scenarios/cheating'
 import { dev } from './scenarios/dev'
+import { favors } from './scenarios/favors'
 import { impatient } from './scenarios/impatient'
 import { leisure } from './scenarios/leisure'
 import { offline } from './scenarios/offline'
@@ -29,6 +31,8 @@ import type { Browser, Page, Scenario } from './types'
 const BESIDE = [
   leisure,
   resuming,
+  betaTest,
+  favors,
   offline,
   cheating,
   signIn,

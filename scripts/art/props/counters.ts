@@ -85,6 +85,58 @@ export const barCounter: PropArt = (img, join, v) => {
   }
 }
 
+export const giftCounter: PropArt = (img, join, v) => {
+  block(img, join, {
+    top: 'c',
+    lite: 'W',
+    front: 'T',
+    dark: 'N',
+    rise: 4,
+    face: 9,
+  })
+  if (!(join & S)) {
+    const x0 = join & W ? 0 : 1
+    const x1 = join & E ? 15 : 14
+    for (let x = x0; x <= x1; x++) {
+      if (x % 4 < 2) img.rect(x, 23, 1, 7, 'a')
+    }
+    img.rect(x0, 22, x1 - x0 + 1, 1, 'M')
+  }
+  const goods = [
+    // Mugs.
+    `
+    .KKKKK......
+    KWWWWWKK....
+    KWRRWWKWK...
+    KWRRWWKWKKK.
+    KWWWWWKKYYYK
+    KWWWWWKKYDYK
+    .KKKKK.KYYYK
+    ........KKK.`,
+    // A snow globe and a postcard.
+    `
+    ..KKKK......
+    .KiiWiK.....
+    KiWiiiiKKKKK
+    KiiWWiiKbbbK
+    KiRRRRiKbYbK
+    KKiiiiKKeeeK
+    KrrrrrrKKKKK
+    .KKKKKK.....`,
+    // A folded shirt and a magnet.
+    `
+    ............
+    KKKKKKKK....
+    KPPWWPPK.KKK
+    KPPPPPPKKOOK
+    KPYPYPPKKOWK
+    KPPPPPPKKOOK
+    KMMMMMMK.KKK
+    KKKKKKKK....`,
+  ]
+  img.art(goods[v] ?? '', 2, 12)
+}
+
 export const console: PropArt = (img, join, _v, f) => {
   block(img, join, {
     top: 'G',

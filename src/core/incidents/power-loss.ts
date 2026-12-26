@@ -1,6 +1,6 @@
 import { stat } from '../body'
 import { SHIP_SPEAKERS } from '../constants'
-import { narrate, setCondition, toast, type SceneFn } from '../context'
+import { narrate, setCondition, take, toast, type SceneFn } from '../context'
 import { pass } from '../minute'
 import { timeAt } from '../time'
 import type { Incident, Rule } from './types'
@@ -28,7 +28,7 @@ const scene: SceneFn = () => ({
       hint: '$10. You will see further, and trip on less',
       run: q => {
         stat(q, 'money', -10)
-        setCondition(q, 'glow', true)
+        take(q, 'glowStick')
         narrate(q, 'It is pink. You are now a landmark.')
       },
     },

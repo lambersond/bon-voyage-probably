@@ -1,7 +1,11 @@
+import { inText, PRICE_LIST } from '@/core'
+
 export const PORT = 4402
 export const BASE_URL = `http://localhost:${PORT}`
 export const PASSWORD = 'correct-horse-9'
 export const FORGED_SCORE = 999_999
+/** Takes one of each from the gift shop. */
+export const BUY = PRICE_LIST.map(([id]) => `Buy the ${inText(id)}`)
 export const PHONE = {
   viewport: { width: 390, height: 844 },
   deviceScaleFactor: 3,

@@ -1,5 +1,6 @@
 import { render, screen } from '@testing-library/react'
 import { AchievementBadge } from './achievement-badge'
+import { ACHIEVEMENTS } from '@/core'
 
 const achievement = {
   id: 'helm',
@@ -19,6 +20,17 @@ describe('components/achievement-badge', () => {
 
     rerender(<AchievementBadge achievement={secret} unlocked />)
     expect(screen.getByText('Hands on the wheel')).toBeInTheDocument()
+  })
+
+  // One that is left out shows a crate, like the one about the boxes.
+  it('should have a picture of its own for each', () => {
+    const looks = ACHIEVEMENTS.map(({ id }) => {
+      const { container } = render(
+        <AchievementBadge achievement={{ ...achievement, id }} unlocked />,
+      )
+      return container.innerHTML
+    })
+    expect(new Set(looks).size).toBe(ACHIEVEMENTS.length)
   })
 
   it('should say when it was unlocked, unless there is no room', () => {

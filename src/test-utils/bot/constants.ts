@@ -7,6 +7,7 @@ export const EXPERT: Style = {
   washes: true,
   jacket: true,
   goals: true,
+  helps: false,
   bedtime: 1340,
 }
 
@@ -18,6 +19,7 @@ export const SENSIBLE: Style = {
   washes: false,
   jacket: false,
   goals: true,
+  helps: false,
   bedtime: 1370,
 }
 
@@ -29,11 +31,13 @@ export const HERMIT: Style = {
   washes: true,
   jacket: true,
   goals: false,
+  helps: false,
   bedtime: 480,
 }
 
 /** Answers a sensible person gives, by how they start. First match wins. */
 export const WISE = [
+  'Give the',
   'Go to bed and end the day',
   "Print everybody's",
   'Keep moving',
@@ -55,7 +59,7 @@ export const WISE = [
   'Carry on, but stay',
   'Go to the muster',
   'Ask how many',
-  'Take the $40',
+  'Take the $',
   'Say sorry',
   'Apologize',
   'Refuse to sign',

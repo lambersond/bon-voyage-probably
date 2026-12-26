@@ -1,10 +1,12 @@
 import { pickUpGerms, stat } from '../body'
 import { CREW_ONLY, SHIP_SPEAKERS } from '../constants'
 import {
+  carries,
   flag,
   has,
   hereKind,
   later,
+  part,
   setCondition,
   setFlag,
   toast,
@@ -27,6 +29,7 @@ const SHARED: ReadonlySet<RoomKind> = new Set<RoomKind>([
   'buffet',
   'bar',
   'theatre',
+  'shop',
   'corridor',
   'muster',
   'restroom',
@@ -66,7 +69,7 @@ export function pass(c: Ctx, minutes: number) {
 }
 
 function trespass(c: Ctx) {
-  if (flag(c, 'sticker') || has(c, 'dark')) return
+  if (carries(c, 'sticker') || has(c, 'dark')) return
   if (!flag(c, 'warnedCrew')) {
     setFlag(c, 'warnedCrew')
     toast(c, 'CREW ONLY. Every minute here gets you noticed.')
@@ -80,7 +83,7 @@ const mingle = (c: Ctx) => pickUpGerms(c, Math.floor((c.s.outbreak + 3) / 2))
 function lights(c: Ctx) {
   if (has(c, 'dark') && c.s.clock >= c.y.darkUntil) {
     setCondition(c, 'dark', false)
-    setCondition(c, 'glow', false)
+    part(c, 'glowStick')
     toast(c, 'The lights are back. Everyone looks away.')
   }
 }

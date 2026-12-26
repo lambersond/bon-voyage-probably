@@ -25,10 +25,10 @@ export function nearestOf(s: GameState, tiles: readonly number[]) {
   return best
 }
 
-/** Nearest prop of a kind, with the steps to stand beside it. */
+/** Nearest prop of a kind that works, with the steps to stand beside it. */
 export function nearestProp({ s }: Ctx, kind: string) {
   const { props, width } = s.ship
-  const found = props.filter(p => p.kind === kind)
+  const found = props.filter(p => p.kind === kind && !p.isBroken)
   return nearestOf(
     s,
     found.map(p => p.y * width + p.x),

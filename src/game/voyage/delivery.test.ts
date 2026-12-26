@@ -96,14 +96,15 @@ describe('game/voyage/delivery', () => {
   it('should keep it while the server takes no more guests', async () => {
     putUnsent(makeUnsent({ runId: undefined, mode: 'daily' }))
     mockRequestRun.mockImplementation(realRequestRun)
+    const reason = { code: 'too_many_guests', message: 'Too many. Try later.' }
     jest
       .mocked(ensurePlayer)
-      .mockRejectedValueOnce(new Error('no', { cause: 429 }))
+      .mockRejectedValueOnce(new Error('no', { cause: { error: reason } }))
 
     await expect(deliver('voyage-1')).resolves.toEqual({
       kind: 'unsent',
       retry: true,
-      message: 'Too many new guests. Try later.',
+      message: 'Too many. Try later.',
     })
     expect(loadUnsent()).toHaveLength(1)
   })

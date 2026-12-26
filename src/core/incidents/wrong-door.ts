@@ -5,7 +5,7 @@ import {
   narrate,
   npcName,
   say,
-  setFlag,
+  take,
   toast,
   unlock,
   type Ctx,
@@ -44,7 +44,7 @@ const rule: Rule = {
   from: [timeAt(9), timeAt(14)],
   to: timeAt(22),
   ready: nearCrewRoom,
-  setup: c => unlock(c, 'crew'),
+  setup: c => unlock(c, r => r.kind === 'crew'),
 }
 
 const scene: SceneFn = () => ({
@@ -59,7 +59,7 @@ const scene: SceneFn = () => ({
       hint: 'Useful one day. The crew will notice today',
       run: q => {
         pass(q, 4)
-        setFlag(q, 'evidence')
+        take(q, 'names')
         stat(q, 'suspicion', 20)
         narrate(
           q,

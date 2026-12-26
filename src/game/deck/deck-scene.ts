@@ -43,6 +43,7 @@ import {
   isOpenAir,
   STEP,
   targetOf,
+  wishSign,
   type ConditionId,
   type Dir,
   type GameEvent,
@@ -67,6 +68,9 @@ const AILMENTS = new Set<ConditionId>([
   'urgent',
   'bitten',
 ])
+
+/** Over whoever wants to ask for something, or for what is in the bag. */
+const WISHES = { asks: 'question', waits: 'alert' } as const
 
 const OPPOSITE: Record<Dir, Dir> = {
   up: 'down',
@@ -208,6 +212,10 @@ export class DeckScene extends Phaser.Scene {
         ({ image }) => image.alpha === 0,
       ).length,
       locks: this.#layer?.locks ?? 0,
+      signs: this.#props.filter(
+        ({ image }) => image.alpha > 0 && image.texture.key === 'broken',
+      ).length,
+      marks: this.#bubbles.held,
       tint: this.#tint,
       fps: Math.round(this.game.loop.actualFps),
       webgl: this.renderer.type === Phaser.WEBGL,
@@ -265,17 +273,25 @@ export class DeckScene extends Phaser.Scene {
 
   #buildProps({ ship }: GameState) {
     for (const { image } of this.#props) image.destroy()
-    this.#props = ship.props.map(prop => {
+    this.#props = ship.props.flatMap((prop): PropSprite[] => {
+      const { roomId, x, y } = prop
       const { frame, dx, dy, flat } = shipPropFrame(ship.props, prop)
-      return {
-        roomId: prop.roomId,
+      const depth = depthAt((y + 1) * TILE, false)
+      const outside = isOpenAir(ship, x, y)
+      const thing = {
+        roomId,
         image: this.#picture(SHEETS.props.key, frame)
-          .setPosition(prop.x * TILE + dx, prop.y * TILE + dy)
-          .setDepth(flat ? LAYER.flat : depthAt((prop.y + 1) * TILE, false)),
+          .setPosition(x * TILE + dx, y * TILE + dy)
+          .setDepth(flat ? LAYER.flat : depth),
         frame,
         frames: PROP_SPECS[prop.kind].anim,
-        outside: isOpenAir(ship, prop.x, prop.y),
+        outside,
       }
+      if (!prop.isBroken) return [thing]
+      const image = this.#picture('broken')
+        .setPosition(x * TILE + 2, y * TILE + 2)
+        .setDepth(depth)
+      return [thing, { roomId, image, frame: 0, frames: 1, outside }]
     })
   }
 
@@ -367,7 +383,7 @@ export class DeckScene extends Phaser.Scene {
     const isOutside = isOpenAir(state.ship, state.player.x, state.player.y)
     const goal = darkness(state, isOutside)
     this.#dark
-      .setTexture(state.conditions.includes('glow') ? 'glow' : 'dark')
+      .setTexture(state.bag.includes('glowStick') ? 'glow' : 'dark')
       .setAlpha(approach(this.#dark.alpha, goal, delta / 450))
       .setPosition(x + TILE / 2 - DARK_W / 2, y + TILE / 2 - DARK_H / 2 - 4)
   }
@@ -457,6 +473,7 @@ export class DeckScene extends Phaser.Scene {
 
   /** Small signs of life from people nearby. */
   #chatter(state: GameState, { x, y }: Point, time: number) {
+    const { session } = this.#o
     if (time < this.#nextIdle) return
     this.#nextIdle = time + Phaser.Math.Between(2200, 4200)
     if (state.phase !== 'explore') return
@@ -472,6 +489,15 @@ export class DeckScene extends Phaser.Scene {
     const mate = near.find(n => n.npc.sprite === 'cabinMate')
     if (mate && isCodeRed(state.outbreak))
       this.#bubbles.show('sick', mate.image)
+    for (const sprite of near) {
+      const signNow = () => wishSign(session.getState(), sprite.npc)
+      const sign = signNow()
+      // The sign that they are about to bite is more urgent.
+      if (!sign || sprite.npc.undead === 'leaning') continue
+      this.#bubbles.show(WISHES[sign], sprite.image, {
+        isHeld: () => sprite.image.alpha > 0 && signNow() === sign,
+      })
+    }
   }
 }
 

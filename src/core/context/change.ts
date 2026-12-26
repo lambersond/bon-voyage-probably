@@ -1,7 +1,7 @@
 import { ACHIEVEMENTS } from '../achievements'
 import { lookup } from '../grid'
-import { has } from './read'
-import type { ConditionId, Prop, PropKind, RoomKind } from '../types'
+import { carries, has } from './read'
+import type { ConditionId, ItemId, Prop, PropKind, Room } from '../types'
 import type { Ctx } from './types'
 
 export const setFlag = (c: Ctx, name: string, value = 1) => {
@@ -14,6 +14,20 @@ export function setCondition(c: Ctx, id: ConditionId, on: boolean) {
     ? [...c.s.conditions, id]
     : c.s.conditions.filter(q => q !== id)
   c.ev.push({ t: 'condition', id, on })
+}
+
+/** Puts something into the bag. One of each is enough. */
+export function take(c: Ctx, id: ItemId) {
+  if (carries(c, id)) return
+  c.s.bag = [...c.s.bag, id]
+  c.ev.push({ t: 'item', id, got: true })
+}
+
+/** Whatever is used up or given away. */
+export function part(c: Ctx, id: ItemId) {
+  if (!carries(c, id)) return
+  c.s.bag = c.s.bag.filter(q => q !== id)
+  c.ev.push({ t: 'item', id, got: false })
 }
 
 export const toast = (c: Ctx, text: string) => {
@@ -67,10 +81,9 @@ export function removeProps(c: Ctx, match: (p: Prop) => boolean) {
 }
 
 /** Unlocks rooms for the rest of the day. */
-export function unlock(c: Ctx, ...kinds: RoomKind[]) {
+export function unlock(c: Ctx, test: (room: Room) => boolean) {
   const { ship } = c.s
-  const opens = ({ locked, kind }: { locked?: boolean; kind: RoomKind }) =>
-    locked === true && kinds.includes(kind)
+  const opens = (room: Room) => room.locked === true && test(room)
   if (!ship.rooms.some(r => opens(r))) return
   const rooms = ship.rooms.map(r => (opens(r) ? { ...r, locked: false } : r))
   c.s.ship = { ...ship, rooms }

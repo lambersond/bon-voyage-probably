@@ -16,8 +16,8 @@ const PROBLEMS = new Map([
   ],
 ])
 
-const explain = ({ code = '', message }: AuthProblem) =>
-  PROBLEMS.get(code) ?? (message || OFFLINE)
+const explain = ({ code = '', message, error }: AuthProblem) =>
+  PROBLEMS.get(code) ?? (message || error?.message || OFFLINE)
 
 /** Sends a request to the account service, and says what went wrong. */
 export const useAuthRequest = () => {

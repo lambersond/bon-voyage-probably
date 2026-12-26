@@ -2,6 +2,7 @@ import { harm } from '../body'
 import { SHIP_SPEAKERS } from '../constants'
 import {
   award,
+  carries,
   flag,
   isOutside,
   later,
@@ -102,7 +103,9 @@ export function waveHits(c: Ctx) {
     })
     return
   }
-  if (isByRail(c) && !flag(c, 'jacket') && !braced) return die(c, 'rogueWave')
+  if (isByRail(c) && !carries(c, 'jacket') && !braced) {
+    return die(c, 'rogueWave')
+  }
   harm(c, braced ? 35 : 50, 'rogueWave')
   if (c.s.result) return
   award(c, 'frontRow')

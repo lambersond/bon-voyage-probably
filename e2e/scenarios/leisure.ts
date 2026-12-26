@@ -44,7 +44,10 @@ async function explore({ check }: Tools, page: Page) {
   const unseen = [...ship.props, ...ship.npcs].filter(({ roomId }) =>
     indoors.some(({ id }) => id === roomId && id !== home.id),
   )
-  check('and hide what is in them', hidden === unseen.length, hidden)
+  // What is out of order has a sign on it, which is a picture of its own.
+  const signs = unseen.filter(q => 'isBroken' in q && q.isBroken)
+  const pictures = unseen.length + signs.length
+  check('and hide what is in them', hidden === pictures, [hidden, pictures])
   const shut = ship.tiles.filter((_, i) =>
     lockedRoomAt(ship, i % ship.width, Math.floor(i / ship.width)),
   )

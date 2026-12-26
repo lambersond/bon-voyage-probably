@@ -120,16 +120,15 @@ describe('the auth route', () => {
 
   it('makes only so many guests per address', async () => {
     const { ip } = new Browser()
-    const statuses: number[] = []
-    for (let i = 0; i < 31; i++) {
+    const visit = () => {
       const visitor = new Browser()
       visitor.ip = ip
-      statuses.push(
-        await statusOf(visitor.post('/api/auth/sign-in/anonymous', {})),
-      )
+      return visitor.post('/api/auth/sign-in/anonymous', {})
     }
-    expect(statuses.slice(0, 30).every(status => status === 200)).toBe(true)
-    expect(statuses[30]).toBe(429)
+    for (let i = 0; i < 30; i++) await ok(visit())
+    const refused = await visit()
+    expect(refused.status).toBe(429)
+    expect(await errorCode(refused)).toBe('too_many_guests')
     await new Browser().guest()
   })
 

@@ -6,8 +6,10 @@ import { GameSession } from '@/game/session'
 import {
   answer,
   exploringSession,
+  findSomething,
   newSession,
   restingSession,
+  takeJacket,
 } from '@/test-utils/client/sessions'
 import { utcDate } from '@/utils/utc-date'
 import type { ShipView } from '../ship-view'
@@ -89,6 +91,11 @@ const isOnMap = (text: string) => {
 
 /** The banner on the ship says when the picked goal opens. */
 const isNamed = () => screen.queryByText(/^now$|^from /) !== null
+
+const openBag = () => {
+  fireEvent.keyDown(document.body, { key: 'b' })
+  return within(screen.getByRole('dialog', { name: 'Your bag' }))
+}
 
 const pickFirstGoal = () => {
   fireEvent.keyDown(document.body, { key: 'l' })
@@ -240,6 +247,36 @@ describe('components/play/game', () => {
     expect(map.getByText('Buffet, not seen')).toBeInTheDocument()
   })
 
+  it('should show what is in the bag', () => {
+    const session = exploringSession()
+    show(session)
+    expect(openBag().getByText(/is empty/)).toBeVisible()
+    press('Close')
+
+    act(() => takeJacket(session))
+    expect(openBag().getByText('Life jacket')).toBeVisible()
+  })
+
+  it.each([
+    ['the bar at the top', 'Your bag: 0'],
+    ['the strip beside the ship', /^Your bag.*empty/],
+  ])('should open the bag from %s', (_, name) => {
+    show(exploringSession())
+    press(name)
+    expect(screen.getByRole('dialog', { name: 'Your bag' })).toBeVisible()
+  })
+
+  it('should explain the bag after the first find', () => {
+    const session = exploringSession()
+    findSomething(session)
+    show(session)
+    expect(screen.getByText(/something sticky, metal/)).toBeVisible()
+    press('More (B)')
+    expect(screen.getByRole('dialog', { name: 'Your bag' })).toBeVisible()
+    press('Close')
+    expect(screen.queryByText(/something sticky, metal/)).toBeNull()
+  })
+
   it('should show the way to a goal until it is picked again', () => {
     show(exploringSession())
     expect([isOnMap('GO'), isNamed()]).toEqual([false, false])
@@ -267,6 +304,22 @@ describe('components/play/game', () => {
       while (next.getState().dialogue) answer(next)
     })
     expect(next.getState().pace).toBe(4)
+  })
+
+  it('should keep the pace of a test apart from the one of a real voyage', () => {
+    const info = { seed: 'deck', mode: 'test', date: utcDate() } as const
+    const test = new GameSession(info)
+    while (test.getState().dialogue) answer(test)
+    const { unmount } = show(test)
+    press('Menu')
+    fireEvent.click(screen.getByRole('radio', { name: '4' }))
+    unmount()
+
+    const real = exploringSession()
+    show(real).unmount()
+    expect(real.getState().pace).toBe(2)
+    show(test)
+    expect(test.getState().pace).toBe(4)
   })
 
   it('should say when a voyage cannot be ranked', () => {

@@ -118,7 +118,7 @@ export function countPeople(c: Ctx, npcId: string) {
   const met = c.s.ship.npcs.filter(n => c.y.met.includes(n.id))
   if (met.filter(n => !n.staff).length >= 6) finishGoal(c, 'gossip')
   if (met.filter(n => n.staff).length >= 6) finishGoal(c, 'crew')
-  if (met.length >= 14) award(c, 'mingler')
+  if (met.length >= 15) award(c, 'mingler')
 }
 
 /** Puts what comes with the zombies at the top of the list. */

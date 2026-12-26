@@ -21,7 +21,6 @@ export const useTip = (state: GameState, isFree: boolean) => {
   const tip = isFree ? due : undefined
   const id = tip?.id
 
-  /** For the tip that is due, even while something else hides it. */
   const markAsRead = () => {
     if (!due) return
     const tips = [...loadSettings().tips, due.id]
@@ -41,5 +40,10 @@ export const useTip = (state: GameState, isFree: boolean) => {
     return () => clearInterval(timer)
   }, [id])
 
-  return { tip, markAsRead }
+  /** A panel says it all, even about a tip that something else hides. */
+  const readIn = (panel: string) => {
+    if (due?.panel === panel) markAsRead()
+  }
+
+  return { tip, readIn }
 }

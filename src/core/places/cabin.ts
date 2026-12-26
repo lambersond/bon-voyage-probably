@@ -2,11 +2,13 @@ import { stat, washHands } from '../body'
 import { CLEAN_MINUTES, REMEDIES, TOWEL_ANIMAL, WATER } from '../constants'
 import {
   award,
+  carries,
   flag,
   has,
   narrate,
   removeProps,
   setFlag,
+  take,
   toast,
   type Ctx,
   type SceneFn,
@@ -68,18 +70,18 @@ export const cabinScenes: Record<string, SceneFn> = {
 
   wardrobe: c => ({
     pages: [
-      flag(c, 'jacket')
+      carries(c, 'jacket')
         ? 'Your wardrobe. There is a gap where the life jacket was.'
         : 'Your wardrobe. One life jacket, orange, folded with real fear.',
     ],
-    choices: flag(c, 'jacket')
+    choices: carries(c, 'jacket')
       ? []
       : [
           {
             label: 'Wear the life jacket',
             hint: 'Hot and ugly. It may save your life once',
             run: q => {
-              setFlag(q, 'jacket')
+              take(q, 'jacket')
               pass(q, 3)
               toast(q, 'You look ridiculous. You float, though.')
             },

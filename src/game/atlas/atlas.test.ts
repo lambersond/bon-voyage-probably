@@ -8,6 +8,8 @@ import {
   frameRect,
   iconFrame,
   ICONS,
+  ITEM_IDS,
+  itemFrame,
   JOIN,
   PROP_SPECS,
   propFrame,
@@ -96,7 +98,7 @@ describe('game/atlas', () => {
     expect(frames).toEqual(upTo(SHEETS.props.count))
   })
 
-  it('should give each person, icon and emote a frame of its own', () => {
+  it('should give each person, icon, thing and emote its own frame', () => {
     const people = SPRITES.flatMap(sprite =>
       DIRS.flatMap(dir =>
         ([0, 1, 2] as const).map(frame => charFrame(sprite, dir, frame)),
@@ -110,6 +112,7 @@ describe('game/atlas', () => {
     )
     expect(swimmers).toEqual(upTo(SHEETS.swimmer.count))
     expect(ICONS.map(name => iconFrame(name))).toEqual(upTo(ICONS.length))
+    expect(ITEM_IDS.map(id => itemFrame(id))).toEqual(upTo(SHEETS.items.count))
     expect(EMOTES.map(name => emoteFrame(name))).toEqual(upTo(EMOTES.length))
   })
 

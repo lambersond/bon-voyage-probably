@@ -1,4 +1,4 @@
-export { meet, printBills } from './bills'
+export { meet, printBills, spoilTheMood, wakeUp } from './bills'
 export { bite, likeItHere, payUp } from './bite'
 export { FEE_MINUTES, FEES, SLOWER } from './constants'
 export { isWithinReach, startOutbreak } from './outbreak'

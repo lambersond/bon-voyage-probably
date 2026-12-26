@@ -1,12 +1,20 @@
 import { Img } from '../img'
 import { newSheet, put, savePng } from '../png'
 import { bed, towelAnimal, wardrobe } from './cabin'
-import { barCounter, buffetCounter, console, stage } from './counters'
+import {
+  barCounter,
+  buffetCounter,
+  console,
+  giftCounter,
+  stage,
+} from './counters'
 import { crate, helm, noticeBoard, plant } from './decoration'
 import { iceChunk, puddle } from './hazards'
 import { sink, toilet, waterFountain } from './plumbing'
 import { lifeboat, lifeRing, medBed, medCabinet } from './safety'
 import { chair, deckChair, table } from './seating'
+import { hats, notes, portrait, towels } from './secrets'
+import { thing } from './thing'
 import {
   JOIN,
   PROP_H,
@@ -27,6 +35,7 @@ const PROP_ART: Record<PropKind, PropArt> = {
   chair,
   buffetCounter,
   barCounter,
+  giftCounter,
   waterFountain,
   sink,
   toilet,
@@ -44,6 +53,11 @@ const PROP_ART: Record<PropKind, PropArt> = {
   crate,
   puddle,
   iceChunk,
+  thing,
+  portrait,
+  hats,
+  towels,
+  notes,
 }
 
 /** The ways a prop can join its neighbors, by how many sides it looks at. */

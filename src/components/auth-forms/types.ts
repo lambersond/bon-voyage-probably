@@ -1,4 +1,5 @@
 import type { SocialProvider } from '@/types/account'
+import type { ApiErrorBody } from '@/types/api'
 import type { InputHTMLAttributes } from 'react'
 
 export interface AuthFormsProps {
@@ -24,8 +25,8 @@ export interface ProviderButton {
   className: string
 }
 
-/** Why the account service said no. */
-export interface AuthProblem {
+/** Why the account service said no, or our own server in front of it. */
+export interface AuthProblem extends Partial<ApiErrorBody> {
   code?: string
   message?: string
 }

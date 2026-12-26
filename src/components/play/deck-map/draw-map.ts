@@ -52,11 +52,11 @@ export const drawMap = (
     const own = lockedRoomAt(ship, x, y) ? LOCKED : TILES[tile]
     paint(x, y, own ?? floor)
   }
-  for (const { kind, x, y, roomId } of props) {
+  for (const { kind, x, y, roomId, isBroken } of props) {
     if (unknown.some(room => room.id === roomId)) continue
     if (kind === 'puddle') paint(x, y, PALETTE.e)
     if (kind === 'iceChunk') paint(x, y, PALETTE.i)
-    if (kind === 'waterFountain') drop(x, y)
+    if (kind === 'waterFountain' && !isBroken) drop(x, y)
   }
   for (const { x, y } of npcs.filter(npc => isZombie(npc))) {
     if (!unknown.some(room => contains(room, x, y))) zombie(x, y)

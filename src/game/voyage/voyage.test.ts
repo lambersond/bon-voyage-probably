@@ -8,7 +8,7 @@ import {
   resumeVoyage,
   retryDelivery,
   savedVoyage,
-  startLocalVoyage,
+  startTestVoyage,
   startVoyage,
 } from './voyage'
 import { RUN_LIFETIME_MS } from '@/constants/run'
@@ -86,6 +86,14 @@ describe('game/voyage', () => {
     expect(playing().notice).toMatch(/^Not ranked: the ship cannot reach/)
   })
 
+  it('should not promise to send a daily voyage from the wrong address', async () => {
+    mockRequestRun.mockRejectedValue(
+      new RequestError('bad_origin', 'Only at that address.'),
+    )
+    await startVoyage('daily')
+    expect(playing().notice).toBe('Not ranked: Only at that address.')
+  })
+
   it('should say why the server refused, or that the game is old', async () => {
     mockRequestRun.mockRejectedValue(
       new RequestError('too_many_runs', 'Too many voyages.'),
@@ -110,8 +118,9 @@ describe('game/voyage', () => {
     expect(getVoyage()).toEqual({ status: 'idle' })
   })
 
-  it('should resume where the player left', () => {
-    startLocalVoyage('deck')
+  it('should resume where the player left', async () => {
+    mockRequestRun.mockRejectedValue(new RequestError('offline', 'x'))
+    await startVoyage('free')
     const { session } = playing()
     session.dispatch({ t: 'advance' })
     leaveVoyage()
@@ -120,6 +129,39 @@ describe('game/voyage', () => {
     expect(resumeVoyage()).toBe(true)
     expect(playing().session.getState()).toEqual(session.getState())
     expect(playing().notice).toMatch(/does not know this ship/)
+  })
+
+  it('should keep a test and the real voyage apart', async () => {
+    await startVoyage('free')
+    startTestVoyage('other')
+    expect(savedVoyage()?.state.seed).toBe('deck')
+    expect(savedVoyage(true)?.state.seed).toBe('other')
+
+    expect(resumeVoyage()).toBe(true)
+    expect(playing().session.info.seed).toBe('deck')
+    expect(resumeVoyage(true)).toBe(true)
+    expect(playing().session.info.seed).toBe('other')
+    expect(playing().notice).toBeUndefined()
+
+    abandonVoyage()
+    expect(resumeVoyage(true)).toBe(false)
+    expect(resumeVoyage()).toBe(true)
+  })
+
+  it('should give each tester another ship, and never send it', () => {
+    startTestVoyage()
+    const first = playing().session
+    startTestVoyage()
+    const { session } = playing()
+    expect(session.info.seed).not.toBe(first.info.seed)
+
+    playOut(session)
+    expect(getVoyage()).toMatchObject({
+      status: 'ended',
+      delivery: { kind: 'unsent', retry: false },
+    })
+    expect(loadUnsent()).toEqual([])
+    expect(mockRequestRun).not.toHaveBeenCalled()
   })
 
   it('should warn when a voyage is too old to be ranked', async () => {
@@ -143,8 +185,8 @@ describe('game/voyage', () => {
     expect(resumeVoyage()).toBe(false)
   })
 
-  it('should not rank a voyage that was abandoned', () => {
-    startLocalVoyage('deck')
+  it('should not rank a voyage that was abandoned', async () => {
+    await startVoyage('free')
     abandonVoyage()
 
     expect(getVoyage()).toMatchObject({
@@ -160,11 +202,13 @@ describe('game/voyage', () => {
     mockSendRun.mockRejectedValue(new RequestError('offline', 'No line.'))
     await startVoyage('free')
     playOut(playing().session)
-    startLocalVoyage('deck')
+    await startVoyage('free')
+    startTestVoyage('deck')
     expect(loadUnsent()).toHaveLength(1)
 
     forgetVoyages()
     expect(savedVoyage()).toBeUndefined()
+    expect(savedVoyage(true)).toBeUndefined()
     expect(loadUnsent()).toEqual([])
   })
 

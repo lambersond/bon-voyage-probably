@@ -15,7 +15,7 @@ import type { PoolPlace, Rect } from './types'
 
 /** Checked by the tests. Used only if a seed fails every attempt. */
 const FALLBACK_SEED = 'harbor-master'
-const MAX_ATTEMPTS = 60
+const MAX_ATTEMPTS = 150
 
 /** Throws Retry when a random draw does not work out. */
 function attempt(seed: string): Ship {

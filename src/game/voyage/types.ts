@@ -13,6 +13,8 @@ export interface Settings {
   brisk: boolean
   /** Steps that take one minute. */
   pace: number
+  /** The same during tests, once it was changed in one. */
+  testPace?: number
   /** The player has walked and used something, so no more hints. */
   taught: boolean
   /** Ids of the tips that the player has read. */

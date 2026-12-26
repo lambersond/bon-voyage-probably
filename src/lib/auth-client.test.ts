@@ -12,7 +12,8 @@ const anonymous = jest.mocked(authClient.signIn.anonymous)
 
 const nobody = { data: undefined, error: undefined }
 const somebody = { data: { user: { id: 'someone' } }, error: undefined }
-const failure = { data: undefined, error: { status: 500 } }
+const reason = { code: 'server_error', message: 'No.' }
+const failure = { data: undefined, error: { status: 500, error: reason } }
 
 describe('ensurePlayer', () => {
   beforeEach(() => {
@@ -33,7 +34,10 @@ describe('ensurePlayer', () => {
 
   it('makes no guest when it cannot tell who is playing', async () => {
     getSession.mockResolvedValue(failure)
-    await expect(ensurePlayer()).rejects.toThrow('Could not check')
+    await expect(ensurePlayer()).rejects.toMatchObject({
+      message: 'Could not check who is playing.',
+      cause: failure.error,
+    })
     expect(anonymous).not.toHaveBeenCalled()
   })
 
@@ -41,7 +45,7 @@ describe('ensurePlayer', () => {
     anonymous.mockResolvedValueOnce(failure as never)
     await expect(ensurePlayer()).rejects.toMatchObject({
       message: 'Could not start a guest session.',
-      cause: 500,
+      cause: failure.error,
     })
     await ensurePlayer()
     expect(anonymous).toHaveBeenCalledTimes(2)

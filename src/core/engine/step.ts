@@ -119,7 +119,7 @@ function move(
   if (!isWalkable(state, x, y)) {
     const bumped = turn(state, dir, [{ t: 'bumped' }])
     const isHandingOver =
-      state.conditions.includes('bills') &&
+      state.bag.includes('bills') &&
       zombiesOf(state.ship).some(npc => npc.x === x && npc.y === y)
     return isHandingOver ? interact(bumped.state) : bumped
   }

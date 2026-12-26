@@ -5,21 +5,32 @@ import { EndScreen } from '../end-screen'
 import { Game } from '../game'
 import { useVoyage } from './use-voyage'
 import { PropPicture } from '@/components/common/prop-picture'
-import { TitleScreen } from '@/components/title-screen'
-import { abandonVoyage, leaveVoyage, startVoyage } from '@/game/voyage'
+import {
+  abandonVoyage,
+  leaveVoyage,
+  startTestVoyage,
+  startVoyage,
+} from '@/game/voyage'
+import type { ReactNode } from 'react'
 
-/** The whole voyage: from boarding, through the day, to the final bill. */
-export function PlayScreen() {
-  const voyage = useVoyage()
+/**
+ * The whole voyage: from boarding, through the day, to the final bill. The
+ * children are the way aboard.
+ */
+export function PlayScreen({
+  isTest = false,
+  children,
+}: Readonly<{ isTest?: boolean; children: ReactNode }>) {
+  const voyage = useVoyage(isTest)
   const router = useRouter()
   const leave = () => {
     leaveVoyage()
-    router.push('/')
+    if (!isTest) router.push('/')
   }
 
   switch (voyage.status) {
     case 'idle': {
-      return <TitleScreen />
+      return children
     }
     case 'boarding': {
       return (
@@ -43,12 +54,21 @@ export function PlayScreen() {
       )
     }
     case 'ended': {
+      const { session, result, delivery } = voyage
+      const { mode, seed } = session.info
+      const ways =
+        mode === 'test'
+          ? {
+              onAgain: () => startTestVoyage(),
+              onSame: () => startTestVoyage(seed),
+            }
+          : { onAgain: () => void startVoyage(mode) }
       return (
         <EndScreen
-          session={voyage.session}
-          result={voyage.result}
-          delivery={voyage.delivery}
-          onAgain={() => void startVoyage(voyage.session.info.mode)}
+          session={session}
+          result={result}
+          delivery={delivery}
+          {...ways}
           onTitle={leave}
         />
       )

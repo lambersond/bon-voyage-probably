@@ -57,6 +57,14 @@ ranked, because its seed did not come from there. A daily voyage still can be,
 until the day is over. That needs seeds the browser can work out, so the source
 gives away the ships of days to come.
 
+On `/beta-test`, the browser makes up a random seed for every voyage. The server
+never hears of these, so they are not ranked, and they are saved apart from the
+real voyage. The odds are those of the real game, so that testers over time meet
+everything in it. The seed is short enough to pass on when something looks
+wrong, and `/beta-test?ship=SEED` opens the same ship again. The ship of a
+ranked voyage does not open there, because that would be practice for the
+leaderboard.
+
 ### Data
 
 | Table | Holds |
@@ -89,8 +97,8 @@ gives away the ships of days to come.
 
 One deck, one day from 8:00 AM to midnight, about 10 minutes to play.
 
-- A new seeded deck layout each run, always checked to be walkable, with 15 to
-  18 people to talk to
+- A new seeded deck layout each run, always checked to be walkable, with 16 to
+  19 people to talk to
 - WASD, arrow keys, and touch buttons
 - Walking takes time, so **where things are matters**. Two steps take a minute.
   The menu changes that to one, three or four
@@ -103,15 +111,16 @@ One deck, one day from 8:00 AM to midnight, about 10 minutes to play.
   through the door, and the muster officer has a sticker that opens the crew
   rooms
 - Health, hydration, money and crew suspicion, plus a ship-wide outbreak level
-- A guide to staying healthy, and six short tips, each at the moment when it is
-  of use
+- A guide to staying healthy, and seven short tips, each at the moment when it
+  is of use
 - Six goals a day from a pool of 16. Some overlap, so nobody finishes them all.
   An arrow leads to the one that the player picks
+- A bag, 26 things that fit into it, a gift shop, and three favors a day (below)
 - Thirteen incidents (below), eight to ten of them planned for each run. A
   player usually meets seven or eight
 - A zombie outbreak on top of them, on one voyage in three, or for whoever eats
   the shrimp
-- Accounts, a daily voyage, leaderboards and 21 achievements
+- Accounts, a daily voyage, leaderboards and 23 achievements
 
 Sixteen hours are more than most plans need. Resting, naps, waiting and going to
 bed from 9:00 PM pass the rest. Being outside your cabin at midnight costs
@@ -151,8 +160,8 @@ the afternoon they are the first satisfied guests in the history of the company.
 - Any guest who stands next to one of them is satisfied soon, too. That is how
   it spreads, through doors and along corridors. The crew, the cabin mate and
   whoever has locked their door are safe
-- They obey every sign, and stay out of the player's cabin, the crew rooms and
-  the pool
+- They obey every sign, and stay out of the player's cabin, the crew rooms, the
+  gift shop and the pool
 - A bite costs health and starts a countdown of an hour or more, in which the
   player has to pay for something. Anything will do: being content is the
   illness, and the bill is the cure. Until then, the others take the player for
@@ -165,6 +174,31 @@ the afternoon they are the first satisfied guests in the history of the company.
 - Whoever survives an outbreak pays a surcharge, about as high as the points for
   ending it. So a day with zombies is not worth more than others
 
+### Items and favors
+
+The morning list holds what the player came for. Favors are what others want,
+and they come up on the way: somebody calls out, a notice board says what is out
+of order, or the lost keys lie on the floor before anybody has missed them.
+
+- Three a day, one of each kind: find what somebody has lost, get three gifts
+  for people at home, repair what is out of order
+- What a thing is does not matter, only what it is like: sticky, metal, soft,
+  loud or flat. The cat wants something soft, and does not mind if it is a
+  slipper or a pillow. So there is always more than one way to do a favor
+- One thing of each kind lies around in the public rooms or in the player's own
+  cabin. The gift shop sells another, and a copy of the lost keys once they are
+  on the list. So nobody can get stuck
+- Whoever gets back what they have lost pays for it. For something that only
+  does the same they just say thanks, so that a search is worth the walk
+- One thing may be right for two favors, and then the player decides who gets it
+- Lost keys have a cabin number on the tag. Whoever opens that door first learns
+  something about their owner, who pays for silence and remembers it
+- Whatever lies in the cabin of somebody else can be taken, for some suspicion.
+  Hints and arrows never lead to it
+- They earn points and some money. There is no deadline before midnight and no
+  penalty, so that a day without them is as good as before
+- The bag shows what each thing is good for. The final bill shows what came home
+
 ### Balance
 
 Measured with bots, not people. A careful bot survives almost every day, one
@@ -173,8 +207,13 @@ buttons almost none. Hiding in the cabin is safe and scores badly. Tests in
 `src/core/__tests__` keep it that way.
 
 The bot that ignores some hints survives not quite two days in three at one step
-a minute, and nearly all of them at four. The careful bot scores about the same
-at each pace, so they all share one leaderboard.
+a minute, and nearly all of them at four. All paces share one leaderboard. The
+careful bot scores about the same at two steps a minute as at four. At one step
+it has little time for favors and gets about 190 points less.
+
+A careful bot scores more with favors than without them, and lives as often. A
+careless one hardly gains anything. It walks more and never washes its hands, so
+the virus gets it a little more often.
 
 ## Later milestones
 

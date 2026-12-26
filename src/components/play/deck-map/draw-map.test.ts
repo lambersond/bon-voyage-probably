@@ -51,6 +51,16 @@ describe('components/play/deck-map/draw-map', () => {
     expect(draw()(fountain)).toBe(PALETTE.b)
   })
 
+  it('should promise no water where a fountain is out of order', () => {
+    const broken = ship.props
+      .filter(({ kind }) => kind === 'waterFountain')
+      .map(p => ({ ...p, isBroken: true }))
+    const colorAt = drawShip({ ...ship, props: broken }, [])
+    const colors = broken.map(p => colorAt(p))
+    expect(colors.length).toBeGreaterThan(0)
+    expect(colors).not.toContain(PALETTE.b)
+  })
+
   it('should mark zombies only, and in no room that nobody has seen', () => {
     const muster = roomOf('muster')
     const x = muster.x + muster.w - 1

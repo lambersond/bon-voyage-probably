@@ -154,8 +154,19 @@ describe('components/auth-forms', () => {
     expect(screen.getByRole('alert')).toHaveTextContent('the way you made it')
   })
 
-  it('should allow another try when the server does not answer', async () => {
-    mockByName.mockRejectedValue(new TypeError('network'))
+  it('should pass on the reason of our own server', async () => {
+    const { click } = setUp({ providers: ['discord'] })
+    const reason = { code: 'bad_origin', message: 'Only at that address.' }
+    mockSocial.mockResolvedValue({ error: { status: 403, error: reason } })
+    await click('Continue with Discord')
+    expect(screen.getByRole('alert')).toHaveTextContent('Only at that address.')
+  })
+
+  it.each([
+    ['does not answer', () => Promise.reject(new TypeError('network'))],
+    ['gives no reason', () => Promise.resolve({ error: { status: 502 } })],
+  ])('should allow another try when the server %s', async (_, answer) => {
+    mockByName.mockImplementation(answer)
     const { fill } = await openSignIn()
     await fill('Public name or email', 'deckhand')
     await fill('Password', PASSWORD)

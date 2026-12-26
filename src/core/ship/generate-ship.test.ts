@@ -42,7 +42,7 @@ describe('generateShip', () => {
       plans.add(plan(ship))
     }
     expect(broken).toEqual([])
-    expect(worst).toBeLessThanOrEqual(60)
+    expect(worst).toBeLessThanOrEqual(150)
     expect(plans.size).toBe(SEEDS)
   })
 
@@ -69,6 +69,13 @@ describe('generateShip', () => {
       expect(share).toBeGreaterThan(0.7)
       expect(share).toBeLessThan(0.8)
     }
+  })
+
+  it('has no Cabin 212, which somebody aboard is looking for', () => {
+    const names = Array.from({ length: 60 }, (_, i) => generateShip(`d${i}`))
+      .flatMap(ship => ship.rooms)
+      .map(room => room.name)
+    expect(names).not.toContain('Cabin 212')
   })
 
   it('has a fallback that is itself valid', () => {

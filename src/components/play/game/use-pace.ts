@@ -3,9 +3,16 @@ import { loadSettings, saveSettings } from '@/game/voyage'
 import type { GameState } from '@/core'
 import type { GameSession } from '@/game/session'
 
-/** How many steps take a minute, as the player likes it. */
+/**
+ * How many steps take a minute, as the player likes it. What they pick during a
+ * test changes nothing about their real voyage.
+ */
 export const usePace = (session: GameSession, state: GameState) => {
-  const [pace, setPace] = useState(() => loadSettings().pace)
+  const key = session.info.mode === 'test' ? 'testPace' : 'pace'
+  const [pace, setPace] = useState(() => {
+    const settings = loadSettings()
+    return settings[key] ?? settings.pace
+  })
 
   // The rules refuse it during a talk or a countdown, so it is tried again.
   useEffect(() => {
@@ -14,7 +21,7 @@ export const usePace = (session: GameSession, state: GameState) => {
 
   const changePace = (steps: number) => {
     setPace(steps)
-    saveSettings({ pace: steps })
+    saveSettings({ [key]: steps })
   }
 
   return { pace, changePace }

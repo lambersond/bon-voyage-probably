@@ -11,19 +11,19 @@ let pending: Promise<void> | undefined
 
 async function signInAsGuestIfNeeded() {
   const current = await authClient.getSession()
-  if (current.error) throw new Error('Could not check who is playing.')
+  if (current.error) {
+    throw new Error('Could not check who is playing.', { cause: current.error })
+  }
   if (current.data) return
   const guest = await authClient.signIn.anonymous()
   if (guest.error) {
-    throw new Error('Could not start a guest session.', {
-      cause: guest.error.status,
-    })
+    throw new Error('Could not start a guest session.', { cause: guest.error })
   }
 }
 
 /**
  * Makes a guest account if nobody is signed in. Safe to call repeatedly. When
- * the server refuses a guest, the cause of the error is the HTTP status.
+ * the server refuses, the cause of the error is its answer.
  */
 export function ensurePlayer(): Promise<void> {
   pending ??= signInAsGuestIfNeeded().finally(() => {

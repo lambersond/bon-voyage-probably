@@ -83,6 +83,11 @@ function furnishTheatre(b: Builder, room: Room) {
   b.place('plant', room, 1)
 }
 
+function furnishShop(b: Builder, room: Room) {
+  b.row('giftCounter', room, 2, 4)
+  b.place('plant', room, 1)
+}
+
 function furnishBridge(b: Builder, room: Room) {
   b.require('helm', room)
   b.require('console', room)
@@ -105,6 +110,7 @@ const FURNISHERS: readonly [RoomKind, (b: Builder, room: Room) => void][] = [
   ['medical', furnishMedical],
   ['muster', furnishMuster],
   ['theatre', furnishTheatre],
+  ['shop', furnishShop],
   ['bridge', furnishBridge],
   ['crew', furnishCrewRoom],
 ]

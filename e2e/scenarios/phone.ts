@@ -1,7 +1,8 @@
 import { canvases } from '../browser'
-import { PHONE, TABLET } from '../constants'
+import { BUY, PHONE, TABLET } from '../constants'
 import { armAt, withTouch } from '../drivers'
 import {
+  act,
   board,
   boardSeed,
   planDay,
@@ -11,6 +12,7 @@ import {
 } from '../game'
 import { play } from '../play'
 import { isWalkable, STEP, type Dir, type GameState } from '@/core'
+import { Player, visit } from '@/test-utils/player'
 import type { Page, Scenario, Tools } from '../types'
 
 /** Presses made with real touches before the rest is skipped. */
@@ -24,6 +26,8 @@ const SMALL_SCREENS = {
   'split screen': { ...PHONE, viewport: { width: 412, height: 360 } },
   'narrow window': { viewport: { width: 360, height: 640 } },
 }
+/** Phones on which the bar at the top has just enough room. */
+const TIGHT_WIDTHS = [320, 384, 402]
 /** Has a long question early on, and later a countdown in a power cut. */
 const FULL_DAY = 'thumb'
 
@@ -140,6 +144,30 @@ async function checkSmall(
   check(`${name}: one of them is for waiting`, (await waits.count()) === 1)
 }
 
+/** Buys and picks up things until it takes two digits to count them. */
+function fillBag(player: Player) {
+  const { rooms } = player.state.ship
+  const shut = new Set(rooms.filter(r => r.locked).map(({ id }) => id))
+  visit(player, player.props('giftCounter'), ...BUY)
+  while (player.state.bag.length < 10) {
+    const things = player.props('thing').filter(q => !shut.has(q.roomId))
+    visit(player, things)
+  }
+}
+
+async function checkFullBag(tools: Tools) {
+  const { page } = await tools.visit(PHONE)
+  await boardSeed(page, 'calm')
+  const player = new Player(await readState(page))
+  fillBag(player)
+  await act(page, player.log)
+  for (const width of TIGHT_WIDTHS) {
+    await page.setViewportSize({ width, height: 800 })
+    const { height } = (await page.locator('.play-top').boundingBox())!
+    tools.check(`${width} pixels fit a full bag`, height < 60, height)
+  }
+}
+
 async function run(tools: Tools) {
   const { check, visit } = tools
   const { page, errors } = await visit(PHONE)
@@ -167,6 +195,7 @@ async function run(tools: Tools) {
 
   for (const [name, screen] of Object.entries(SMALL_SCREENS))
     await checkSmall(tools, name, screen)
+  await checkFullBag(tools)
 
   const tablet = await visit(TABLET)
   await board(tablet.page, 'free')

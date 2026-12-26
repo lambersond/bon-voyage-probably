@@ -16,9 +16,7 @@ export const isCalm = ({ clock, conditions, sys }: GameState) =>
  * but nobody passes a zombie with a bill for them.
  */
 export const blockersOf = (state: GameState) =>
-  isCalm(state) && !state.conditions.includes('bills')
-    ? []
-    : zombiesOf(state.ship)
+  isCalm(state) && !state.bag.includes('bills') ? [] : zombiesOf(state.ship)
 
 /** How many guests in a hundred have no complaints, the player included. */
 export function satisfaction(ship: Ship) {

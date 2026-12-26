@@ -1,5 +1,5 @@
 import { isCodeRed } from '../code-red'
-import { ahead, removeProps, setFlag, toast, type SceneFn } from '../context'
+import { ahead, removeProps, take, toast, type SceneFn } from '../context'
 import { busy, leave, offers } from './offers'
 import { prose } from './prose'
 import { rest } from './rest'
@@ -51,7 +51,7 @@ export const openDeckScenes: Record<string, SceneFn> = {
         hint: 'A bartender would know what to do',
         run: q => {
           removeProps(q, p => p.id === arg)
-          setFlag(q, 'ice')
+          take(q, 'ice')
           toast(q, 'Your leg is now very cold and slightly historic.')
         },
       },

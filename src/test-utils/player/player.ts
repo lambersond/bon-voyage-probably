@@ -126,11 +126,13 @@ export class Player {
     return true
   }
 
+  /** Things of a kind that are in order. */
   props(kind: PropKind, roomKind?: string) {
     const { ship } = this.state
     return ship.props.filter(
       p =>
         p.kind === kind &&
+        !p.isBroken &&
         (!roomKind ||
           ship.rooms.find(r => r.id === p.roomId)?.kind === roomKind),
     )

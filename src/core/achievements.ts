@@ -16,6 +16,7 @@ export const ACHIEVEMENTS: AchievementDef[] = [
     'Finish 4 goals in one day and live.',
   ),
   def('overbooked', 'Overbooked', 'Finish 5 goals in one day and live.'),
+  def('intern', 'Underpaid Intern', 'Do all 3 favors in one day and live.'),
   def(
     'soap',
     'Soap Opera',
@@ -32,7 +33,7 @@ export const ACHIEVEMENTS: AchievementDef[] = [
     'Reach the muster station with 5 minutes to spare.',
   ),
   def('sniff', 'Nose Knows', 'Sniff the shrimp, then walk away.'),
-  def('mingler', 'Knows Everybody', 'Talk to 14 people in one day.'),
+  def('mingler', 'Knows Everybody', 'Talk to 15 people in one day.'),
   def('model', 'Model Passenger', 'Live, and end the day with 0 suspicion.'),
   def('broke', 'All Inclusive', 'Live, and end the day with no money left.'),
   def('killjoy', 'Killjoy', 'Give every satisfied guest aboard their bill.'),
@@ -53,6 +54,12 @@ export const ACHIEVEMENTS: AchievementDef[] = [
   ),
   def('towels', 'They Know Your Name', 'Tip the towel animals.', true),
   def('helm', 'Hands on the Helm', 'Steer the ship and live.', true),
+  def(
+    'inspection',
+    'Room Inspection',
+    'Open a cabin with keys that are not yours.',
+    true,
+  ),
   def('witness', 'Unreliable Witness', 'See inside the boxes and live.', true),
   def(
     'retail',

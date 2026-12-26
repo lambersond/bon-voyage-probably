@@ -1,5 +1,6 @@
-export { awake } from './awake'
+export { awake, awakeOn } from './awake'
 export { outbreak } from './outbreak'
 export { Player } from './player'
 export { restSpots, settleDown } from './rest'
 export type { Picker, TileTest, Way } from './types'
+export { visit } from './visit'

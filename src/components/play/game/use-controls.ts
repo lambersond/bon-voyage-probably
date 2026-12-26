@@ -19,6 +19,7 @@ const DIRS: Record<string, Dir> = {
 /** Keys that open a panel. All but Esc close it again. */
 const PANELS: Record<string, PanelName> = {
   escape: 'pause',
+  b: 'bag',
   h: 'health',
   l: 'goals',
   m: 'map',

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import clsx from 'clsx'
+import { BagStrip } from '../bag'
 import { GoalList } from '../goal-list'
 import { ShipView } from '../ship-view'
 import { StatsPanel } from '../stats-panel'
@@ -20,7 +21,7 @@ import { useRepeatGuard } from './use-repeat-guard'
 import { useWakeLock } from './use-wake-lock'
 import { useWalker } from './use-walker'
 import { ViewOverlay } from './view-overlay'
-import { describeTarget, waitMinutes } from '@/core'
+import { describeTarget, favorViews, waitMinutes } from '@/core'
 import { canBeRanked, type GameSession } from '@/game/session'
 import type { PanelName } from './types'
 
@@ -51,13 +52,11 @@ export function Game({
   // One text at a time, or together they cover the player on a phone.
   const toasts = useToasts(session, notice)
   const isQuiet = free && toasts.length === 0
-  const { tip, markAsRead } = useTip(state, isQuiet && !state.urgent)
+  const { tip, readIn } = useTip(state, isQuiet && !state.urgent)
   const openPanel = (name: PanelName | undefined) => {
-    // The guide says it all, so the tip has done its work.
-    if (name === 'health') markAsRead()
+    if (name) readIn(name)
     setPanel(name)
   }
-  const showHealth = () => openPanel('health')
   const focusView = () => view.current?.focus({ preventScroll: true })
   const pick = (id: string) => {
     setPicked(id === picked ? undefined : id)
@@ -85,6 +84,7 @@ export function Game({
         onPause={() => setPanel('pause')}
         onMap={() => setPanel('map')}
         onGoals={() => setPanel('goals')}
+        onBag={() => openPanel('bag')}
         onWait={() => {
           walker.wait()
           focusView()
@@ -111,13 +111,18 @@ export function Game({
         <ViewOverlay state={state} isReady={ready} picked={picked} />
         <div className='pointer-events-none absolute inset-x-2 top-2 z-10 flex flex-col items-start gap-1.5'>
           {isQuiet && !tip && <FirstSteps actions={session.actions} />}
-          <Tips text={tip?.text} onMore={showHealth} />
+          <Tips tip={tip} onMore={openPanel} />
           <Toasts toasts={toasts} />
         </div>
       </ShipView>
 
       <div className='play-side'>
-        <StatsPanel session={session} state={state} onHealth={showHealth} />
+        <StatsPanel
+          session={session}
+          state={state}
+          onHealth={() => openPanel('health')}
+        />
+        <BagStrip bag={state.bag} onOpen={() => openPanel('bag')} />
         <section
           aria-label='Your list for today'
           className='play-goals min-h-0 flex-1 overflow-y-auto bg-navy px-3 py-2'
@@ -125,6 +130,7 @@ export function Game({
           <h2 className='pixel-label mb-1 text-sun'>Your list for today</h2>
           <GoalList
             goals={goals}
+            favors={favorViews(state)}
             clock={state.clock}
             picked={picked}
             onPick={pick}

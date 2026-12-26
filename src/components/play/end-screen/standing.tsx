@@ -5,10 +5,10 @@ import { retryDelivery, type Delivery } from '@/game/voyage'
 import { authClient } from '@/lib/auth-client'
 import { formatDate } from '@/utils/format'
 import { utcDate } from '@/utils/utc-date'
-import type { RunMode } from '@/types/api'
+import type { VoyageMode } from '@/game/session'
 
 /** A daily voyage counts for the day it began, which may be over by now. */
-function boardOf(mode: RunMode, date = utcDate()) {
+function boardOf(mode: VoyageMode, date = utcDate()) {
   if (mode !== 'daily') {
     return { name: 'of all time', href: '/leaderboard?board=all' }
   }
@@ -20,13 +20,30 @@ function boardOf(mode: RunMode, date = utcDate()) {
       }
 }
 
+/** What those who are not on the leaderboard can do about it. */
+function Unlisted() {
+  const player = authClient.useSession().data?.user
+  if (!player || player.username) return
+  const isGuest = player.isAnonymous === true
+  return (
+    <div className='bg-pool/35 p-3'>
+      <p>
+        {isGuest
+          ? 'Saved, but only this browser can find it again. Make an account to keep it and to appear on the leaderboard.'
+          : 'Saved to your account. Choose a public name to appear on the leaderboard.'}
+      </p>
+      <Link href='/account' className='btn btn-lagoon mt-2'>
+        {isGuest ? 'Make an account' : 'Choose a name'}
+      </Link>
+    </div>
+  )
+}
+
 /** Whether the server has the score, and where it ranks. */
 export function Standing({
   delivery,
   mode,
-}: Readonly<{ delivery: Delivery; mode: RunMode }>) {
-  const player = authClient.useSession().data?.user
-  const isGuest = player?.isAnonymous === true
+}: Readonly<{ delivery: Delivery; mode: VoyageMode }>) {
   if (delivery.kind === 'sending') {
     return <p>Sending your bill to the shore office...</p>
   }
@@ -68,18 +85,7 @@ export function Standing({
           </Link>
         </p>
       )}
-      {player && !player.username && (
-        <div className='bg-pool/35 p-3'>
-          <p>
-            {isGuest
-              ? 'Saved, but only this browser can find it again. Make an account to keep it and to appear on the leaderboard.'
-              : 'Saved to your account. Choose a public name to appear on the leaderboard.'}
-          </p>
-          <Link href='/account' className='btn btn-lagoon mt-2'>
-            {isGuest ? 'Make an account' : 'Choose a name'}
-          </Link>
-        </div>
-      )}
+      <Unlisted />
     </div>
   )
 }

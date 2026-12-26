@@ -1,4 +1,9 @@
-import { canBeRanked, GameSession, type VoyageInfo } from '../session'
+import {
+  canBeRanked,
+  GameSession,
+  type VoyageInfo,
+  type VoyageMode,
+} from '../session'
 import { RequestError, requestRun } from './api'
 import { deliver } from './delivery'
 import {
@@ -9,7 +14,13 @@ import {
   saveVoyage,
 } from './storage'
 import { RUN_LIFETIME_MS } from '@/constants/run'
-import { abandonRun, dailySeed, RULES_VERSION, type GameState } from '@/core'
+import {
+  abandonRun,
+  dailySeed,
+  RULES_VERSION,
+  type GameState,
+  type RunResult,
+} from '@/core'
 import { utcDate } from '@/utils/utc-date'
 import type { UnsentVoyage, Voyage } from './types'
 import type { RunMode } from '@/types/api'
@@ -71,12 +82,14 @@ function watch(session: GameSession) {
   }
 }
 
+const isTestRun = ({ info }: GameSession) => info.mode === 'test'
+
 /** For a voyage that is over: stops saving it and drops the save. */
-function forget() {
+function forget(session: GameSession) {
   stopWatching?.()
   if (saveTimer) clearTimeout(saveTimer)
   saveTimer = undefined
-  clearVoyage()
+  clearVoyage(isTestRun(session))
 }
 
 function play(session: GameSession, notice?: string) {
@@ -87,11 +100,13 @@ function play(session: GameSession, notice?: string) {
 
 /** What to say when a voyage has to begin without the server. */
 function whyAlone(mode: RunMode, error: unknown) {
-  if (mode === 'daily') {
+  const reason = error instanceof RequestError ? error : undefined
+  // From the wrong address, nothing can be sent at the end either.
+  if (mode === 'daily' && reason?.code !== 'bad_origin') {
     return 'The shore office is busy or out of reach. Your score is sent at the end.'
   }
-  return error instanceof RequestError && error.code !== 'offline'
-    ? `Not ranked: ${error.message}`
+  return reason && reason.code !== 'offline'
+    ? `Not ranked: ${reason.message}`
     : 'Not ranked: the ship cannot reach the shore office.'
 }
 
@@ -126,14 +141,14 @@ export async function startVoyage(mode: RunMode) {
   play(new GameSession(info), notice)
 }
 
-/** For tests: a voyage with a chosen seed that is never sent. */
-export function startLocalVoyage(seed: string) {
+/** Another ship each time, or a certain one. The server never hears of it. */
+export function startTestVoyage(seed = newId().slice(0, 8)) {
   boarding++
   play(
     new GameSession({
       runId: undefined,
       seed,
-      mode: 'free',
+      mode: 'test',
       date: utcDate(),
       startedAt: Date.now(),
     }),
@@ -142,6 +157,7 @@ export function startLocalVoyage(seed: string) {
 
 /** What to say when a voyage that is picked up again cannot count. */
 function whyUnranked(info: VoyageInfo) {
+  if (info.mode === 'test') return
   if (!canBeRanked(info)) {
     return 'Not ranked: the shore office does not know this ship.'
   }
@@ -151,12 +167,18 @@ function whyUnranked(info: VoyageInfo) {
   }
 }
 
-export function resumeVoyage(): boolean {
-  if (voyage.status === 'playing') return true
-  const saved = loadVoyage()
+/** The voyage under way, if it is of the kind that is asked for. */
+const underWay = (isTest: boolean) =>
+  voyage.status === 'playing' && isTestRun(voyage.session) === isTest
+    ? voyage.session
+    : undefined
+
+export function resumeVoyage(isTest = false): boolean {
+  if (underWay(isTest)) return true
+  const saved = loadVoyage(isTest)
   const session = saved && GameSession.restore(saved)
   if (!session) {
-    clearVoyage()
+    clearVoyage(isTest)
     return false
   }
   boarding++
@@ -165,37 +187,23 @@ export function resumeVoyage(): boolean {
 }
 
 /** The voyage that can be resumed, if any. Drops one that no longer fits. */
-export function savedVoyage(): { mode: RunMode; state: GameState } | undefined {
-  if (voyage.status === 'playing') {
-    const { session } = voyage
-    return { mode: session.info.mode, state: session.getState() }
-  }
-  const saved = loadVoyage()
-  if (!saved) return
-  const session = GameSession.restore(saved)
+export function savedVoyage(
+  isTest = false,
+): { mode: VoyageMode; state: GameState } | undefined {
+  const saved = loadVoyage(isTest)
+  const session =
+    underWay(isTest) ?? (saved ? GameSession.restore(saved) : undefined)
   if (!session) {
-    clearVoyage()
+    clearVoyage(isTest)
     return
   }
-  return { mode: saved.mode, state: session.getState() }
+  return { mode: session.info.mode, state: session.getState() }
 }
 
 export function abandonVoyage() {
   if (voyage.status !== 'playing') return
   const { session } = voyage
-  const result = abandonRun(session.getState())
-  forget()
-  set({
-    status: 'ended',
-    session,
-    result,
-    delivery: {
-      kind: 'unsent',
-      retry: false,
-      message: 'You left early, so this voyage is not ranked.',
-    },
-    unsentId: undefined,
-  })
+  endUnranked(session, abandonRun(session.getState()))
 }
 
 /** Back to the menu. A voyage under way stays saved. */
@@ -213,12 +221,32 @@ export function leaveVoyage() {
 export function forgetVoyages() {
   leaveVoyage()
   clearVoyage()
+  clearVoyage(true)
   clearUnsent()
+}
+
+/** For a voyage that is not sent. */
+function endUnranked(session: GameSession, result: RunResult) {
+  forget(session)
+  const message = isTestRun(session)
+    ? `It was a test, on ship ${session.info.seed}.`
+    : 'You left early, so this voyage is not ranked.'
+  set({
+    status: 'ended',
+    session,
+    result,
+    delivery: { kind: 'unsent', retry: false, message },
+    unsentId: undefined,
+  })
 }
 
 function end(session: GameSession, state: GameState) {
   const { result } = state
   if (!result) return
+  if (isTestRun(session)) {
+    endUnranked(session, result)
+    return
+  }
   // Write it down before anything else can go wrong.
   const unsent: UnsentVoyage = {
     ...session.toSaved(),
@@ -227,7 +255,7 @@ function end(session: GameSession, state: GameState) {
     result,
   }
   putUnsent(unsent)
-  forget()
+  forget(session)
   set({
     status: 'ended',
     session,

@@ -1,5 +1,6 @@
 import { expose, harm } from '../body'
 import {
+  carries,
   flag,
   has,
   hereKind,
@@ -9,6 +10,7 @@ import {
   toast,
   type Ctx,
 } from '../context'
+import { callOut } from '../favors'
 import { countLap } from '../goals'
 import { isWater } from '../grid'
 import { checkIncidents, reachMuster } from '../incidents'
@@ -28,7 +30,9 @@ export function underfoot(c: Ctx) {
     harm(c, 2, 'injury')
     toast(c, 'You step in it. You go some way in it.')
   }
-  if (has(c, 'dark') && !has(c, 'glow') && !s.result && !outside) stumble(c)
+  if (has(c, 'dark') && !carries(c, 'glowStick') && !s.result && !outside) {
+    stumble(c)
+  }
 }
 
 function isInPuddle({ s }: Ctx) {
@@ -53,4 +57,5 @@ export function settle(c: Ctx) {
   if (!c.s.dialogue && mustering && hereKind(c) === 'muster') reachMuster(c)
   if (!c.s.dialogue) openNext(c)
   if (!c.s.dialogue && !c.s.result) checkIncidents(c)
+  if (!c.s.dialogue && !c.s.result) callOut(c)
 }

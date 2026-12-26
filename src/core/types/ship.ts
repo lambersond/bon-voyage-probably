@@ -1,3 +1,5 @@
+import type { ItemId } from './item'
+
 export type Dir = 'up' | 'down' | 'left' | 'right'
 
 /** A tile, by its column and row. */
@@ -16,6 +18,7 @@ export type RoomKind =
   | 'medical'
   | 'muster'
   | 'theatre'
+  | 'shop'
   | 'restroom'
   | 'bridge'
   | 'crew'
@@ -42,6 +45,7 @@ export type PropKind =
   | 'chair'
   | 'buffetCounter'
   | 'barCounter'
+  | 'giftCounter'
   | 'waterFountain'
   | 'sink'
   | 'toilet'
@@ -59,6 +63,12 @@ export type PropKind =
   | 'crate'
   | 'puddle'
   | 'iceChunk'
+  | 'thing'
+  // What is behind the door of somebody who has lost their keys.
+  | 'portrait'
+  | 'hats'
+  | 'towels'
+  | 'notes'
 
 export type SpriteKind =
   | 'player'
@@ -69,6 +79,7 @@ export type SpriteKind =
   | 'bartender'
   | 'steward'
   | 'musician'
+  | 'clerk'
   | 'passengerA'
   | 'passengerB'
   | 'passengerC'
@@ -94,6 +105,10 @@ export interface Prop {
   y: number
   solid: boolean
   roomId: string
+  /** What a loose thing is. Whoever picks it up has it in the bag. */
+  item?: ItemId
+  /** Out of order, until somebody mends it. */
+  isBroken?: boolean
 }
 
 export interface Npc {

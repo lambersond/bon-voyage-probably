@@ -1,6 +1,6 @@
 import clsx from 'clsx'
 import { Banner } from './banner'
-import { startOf, timeOf } from './utils'
+import { leadOf, timeOf } from './utils'
 import { describeTarget, type GameState } from '@/core'
 import { sceneFor } from '@/game/deck/scene-picture'
 
@@ -12,11 +12,11 @@ export function ViewOverlay({
 }: Readonly<{
   state: GameState
   isReady: boolean
-  /** The id of the goal that the arrow leads to. */
+  /** The id of the goal or favor that the arrow leads to. */
   picked?: string
 }>) {
-  const { clock, dialogue, goals, pastime, urgent } = state
-  const goal = goals.find(g => g.id === picked && g.status === 'open')
+  const { dialogue, pastime, urgent } = state
+  const lead = leadOf(state, picked)
   const prompt = describeTarget(state)
   const scene = sceneFor(state)
   const isBusy = Boolean(dialogue ?? urgent ?? pastime)
@@ -48,7 +48,7 @@ export function ViewOverlay({
           />
         )}
         {pastime && <Banner label={pastime.label} time={timeOf(pastime)} />}
-        {goal && !isBusy && (
+        {lead && !isBusy && (
           // A small picture has room for this or the prompt, and a very small
           // one only for the prompt.
           <div
@@ -57,7 +57,7 @@ export function ViewOverlay({
               prompt && '@max-[500px]:hidden',
             )}
           >
-            <Banner label={goal.label} time={startOf(goal, clock)} />
+            <Banner {...lead} />
           </div>
         )}
       </div>
