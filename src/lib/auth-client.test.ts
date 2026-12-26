@@ -12,10 +12,8 @@ const anonymous = jest.mocked(authClient.signIn.anonymous)
 
 const nobody = { data: undefined, error: undefined }
 const somebody = { data: { user: { id: 'someone' } }, error: undefined }
-const failure = {
-  data: undefined,
-  error: { status: 500, error: { code: 'server_error', message: 'No.' } },
-}
+const reason = { code: 'server_error', message: 'No.' }
+const failure = { data: undefined, error: { status: 500, error: reason } }
 
 describe('ensurePlayer', () => {
   beforeEach(() => {

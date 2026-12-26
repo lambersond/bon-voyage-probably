@@ -159,12 +159,12 @@ create their tables too.
 The old release keeps running while a new one changes the tables. So a migration
 may add something, but not rename or remove what the old release still uses.
 
-Before the site moves to another address, add the new redirects at Google and
-Discord, if you use them. Then change `BETTER_AUTH_URL`, deploy again, and let
-the old address send visitors on to the new one. After that, change the domain,
-the home page and the privacy policy at Google, which then wants its review
-again, and the privacy policy at Discord. Players have to sign in again at the
-new address, and guests lose their runs.
+Before the site moves to another address, add the new domain and redirect at
+Google, and the new redirect at Discord, if you use them. Then change
+`BETTER_AUTH_URL`, deploy again, and let the old address send visitors on to the
+new one. After that, change the home page and the privacy policy at Google,
+which then wants its review again, and the privacy policy at Discord. Players
+have to sign in again at the new address, and guests lose their runs.
 
 ## Google and Discord
 
