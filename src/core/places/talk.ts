@@ -4,9 +4,12 @@ import { flag, moodOf, open, type Ctx } from '../context'
 import { countPeople } from '../goals'
 import { minute } from '../minute'
 import { hash } from '../rng'
+import { isZombie } from '../undead'
+import { meet } from '../zombies'
 import type { Npc } from '../types'
 
 export function talk(c: Ctx, npc: Npc) {
+  if (isZombie(npc)) return meet(c, npc)
   minute(c)
   if (c.s.result) return
   c.ev.push({ t: 'spoke', npcId: npc.id })

@@ -1,6 +1,6 @@
 import { emoteFrame, SHEETS, type EmoteName } from '../atlas'
 import { LAYER } from './constants'
-import type { Bubble } from './types'
+import type { Bubble, Hold } from './types'
 import type Phaser from 'phaser'
 
 const SHOWN_MS = 1100
@@ -20,22 +20,32 @@ export class Bubbles {
     this.#scene = scene
   }
 
-  show(name: EmoteName, over: Phaser.GameObjects.Image) {
+  /**
+   * For a moment, or for longer while `isHeld` says so. It can hang to the
+   * side, so that it does not cover whoever stands behind.
+   */
+  show(
+    name: EmoteName,
+    over: Phaser.GameObjects.Image,
+    { isHeld = () => false, aside = 0 }: Partial<Hold> = {},
+  ) {
     this.#keep(bubble => bubble.over !== over)
     const image = this.#scene.add
       .image(0, 0, SHEETS.emotes.key, emoteFrame(name))
       .setOrigin(0)
       .setDepth(LAYER.mark)
-    this.#bubbles.push({ image, over, left: SHOWN_MS })
+    this.#bubbles.push({ image, over, left: SHOWN_MS, isHeld, aside })
   }
 
   update(delta: number, calm: boolean) {
-    for (const bubble of this.#bubbles) bubble.left -= delta
+    for (const bubble of this.#bubbles) {
+      if (bubble.left > delta || !bubble.isHeld()) bubble.left -= delta
+    }
     this.#keep(bubble => bubble.left > 0)
-    for (const { image, over, left } of this.#bubbles) {
+    for (const { image, over, left, aside } of this.#bubbles) {
       const lift = calm ? 0 : hop(SHOWN_MS - left)
       const middle = over.x + (over.width - image.width) / 2
-      image.setPosition(middle, over.y - 14 - lift)
+      image.setPosition(middle + aside, over.y - 14 - lift)
     }
   }
 

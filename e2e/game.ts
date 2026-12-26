@@ -32,6 +32,10 @@ export async function boardSeed(page: Page, seed: string) {
 export const readState = (page: Page): Promise<GameState> =>
   page.evaluate(() => globalThis.__game!.state())
 
+/** What is on the screen. Only on a server with the test hook. */
+export const readView = (page: Page) =>
+  page.evaluate(() => globalThis.__game!.view!())
+
 export async function readPlayer(page: Page) {
   const { player } = await readState(page)
   return player

@@ -6,8 +6,8 @@ import {
   openWay,
 } from '@/test-utils/client/sessions'
 
-const setUp = () => {
-  const state = exploringSession().getState()
+const setUp = (seed?: string) => {
+  const state = exploringSession(seed).getState()
   const toilet = state.ship.props.find(
     ({ kind, roomId, solid }) =>
       kind === 'toilet' && solid && roomId.includes('restroom'),
@@ -25,6 +25,13 @@ const brokenSteps = (state: GameState, route: { x: number; y: number }[]) =>
       gap(tile, route[i - 1] ?? state.player) !== 1 ||
       !isWalkable(state, tile.x, tile.y),
   )
+
+/** Somebody green on this tile. */
+const withZombie = (state: GameState, { x, y }: { x: number; y: number }) => {
+  const { ship } = state
+  const zombie = { ...ship.npcs[0]!, x, y, undead: 'roaming' as const }
+  return { ...state, ship: { ...ship, npcs: [...ship.npcs, zombie] } }
+}
 
 describe('game/deck/route', () => {
   it('should walk straight across open floor', () => {
@@ -53,6 +60,29 @@ describe('game/deck/route', () => {
     expect(route.length).toBeGreaterThan(3)
     expect(gap(route.at(-1)!, toilet)).toBe(1)
     expect(brokenSteps(state, route)).toEqual([])
+  })
+
+  it('should go around a zombie, unless that takes too long', () => {
+    const { state, toilet } = setUp('chase')
+    const usual = routeTo(state, toilet)
+
+    const routes = usual.map(tile => routeTo(withZombie(state, tile), toilet))
+    const around = routes.filter((route, i) =>
+      route.every(tile => gap(tile, usual[i]!) > 0),
+    )
+    const longest = Math.max(...routes.map(route => route.length))
+
+    expect(routes.filter(route => gap(route.at(-1)!, toilet) !== 1)).toEqual([])
+    expect(around.length).toBeGreaterThan(usual.length / 3)
+    expect(longest).toBeLessThanOrEqual(usual.length + 6)
+  })
+
+  it('should go straight on when zombies let the player through', () => {
+    const { state, toilet } = setUp('chase')
+    const bitten: GameState = { ...state, conditions: ['bitten'] }
+    const usual = routeTo(bitten, toilet)
+    for (const tile of usual)
+      expect(routeTo(withZombie(bitten, tile), toilet)).toEqual(usual)
   })
 
   it('should give up on a place nobody can reach', () => {

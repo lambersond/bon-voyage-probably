@@ -1,11 +1,12 @@
 import { award, flag, later, setFlag, toast, type Ctx } from '../context'
 import { makeRng } from '../rng'
 import { DAY_START, formatClock } from '../time'
-import { GOAL_COUNT, GOALS, LAPS, PAIRS } from './constants'
+import { BILLS, GOAL_COUNT, GOALS, LAPS, PAIRS } from './constants'
 import type { GoalView, PastimeId, PastimeView, Ship } from '../types'
 import type { GoalDef } from './types'
 
-export const defOf = (id: string) => GOALS.find(g => g.id === id)!
+export const defOf = (id: string) =>
+  id === BILLS.id ? BILLS : GOALS.find(g => g.id === id)!
 
 export function drawGoals(seed: string, ship: Ship): GoalView[] {
   const r = makeRng(`${seed}|goals`)
@@ -118,6 +119,29 @@ export function countPeople(c: Ctx, npcId: string) {
   if (met.filter(n => !n.staff).length >= 6) finishGoal(c, 'gossip')
   if (met.filter(n => n.staff).length >= 6) finishGoal(c, 'crew')
   if (met.length >= 14) award(c, 'mingler')
+}
+
+/** Puts what comes with the zombies at the top of the list. */
+export function addBills(c: Ctx) {
+  const { id, points } = BILLS
+  const goal: GoalView = {
+    id,
+    label: 'Find out what helps',
+    hint: 'Ask the bartender',
+    status: 'open',
+    opensAt: c.s.clock,
+    points,
+  }
+  c.s.goals = [goal, ...c.s.goals]
+  toast(c, `New on your list: ${goal.label}.`)
+}
+
+/** Now the player knows what helps, and carries it around. */
+export function openBills(c: Ctx) {
+  const { id, label } = BILLS
+  const hint = 'Walk right up to them'
+  c.s.goals = c.s.goals.map(g => (g.id === id ? { ...g, label, hint } : g))
+  toast(c, `Now on your list: ${label}.`)
 }
 
 export function countLap(c: Ctx) {

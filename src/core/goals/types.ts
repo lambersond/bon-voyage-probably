@@ -44,6 +44,7 @@ export interface GoalDef {
 export interface OfferedGoal {
   label: string
   hint: string
+  cost: number
   disabled: boolean
   run: (c: Ctx, spend: (c: Ctx, minutes: number) => void) => void
 }

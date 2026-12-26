@@ -1,11 +1,5 @@
-import {
-  AFTER_TALK_MS,
-  INSISTING_MS,
-  RIM_MS,
-  STEP_MS,
-  TURN_MS,
-  Walker,
-} from './walker'
+import { STEP_MS } from './constants'
+import { AFTER_TALK_MS, INSISTING_MS, RIM_MS, TURN_MS, Walker } from './walker'
 import { isWater, STEP, type Dir, type PastimeId } from '@/core'
 import {
   clearTiles,
@@ -197,6 +191,28 @@ describe('game/walker', () => {
     dispatch.mockClear()
     walker.use()
     run(100)
+    expect(dispatch.mock.calls).toEqual([[{ t: 'interact' }]])
+  })
+
+  it('should take the time of two steps to squeeze past a zombie', () => {
+    const { session, dir, walker, run } = setUp()
+    const state = session.getState()
+    const { player, ship } = state
+    const [dx, dy] = STEP[dir]
+    const spot = { x: player.x + dx, y: player.y + dy }
+    const npcs = [{ ...ship.npcs[0]!, ...spot, undead: 'roaming' as const }]
+    jest
+      .spyOn(session, 'getState')
+      .mockReturnValue({ ...state, ship: { ...ship, npcs } })
+    const dispatch = jest.spyOn(session, 'dispatch').mockReturnValue(true)
+
+    walker.use()
+    run(STEP_MS * 2)
+    expect(walker.moving).toBe(true)
+    expect(dispatch).not.toHaveBeenCalled()
+
+    run(FRAME_MS * 2)
+    expect(walker.moving).toBe(false)
     expect(dispatch.mock.calls).toEqual([[{ t: 'interact' }]])
   })
 

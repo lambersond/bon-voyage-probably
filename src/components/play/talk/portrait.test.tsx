@@ -6,21 +6,25 @@ import {
   SHIP_SPEAKERS,
   TOWEL_ANIMAL,
   TWO_OF_THE_CREW,
+  type GameState,
 } from '@/core'
 import { propFrame, SHEETS } from '@/game/atlas'
 import { newSession } from '@/test-utils/client/sessions'
 
-const { ship } = newSession().getState()
+const state = newSession().getState()
+const [npc] = state.ship.npcs
 
-const setUp = (speaker?: string) => {
-  const { container } = render(<Portrait speaker={speaker} ship={ship} />)
+const setUp = (speaker?: string, changes: Partial<GameState> = {}) => {
+  const { container } = render(
+    <Portrait speaker={speaker} state={{ ...state, ...changes }} />,
+  )
   const drawn = [...container.querySelectorAll<HTMLElement>('.pixelated')]
   return { container, first: drawn[0] }
 }
 
 /** The part of the sheet that is shown. */
-const pictureOf = (speaker?: string) => {
-  const { first } = setUp(speaker)
+const pictureOf = (speaker?: string, changes?: Partial<GameState>) => {
+  const { first } = setUp(speaker, changes)
   return `${first?.style.backgroundImage} ${first?.style.backgroundPosition}`
 }
 
@@ -49,8 +53,17 @@ describe('components/play/talk/portrait', () => {
   })
 
   it('should show people on the map as they look there', () => {
-    const [npc] = ship.npcs
     expect(setUp(npc!.name).first).not.toHaveClass('brightness-0')
     expect(pictureOf()).not.toBe(pictureOf(npc!.name))
+  })
+
+  it('should show who is satisfied, or about to be', () => {
+    const { url } = SHEETS.zombies
+    const npcs = [{ ...npc!, undead: 'roaming' as const }]
+    expect(pictureOf(npc!.name, { ship: { ...state.ship, npcs } })).toContain(
+      url,
+    )
+    expect(pictureOf(undefined, { conditions: ['bitten'] })).toContain(url)
+    expect(pictureOf()).not.toContain(url)
   })
 })

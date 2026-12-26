@@ -12,6 +12,10 @@ export const LAYER = {
   scene: 9900,
 }
 
+/** Rows that show of someone up to the neck in water, and how low they sink. */
+export const NECK_DEEP = 13
+export const SINK = 4
+
 /** The sheet of darkness is larger than the view, so shaking shows no edge. */
 export const DARK_W = VIEW_W + 80
 export const DARK_H = VIEW_H + 160

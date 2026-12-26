@@ -1,7 +1,7 @@
 import type { Picture } from '../atlas'
 import type { GameSession } from '../session'
 import type { Walker } from '../walker'
-import type { Dir, Npc } from '@/core'
+import type { Dir, Npc, Ship } from '@/core'
 import type Phaser from 'phaser'
 
 export interface Point {
@@ -74,12 +74,38 @@ export interface PropSprite {
 
 export interface NpcSprite {
   npc: Npc
-  roomId: string
   image: Phaser.GameObjects.Image
-  outside: boolean
+  /** Which way to draw them. Whoever is spoken to looks at the player. */
+  facing: Dir
+  /** Which way they walk. They look where they go. */
+  heading: Dir
+  /** The tile they were on before this one. */
+  cameFrom: Point
+  /** Where the walk to their tile began, in pixels, and the time it has left. */
+  from: Point
+  walkLeft: number
+  /** Milliseconds until they look like what they have become. */
+  turnLeft: number
 }
 
-export interface Bubble {
+/** What everyone aboard is drawn in. */
+export interface Surroundings {
+  ship: Ship
+  /** The light of the open air. */
+  tint: number
+  /** Knows how much there is to see of a room, from 0 to 1. */
+  fog: { clarity: (roomId: string) => number }
+  isCalm: boolean
+}
+
+export interface Hold {
+  /** Whether a bubble stays on after its time. */
+  isHeld: () => boolean
+  /** Pixels to the right of where it would hang. */
+  aside: number
+}
+
+export interface Bubble extends Hold {
   image: Phaser.GameObjects.Image
   /** Whose head it hangs over. */
   over: Phaser.GameObjects.Image

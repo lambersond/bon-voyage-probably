@@ -10,10 +10,10 @@ const setup = () => {
   const [listener] = onEvent.mock.calls[0]!
   return {
     shown: () => result.current.map(({ text }) => text),
-    send: (texts: string[]) =>
+    send: (texts: string[], isUrgent?: boolean) =>
       act(() => {
         for (const text of texts) {
-          listener({ t: 'toast', text }, session.getState())
+          listener({ t: 'toast', text, isUrgent }, session.getState())
         }
       }),
   }
@@ -41,5 +41,15 @@ describe('components/play/toasts/use-toasts', () => {
     act(() => jest.advanceTimersByTime(2400))
     send(['Not now.'])
     expect(shown()).toEqual(['Find water.', 'Not now.'])
+  })
+
+  it('should show what is urgent at once, and only the last of it', () => {
+    const { shown, send } = setup()
+    send(['Find soap.', 'Missed: trivia'])
+    send(['Brian leans in.', 'Trudy leans in.'], true)
+    expect(shown()).toEqual(['Trudy leans in.', 'Find soap.', 'Missed: trivia'])
+
+    act(() => jest.advanceTimersByTime(2400))
+    expect(shown()).toEqual(['Find soap.', 'Missed: trivia'])
   })
 })

@@ -12,7 +12,9 @@ import { toiletDash } from './toilet-dash'
 import { towelAnimals } from './towel-animals'
 import { unsinkable } from './unsinkable'
 import { wrongDoor } from './wrong-door'
+import { zombies } from './zombies'
 import type { SceneFn } from '../context'
+import type { IncidentId } from '../types'
 import type { Incident } from './types'
 
 /** The order feeds the random draws. Changing it changes every voyage. */
@@ -32,7 +34,13 @@ export const INCIDENTS: readonly Incident[] = [
   unsinkable,
 ]
 
+/** With the one that is drawn apart from all others. */
+const ALL_INCIDENTS = [...INCIDENTS, zombies]
+
+export const ruleOf = (id: IncidentId) =>
+  ALL_INCIDENTS.find(q => q.id === id)!.rule
+
 export const incidentScenes: Record<string, SceneFn> = {
   ...suspicionScenes,
-  ...Object.fromEntries(INCIDENTS.flatMap(q => Object.entries(q.scenes))),
+  ...Object.fromEntries(ALL_INCIDENTS.flatMap(q => Object.entries(q.scenes))),
 }

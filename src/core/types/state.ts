@@ -31,6 +31,7 @@ export type IncidentId =
   | 'rogueWave'
   | 'iceberg'
   | 'unsinkable'
+  | 'zombies'
 
 /** Things done to a player over time. Rules live in core/minute. */
 export type ConditionId =
@@ -40,6 +41,10 @@ export type ConditionId =
   | 'dark'
   /** Carrying a glow stick, for as long as it is dark. */
   | 'glow'
+  /** By a zombie, or by the shrimp. The player is starting to like it here. */
+  | 'bitten'
+  /** Carrying the final bill of everybody aboard. */
+  | 'bills'
 
 export interface GoalView {
   id: string

@@ -1,5 +1,6 @@
 /** @jest-environment node */
 import { sysOf } from '../context'
+import { FEES } from '../zombies'
 import { awake } from '@/test-utils/player'
 import type { ConditionId, Stats } from '../types'
 
@@ -46,6 +47,13 @@ describe('the medic', () => {
     const { clock } = p.state
     ask(TREAT)
     expect(sysOf(p.state).noroUntil).toBe(clock + Math.floor(left / 2))
+  })
+
+  it('charges for asking, which is what helps after a bite', () => {
+    const { p, ask } = atTheMedic({ money: 40 }, ['bitten'])
+    ask('Ask what this will cost')
+    expect(p.state.stats.money).toBe(40 - FEES.asking)
+    expect(p.state.conditions).toEqual([])
   })
 
   it('ends food poisoning', () => {

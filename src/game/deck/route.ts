@@ -1,16 +1,41 @@
-import { isOnTheWay, isWalkable, isWater, STEP, type GameState } from '@/core'
+import {
+  blockersOf,
+  isOnTheWay,
+  isWalkable,
+  isWater,
+  STEP,
+  type GameState,
+} from '@/core'
 import type { Point } from './types'
 
 const STEPS = Object.values(STEP)
 
+/** How many more steps it may take to go around zombies. */
+const DETOUR = 6
+
 /**
  * The walk from the player to a tile, without the starting tile. The last
  * tile is dry, and next to the goal when the goal is solid or in the water.
+ * It leads around zombies, unless that takes too long.
  */
 export const routeTo = (state: GameState, goal: Point): Point[] => {
+  const direct = search(state, goal, [])
+  const blockers = blockersOf(state)
+  if (blockers.length === 0) return direct
+  const around = search(state, goal, blockers)
+  const isShort = around.length <= direct.length + DETOUR
+  return around.length > 0 && isShort ? around : direct
+}
+
+const search = (
+  state: GameState,
+  goal: Point,
+  avoid: readonly Point[],
+): Point[] => {
   const { ship, player } = state
   const w = ship.width
   const at = (p: Point) => p.y * w + p.x
+  const taken = new Set(avoid.map(p => at(p)))
   const isDry = (p: Point) => !isWater(ship, p.x, p.y)
   const done =
     isDry(goal) && isWalkable(state, goal.x, goal.y)
@@ -33,7 +58,8 @@ export const routeTo = (state: GameState, goal: Point): Point[] => {
     }
     for (const [dx, dy] of STEPS) {
       const next = { x: here.x + dx, y: here.y + dy }
-      if (from.has(at(next)) || !isOnTheWay(state, here, next)) continue
+      if (from.has(at(next)) || taken.has(at(next))) continue
+      if (!isOnTheWay(state, here, next)) continue
       from.set(at(next), here)
       queue.push(next)
     }

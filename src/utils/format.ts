@@ -9,6 +9,7 @@ const CAUSES: Record<DeathCause, string> = {
   rogueWave: 'Rogue wave',
   iceberg: 'Iceberg',
   injury: 'Injury',
+  satisfied: 'Customer satisfaction',
 }
 
 export const causeName = (cause: DeathCause) => CAUSES[cause]

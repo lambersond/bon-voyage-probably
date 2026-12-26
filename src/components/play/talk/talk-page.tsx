@@ -3,7 +3,7 @@ import { ChoiceList } from './choice-list'
 import { Portrait } from './portrait'
 import { useTalkPage } from './use-talk-page'
 import type { TalkHandle } from './types'
-import type { DialogueView, Ship } from '@/core'
+import type { DialogueView, GameState } from '@/core'
 import type { GameSession } from '@/game/session'
 import type { Ref } from 'react'
 
@@ -11,12 +11,12 @@ import type { Ref } from 'react'
 export function TalkPage({
   session,
   dialogue,
-  ship,
+  state,
   ref,
 }: Readonly<{
   session: GameSession
   dialogue: DialogueView
-  ship: Ship
+  state: GameState
   ref: Ref<TalkHandle>
 }>) {
   const { speaker, choices } = dialogue
@@ -46,7 +46,7 @@ export function TalkPage({
       }}
     >
       <div className='flex w-20 flex-none flex-col items-center gap-3 bg-pool/35 px-2 pt-6 pb-3 roomy:w-28'>
-        <Portrait speaker={speaker} ship={ship} />
+        <Portrait speaker={speaker} state={state} />
       </div>
       <div className='tear-y flex min-w-0 flex-1 flex-col'>
         <div className='flex-none px-3 pt-3 roomy:px-5 roomy:pt-4'>

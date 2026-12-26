@@ -11,9 +11,9 @@ import {
   type SceneChoice,
   type SceneFn,
 } from '../context'
-import { pass } from '../minute'
+import { FEES } from '../zombies'
 import { gains } from './gains'
-import { busy, leave, offers, withLeave } from './offers'
+import { busy, leave, offers, spend, withLeave } from './offers'
 import { prose } from './prose'
 
 const { bandage, treatment } = REMEDIES
@@ -21,6 +21,20 @@ const { bandage, treatment } = REMEDIES
 export function doctorMenu(c: Ctx): SceneChoice[] {
   const { money, health } = c.s.stats
   const out: SceneChoice[] = []
+  if (has(c, 'bitten')) {
+    out.push({
+      label: 'Ask what this will cost',
+      hint: `$${FEES.asking}. That was the answer`,
+      run: q => {
+        stat(q, 'money', -FEES.asking)
+        say(
+          q,
+          npcName(q, 'doctor'),
+          'Fifteen dollars, for asking. There. You look worse already. Good.',
+        )
+      },
+    })
+  }
   if (isIll(c.s)) {
     out.push({
       label: 'Ask to be treated',
@@ -28,7 +42,7 @@ export function doctorMenu(c: Ctx): SceneChoice[] {
         money < treatment.cost
           ? `You need $${treatment.cost}`
           : `${gains(treatment)}. ${has(c, 'norovirus') ? 'Halves' : 'Ends'} the illness`,
-      disabled: money < treatment.cost || busy(c),
+      disabled: money < treatment.cost || busy(c, treatment.cost),
       run: q => {
         stat(q, 'money', -treatment.cost)
         // There is no cure for norovirus. Fluids shorten the misery.
@@ -38,7 +52,7 @@ export function doctorMenu(c: Ctx): SceneChoice[] {
         setCondition(q, 'foodPoisoning', false)
         stat(q, 'health', treatment.health)
         stat(q, 'hydration', treatment.water)
-        pass(q, treatment.minutes)
+        spend(q, treatment.minutes)
         say(
           q,
           npcName(q, 'doctor'),
@@ -51,11 +65,11 @@ export function doctorMenu(c: Ctx): SceneChoice[] {
     out.push({
       label: 'Get patched up',
       hint: money < bandage.cost ? `You need $${bandage.cost}` : gains(bandage),
-      disabled: money < bandage.cost || busy(c),
+      disabled: money < bandage.cost || busy(c, bandage.cost),
       run: q => {
         stat(q, 'money', -bandage.cost)
         stat(q, 'health', bandage.health)
-        pass(q, bandage.minutes)
+        spend(q, bandage.minutes)
         say(q, npcName(q, 'doctor'), 'That is a real bandage. Do not lose it.')
       },
     })

@@ -13,6 +13,7 @@ import { countLap } from '../goals'
 import { isWater } from '../grid'
 import { checkIncidents, reachMuster } from '../incidents'
 import { cleanUp } from '../minute'
+import { payUp } from '../zombies'
 
 /** Steps in the dark between bruises. */
 const STUMBLE = 14
@@ -46,6 +47,7 @@ function stumble(c: Ctx) {
 /** After every action: arrivals, waiting dialogue, then new trouble. */
 export function settle(c: Ctx) {
   if (c.s.result) return
+  payUp(c)
   cleanUp(c)
   const mustering = c.y.urgent?.kind === 'muster'
   if (!c.s.dialogue && mustering && hereKind(c) === 'muster') reachMuster(c)

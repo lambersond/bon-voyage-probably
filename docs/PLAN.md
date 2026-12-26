@@ -103,13 +103,15 @@ One deck, one day from 8:00 AM to midnight, about 10 minutes to play.
   through the door, and the muster officer has a sticker that opens the crew
   rooms
 - Health, hydration, money and crew suspicion, plus a ship-wide outbreak level
-- A guide to staying healthy, and five short tips, each at the moment when it is
+- A guide to staying healthy, and six short tips, each at the moment when it is
   of use
 - Six goals a day from a pool of 16. Some overlap, so nobody finishes them all.
   An arrow leads to the one that the player picks
-- Thirteen incidents (below), eight or nine of them planned for each run. A
+- Thirteen incidents (below), eight to ten of them planned for each run. A
   player usually meets seven or eight
-- Accounts, a daily voyage, leaderboards and 19 achievements
+- A zombie outbreak on top of them, on one voyage in three, or for whoever eats
+  the shrimp
+- Accounts, a daily voyage, leaderboards and 21 achievements
 
 Sixteen hours are more than most plans need. Resting, naps, waiting and going to
 bed from 9:00 PM pass the rest. Being outside your cabin at midnight costs
@@ -121,7 +123,7 @@ points, and your life if the crew is already suspicious.
 |---|---|
 | Sick cabin mate | Nurse, report or avoid. Raises the outbreak |
 | Public vomiting | Blocks a corridor. Push through, wait or detour |
-| Dodgy shrimp | Eat, sniff or decline |
+| Dodgy shrimp | Eat, sniff, decline, or throw it away before anyone else has some |
 | Toilet dash | A countdown to reach a real toilet on the map |
 | Deck-chair war | Makes a rival or an ally |
 | Total power loss | The ship goes dark |
@@ -139,16 +141,40 @@ jokes about victims and quotes no film.
 Crew murder has no single incident. It is the ending for letting suspicion get
 too high.
 
+### The zombie outbreak
+
+The shrimp has been out since Tuesday. A few guests go back for seconds, and by
+the afternoon they are the first satisfied guests in the history of the company.
+
+- They take one step for every two of the player's. One who has come close leans
+  in first and bites a moment later, so stepping away is enough
+- Any guest who stands next to one of them is satisfied soon, too. That is how
+  it spreads, through doors and along corridors. The crew, the cabin mate and
+  whoever has locked their door are safe
+- They obey every sign, and stay out of the player's cabin, the crew rooms and
+  the pool
+- A bite costs health and starts a countdown of an hour or more, in which the
+  player has to pay for something. Anything will do: being content is the
+  illness, and the bill is the cure. Until then, the others take the player for
+  one of them and make way
+- The bar prints everybody's final bill. Whoever is handed theirs is an angry
+  guest again, which is worth points
+- It can be prevented. The shrimp is out from 10:30 AM, and it fits in the trash
+- On any other day, eating the shrimp starts one an hour or two later, unless it
+  is evening already
+- Whoever survives an outbreak pays a surcharge, about as high as the points for
+  ending it. So a day with zombies is not worth more than others
+
 ### Balance
 
 Measured with bots, not people. A careful bot survives almost every day, one
-that ignores some hints more than nine days in ten, and one that presses random
+that ignores some hints about nine days in ten, and one that presses random
 buttons almost none. Hiding in the cabin is safe and scores badly. Tests in
 `src/core/__tests__` keep it that way.
 
-The bot that ignores some hints survives two days in three at one step a minute,
-and nearly all of them at four. The careful bot scores about the same at each
-pace, so they all share one leaderboard.
+The bot that ignores some hints survives not quite two days in three at one step
+a minute, and nearly all of them at four. The careful bot scores about the same
+at each pace, so they all share one leaderboard.
 
 ## Later milestones
 
@@ -169,3 +195,4 @@ the replay still gives the same score.
 - The joke is on the company, the fees and the player's choices. Not on crew
   nationality, not on frail passengers.
 - Soap works against norovirus. Hand sanitizer mostly does not.
+- Zombies are guests who like it here. No gore, and all of them can be cured.

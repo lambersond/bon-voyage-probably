@@ -53,6 +53,22 @@ export const EPITAPHS: Record<DeathCause, readonly Epitaph[]> = {
     'It had one job, and it was mostly under the water.',
     'Late for the only appointment that mattered, {time}.',
   ],
+  satisfied: [
+    'Left five stars at {time}. The review was one long vowel.',
+    'Recommended the {ship} to a friend, and then to the arm of that friend.',
+    {
+      text: 'Would not pay four dollars for a water. Loves it here now.',
+      when: flag => flag('likesIt'),
+    },
+    {
+      text: 'Was asked to hold still. Held still.',
+      when: flag => flag('heldStill'),
+    },
+    {
+      text: 'Tried the shrimp. Told everyone.',
+      when: flag => flag('shrimp'),
+    },
+  ],
   injury: [
     'Defeated by the ship itself at {time}.',
     'The waiver covered this. The waiver covered exactly this.',
@@ -60,16 +76,37 @@ export const EPITAPHS: Record<DeathCause, readonly Epitaph[]> = {
   ],
 }
 
-export const CABIN_EPITAPHS = [
+export const CABIN_EPITAPHS: readonly Epitaph[] = [
   'Lived. Left a two-star review. Booked again.',
   'Slept like a towel animal: folded, damp, facing the door.',
   'Survived the {ship}. Has a mug to prove it. The mug was $24.',
   'Did everything wrong in the right order.',
 ]
 
-export const OUTSIDE_EPITAPHS = [
+export const OUTSIDE_EPITAPHS: readonly Epitaph[] = [
   'Found at dawn, outside, upholstered in dew. Alive. Billed.',
   'Slept somewhere with a view of a cabin. Not their own.',
+]
+
+/** For whoever lives through an outbreak, which makes a better story. */
+export const OUTBREAK_EPITAPHS: readonly Epitaph[] = [
+  'Survived by complaining. Will complain again.',
+  {
+    text: 'Cured a ship with paperwork. Was charged for the paper.',
+    when: flag => flag('spoiled'),
+  },
+  {
+    text: 'Found a ship full of happy people. Put a stop to it.',
+    when: flag => flag('spoiled'),
+  },
+  {
+    text: 'At midnight the bills went out. The screaming was entirely about the bills.',
+    when: flag => flag('home') && !flag('spoiled'),
+  },
+  {
+    text: 'Spent the night among satisfied guests. By morning there were none.',
+    when: flag => !flag('home') && !flag('spoiled'),
+  },
 ]
 
 export const ABANDONED_EPITAPH =

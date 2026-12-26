@@ -16,11 +16,21 @@ import {
 } from '../atlas'
 import { approach } from './approach'
 import { Bubbles } from './bubbles'
-import { DARK_H, DARK_W, LAYER, VIEW_H, VIEW_W } from './constants'
+import {
+  DARK_H,
+  DARK_W,
+  LAYER,
+  NECK_DEEP,
+  SINK,
+  VIEW_H,
+  VIEW_W,
+} from './constants'
 import { darkness } from './darkness'
+import { depthAt } from './depth'
 import { Fog } from './fog'
 import { arrowPose, destination, tileAhead } from './guide'
 import { daylight, WHITE } from './light'
+import { People } from './people'
 import { restingPose } from './pose'
 import { SCENE_PICTURES, sceneFor } from './scene-picture'
 import { ShipLayer } from './ship-layer'
@@ -33,11 +43,12 @@ import {
   isOpenAir,
   STEP,
   targetOf,
+  type ConditionId,
   type Dir,
   type GameEvent,
   type GameState,
 } from '@/core'
-import type { DeckOptions, NpcSprite, Point, PropSprite } from './types'
+import type { DeckOptions, Point, PropSprite } from './types'
 
 const PROP_ANIM_MS = 520
 const SHAKE_MS = 650
@@ -46,11 +57,16 @@ const APPEARS_IN_MS = 700
 const MAX_FRAME_MS = 60
 /** How far the picture slides up to keep people in sight while they talk. */
 const LIFT = 40
-/** Rows that show of someone up to the neck in water, and how low they sink. */
-const NECK_DEEP = 13
-const SINK = 4
 /** How long a floating swimmer stays up, and then down. */
 const BOB_MS = 600
+
+/** What shows on the player's face the moment it begins. */
+const AILMENTS = new Set<ConditionId>([
+  'norovirus',
+  'foodPoisoning',
+  'urgent',
+  'bitten',
+])
 
 const OPPOSITE: Record<Dir, Dir> = {
   up: 'down',
@@ -58,10 +74,6 @@ const OPPOSITE: Record<Dir, Dir> = {
   left: 'right',
   right: 'left',
 }
-
-/** Characters stand in front of a prop on the same tile. */
-const depthAt = (footY: number, isPerson: boolean) =>
-  LAYER.sorted + footY * 2 + (isPerson ? 1 : 0)
 
 export class DeckScene extends Phaser.Scene {
   #o: DeckOptions
@@ -75,7 +87,7 @@ export class DeckScene extends Phaser.Scene {
   #arrow!: Phaser.GameObjects.Image
   #scene!: Phaser.GameObjects.Image
   #props: PropSprite[] = []
-  #npcs: NpcSprite[] = []
+  #people!: People
   #ship: GameState['ship'] | undefined
   #seen: GameState | undefined
   #tint = -1
@@ -96,11 +108,12 @@ export class DeckScene extends Phaser.Scene {
 
   preload() {
     this.load.once(Phaser.Loader.Events.FILE_LOAD_ERROR, this.#o.onError)
-    const { tiles, props, characters, swimmer, emotes } = SHEETS
+    const { tiles, props, characters, zombies, swimmer, emotes } = SHEETS
     this.load.image(tiles.key, tiles.url)
     for (const { key, url, frameWidth, frameHeight } of [
       props,
       characters,
+      zombies,
       swimmer,
       emotes,
     ]) {
@@ -130,20 +143,7 @@ export class DeckScene extends Phaser.Scene {
       .setDepth(LAYER.scene)
       .setScrollFactor(0)
       .setAlpha(0)
-    this.#npcs = ship.npcs.map(npc => ({
-      npc,
-      roomId: npc.roomId,
-      image: this.#picture(
-        SHEETS.characters.key,
-        charFrame(npc.sprite, npc.facing),
-      )
-        .setPosition(
-          npc.x * TILE + CHAR_OFFSET.dx,
-          npc.y * TILE + CHAR_OFFSET.dy,
-        )
-        .setDepth(depthAt((npc.y + 1) * TILE, true)),
-      outside: isOpenAir(ship, npc.x, npc.y),
-    }))
+    this.#people = new People(this, ship)
 
     this.#stop = session.onEvent(event => this.#onEvent(event))
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.#stop())
@@ -169,9 +169,13 @@ export class DeckScene extends Phaser.Scene {
     )
     this.#animateProps(artTime)
     this.#fog.update(session.visited, delta, isCalm)
-    for (const { image, roomId } of [...this.#props, ...this.#npcs]) {
+    for (const { image, roomId } of this.#props) {
       image.setAlpha(this.#fog.clarity(roomId))
     }
+    this.#people.update(
+      { ship: state.ship, tint: this.#tint, fog: this.#fog, isCalm },
+      delta,
+    )
     const player = this.#placePlayer(state, artTime)
     this.#settle(state)
     this.#look(player, delta, isCalm)
@@ -191,11 +195,16 @@ export class DeckScene extends Phaser.Scene {
       camera: { x: this.cameras.main.scrollX, y: this.cameras.main.scrollY },
       moving: this.#o.walker.moving,
       swimming: this.#player.texture.key === SHEETS.swimmer.key,
+      green: this.#player.texture.key === SHEETS.zombies.key,
       dark: this.#dark.alpha,
       arrow: this.#arrow.visible,
       scene: this.#scene.alpha > 0 ? this.#scene.texture.key : undefined,
       unknown: this.#fog.size,
-      hidden: [...this.#props, ...this.#npcs].filter(
+      zombies: this.#people.sprites.filter(
+        ({ image }) =>
+          image.alpha > 0 && image.texture.key === SHEETS.zombies.key,
+      ).length,
+      hidden: [...this.#props, ...this.#people.sprites].filter(
         ({ image }) => image.alpha === 0,
       ).length,
       locks: this.#layer?.locks ?? 0,
@@ -219,17 +228,26 @@ export class DeckScene extends Phaser.Scene {
   #onState(state: GameState, layer: ShipLayer) {
     this.#seen = state
     const { ship, player } = state
-    if (ship !== this.#ship) {
+    const old = this.#ship
+    if (ship !== old) {
       this.#ship = ship
-      this.#buildProps(state)
-      layer.hangLocks(ship)
-      this.#tint = -1
+      if (ship.props !== old?.props) {
+        this.#buildProps(state)
+        this.#tint = -1
+      }
+      if (ship.rooms !== old?.rooms) layer.hangLocks(ship)
+      for (const sprite of this.#people.follow(ship)) {
+        this.#bubbles.show('star', sprite.image, {
+          isHeld: () => sprite.npc.undead === 'leaning',
+          aside: sprite.npc.facing === 'up' ? TILE : 0,
+        })
+      }
     }
 
-    layer.openDoorAt(player)
+    layer.openDoorsFor([player, ...ship.npcs])
     if (this.#talkingTo && !state.dialogue) {
-      const spoken = this.#npcs.find(n => n.npc.id === this.#talkingTo)
-      spoken?.image.setFrame(charFrame(spoken.npc.sprite, spoken.npc.facing))
+      const spoken = this.#people.byId(this.#talkingTo)
+      if (spoken) spoken.facing = spoken.npc.facing
       this.#talkingTo = undefined
     }
 
@@ -237,7 +255,7 @@ export class DeckScene extends Phaser.Scene {
     if (tint !== this.#tint) {
       this.#tint = tint
       layer.paintWeather(ship, tint)
-      for (const { image, outside } of [...this.#props, ...this.#npcs]) {
+      for (const { image, outside } of this.#props) {
         image.setTint(outside ? tint : WHITE)
       }
     }
@@ -285,11 +303,13 @@ export class DeckScene extends Phaser.Scene {
     const aside = x + Math.round(water.aside)
     this.#ripple.setVisible(water.depth > 0 && water.depth < 1)
     this.#player.setDepth(depth)
+    const isBitten = state.conditions.includes('bitten')
     if (water.depth === 1) {
       const foam = isLate ? 2 : 1
       const bob = moving ? 0 : Math.floor(time / BOB_MS) % 2
+      const frame = swimFrame(facing, moving ? foam : 0, isBitten)
       this.#player
-        .setTexture(SHEETS.swimmer.key, swimFrame(facing, moving ? foam : 0))
+        .setTexture(SHEETS.swimmer.key, frame)
         .setCrop()
         .setPosition(aside + SWIM_OFFSET.dx, y + SWIM_OFFSET.dy - bob)
       return { x, y }
@@ -298,8 +318,9 @@ export class DeckScene extends Phaser.Scene {
     const frame = moving ? WALK_CYCLE[phase] : 0
     const rows = Math.round(CHAR_H - (CHAR_H - NECK_DEEP) * water.depth)
     const top = y + CHAR_OFFSET.dy + Math.round(SINK * water.depth)
+    const { key } = isBitten ? SHEETS.zombies : SHEETS.characters
     this.#player
-      .setTexture(SHEETS.characters.key, charFrame('player', facing, frame))
+      .setTexture(key, charFrame('player', facing, frame))
       .setCrop(0, 0, CHAR_W, rows)
       .setPosition(aside + CHAR_OFFSET.dx, top)
     this.#ripple.setPosition(aside, top + rows - 1).setDepth(depth)
@@ -411,22 +432,23 @@ export class DeckScene extends Phaser.Scene {
   #onEvent(event: GameEvent) {
     switch (event.t) {
       case 'spoke': {
-        const spoken = this.#npcs.find(n => n.npc.id === event.npcId)
+        const spoken = this.#people.byId(event.npcId)
         if (!spoken) return
         const { facing } = this.#o.session.getState().player
         this.#talkingTo = event.npcId
-        spoken.image.setFrame(charFrame(spoken.npc.sprite, OPPOSITE[facing]))
+        spoken.facing = OPPOSITE[facing]
         return
       }
       case 'incident': {
         return this.#bubbles.show('alert', this.#player)
       }
+      case 'bitten':
       case 'shake': {
         this.#shakeLeft = SHAKE_MS
         return
       }
       case 'condition': {
-        if (event.on && event.id !== 'dark' && event.id !== 'glow') {
+        if (event.on && AILMENTS.has(event.id)) {
           this.#bubbles.show('sick', this.#player)
         }
       }
@@ -439,7 +461,7 @@ export class DeckScene extends Phaser.Scene {
     this.#nextIdle = time + Phaser.Math.Between(2200, 4200)
     if (state.phase !== 'explore') return
     if (isIll(state)) this.#bubbles.show('sick', this.#player)
-    const near = this.#npcs.filter(
+    const near = this.#people.sprites.filter(
       ({ image }) =>
         image.alpha > 0 &&
         Math.abs(image.x - x) < VIEW_W / 2 &&

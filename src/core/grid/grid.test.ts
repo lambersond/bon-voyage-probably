@@ -26,6 +26,8 @@ const poolDeck = {
     props: [] as Ship['props'],
     npcs: [] as Ship['npcs'],
   },
+  conditions: [] as GameState['conditions'],
+  sys: { flags: {} },
 } as GameState
 
 describe('grid', () => {

@@ -127,6 +127,8 @@ const FEATS: Record<string, Plan> = {
     },
   ],
   witness: [EXPERT, { prefer: ['Read the list'] }],
+  killjoy: [EXPERT, {}],
+  retail: [EXPERT, { prefer: ['Hold still'] }],
 }
 
 describe('achievements', () => {

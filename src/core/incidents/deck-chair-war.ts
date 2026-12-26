@@ -16,6 +16,7 @@ import { DIRS, isWater, STEP } from '../grid'
 import { nearestProp, nearestTile, pass } from '../minute'
 import { settleDown } from '../pastimes'
 import { timeAt } from '../time'
+import { changePlaces } from '../zombies'
 import { followUp } from './follow-up'
 import type { Incident, Rule } from './types'
 
@@ -53,7 +54,8 @@ function lieDown(c: Ctx) {
     })
   }
   const { at } = nearestTile(c, i => wayFrom(i) !== undefined)
-  c.s.player = { ...placeOf(at), facing: wayFrom(at) ?? player.facing }
+  changePlaces(c, placeOf(at))
+  c.s.player = { ...c.s.player, facing: wayFrom(at) ?? player.facing }
   settleDown(c, 'deckChair', chair)
 }
 

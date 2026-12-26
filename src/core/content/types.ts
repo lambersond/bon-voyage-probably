@@ -8,6 +8,9 @@ export interface Mood {
   health: number
   dark: boolean
   sick: boolean
+  bitten: boolean
+  /** Guests who are satisfied right now. */
+  zombies: number
   seen: (id: IncidentId) => boolean
   /** Scheduled for later in this run and still to come. */
   due: (id: IncidentId) => boolean

@@ -5,6 +5,8 @@ import { minute, stride } from '../minute'
 import { swim } from '../pastimes'
 import { knock, talk, useProp, useTile } from '../places'
 import { RULEBOOK } from '../rulebook'
+import { zombiesOf } from '../undead'
+import { changePlaces, follow, shuffle } from '../zombies'
 import { settle, underfoot } from './after-action'
 import { targetOf } from './target'
 import type { Action, Dir, GameState, StepResult } from '../types'
@@ -13,7 +15,12 @@ const WAIT_MINUTES = 5
 
 /** How long one wait takes. Shorter while there is something to watch. */
 export const waitMinutes = ({ urgent, pastime, ship, player }: GameState) =>
-  urgent || pastime || isWater(ship, player.x, player.y) ? 1 : WAIT_MINUTES
+  urgent ||
+  pastime ||
+  isWater(ship, player.x, player.y) ||
+  zombiesOf(ship).length > 0
+    ? 1
+    : WAIT_MINUTES
 
 /**
  * Plays one action. Never changes `state`. An action that does nothing
@@ -109,15 +116,23 @@ function move(
   const [dx, dy] = STEP[dir]
   const x = state.player.x + dx
   const y = state.player.y + dy
-  if (!isWalkable(state, x, y)) return turn(state, dir, [{ t: 'bumped' }])
+  if (!isWalkable(state, x, y)) {
+    const bumped = turn(state, dir, [{ t: 'bumped' }])
+    const isHandingOver =
+      state.conditions.includes('bills') &&
+      zombiesOf(state.ship).some(npc => npc.x === x && npc.y === y)
+    return isHandingOver ? interact(bumped.state) : bumped
+  }
   const c = draft(state)
-  c.s.player = { x, y, facing: dir }
+  c.s.player = { ...state.player, facing: dir }
+  const passedId = changePlaces(c, { x, y })
   c.ev.push({ t: 'moved' })
   swim(c)
   // The minutes of a swimmer go by one `wait` at a time, however they move.
   const isStroke = state.pastime?.id === 'swim' && c.s.pastime !== undefined
   if (!isStroke) stride(c)
   if (!c.s.result) underfoot(c)
+  if (!isStroke) follow(c, passedId)
   settle(c)
   return done(c)
 }
@@ -138,7 +153,10 @@ function wait(state: GameState): StepResult {
   const { queue } = c.y
   const minutes = waitMinutes(state)
   swim(c)
-  for (let n = 0; n < minutes && c.y.queue === queue; n++) minute(c)
+  for (let n = 0; n < minutes && c.y.queue === queue; n++) {
+    minute(c)
+    shuffle(c)
+  }
   settle(c)
   return done(c)
 }
@@ -151,6 +169,8 @@ function interact(state: GameState): StepResult {
   else if (target.prop) useProp(c, target.prop)
   else if (target.door) knock(c, target.door)
   else if (target.tile) useTile(c, target.tile)
+  // Whoever squeezes past somebody may get out of the pool, or into it.
+  swim(c)
   settle(c)
   return done(c)
 }

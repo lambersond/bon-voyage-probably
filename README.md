@@ -14,6 +14,7 @@ in it, and a minute goes by every second.
 - Rooms stay dark until you have looked inside, and three in four crew rooms and
   cabins of others are locked
 - Thirteen incidents, among them an iceberg, a rogue wave and a dodgy shrimp
+- Now and then the shrimp turns guests into zombies, and only the bill helps
 - Play at once as a guest, or make an account for the leaderboard and to keep
   your badges: with a password, or with Google or Discord
 - Keyboard and touch. A day takes about 10 minutes, or more if you rest a lot
@@ -23,7 +24,7 @@ in it, and a minute goes by every second.
 | `W` `A` `S` `D` or arrows | Walk or swim. Hold `Shift` to hurry |
 | `E`, `Enter` or `Space` | Talk, use, next page |
 | `1` to `9` | Pick an answer |
-| `R` | Wait five minutes, or one in a countdown or at rest |
+| `R` | Wait five minutes, or one at rest or in trouble |
 | `L` | Your list. Pick a task to be led to it |
 | `M` | Deck map |
 | `H` | How to stay healthy |
@@ -72,8 +73,9 @@ npx playwright install chromium
 
 It plays a whole voyage with real key presses, signs up, signs in through a
 stand-in for Google and Discord, tries to cheat, clicks without reading, leans
-on the railing, swims, picks a task, looks at the iceberg, goes offline,
-reloads, and uses a tablet, small phones and a split screen.
+on the railing, swims, picks a task, looks at the iceberg, gets bitten by a
+zombie, goes offline, reloads, and uses a tablet, small phones and a split
+screen.
 `npm run e2e -- phone` runs one part. The test build is removed afterwards, so
 run `npm run build` again before `npm start`.
 

@@ -2,6 +2,7 @@ import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import '@/test-utils/client/browser-apis'
 import { EndScreen } from './end-screen'
+import { SHEETS } from '@/game/atlas'
 import { GameSession } from '@/game/session'
 import { retryDelivery, type Delivery } from '@/game/voyage'
 import { authClient } from '@/lib/auth-client'
@@ -75,6 +76,15 @@ describe('components/play/end-screen', () => {
     expect(
       screen.getByRole('heading', { name: 'You have checked out' }),
     ).toBeInTheDocument()
+  })
+
+  it('should show what has become of someone who likes it there', () => {
+    setUp({ result: makeResult({ outcome: 'died', cause: 'satisfied' }) })
+    const bill = screen.getByText('Died: Customer satisfaction')
+    const portrait = bill.closest('section')!.querySelector('.pixelated')
+    expect(portrait).toHaveStyle({
+      backgroundImage: `url(${SHEETS.zombies.url})`,
+    })
   })
 
   it.each([

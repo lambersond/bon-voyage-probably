@@ -17,6 +17,12 @@ const SCENES: Partial<Record<IncidentId, ScenePicture>> = {
     x: 0,
     y: 0,
   },
+  zombies: {
+    ...PICTURES.satisfaction,
+    alt: 'Four green guests with a thumb up, and a chart: guest satisfaction. The line leaves the frame.',
+    x: 0,
+    y: 0,
+  },
   // Above the talk box, beside whoever stands in the middle.
   unsinkable: {
     ...PICTURES.brochure,

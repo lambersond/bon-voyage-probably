@@ -1,6 +1,8 @@
 import {
+  blockersOf,
   isOnTheWay,
   isWater,
+  isZombie,
   roomAt,
   STEP,
   step,
@@ -44,16 +46,15 @@ export class Player {
     return next.state !== before
   }
 
-  /** The way to the nearest tile that passes, around puddles if possible. */
+  /** The way to the nearest tile that passes, around puddles and zombies. */
   toward(test: TileTest): Way | undefined {
     const { ship } = this.state
-    const wet = new Set(
-      ship.props
-        .filter(p => p.kind === 'puddle')
-        .map(p => p.y * ship.width + p.x),
+    const puddles = ship.props.filter(p => p.kind === 'puddle')
+    const avoid = new Set(
+      [...puddles, ...blockersOf(this.state)].map(p => p.y * ship.width + p.x),
     )
-    const dry = this.search(test, wet)
-    return dry ?? (wet.size > 0 ? this.search(test, new Set()) : undefined)
+    const clear = this.search(test, avoid)
+    return clear ?? (avoid.size > 0 ? this.search(test, new Set()) : undefined)
   }
 
   private search(test: TileTest, avoid: ReadonlySet<number>): Way | undefined {
@@ -97,12 +98,22 @@ export class Player {
     )
   }
 
+  /** One step, past anybody in the way who would bite. */
+  go(dir: Dir) {
+    const { player, ship } = this.state
+    const x = player.x + STEP[dir][0]
+    const y = player.y + STEP[dir][1]
+    this.act({ t: 'move', dir })
+    const isBlocked = this.zombies().some(n => n.x === x && n.y === y)
+    if (isBlocked && this.state.ship === ship) this.act({ t: 'interact' })
+  }
+
   /** Walk one step, or face and use the target. True when used. */
   approach(targets: Spot[]): boolean {
     const way = this.towardAny(targets)
     if (!way) throw new Error('no way there')
     if (way.dir) {
-      this.act({ t: 'move', dir: way.dir })
+      this.go(way.dir)
       return false
     }
     const { x, y } = this.state.player
@@ -137,6 +148,10 @@ export class Player {
 
   npc(id: string) {
     return this.state.ship.npcs.filter(n => n.id === id)
+  }
+
+  zombies() {
+    return this.state.ship.npcs.filter(n => isZombie(n))
   }
 
   earned(achievement: string) {

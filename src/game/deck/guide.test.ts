@@ -3,7 +3,7 @@ import { routeTo } from './route'
 import { goalPlace, isWater, STEP, type Dir } from '@/core'
 import { GOAL_LABELS, WINDOWS } from '@/test-utils/bot/constants'
 import { exploringSession, openWay } from '@/test-utils/client/sessions'
-import { awake, type Player } from '@/test-utils/player'
+import { awake, outbreak, type Player } from '@/test-utils/player'
 
 /** Most have a locked bridge. In one, a chair is nearest from outside. */
 const SEEDS = ['lead-1', 'lead-5', 'lead-7', 'lead-11']
@@ -40,8 +40,12 @@ function swimmers(seed: string, id: string) {
 
 /** One step along the arrow, or whatever can be done at the end of it. */
 function follow(p: Player, id: string) {
-  const answers = [GOAL_LABELS[id] ?? '-', 'Ask for a visitor sticker']
   const { dialogue, player } = p.state
+  const answers = [
+    GOAL_LABELS[id] ?? '-',
+    'Ask for a visitor sticker',
+    'Print everybody',
+  ]
   const target = destination(p.state, id)
   if (dialogue) {
     p.answer((labels, open) => {
@@ -62,14 +66,13 @@ function follow(p: Player, id: string) {
 
 /** How the goal stands after going where the arrow leads. */
 function outcome(p: Player, id: string) {
-  for (let n = 0; n < 500 && p.state.goals[0]!.status === 'open'; n++) {
-    follow(p, id)
-  }
-  return p.state.goals[0]!.status
+  const status = () => p.state.goals.find(g => g.id === id)!.status
+  for (let n = 0; n < 500 && status() === 'open'; n++) follow(p, id)
+  return status()
 }
 
 describe('game/deck/guide', () => {
-  it.each(Object.keys(WINDOWS).filter(id => id !== 'laps'))(
+  it.each(Object.keys(WINDOWS).filter(id => id !== 'laps' && id !== 'bills'))(
     'should lead to where a goal can be done: %s',
     id => {
       for (const seed of SEEDS) {
@@ -77,6 +80,14 @@ describe('game/deck/guide', () => {
       }
     },
   )
+
+  it('should lead to the bills, and then to everyone who needs one', () => {
+    for (const seed of SEEDS) {
+      const p = outbreak(seed)
+      expect([seed, outcome(p, 'bills')]).toEqual([seed, 'done'])
+      expect(p.zombies()).toEqual([])
+    }
+  })
 
   it.each(['sunbathe', 'stretch'])(
     'should lead a swimmer out of the pool to a deck chair: %s',

@@ -27,6 +27,8 @@ export interface Look {
   coat?: Color
   coatShade?: Color
   noEyes?: boolean
+  /** Holds both arms out in front. */
+  isReaching?: boolean
   /** Painted before the ink outline, so it gets one. */
   shape?: Paint
   /** Painted after the outline: buttons, glasses, patterns. */

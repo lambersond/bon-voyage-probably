@@ -5,11 +5,17 @@ import type { SpriteKind } from '@/core/types'
 export function Person({
   sprite,
   scale,
+  isZombie = false,
   className,
-}: Readonly<{ sprite: SpriteKind; scale: number; className?: string }>) {
+}: Readonly<{
+  sprite: SpriteKind
+  scale: number
+  isZombie?: boolean
+  className?: string
+}>) {
   return (
     <Sprite
-      sheet={SHEETS.characters}
+      sheet={isZombie ? SHEETS.zombies : SHEETS.characters}
       frame={charFrame(sprite, 'down')}
       scale={scale}
       className={className}

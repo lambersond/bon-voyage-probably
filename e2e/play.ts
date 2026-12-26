@@ -1,4 +1,7 @@
+import { withKeys } from './drivers'
+import { readState } from './game'
 import { step, type Action, type GameState } from '@/core'
+import { Player } from '@/test-utils/player'
 import type { Driver, Page, Plan } from './types'
 
 const PATIENCE_MS = 5000
@@ -148,4 +151,18 @@ export async function play(
     state = after
   }
   return state
+}
+
+/** Plans from where the game is now, and plays it with real keys. */
+export async function go(page: Page, plan: (player: Player) => void) {
+  const from = await readState(page)
+  const player = new Player(from)
+  plan(player)
+  await play(page, withKeys(page), { from, actions: player.log })
+  return player
+}
+
+/** Hears everybody out and gives the last answer there is. */
+export const readOn = (player: Player) => {
+  while (player.state.dialogue) player.answer((_, open) => open.at(-1)!)
 }

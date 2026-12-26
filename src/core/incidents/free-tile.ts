@@ -1,12 +1,15 @@
 import { lookup } from '../grid'
 import type { Ctx } from '../context'
+import type { Spot } from '../types'
 
-/** Whether something can be put down here. */
+/** Whether something can be put down here. Not where somebody belongs. */
 export const freeTile = (c: Ctx, i: number) => {
   const { ship, player } = c.s
+  const isHere = ({ x, y }: Spot) => y * ship.width + x === i
   return (
     lookup(ship).walk[i] === 1 &&
-    i !== player.y * ship.width + player.x &&
-    !ship.props.some(p => p.y * ship.width + p.x === i)
+    !isHere(player) &&
+    !ship.props.some(p => isHere(p)) &&
+    !ship.npcs.some(n => isHere(n) || (n.home && isHere(n.home)))
   )
 }

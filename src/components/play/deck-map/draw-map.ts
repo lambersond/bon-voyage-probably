@@ -1,5 +1,5 @@
-import { FLOORS, LOCKED, PX, TILES, UNKNOWN } from './constants'
-import { contains, lockedRoomAt, type Ship } from '@/core'
+import { FLOORS, LOCKED, PX, TILES, UNKNOWN, ZOMBIE } from './constants'
+import { contains, isZombie, lockedRoomAt, type Ship } from '@/core'
 import { PALETTE } from '@/game/atlas'
 
 /** A drop of water in one square: how far down, how far in, how wide. */
@@ -19,7 +19,7 @@ export const drawMap = (
   ship: Ship,
   visited: ReadonlySet<string>,
 ) => {
-  const { width, tiles, rooms, props } = ship
+  const { width, tiles, rooms, props, npcs } = ship
   const paint = (x: number, y: number, color: string) => {
     pen.fillStyle = color
     pen.fillRect(x * PX, y * PX, PX, PX)
@@ -31,6 +31,12 @@ export const drawMap = (
     for (const [top, left, wide] of DROP) {
       pen.fillRect(x * PX + left, y * PX + top, wide, 1)
     }
+  }
+
+  const zombie = (x: number, y: number) => {
+    paint(x, y, PALETTE.K)
+    pen.fillStyle = ZOMBIE
+    pen.fillRect(x * PX + 2, y * PX + 2, PX - 4, PX - 4)
   }
 
   const indoors = rooms.filter(
@@ -51,5 +57,8 @@ export const drawMap = (
     if (kind === 'puddle') paint(x, y, PALETTE.e)
     if (kind === 'iceChunk') paint(x, y, PALETTE.i)
     if (kind === 'waterFountain') drop(x, y)
+  }
+  for (const { x, y } of npcs.filter(npc => isZombie(npc))) {
+    if (!unknown.some(room => contains(room, x, y))) zombie(x, y)
   }
 }

@@ -1,10 +1,18 @@
-import { isWalkable, isWater, STEP, type Dir, type GameState } from '@/core'
+import { STEP_MS } from './constants'
+import {
+  isSqueeze,
+  isWalkable,
+  isWater,
+  STEP,
+  type Action,
+  type Dir,
+  type GameState,
+} from '@/core'
 import type { GameSession } from '../session'
+import type { Step } from './types'
 
-/** One pixel per frame at 60 Hz, so walking stays perfectly even. */
-export const STEP_MS = (1000 / 60) * 16
 const BRISK_STEP_MS = STEP_MS / 2
-/** A stroke, or a step into or out of the water, takes so many times as long. */
+/** How much longer a stroke, a step at the rim or past a zombie takes. */
 const STROKE = 2
 /** Holding a new direction this long turns a turn into a walk. */
 export const TURN_MS = 90
@@ -33,10 +41,9 @@ export class Walker {
   #use = false
   #wait = false
   #rest = false
-  #dir: Dir | undefined
+  /** The step under way. A new speed waits for the next one. */
+  #step: Step | undefined
   #elapsed = 0
-  /** How long the step under way takes. A new speed waits for the next one. */
-  #stepMs = STEP_MS
   #chained = false
   #pauseLeft = 0
   /** When there was last a talk, and from when on "use" counts again. */
@@ -88,35 +95,41 @@ export class Walker {
   }
 
   get moving() {
-    return this.#dir !== undefined
+    return this.#step !== undefined
   }
 
   /** Which way to draw the player. */
   get facing(): Dir {
-    return this.#dir ?? this.#session.getState().player.facing
+    return this.#step?.dir ?? this.#session.getState().player.facing
   }
 
   /** How far into the current step, from 0 to 1. */
   get progress() {
-    return this.#dir ? Math.min(1, this.#elapsed / this.#stepMs) : 0
+    return this.#step ? Math.min(1, this.#elapsed / this.#step.ms) : 0
   }
 
   update(ms: number) {
-    if (this.#dir) {
+    if (this.#step) {
+      const step = this.#step
       this.#elapsed += ms
-      if (this.#elapsed < this.#stepMs) return
-      const dir = this.#dir
-      const extra = Math.min(this.#elapsed - this.#stepMs, this.#stepMs / 2)
-      this.#dir = undefined
+      if (this.#elapsed < step.ms) return
+      const extra = Math.min(this.#elapsed - step.ms, step.ms / 2)
+      this.#step = undefined
       this.steps++
-      this.#session.dispatch({ t: 'move', dir })
+      this.#session.dispatch(step.action)
       this.#chained = true
       this.#next(0)
       // Carry the leftover time over, or long walks would stutter.
-      if (this.#dir) this.#elapsed = extra
+      if (this.#step) this.#elapsed = extra
       return
     }
     this.#next(ms)
+  }
+
+  #setOff(dir: Dir, action: Action, slower: number) {
+    const ms = this.#brisk === this.#hurry ? STEP_MS : BRISK_STEP_MS
+    this.#step = { dir, action, ms: ms * slower }
+    this.#elapsed = 0
   }
 
   /** Whether "use" is more than pressing on after a talk. */
@@ -150,6 +163,10 @@ export class Walker {
       this.#use = false
       if (this.#isMeant()) {
         this.#chained = false
+        if (isSqueeze(state)) {
+          this.#setOff(state.player.facing, { t: 'interact' }, STROKE)
+          return
+        }
         this.#session.dispatch({ t: 'interact' })
         // A key that is still down would end a rest as soon as it begins.
         if (this.#session.getState().pastime?.stop) this.clear()
@@ -197,10 +214,7 @@ export class Walker {
       return
     }
     if (isOpen) {
-      const stepMs = this.#brisk === this.#hurry ? STEP_MS : BRISK_STEP_MS
-      this.#stepMs = isWet || isAtRim ? stepMs * STROKE : stepMs
-      this.#dir = dir
-      this.#elapsed = 0
+      this.#setOff(dir, { t: 'move', dir }, isWet || isAtRim ? STROKE : 1)
       return
     }
     this.#session.dispatch({ t: 'move', dir })

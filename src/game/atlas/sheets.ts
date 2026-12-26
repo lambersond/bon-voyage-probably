@@ -5,6 +5,14 @@ import { PROP_COUNT } from './prop-frame'
 import { TILE_COUNT } from './tile-index'
 import type { Picture, Sheet } from './types'
 
+/** How people stand on a sheet: a row for each, four ways, three frames. */
+const PEOPLE = {
+  frameWidth: CHAR_W,
+  frameHeight: CHAR_H,
+  columns: DIRS.length * 3,
+  count: SPRITES.length * DIRS.length * 3,
+}
+
 export const SHEETS = {
   tiles: {
     key: 'tiles',
@@ -22,21 +30,15 @@ export const SHEETS = {
     columns: 16,
     count: PROP_COUNT,
   },
-  characters: {
-    key: 'characters',
-    url: '/art/characters.png',
-    frameWidth: CHAR_W,
-    frameHeight: CHAR_H,
-    columns: 12,
-    count: SPRITES.length * DIRS.length * 3,
-  },
+  characters: { key: 'characters', url: '/art/characters.png', ...PEOPLE },
+  zombies: { key: 'zombies', url: '/art/zombies.png', ...PEOPLE },
   swimmer: {
     key: 'swimmer',
     url: '/art/swimmer.png',
     frameWidth: SWIM_SIZE,
     frameHeight: SWIM_SIZE,
     columns: DIRS.length * 3,
-    count: DIRS.length * 3,
+    count: DIRS.length * 3 * 2,
   },
   icons: {
     key: 'icons',
@@ -62,6 +64,12 @@ export const PICTURES = {
   rogueWave: {
     key: 'rogueWave',
     url: '/art/rogue-wave.png',
+    width: 240,
+    height: 160,
+  },
+  satisfaction: {
+    key: 'satisfaction',
+    url: '/art/satisfaction.png',
     width: 240,
     height: 160,
   },

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from 'react'
 import clsx from 'clsx'
+import { Person } from '@/components/common/person'
 import { PropPicture } from '@/components/common/prop-picture'
 import { COMPANY, type RunResult } from '@/core'
 import { causeName, formatScore, outcomeName } from '@/utils/format'
@@ -11,6 +12,22 @@ const HEADLINES = {
   died: 'You have checked out',
   abandoned: 'You wandered off',
 } as const
+
+/** A made bed, what might have helped, or what has become of the player. */
+const Souvenir = ({ outcome, cause }: Readonly<RunResult>) => {
+  const className = 'max-[400px]:hidden'
+  if (cause === 'satisfied') {
+    return <Person sprite='player' scale={3} isZombie className={className} />
+  }
+  return (
+    <PropPicture
+      kind={outcome === 'survived' ? 'bed' : 'lifeRing'}
+      variant={0}
+      scale={2}
+      className={className}
+    />
+  )
+}
 
 /** How it ended, and what that was worth. Takes the focus when it appears. */
 export function FinalBill({
@@ -32,12 +49,7 @@ export function FinalBill({
           lived ? 'bg-leaf' : 'bg-maroon',
         )}
       >
-        <PropPicture
-          kind={lived ? 'bed' : 'lifeRing'}
-          variant={0}
-          scale={2}
-          className='max-[400px]:hidden'
-        />
+        <Souvenir {...result} />
         <div>
           <p className='pixel-label text-sun'>
             {outcomeName(outcome)}

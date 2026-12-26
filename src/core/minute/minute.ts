@@ -15,6 +15,7 @@ import { endDay } from '../endings'
 import { expireGoals } from '../goals'
 import { unwind } from '../pastimes'
 import { BEDTIME, MIDNIGHT, SUN, timeAt } from '../time'
+import { zombiesOf } from '../undead'
 import { illness } from './illness'
 import { needs } from './needs'
 import { spread } from './outbreak'
@@ -99,6 +100,11 @@ function announce(c: Ctx) {
           c.s.stats.suspicion >= 50
             ? 'Guests with a file who are found outside will be tidied up.'
             : 'Guests found outside are left where they are, and billed.',
+          ...(zombiesOf(c.s.ship).length > 0
+            ? [
+                'Final bills go under every door at midnight. After that we expect no satisfied guests.',
+              ]
+            : []),
         ],
       },
     })

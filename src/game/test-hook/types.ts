@@ -13,6 +13,10 @@ export interface TestHook {
     moving: boolean
     /** Whether the player is drawn as a swimmer. */
     swimming: boolean
+    /** Whether the player is drawn as a zombie. */
+    green: boolean
+    /** Zombies in the rooms that can be seen. */
+    zombies: number
     dark: number
     arrow: boolean
     /** The picture that covers the ship while an incident is told. */

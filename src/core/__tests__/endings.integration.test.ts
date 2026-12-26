@@ -76,6 +76,20 @@ const DEATHS: Record<DeathCause, Plan> = {
   ],
   iceberg: [LAZY, { deaf: true }],
   injury: [LAZY, DIVE],
+  satisfied: [
+    LAZY,
+    {
+      deaf: true,
+      prefer: ['Eat the shrimp'],
+      errands: [
+        {
+          when: p => clockOf(p) > 630 && clockOf(p) < 700,
+          targets: propsOf('buffetCounter'),
+          label: 'Take some melon',
+        },
+      ],
+    },
+  ],
 }
 
 const firstLine = (p: Player) => p.state.result!.breakdown[0]!.label

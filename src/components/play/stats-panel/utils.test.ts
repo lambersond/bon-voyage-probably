@@ -1,4 +1,10 @@
-import { conditionLabels, dollars, warningFor } from './utils'
+import { chipsOf, dollars, warningFor } from './utils'
+import { createGame, type GameState } from '@/core'
+
+const state = createGame('panel')
+const guest = state.ship.npcs.find(({ staff }) => !staff)
+
+const chips = (changes: Partial<GameState>) => chipsOf({ ...state, ...changes })
 
 describe('components/play/stats-panel/utils', () => {
   it.each([
@@ -20,9 +26,21 @@ describe('components/play/stats-panel/utils', () => {
   })
 
   it('should label conditions in a fixed order', () => {
-    expect(conditionLabels(['dark', 'norovirus'])).toEqual([
+    expect(chips({ conditions: ['dark', 'norovirus'] })).toEqual([
       'Norovirus',
       'Power cut',
     ])
+  })
+
+  it('should say how many guests are satisfied, but not that nobody is', () => {
+    const npcs = [
+      { ...guest!, undead: 'roaming' as const },
+      { ...guest!, undead: 'cured' as const },
+      guest!,
+    ]
+    expect(chips({})).toEqual([])
+    expect(
+      chips({ conditions: ['bitten'], ship: { ...state.ship, npcs } }),
+    ).toEqual(['Turning green', 'Satisfied: 25%'])
   })
 })

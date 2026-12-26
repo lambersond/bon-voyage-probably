@@ -1,15 +1,31 @@
-import { FLOORS, LOCKED, PURPOSE, UNKNOWN } from './constants'
+import { FLOORS, LOCKED, PURPOSE, UNKNOWN, ZOMBIE } from './constants'
 import { Icon } from '@/components/common/icon'
 import { PALETTE } from '@/game/atlas'
 import type { Room } from '@/core'
 
+const Marked = ({
+  color,
+  children,
+}: Readonly<{ color: string; children: string }>) => (
+  <li className='flex items-center gap-2.5'>
+    <span
+      aria-hidden
+      className='size-5 flex-none border-4 border-ink'
+      style={{ background: color }}
+    />
+    <span className='text-sm leading-tight font-bold'>{children}</span>
+  </li>
+)
+
 export function MapLegend({
   rooms,
   visited,
+  hasZombies,
 }: Readonly<{
   /** In the order of their numbers on the plan. */
   rooms: Room[]
   visited: ReadonlySet<string>
+  hasZombies: boolean
 }>) {
   /** The pool is in the open, for all to see. */
   const isSeen = ({ id, kind }: Room) => kind === 'pool' || visited.has(id)
@@ -46,14 +62,8 @@ export function MapLegend({
           Drinking water, free
         </span>
       </li>
-      <li className='flex items-center gap-2.5'>
-        <span
-          aria-hidden
-          className='size-5 flex-none border-4 border-ink'
-          style={{ background: LOCKED }}
-        />
-        <span className='text-sm leading-tight font-bold'>Locked door</span>
-      </li>
+      <Marked color={LOCKED}>Locked door</Marked>
+      {hasZombies && <Marked color={ZOMBIE}>Satisfied guest</Marked>}
     </ol>
   )
 }

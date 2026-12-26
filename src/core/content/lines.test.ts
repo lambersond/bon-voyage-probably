@@ -3,6 +3,7 @@ import { generateShip } from '../ship'
 import { LINES } from './lines'
 import { PASTIME_TEXT } from './pastime-text'
 import { PROP_TEXT } from './prop-text'
+import { FURY, RAVES, SYMPTOMS } from './zombie-text'
 import { fits, isPlain } from '@/test-utils/text-problems'
 
 describe('LINES', () => {
@@ -12,6 +13,9 @@ describe('LINES', () => {
     const things = [
       ...Object.values(PROP_TEXT),
       ...Object.values(PASTIME_TEXT),
+      RAVES,
+      ...Object.values(SYMPTOMS),
+      ...Object.values(FURY),
     ].flatMap(q => q ?? [])
     expect([...pages, ...things].filter(text => !fits(text))).toEqual([])
     expect(new Set(pages).size).toBe(pages.length)
@@ -33,6 +37,8 @@ describe('LINES', () => {
       generateShip(`cast-${i}`),
     ).flatMap(ship => ship.npcs)
     expect(people.filter(n => !LINES[n.id])).toEqual([])
+    const guests = people.filter(n => !n.staff && n.id !== 'mate')
+    expect(guests.filter(n => !FURY[n.id])).toEqual([])
     expect(people.filter(n => !isPlain(n.name))).toEqual([])
   })
 })

@@ -44,6 +44,14 @@ export const STAFF_LINES: Record<string, readonly Line[]> = {
       text: 'Someone steered my ship. The fingerprints are sunscreen.',
       when: m => m.flag('steered'),
     },
+    {
+      text: 'I count passengers, not pulses. The number is correct.',
+      when: m => m.zombies > 0,
+    },
+    {
+      text: 'Head office had already ordered the trophy.',
+      when: m => m.flag('spoiled'),
+    },
   ],
   cook: [
     { text: 'Everything is fresh. Fresh is a feeling.' },
@@ -77,6 +85,14 @@ export const STAFF_LINES: Record<string, readonly Line[]> = {
       text: 'We hit ice? Good. We were low.',
       when: m => m.seen('iceberg'),
     },
+    {
+      text: 'Nobody ever asked for seconds before. I am not going to ask why.',
+      when: m => m.zombies > 0,
+    },
+    {
+      text: 'They were happy. And you had to show them the price.',
+      when: m => m.flag('spoiled'),
+    },
   ],
   bartender: [
     { text: 'Water is four dollars. The glass is included. For now.' },
@@ -103,6 +119,14 @@ export const STAFF_LINES: Record<string, readonly Line[]> = {
     {
       text: 'They say spirits kill the bug. They do not. Soap does. Tragic.',
       when: m => isCodeRed(m.outbreak),
+    },
+    {
+      text: 'You look happy. I can fix that. What are you having?',
+      when: m => m.bitten,
+    },
+    {
+      text: 'They do not drink and they do not tip. I was against it from the start.',
+      when: m => m.zombies > 0,
     },
   ],
   doctor: [
@@ -138,6 +162,26 @@ export const STAFF_LINES: Record<string, readonly Line[]> = {
       text: 'Shrimp? I will fetch the good bucket. You will want it.',
       when: m => m.flag('shrimp'),
     },
+    {
+      text: 'Three guests came in to say they feel fine. I have isolated them.',
+      when: m => m.due('zombies'),
+    },
+    {
+      text: 'You look content. It is serious, but it is not expensive. Yet.',
+      when: m => m.bitten,
+    },
+    {
+      text: 'Medically, they have no pulse. Commercially, they are our best guests.',
+      when: m => m.zombies > 0,
+    },
+    {
+      text: 'I told one what the treatment costs. He was cured before I could start.',
+      when: m => m.zombies > 0,
+    },
+    {
+      text: 'They all have a pulse again. It is very high.',
+      when: m => m.flag('spoiled'),
+    },
   ],
   muster: [
     { text: 'If the alarm goes, come here. Do not pack. People pack.' },
@@ -167,6 +211,10 @@ export const STAFF_LINES: Record<string, readonly Line[]> = {
     {
       text: 'After a wave like that, the deck is just a suggestion.',
       when: m => m.seen('rogueWave'),
+    },
+    {
+      text: 'I counted them. They all stood still for it. Best drill of my life.',
+      when: m => m.zombies > 0,
     },
   ],
   band: [
@@ -198,6 +246,10 @@ export const STAFF_LINES: Record<string, readonly Line[]> = {
       text: 'Late set tonight. Anyone may sing. We cannot stress that enough.',
       when: m => m.clock > timeAt(17),
     },
+    {
+      text: 'They stay for the whole set. We have had to learn a tenth song.',
+      when: m => m.zombies > 0,
+    },
   ],
   security: [
     { text: 'We are Guest Relations. We relate to guests. At length.' },
@@ -227,6 +279,18 @@ export const STAFF_LINES: Record<string, readonly Line[]> = {
     {
       text: 'Spotless record. Suspicious, in its way.',
       when: m => m.suspicion === 0 && m.clock > timeAt(12),
+    },
+    {
+      text: 'Not one complaint since lunch. I have had to invent some.',
+      when: m => m.zombies > 0,
+    },
+    {
+      text: 'You are handing out bills? To happy guests? That goes in the file.',
+      when: m => m.flag('billed'),
+    },
+    {
+      text: 'Nothing but complaints again. I feel like myself.',
+      when: m => m.flag('spoiled'),
     },
   ],
   steward: [
@@ -261,6 +325,26 @@ export const STAFF_LINES: Record<string, readonly Line[]> = {
     {
       text: 'Tip jars help us forget faces. I am nearly out of forgetting.',
       when: m => m.suspicion >= 40,
+    },
+    {
+      text: 'A guest thanked me this morning. I have told the doctor.',
+      when: m => m.due('zombies'),
+    },
+    {
+      text: 'They do not sleep, so I have no beds to make. Do not fix this.',
+      when: m => m.zombies > 0,
+    },
+    {
+      text: 'They will not follow you into the pool. The sign says to shower first.',
+      when: m => m.zombies > 0,
+    },
+    {
+      text: 'They leave you alone during a meal, a show or a nap. They take you for one of them.',
+      when: m => m.zombies > 0,
+    },
+    {
+      text: 'A guest shouted at me today. I nearly cried. It was lovely.',
+      when: m => m.flag('spoiled'),
     },
   ],
 }

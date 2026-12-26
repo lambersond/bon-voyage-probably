@@ -7,7 +7,9 @@ jest.mock('@/lib/auth-client', () => ({}))
 
 const well = exploringSession().getState()
 const thirsty: GameState = { ...well, stats: { ...well.stats, hydration: 49 } }
-const buffet = well.ship.rooms.find(({ kind }) => kind === 'buffet')!
+const { ship } = well
+const buffet = ship.rooms.find(({ kind }) => kind === 'buffet')!
+const zombie = { ...ship.npcs[0]!, undead: 'roaming' as const }
 
 const show = (state: GameState) => {
   const { result, rerender } = renderHook(
@@ -38,6 +40,7 @@ describe('components/play/tips/use-tip', () => {
   })
 
   it.each<[string, Partial<GameState>, string]>([
+    ['a zombie', { ship: { ...ship, npcs: [zombie] } }, 'every 2 of yours'],
     ['norovirus', { conditions: ['norovirus'] }, 'Being ill stops you'],
     ['bad food', { conditions: ['foodPoisoning'] }, 'Being ill stops you'],
     ['bruises', { stats: { ...well.stats, health: 69 } }, 'Rest to get well'],

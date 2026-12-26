@@ -2,12 +2,15 @@ import { Icon } from '../common/icon'
 import {
   BANDAGE_BELOW,
   CLEAN_MINUTES,
+  FEE_MINUTES,
+  FEES,
   formatClock,
   gains,
   ILL_MINUTES,
   MINUTES_TO_HEAL,
   NOROVIRUS_HURTS,
   REMEDIES,
+  SLOWER,
   SUN,
   WATER,
 } from '@/core'
@@ -89,6 +92,27 @@ export function HealthGuide() {
           Food poisoning takes {ILL_MINUTES.foodPoisoning} minutes, unless the
           medic ends it. Both dry you out, and not even rest heals you until
           they are over.
+        </li>
+      </Part>
+      <Part icon='suspicion' title='Do not get too satisfied'>
+        <li>
+          Some afternoons, the shrimp turns guests into zombies. They take one
+          step for every {SLOWER} of yours. When one leans in, step away, or it
+          bites.
+        </li>
+        <li>
+          Once you are bitten, the others let you through, and you have at least{' '}
+          {FEE_MINUTES} minutes to pay for something. A drink, a tip or the
+          medic: it is the bill that helps.
+        </li>
+        <li>
+          The bar prints everybody&apos;s final bill for ${FEES.printing}. Hand
+          one over, and you have an angry guest again.
+        </li>
+        <li>
+          Zombies obey signs. They stay out of your cabin, the crew rooms and
+          the pool. They also leave you alone during a meal, a show or a nap,
+          but not on a deck chair.
         </li>
       </Part>
       <table className='w-full text-left text-sm'>

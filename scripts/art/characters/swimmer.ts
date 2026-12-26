@@ -1,6 +1,7 @@
 import { Img } from '../img'
 import { figure } from './figure'
 import { player } from './player'
+import { turnGreen, zombie } from './zombie'
 import { CHAR_W, SWIM_SIZE } from '@/game/atlas'
 import type { View } from './types'
 
@@ -49,11 +50,13 @@ const BODY: Record<View, string> = {
 }
 
 /** The player in the water. `frame` 0 floats, 1 and 2 swim. */
-export const swimmer = (view: View, frame: number) => {
+export const swimmer = (view: View, frame: number, isGreen: boolean) => {
+  const look = isGreen ? zombie(player) : player
   const body = new Img(3 * COLUMN, SWIM_SIZE)
     .art(BODY[view], 0, SHOULDERS)
     .crop(frame * COLUMN, 0, SWIM_SIZE, SWIM_SIZE)
-  return new Img(SWIM_SIZE, SWIM_SIZE)
-    .blit(figure(player, view, 0).crop(0, 0, CHAR_W, HEAD), 4, 3)
+  const img = new Img(SWIM_SIZE, SWIM_SIZE)
+    .blit(figure(look, view, 0).crop(0, 0, CHAR_W, HEAD), 4, 3)
     .blit(body, 0, 0)
+  return isGreen ? turnGreen(img, player) : img
 }

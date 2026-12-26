@@ -1,4 +1,4 @@
-import { WATER, type ConditionId } from '@/core'
+import { satisfaction, WATER, type ConditionId, type GameState } from '@/core'
 import type { MeterStat } from './types'
 
 /** Words for when a meter gets serious, so color is never the only sign. */
@@ -25,9 +25,17 @@ export const dollars = (n: number) => (n < 0 ? `-$${-n}` : `$${n}`)
 const CONDITIONS: readonly (readonly [ConditionId, string])[] = [
   ['norovirus', 'Norovirus'],
   ['foodPoisoning', 'Food poisoning'],
+  ['bitten', 'Turning green'],
   ['dark', 'Power cut'],
 ]
 
-/** Labels for the conditions that get a chip. A countdown has its own banner. */
-export const conditionLabels = (conditions: readonly ConditionId[]) =>
-  CONDITIONS.filter(([id]) => conditions.includes(id)).map(([, label]) => label)
+/** What else there is to know right now. A countdown has its own banner. */
+export const chipsOf = ({ conditions, ship }: GameState) => {
+  const satisfied = satisfaction(ship)
+  return [
+    ...CONDITIONS.filter(([id]) => conditions.includes(id)).map(
+      ([, label]) => label,
+    ),
+    ...(satisfied > 0 ? [`Satisfied: ${satisfied}%`] : []),
+  ]
+}

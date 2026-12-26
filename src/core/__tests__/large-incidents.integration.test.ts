@@ -1,6 +1,12 @@
 /** @jest-environment node */
 import { howFar } from '../incidents/utils'
-import { createGame, step, type GameEvent } from '@/core'
+import {
+  createGame,
+  isZombie,
+  step,
+  type GameEvent,
+  type GameState,
+} from '@/core'
 import { playDay, SENSIBLE } from '@/test-utils/bot'
 import { LAZY, reach, type Plan } from '@/test-utils/plans'
 import { Player } from '@/test-utils/player'
@@ -11,6 +17,21 @@ const isSaved = (p: Player) =>
 
 const isLastCall = (e: GameEvent) =>
   e.t === 'toast' && e.text.startsWith('Five minutes left')
+
+/** How long the walk to where the countdown leads takes. */
+function minutesThere(state: GameState) {
+  const { target } = state.urgent!
+  const way = new Player(state).toward(
+    (x, y) => x === target?.x && y === target.y,
+  )
+  return Math.ceil(way!.steps / state.pace)
+}
+
+const withoutZombies = (state: GameState): GameState => {
+  const { ship } = state
+  const npcs = ship.npcs.filter(npc => !isZombie(npc))
+  return { ...state, ship: { ...ship, npcs } }
+}
 
 describe('large incidents', () => {
   it('saves those who are late for the iceberg in a life jacket', () => {
@@ -28,14 +49,11 @@ describe('large incidents', () => {
         if (!urgent || before.urgent) return
         if (!urgent.label.startsWith('Get to ')) return
         if (urgent.label.includes('toilet')) return
-        const { target, minutesLeft } = urgent
-        const way = new Player(after).toward(
-          (x, y) => x === target?.x && y === target.y,
-        )
-        const minutes = Math.ceil(way!.steps / after.pace)
         const { hint } = before.dialogue!.choices[0]!
-        const isTold = hint?.startsWith(`It is ${howFar(minutes)}.`)
-        if (!isTold || minutes > minutesLeft) wrong.push(`berg-${i}`)
+        const straight = minutesThere(withoutZombies(after))
+        const isTold = hint?.startsWith(`It is ${howFar(straight)}.`)
+        const isInTime = minutesThere(after) <= urgent.minutesLeft
+        if (!isTold || !isInTime) wrong.push(`berg-${i}`)
         met++
       }
       playDay(p, SENSIBLE, i + 1)

@@ -23,6 +23,7 @@ const PICTURES: Record<string, ReactNode> = {
   mingler: <Person sprite='passengerA' scale={2} />,
   model: <Person sprite='officer' scale={2} />,
   broke: <Icon name='money' scale={3} />,
+  killjoy: <Person sprite='passengerB' scale={2} isZombie />,
   eventful: prop('wardrobe'),
   rocks: prop('iceChunk'),
   frontRow: <Icon name='hydration' scale={3} />,
@@ -31,6 +32,7 @@ const PICTURES: Record<string, ReactNode> = {
   towels: prop('towelAnimal', TOWEL.watching),
   helm: prop('helm'),
   witness: prop('crate'),
+  retail: <Person sprite='player' scale={2} isZombie />,
 }
 
 export function AchievementBadge({

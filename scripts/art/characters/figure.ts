@@ -5,6 +5,20 @@ import type { Look, View } from './types'
 /** Which way the arms go in each walking frame. */
 const SWING = [0, 1, -1]
 
+/** Both arms point the way they are going. They sink a little on each step. */
+const reachOut = (img: Img, o: Look, view: View, top: number, sink: number) => {
+  if (view === 'side') {
+    img.rect(2, top + 1, 6, 2, o.shirtShade)
+    img.rect(0, top + 1 + sink, o.sleeve === 'long' ? 2 : 4, 2, o.skin)
+    return
+  }
+  const [left, right] = o.wide ? [2, 11] : [3, 10]
+  for (const x of [left, right]) {
+    img.rect(x, top, 3, 2, o.shirt)
+    if (view === 'front') img.rect(x, top + 2 + sink, 3, 3, o.skin)
+  }
+}
+
 /** Draws one person: body first, then their own details over it. */
 export const figure = (o: Look, view: View, frame: number) => {
   const img = new Img(CHAR_W, CHAR_H)
@@ -69,7 +83,8 @@ export const figure = (o: Look, view: View, frame: number) => {
     img.rect(x, top, w, 5, near ? o.skin : o.shade)
     img.rect(x, top, w, len, cloth)
   }
-  if (view === 'side') {
+  if (o.isReaching) reachOut(img, o, view, ty, frame & 1)
+  else if (view === 'side') {
     const ax = 7 + swing * 2
     img.rect(ax, ty + 1, 2, 5, o.skin)
     img.rect(ax, ty + 1, 2, o.sleeve === 'long' ? 4 : 2, o.shirtShade)

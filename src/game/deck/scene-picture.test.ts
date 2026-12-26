@@ -16,6 +16,7 @@ const pictures = (incident?: IncidentId) =>
 describe('game/deck/scene-picture', () => {
   it('should show the picture of an incident for as long as it is told', () => {
     expect(pictures('iceberg')).toEqual(['iceberg', 'iceberg', 'iceberg'])
+    expect(pictures('zombies')[0]).toBe('satisfaction')
     expect(pictures('billUnderDoor')).toEqual([undefined, undefined, undefined])
     expect(pictures()).toEqual([undefined, undefined, undefined])
   })

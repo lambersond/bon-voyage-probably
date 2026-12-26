@@ -17,13 +17,15 @@ export type GameEvent =
   | { t: 'moved' }
   | { t: 'bumped' }
   | { t: 'spoke'; npcId: string }
+  | { t: 'bitten' }
   | { t: 'incident'; id: IncidentId }
   | { t: 'stat'; stat: keyof Stats; delta: number }
   | { t: 'condition'; id: ConditionId; on: boolean }
   | { t: 'goal'; id: string; done: boolean }
   | { t: 'shake' }
   | { t: 'shipChanged' }
-  | { t: 'toast'; text: string }
+  /** An urgent one is about this very moment, and cannot wait. */
+  | { t: 'toast'; text: string; isUrgent?: boolean }
   | { t: 'achievement'; id: string }
   | { t: 'ended' }
 

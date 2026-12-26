@@ -31,7 +31,7 @@ const setUp = (changes: Partial<DialogueView> = {}) => {
       ref={handle}
       session={session}
       dialogue={{ ...dialogue, page }}
-      ship={session.getState().ship}
+      state={session.getState()}
     />
   )
   const { rerender } = render(talk(dialogue.page))

@@ -29,8 +29,8 @@ export const charFrame = (sprite: SpriteKind, dir: Dir, frame: WalkFrame = 0) =>
 export const CHAR_OFFSET = { dx: 0, dy: TILE - CHAR_H - 1 } as const
 
 /** 0 floats, 1 and 2 swim: only the foam around the player moves. */
-export const swimFrame = (dir: Dir, frame: WalkFrame = 0) =>
-  DIRS.indexOf(dir) * 3 + frame
+export const swimFrame = (dir: Dir, frame: WalkFrame, isGreen: boolean) =>
+  (Number(isGreen) * DIRS.length + DIRS.indexOf(dir)) * 3 + frame
 
 /** Add to a tile's top-left pixel to place someone who swims in it. */
 export const SWIM_OFFSET = {
