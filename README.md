@@ -120,8 +120,9 @@ All of them are optional on your own machine. Copy `.env.example` to
 2. Set `BETTER_AUTH_SECRET` to a new random value. Keep it out of the
    repository. Changing it later signs everyone out, and guests lose their runs.
 3. Set `BETTER_AUTH_URL` to the exact public address, with `https` and without a
-   path. Requests from any other address are refused, so preview deployments
-   need their own value.
+   path. If `example.com` leads to `www.example.com`, use the one with `www`.
+   Chrome hides the `www`, so copy the address to see it. Requests from any
+   other address are refused, so preview deployments need their own value.
 4. Tell the site which header holds the visitor's IP address. Limits on
    sign-ins, new guests and new voyages count per address, and the default
    header, `X-Forwarded-For`, can be faked unless the host overwrites it. Vercel
@@ -137,7 +138,9 @@ All of them are optional on your own machine. Copy `.env.example` to
 6. Do not set `NEXT_PUBLIC_E2E`, `DISABLE_RATE_LIMITS` or, on most hosts,
    `ALLOW_PGLITE_IN_PRODUCTION`.
 7. Check it: play as a guest, make an account, and look for your name on the
-   leaderboard.
+   leaderboard. "The shore office only answers at" is followed by the address
+   from step 3. If it is wrong, such as an old one or one without its `www`,
+   correct it and deploy again. If it is right, open the game there.
 8. Read the site's privacy page. It says that the site runs at Vercel with a
    database at Prisma, and what is stored. If that is not so, or stops being so,
    change `src/app/privacy/page.tsx`.
@@ -156,14 +159,25 @@ create their tables too.
 The old release keeps running while a new one changes the tables. So a migration
 may add something, but not rename or remove what the old release still uses.
 
+Before the site moves to another address, add the new domain and redirect at
+Google, and the new redirect at Discord, if you use them. Then change
+`BETTER_AUTH_URL`, deploy again, and let the old address send visitors on to the
+new one. After that, change the home page and the privacy policy at Google,
+which then wants its review again, and the privacy policy at Discord. Players
+have to sign in again at the new address, and guests lose their runs.
+
 ## Google and Discord
 
 Players can always use a password. For a "Continue with Google" or "Continue with
 Discord" button, tell that company about the game once. Both are free. A button
-appears with the next deployment after its two settings are filled in.
+appears with the next deployment after its two settings are filled in. At
+Vercel, they belong under the project's "Environment Variables", for
+"Production" only. Then press "Redeploy" in the menu of the newest production
+deployment.
 
-Both companies only send players back to addresses they know. In all of this, put
-the value of `BETTER_AUTH_URL` in place of `https://example.com`.
+Both companies only send players back to addresses they know, and every letter
+counts. In all of this, put the value of `BETTER_AUTH_URL` in place of
+`https://example.com`, with the `www` if it has one.
 
 ### Google
 
@@ -174,30 +188,41 @@ the value of `BETTER_AUTH_URL` in place of `https://example.com`.
    the support address, and the site's address instead of the app name. Google
    shows a name or a logo only after a review, which needs a domain of your own.
    So leave the logo empty.
-3. On the same page, add `example.com` to the "Authorized domains". Under "Data
-   Access", add the scopes `openid` and `.../auth/userinfo.email`.
+3. On the same page, add `example.com`, here without `www`, to the "Authorized
+   domains". Under "Data Access", add the scopes `openid` and
+   `.../auth/userinfo.email`.
 4. Under "Clients", create a client of the type "Web application". Its
    "Authorized redirect URI" is `https://example.com/api/auth/callback/google`.
 5. Copy the client ID to `GOOGLE_CLIENT_ID`, and the client secret to
-   `GOOGLE_CLIENT_SECRET`. Google shows the secret only once.
+   `GOOGLE_CLIENT_SECRET`. Google shows the secret only once. If it is lost,
+   press "Add Secret" at the client for another one.
 6. Once the site is online with its privacy page, go back to "Branding" and fill
    in the home page, `https://example.com`, and the privacy policy,
    `https://example.com/privacy`. Then press "Publish app" under "Audience".
+   Google wants published apps reviewed, and may set a deadline by email. With a
+   domain of your own, first prove in the
+   [Search Console](https://search.google.com/search-console) that it is yours.
+   Then press "Verify Branding" under "Branding", and "Publish branding" within
+   a week after it has passed.
 
 ### Discord
 
 1. Make a [new application](https://discord.com/developers/applications?new_application=true).
-   Players see its name and its icon. The privacy policy is
-   `https://example.com/privacy`.
+   Players see its name and its icon. Under "General Information", the "Privacy
+   Policy URL" is `https://example.com/privacy`. Press "Save Changes".
 2. Under "OAuth2", add the redirect
-   `https://example.com/api/auth/callback/discord`, and save.
+   `https://example.com/api/auth/callback/discord`. Click beside the field, and
+   press "Save Changes", which only appears then.
 3. On the same page, copy the client ID to `DISCORD_CLIENT_ID`. Press "Reset
-   Secret" and copy the new secret to `DISCORD_CLIENT_SECRET`. Resetting it again
-   later stops the button until the new secret is in place.
+   Secret" and copy the new secret to `DISCORD_CLIENT_SECRET`. Discord shows it
+   only once. Resetting it again later stops the button until the new secret is
+   in place.
 4. Set `CONTACT_EMAIL`. Discord wants players to have a way to report problems.
 
 ### If a button does not work
 
+- **"The shore office only answers at" another address:** see step 7 of "Put it
+  online".
 - **"redirect_uri_mismatch" at Google, "Invalid OAuth2 redirect_uri" at
   Discord:** the address over there differs from the one the site uses. Compare
   them letter by letter. Google can take some hours to notice a change.
@@ -210,8 +235,6 @@ the value of `BETTER_AUTH_URL` in place of `https://example.com`.
   is not known to the companies.
 - **On your own machine:** make a second project or application for
   `http://localhost:3000`, so that the real one only knows the real site.
-- **Before the site moves to another address:** add the new addresses at both
-  companies first, and then change `BETTER_AUTH_URL`.
 
 ## How it fits together
 

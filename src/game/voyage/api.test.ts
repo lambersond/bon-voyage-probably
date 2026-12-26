@@ -36,12 +36,12 @@ describe('game/voyage/api', () => {
     expect(mockFetch).not.toHaveBeenCalled()
   })
 
-  it('should say so when the server takes no more guests', async () => {
-    mockEnsurePlayer.mockRejectedValue(new Error('no', { cause: 429 }))
-    await expect(requestRun('free')).rejects.toMatchObject({
-      code: 'too_many_guests',
-      message: 'Too many new guests. Try later.',
-    })
+  it('should pass on why the server takes no guest', async () => {
+    const reason = { code: 'bad_origin', message: 'Only at that address.' }
+    mockEnsurePlayer.mockRejectedValue(
+      new Error('no', { cause: { status: 403, error: reason } }),
+    )
+    await expect(requestRun('free')).rejects.toMatchObject(reason)
   })
 
   it('should pass on what the server says is wrong', async () => {

@@ -86,6 +86,14 @@ describe('game/voyage', () => {
     expect(playing().notice).toMatch(/^Not ranked: the ship cannot reach/)
   })
 
+  it('should not promise to send a daily voyage from the wrong address', async () => {
+    mockRequestRun.mockRejectedValue(
+      new RequestError('bad_origin', 'Only at that address.'),
+    )
+    await startVoyage('daily')
+    expect(playing().notice).toBe('Not ranked: Only at that address.')
+  })
+
   it('should say why the server refused, or that the game is old', async () => {
     mockRequestRun.mockRejectedValue(
       new RequestError('too_many_runs', 'Too many voyages.'),
