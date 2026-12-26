@@ -269,6 +269,22 @@ describe('components/play/game', () => {
     expect(next.getState().pace).toBe(4)
   })
 
+  it('should keep the pace of a test apart from the one of a real voyage', () => {
+    const info = { seed: 'deck', mode: 'test', date: utcDate() } as const
+    const test = new GameSession(info)
+    while (test.getState().dialogue) answer(test)
+    const { unmount } = show(test)
+    press('Menu')
+    fireEvent.click(screen.getByRole('radio', { name: '4' }))
+    unmount()
+
+    const real = exploringSession()
+    show(real).unmount()
+    expect(real.getState().pace).toBe(2)
+    show(test)
+    expect(test.getState().pace).toBe(4)
+  })
+
   it('should say when a voyage cannot be ranked', () => {
     const { unmount } = show(newSession())
     expect(screen.getByText('Not ranked')).toBeInTheDocument()

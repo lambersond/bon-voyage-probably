@@ -30,6 +30,15 @@ in it, and a minute goes by every second.
 | `H` | How to stay healthy |
 | `Esc` | Menu |
 
+### Testing on random ships
+
+`/beta-test` puts every visitor on a random ship, and on another one each time,
+so that testers see all of the game and not only today's ship. Nothing there is
+ranked or sent to the server, and a real voyage on the same device stays as it
+is. The menu and the final bill show the number of the ship. With it,
+`/beta-test?ship=NUMBER` opens the same ship again, and so does a button under
+the bill.
+
 ## Run it
 
 Needs [Node.js](https://nodejs.org) 22 or newer. No accounts, no database to
@@ -74,8 +83,8 @@ npx playwright install chromium
 It plays a whole voyage with real key presses, signs up, signs in through a
 stand-in for Google and Discord, tries to cheat, clicks without reading, leans
 on the railing, swims, picks a task, looks at the iceberg, gets bitten by a
-zombie, goes offline, reloads, and uses a tablet, small phones and a split
-screen.
+zombie, tests random ships, goes offline, reloads, and uses a tablet, small
+phones and a split screen.
 `npm run e2e -- phone` runs one part. The test build is removed afterwards, so
 run `npm run build` again before `npm start`.
 

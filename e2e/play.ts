@@ -147,7 +147,9 @@ export async function play(
           `${summary(state)} did not lead to ${summary(after)}`,
       )
     }
-    hasJustTalked = state.phase === 'dialogue'
+    // Whoever waits may still be pressing on. Whoever walks is not.
+    hasJustTalked =
+      state.phase === 'dialogue' || (hasJustTalked && action.t === 'wait')
     state = after
   }
   return state

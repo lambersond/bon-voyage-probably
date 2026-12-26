@@ -23,9 +23,12 @@ export async function board(page: Page, mode: RunMode) {
 
 /** Boards a certain ship, so that the day goes the same way every time. */
 export async function boardSeed(page: Page, seed: string) {
-  await page.goto('/play')
-  await page.waitForFunction(() => globalThis.__game?.start !== undefined)
-  await page.evaluate((text: string) => globalThis.__game!.start(text), seed)
+  await page.goto(`/beta-test?ship=${seed}`)
+  const name = new RegExp(`^Ship ${seed}`)
+  await page.getByRole('button', { name }).click()
+  // The page asks before it gives up the voyage that somebody left there.
+  const sure = page.getByRole('button', { name: 'Start a new one' })
+  if (await sure.isVisible()) await sure.click()
   await ready(page)
 }
 

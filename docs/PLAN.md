@@ -57,6 +57,14 @@ ranked, because its seed did not come from there. A daily voyage still can be,
 until the day is over. That needs seeds the browser can work out, so the source
 gives away the ships of days to come.
 
+On `/beta-test`, the browser makes up a random seed for every voyage. The server
+never hears of these, so they are not ranked, and they are saved apart from the
+real voyage. The odds are those of the real game, so that testers over time meet
+everything in it. The seed is short enough to pass on when something looks
+wrong, and `/beta-test?ship=SEED` opens the same ship again. The ship of a
+ranked voyage does not open there, because that would be practice for the
+leaderboard.
+
 ### Data
 
 | Table | Holds |

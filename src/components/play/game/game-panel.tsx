@@ -1,12 +1,13 @@
 import { DeckMap } from '../deck-map'
 import { GoalList } from '../goal-list'
 import { PauseMenu, type Walking } from '../pause-menu'
+import { standingOf } from './utils'
 import { Modal } from '@/components/common/modal'
 import { Help, HealthGuide } from '@/components/help'
 import { destination } from '@/game/deck/guide'
-import { canBeRanked, type GameSession } from '@/game/session'
 import type { PanelName } from './types'
 import type { GameState } from '@/core'
+import type { GameSession } from '@/game/session'
 
 /** The panel that lies over the game, if one is open. */
 export function GamePanel({
@@ -38,7 +39,7 @@ export function GamePanel({
         <Modal title='Menu' onClose={onClose}>
           <PauseMenu
             walking={walking}
-            unranked={!canBeRanked(session.info)}
+            standing={standingOf(session.info)}
             onResume={onClose}
             onHelp={() => onOpen('help')}
             onHealth={() => onOpen('health')}

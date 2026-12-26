@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { Modal } from '../common/modal'
 import { Help } from '../help'
+import { ReplaceVoyage } from './replace-voyage'
 import { UnsentVoyages } from './unsent-voyages'
 import { VoyageButton } from './voyage-button'
 import { SITE_LINKS } from '@/constants/site'
@@ -14,7 +15,7 @@ import type { RunMode } from '@/types/api'
 
 export function TitleMenu() {
   const router = useRouter()
-  const [saved] = useState(savedVoyage)
+  const [saved, setSaved] = useState(savedVoyage)
   const [asking, setAsking] = useState<RunMode>()
   const [help, setHelp] = useState(false)
 
@@ -26,6 +27,8 @@ export function TitleMenu() {
   const pick = (mode: RunMode) => (saved ? setAsking(mode) : start(mode))
   const resume = () => {
     if (resumeVoyage()) router.push('/play')
+    // It may have ended in another tab.
+    else setSaved(undefined)
   }
 
   return (
@@ -73,29 +76,12 @@ export function TitleMenu() {
           <Help />
         </Modal>
       )}
-      {asking && (
-        <Modal title='New voyage' onClose={() => setAsking(undefined)}>
-          <p>
-            You are still aboard the {saved?.state.ship.name}. A new voyage
-            replaces that one.
-          </p>
-          <div className='mt-4 flex flex-wrap gap-3'>
-            <button
-              type='button'
-              className='btn btn-coral'
-              onClick={() => start(asking)}
-            >
-              Start a new one
-            </button>
-            <button
-              type='button'
-              className='btn btn-paper'
-              onClick={() => setAsking(undefined)}
-            >
-              Never mind
-            </button>
-          </div>
-        </Modal>
+      {saved && asking && (
+        <ReplaceVoyage
+          shipName={saved.state.ship.name}
+          onStart={() => start(asking)}
+          onClose={() => setAsking(undefined)}
+        />
       )}
     </>
   )

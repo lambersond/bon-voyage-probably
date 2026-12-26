@@ -13,12 +13,15 @@ export function EndScreen({
   result,
   delivery,
   onAgain,
+  onSame,
   onTitle,
 }: Readonly<{
   session: GameSession
   result: RunResult
   delivery: Delivery
   onAgain: () => void
+  /** For testers, who may want another look at the same ship. */
+  onSame?: () => void
   onTitle: () => void
 }>) {
   const { ship } = session.getState()
@@ -41,6 +44,15 @@ export function EndScreen({
               <button type='button' className='btn btn-coral' onClick={onAgain}>
                 Sail again
               </button>
+              {onSame && (
+                <button
+                  type='button'
+                  className='btn btn-paper'
+                  onClick={onSame}
+                >
+                  Same ship again
+                </button>
+              )}
               <button type='button' className='btn btn-paper' onClick={onTitle}>
                 Title screen
               </button>

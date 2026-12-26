@@ -5,7 +5,6 @@ export interface TestHook {
   status: () => string
   state: () => GameState | undefined
   actions: () => readonly Action[]
-  start: (seed: string) => void
   act: (...actions: Action[]) => void
   view?: () => {
     player: { x: number; y: number }

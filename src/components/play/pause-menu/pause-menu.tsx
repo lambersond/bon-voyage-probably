@@ -6,7 +6,7 @@ import type { Walking } from './types'
 
 export function PauseMenu({
   walking,
-  unranked,
+  standing,
   onResume,
   onHelp,
   onHealth,
@@ -14,7 +14,8 @@ export function PauseMenu({
   onAbandon,
 }: Readonly<{
   walking: Walking
-  unranked: boolean
+  /** Said when this voyage cannot count. */
+  standing?: string
   onResume: () => void
   onHelp: () => void
   onHealth: () => void
@@ -72,8 +73,7 @@ export function PauseMenu({
         </button>
       )}
       <p className='text-sm text-slate'>
-        Your place is saved on this device as you play.
-        {unranked && ' This voyage is not ranked.'}
+        Your place is saved on this device as you play. {standing}
       </p>
     </div>
   )

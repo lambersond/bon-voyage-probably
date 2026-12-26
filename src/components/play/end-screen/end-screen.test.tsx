@@ -128,6 +128,11 @@ describe('components/play/end-screen', () => {
     )
   })
 
+  it('should not ask who is playing while the server has no score', () => {
+    setUp({ delivery: { kind: 'unsent', retry: false, message: 'A test.' } })
+    expect(mockUseSession).not.toHaveBeenCalled()
+  })
+
   it('should not ask those who have a name for one', () => {
     setUp({ delivery: sent({ rank: 7 }) })
     expect(

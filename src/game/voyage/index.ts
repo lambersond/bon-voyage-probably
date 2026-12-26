@@ -9,7 +9,7 @@ export {
   resumeVoyage,
   retryDelivery,
   savedVoyage,
-  startLocalVoyage,
+  startTestVoyage,
   startVoyage,
   subscribeVoyage,
 } from './voyage'

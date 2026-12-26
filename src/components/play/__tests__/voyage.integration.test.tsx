@@ -2,9 +2,13 @@ import { act, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import '@/test-utils/client/browser-apis'
 import { PlayScreen } from '../play-screen'
+import { TestMenu, TitleScreen } from '@/components/title-screen'
 import { RULES_VERSION } from '@/core'
+import { GameSession } from '@/game/session'
 import { getVoyage, leaveVoyage } from '@/game/voyage'
+import { saveVoyage } from '@/game/voyage/storage'
 import { answer, playOut } from '@/test-utils/client/sessions'
+import { utcDate } from '@/utils/utc-date'
 import type { Walker } from '@/game/walker'
 
 const mockPush = jest.fn()
@@ -72,7 +76,11 @@ describe('components/play', () => {
 
   it('should go from the title through the day to the final bill', async () => {
     const user = userEvent.setup()
-    render(<PlayScreen />)
+    render(
+      <PlayScreen>
+        <TitleScreen />
+      </PlayScreen>,
+    )
 
     await user.click(
       await screen.findByRole('button', { name: /^Free voyage/ }),
@@ -102,7 +110,11 @@ describe('components/play', () => {
 
   it('should keep the voyage when the player leaves from the menu', async () => {
     const user = userEvent.setup()
-    render(<PlayScreen />)
+    render(
+      <PlayScreen>
+        <TitleScreen />
+      </PlayScreen>,
+    )
     await user.click(
       await screen.findByRole('button', { name: /^Free voyage/ }),
     )
@@ -116,5 +128,57 @@ describe('components/play', () => {
     await user.click(screen.getByRole('button', { name: /^Free voyage/ }))
     expect(screen.getByText(/You are still aboard/)).toBeInTheDocument()
     expect(mockFetch).toHaveBeenCalledTimes(1)
+  })
+
+  it.each([
+    { mode: 'free' as const, menu: <TitleScreen /> },
+    { mode: 'test' as const, menu: <TestMenu /> },
+  ])(
+    'should take back the offer to resume a voyage that is over: $mode',
+    async ({ mode, menu }) => {
+      const user = userEvent.setup()
+      const info = { seed: 'deck', mode, date: utcDate() }
+      saveVoyage(new GameSession(info).toSaved())
+      render(menu)
+      const resume = await screen.findByRole('button', { name: /^Resume/ })
+      // Somebody plays it to the end in another tab.
+      localStorage.clear()
+      await user.click(resume)
+      expect(resume).not.toBeInTheDocument()
+      expect(mockPush).not.toHaveBeenCalled()
+    },
+  )
+
+  it('should put a tester on another ship each time, and tell nobody', async () => {
+    const user = userEvent.setup()
+    render(
+      <PlayScreen isTest>
+        <TestMenu ship='deck' />
+      </PlayScreen>,
+    )
+    await user.click(screen.getByRole('button', { name: /^Ship deck/ }))
+    await user.click(await screen.findByRole('button', { name: 'Menu' }))
+    expect(screen.getByText(/a test, on ship deck\./)).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: /title/i }))
+    await user.click(screen.getByRole('button', { name: /^Random ship/ }))
+    expect(screen.getByRole('dialog')).toHaveTextContent('replaces that one')
+    await user.click(screen.getByRole('button', { name: 'Never mind' }))
+    await user.click(screen.getByRole('button', { name: /^Resume/ }))
+    expect(session().info.seed).toBe('deck')
+
+    act(() => playOut(session()))
+    expect(screen.getByText(/a test, on ship deck\./)).toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'Same ship again' }))
+    expect(session().info.seed).toBe('deck')
+    expect(session().getState().phase).not.toBe('ended')
+    act(() => playOut(session()))
+    await user.click(screen.getByRole('button', { name: 'Sail again' }))
+    expect(session().info).toMatchObject({
+      mode: 'test',
+      seed: expect.stringMatching(/^[\da-f]{8}$/),
+    })
+    expect(mockFetch).not.toHaveBeenCalled()
+    expect(mockPush).not.toHaveBeenCalled()
   })
 })
