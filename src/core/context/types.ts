@@ -1,6 +1,6 @@
 import type { GameEvent, GameState, IncidentId } from '../types'
 
-export type UrgentKind = 'toilet' | 'muster' | 'wave'
+export type UrgentKind = 'toilet' | 'muster' | 'wave' | 'fee'
 
 export interface Scheduled {
   id: IncidentId

@@ -28,7 +28,7 @@ export class ShipLayer {
   #layer: Phaser.Tilemaps.TilemapLayer
   #moving: Phaser.Tilemaps.Tile[] = []
   #tick = -1
-  #open: Point | undefined
+  #open: Point[] = []
   #locks: Phaser.GameObjects.Image[] = []
 
   constructor(scene: Phaser.Scene, ship: Ship) {
@@ -61,13 +61,11 @@ export class ShipLayer {
     }
   }
 
-  /** Opens the door at this place and closes the last one. */
-  openDoorAt({ x, y }: Point) {
-    const isHere = isDoor(this.#at(x, y))
-    if (isHere && this.#open?.x === x && this.#open.y === y) return
-    if (this.#open) this.#drawDoor(this.#open, false)
-    this.#open = isHere ? { x, y } : undefined
-    if (this.#open) this.#drawDoor(this.#open, true)
+  /** Opens every door that somebody stands in, and closes the others. */
+  openDoorsFor(people: readonly Point[]) {
+    for (const door of this.#open) this.#drawDoor(door, false)
+    this.#open = people.filter(({ x, y }) => isDoor(this.#at(x, y)))
+    for (const door of this.#open) this.#drawDoor(door, true)
   }
 
   #drawDoor({ x, y }: Point, open: boolean) {

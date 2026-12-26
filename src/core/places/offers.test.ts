@@ -1,4 +1,5 @@
 /** @jest-environment node */
+import { SYMPTOMS } from '../content'
 import { sysOf } from '../context'
 import { step } from '../engine'
 import { DIRS, isWalkable, STEP } from '../grid'
@@ -9,28 +10,35 @@ import type { GameState } from '../types'
 /** Minutes that a tap or a short talk may take while a countdown is running. */
 const QUICK = 3
 
-/** Someone who needs everything there is, and a toilet most of all. */
-function inAHurry(seed: string, clock: number): GameState {
+/** Someone who needs everything there is, and one thing most of all. */
+function inAHurry(
+  seed: string,
+  clock: number,
+  kind: 'toilet' | 'fee' = 'toilet',
+): GameState {
   const { state } = awake(seed)
   const sys = sysOf(state)
   return {
     ...state,
     clock,
-    conditions: ['norovirus', 'urgent'],
+    conditions: ['norovirus', kind === 'fee' ? 'bitten' : 'urgent'],
     stats: { health: 50, hydration: 80, suspicion: 40, money: 200 },
-    urgent: { label: 'Get to a toilet', minutesLeft: 60 },
+    urgent: { label: 'Hurry', minutesLeft: 60 },
     sys: {
       ...sys,
       sched: [],
       noroDone: true,
       noroUntil: clock + 300,
       flags: { ice: 1, rival: 1 },
-      urgent: { kind: 'toilet', until: clock + 60 },
+      urgent: { kind, until: clock + 60 },
     },
   }
 }
 
-/** Open answers, at anything on the ship, that take longer than that. */
+/**
+ * Open answers, at anything on the ship, that take longer than that, and what
+ * comes of them.
+ */
 const slowAnswers = (from: GameState) =>
   [...from.ship.props, ...from.ship.npcs].flatMap(({ x, y }) => {
     const facing = DIRS.find(dir =>
@@ -42,11 +50,16 @@ const slowAnswers = (from: GameState) =>
     p.act({ t: 'interact' })
     const { pages = [], choices = [] } = p.state.dialogue ?? {}
     for (let n = 1; n < pages.length; n++) p.act({ t: 'advance' })
-    const minutes = (i: number) =>
-      step(p.state, { t: 'choose', i }).state.clock - p.state.clock
     return choices
-      .filter(({ disabled }, i) => !disabled && minutes(i) > QUICK)
-      .map(({ label }) => label)
+      .map(({ label, disabled }, i) => ({
+        label,
+        disabled,
+        ...step(p.state, { t: 'choose', i }),
+      }))
+      .filter(
+        ({ disabled, state }) =>
+          !disabled && state.clock - p.state.clock > QUICK,
+      )
   })
 
 describe('what people and things offer', () => {
@@ -55,7 +68,26 @@ describe('what people and things offer', () => {
     seed => {
       const noon = slowAnswers(inAHurry(seed, timeAt(12)))
       const evening = slowAnswers(inAHurry(seed, timeAt(17)))
-      expect([...noon, ...evening]).toEqual([])
+      expect([...noon, ...evening].map(({ label }) => label)).toEqual([])
     },
   )
+
+  it('may be slow for somebody bitten, if it costs something', () => {
+    const from = inAHurry('hurry-1', timeAt(17), 'fee')
+    const slow = slowAnswers(from)
+    expect(slow.map(({ label }) => label)).toEqual(
+      expect.arrayContaining([
+        'Get patched up',
+        'Ask to be treated',
+        'Wait to be seen',
+      ]),
+    )
+    for (const { state, events } of slow) {
+      expect(state.stats.money).toBeLessThan(from.stats.money)
+      expect(state.conditions).not.toContain('bitten')
+      // They are cured before the time passes.
+      const texts = events.flatMap(e => (e.t === 'toast' ? e.text : []))
+      expect(texts).not.toContain(SYMPTOMS[40])
+    }
+  })
 })

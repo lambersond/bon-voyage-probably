@@ -1,5 +1,5 @@
 import { expose, stat } from '../body'
-import { timeAt } from '../time'
+import { MIDNIGHT, timeAt } from '../time'
 import type { GoalDef } from './types'
 
 /**
@@ -295,6 +295,17 @@ export const GOALS: readonly GoalDef[] = [
     at: 'deck',
   },
 ]
+
+/** Not drawn for the day. It comes with the zombies. */
+export const BILLS: GoalDef = {
+  id: 'bills',
+  label: 'Give everyone their bill',
+  points: 100,
+  from: 0,
+  by: MIDNIGHT,
+  room: 'bar',
+  at: 'barCounter',
+}
 
 /** Steps on the open deck. */
 export const LAPS = 90

@@ -44,7 +44,7 @@ export function Game({
   const talk = useRef<TalkHandle>(null)
   const view = useRef<HTMLDivElement>(null)
 
-  const { dialogue, goals, pastime, ship } = state
+  const { dialogue, goals, pastime } = state
   const talking = ready && dialogue !== undefined
   const free = ready && !talking && panel === undefined
 
@@ -103,7 +103,7 @@ export function Game({
               ref={talk}
               session={session}
               dialogue={dialogue}
-              ship={ship}
+              state={state}
             />
           )
         }

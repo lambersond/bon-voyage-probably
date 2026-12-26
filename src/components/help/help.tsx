@@ -53,7 +53,7 @@ export function Help() {
         <Row keys={['E', 'Enter']}>Talk, use, next page. Or Space</Row>
         <Row keys={['1', '2', '3']}>Pick an answer</Row>
         <Row keys={['Shift']}>Hold to hurry</Row>
-        <Row keys={['R']}>Wait five minutes. One in a countdown or at rest</Row>
+        <Row keys={['R']}>Wait five minutes. One at rest or in trouble</Row>
         <Row keys={['L']}>Your list. Pick a task to be led to it</Row>
         <Row keys={['M']}>Deck map</Row>
         <Row keys={['H']}>How to stay healthy</Row>

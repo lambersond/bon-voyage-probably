@@ -1,6 +1,16 @@
 /** @jest-environment node */
+import { LINES } from '../content'
+import { moodOf, sysOf, type Ctx } from '../context'
 import { createGame } from '@/core'
-import { Player } from '@/test-utils/player'
+import { awake, Player } from '@/test-utils/player'
+import type { ConditionId } from '../types'
+
+/** What the bartender may bring up with somebody in this state. */
+function topicsAtTheBar(conditions: ConditionId[]) {
+  const { state } = awake('chatty')
+  const mood = moodOf({ s: { ...state, conditions }, y: sysOf(state) } as Ctx)
+  return LINES.bartender!.filter(line => line.when?.(mood)).map(q => q.text)
+}
 
 describe('talk', () => {
   it('says different things on each visit', () => {
@@ -15,5 +25,11 @@ describe('talk', () => {
       p.approach(p.npc('mate'))
     }
     expect(said.size).toBeGreaterThanOrEqual(4)
+  })
+
+  it('is about looking happy, once somebody is bitten', () => {
+    const line = expect.stringContaining('You look happy.')
+    expect(topicsAtTheBar(['bitten'])).toContainEqual(line)
+    expect(topicsAtTheBar([])).not.toContainEqual(line)
   })
 })

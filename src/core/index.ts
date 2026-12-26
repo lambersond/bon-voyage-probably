@@ -31,6 +31,7 @@ export { abandonRun } from './endings'
 export {
   createGame,
   describeTarget,
+  isSqueeze,
   step,
   targetOf,
   type Target,
@@ -58,4 +59,6 @@ export {
 } from './log'
 export { generateShip } from './ship'
 export { formatClock, SUN } from './time'
+export { blockersOf, isZombie, satisfaction } from './undead'
+export { FEE_MINUTES, FEES, SLOWER } from './zombies'
 export type * from './types'

@@ -5,7 +5,7 @@ import {
   STANDARD_PACE,
 } from '../constants'
 import { drawGoals } from '../goals'
-import { drawIncidents } from '../incidents'
+import { drawIncidents, withOutbreak } from '../incidents'
 import { hash, makeRng } from '../rng'
 import { generateShip } from '../ship'
 import { DAY_START } from '../time'
@@ -30,7 +30,7 @@ export function createGame(seed: string): GameState {
     foodUntil: 0,
     dashAt: 0,
     darkUntil: 0,
-    sched: drawIncidents(r),
+    sched: withOutbreak(drawIncidents(r), seed),
     followUps: [],
     lastIncident: DAY_START - 30,
     seen: [],

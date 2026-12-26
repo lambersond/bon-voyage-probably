@@ -4,12 +4,13 @@ import { PropPicture } from '@/components/common/prop-picture'
 import { Sprite } from '@/components/common/sprite'
 import {
   GUEST_RELATIONS,
+  isZombie,
   NOTICE_BOARD,
   SHIP_SPEAKERS,
   TOWEL_ANIMAL,
   TWO_OF_THE_CREW,
+  type GameState,
   type PropKind,
-  type Ship,
   type SpriteKind,
 } from '@/core'
 import { emoteFrame, SHEETS } from '@/game/atlas'
@@ -39,35 +40,36 @@ const Megaphone = () => (
   </svg>
 )
 
-const spriteOf = (speaker: string, ship: Ship): SpriteKind | undefined =>
-  ship.npcs.find(npc => npc.name === speaker)?.sprite ??
-  (OFFICES.has(speaker) ? 'officer' : undefined)
+/** What a speaker looks like, if anyone can see them. */
+const lookOf = (
+  speaker: string | undefined,
+  { conditions, ship }: GameState,
+): { sprite: SpriteKind; isZombie?: boolean } | undefined => {
+  if (speaker === undefined) {
+    return { sprite: 'player', isZombie: conditions.includes('bitten') }
+  }
+  const npc = ship.npcs.find(({ name }) => name === speaker)
+  if (npc) return { sprite: npc.sprite, isZombie: isZombie(npc) }
+  return OFFICES.has(speaker) ? { sprite: 'officer' } : undefined
+}
 
 /** Who is talking. Without a speaker, the player is thinking. */
 export function Portrait({
   speaker,
-  ship,
-}: Readonly<{ speaker?: string; ship: Ship }>) {
+  state,
+}: Readonly<{ speaker?: string; state: GameState }>) {
   if (speaker === SHIP_SPEAKERS) return <Megaphone />
   const thing = speaker === undefined ? undefined : THINGS.get(speaker)
   if (thing) return <PropPicture kind={thing} scale={3} />
 
-  const known = speaker === undefined ? 'player' : spriteOf(speaker, ship)
-  const sprite = known ?? 'passengerA'
+  const known = lookOf(speaker, state)
+  const look = known ?? { sprite: 'passengerA' }
   // Someone we cannot see is only a shape, never the face of a passenger.
   const shade = known ? undefined : 'brightness-0 opacity-60'
   return (
     <span className='relative'>
-      <Person
-        sprite={sprite}
-        scale={3}
-        className={clsx('roomy:hidden', shade)}
-      />
-      <Person
-        sprite={sprite}
-        scale={4}
-        className={clsx('cramped:hidden', shade)}
-      />
+      <Person {...look} scale={3} className={clsx('roomy:hidden', shade)} />
+      <Person {...look} scale={4} className={clsx('cramped:hidden', shade)} />
       {speaker === undefined && (
         <Sprite
           sheet={SHEETS.emotes}

@@ -105,6 +105,10 @@ export interface Npc {
   y: number
   facing: Dir
   roomId: string
+  /** What the shrimp has made of a guest. Whoever is cured stays that way. */
+  undead?: 'roaming' | 'leaning' | 'cured'
+  /** Where they belong, for as long as they are somewhere else. */
+  home?: Spot
 }
 
 export interface Ship {

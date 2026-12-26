@@ -4,7 +4,7 @@ import { drawGoals } from '../goals'
 import { GOALS } from '../goals/constants'
 import { lockedRoomAt, roomKindAt, tileAt } from '../grid'
 import { goalPlace } from './goal-place'
-import { awake, settleDown } from '@/test-utils/player'
+import { awake, outbreak, settleDown } from '@/test-utils/player'
 import type { GameState } from '../types'
 
 /** Someone with everything to do. In this ship, some passengers lock doors. */
@@ -77,6 +77,26 @@ describe('the place for a goal', () => {
     const crewMet = having(state, n => n.staff)
     expect(goalPlace(crewMet, 'crew')).toBeUndefined()
     expect(goalPlace(crewMet, 'gossip')).toBeDefined()
+  })
+
+  it('is the bar, and with the bills in hand, the nearest zombie', () => {
+    const { state } = outbreak('lead-1')
+    const { props, npcs } = state.ship
+    const bar = goalPlace(state, 'bills')
+    expect(props.find(p => p.x === bar?.x && p.y === bar.y)?.kind).toBe(
+      'barCounter',
+    )
+    const guest = goalPlace({ ...state, conditions: ['bills'] }, 'bills')
+    expect(npcs.find(n => n.x === guest?.x && n.y === guest.y)?.undead).toBe(
+      'roaming',
+    )
+  })
+
+  it('is never a zombie, for a chat', () => {
+    const { state } = outbreak('lead-1')
+    const { goals } = eager().state
+    const met = having({ ...state, goals }, n => !n.undead)
+    expect(goalPlace(met, 'gossip')).toBeUndefined()
   })
 
   it('is the door for a passenger behind a locked one', () => {

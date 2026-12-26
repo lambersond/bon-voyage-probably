@@ -15,5 +15,6 @@ export const EMOTES: readonly EmoteName[] = [
   'question',
   'music',
   'sick',
+  'star',
 ]
 export const emoteFrame = (name: EmoteName) => EMOTES.indexOf(name)

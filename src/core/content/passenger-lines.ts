@@ -38,6 +38,10 @@ export const PASSENGER_LINES: Record<string, readonly Line[]> = {
       text: 'It is bedtime. You smell of deck. Did you win?',
       when: m => m.clock > timeAt(21),
     },
+    {
+      text: 'There is a sign on our door. They read it. Nobody ever reads it.',
+      when: m => m.zombies > 0,
+    },
   ],
   chairman: [
     { text: 'This one was facing north. Now it is facing north by a bit.' },
@@ -72,6 +76,10 @@ export const PASSENGER_LINES: Record<string, readonly Line[]> = {
       text: 'Evening light. Shows up every crooked leg. Horrible. Lovely.',
       when: m => m.clock > timeAt(18),
     },
+    {
+      text: 'They bump the chairs. Always to the left. I follow with a ruler.',
+      when: m => m.zombies > 0,
+    },
   ],
   rival: [
     { text: 'I was up at four. The towel does not lay itself.' },
@@ -102,6 +110,10 @@ export const PASSENGER_LINES: Record<string, readonly Line[]> = {
       text: 'An iceberg? With no towel on it?',
       when: m => m.seen('iceberg'),
     },
+    {
+      text: 'They never sit down. I have nine chairs and no enemies. It is paradise.',
+      when: m => m.zombies > 0,
+    },
   ],
   widow: [
     { text: 'I live aboard. It is cheaper than my house and has more soup.' },
@@ -127,6 +139,14 @@ export const PASSENGER_LINES: Record<string, readonly Line[]> = {
     {
       text: 'I never catch it. Forty years of bar soap in my handbag.',
       when: m => isCodeRed(m.outbreak),
+    },
+    {
+      text: 'That man said the food was good, dear. I would keep away from him.',
+      when: m => m.due('zombies'),
+    },
+    {
+      text: 'Cheerful, are they? Show them a price, dear, and stand well back.',
+      when: m => m.zombies > 0,
     },
   ],
   expert: [
@@ -158,6 +178,10 @@ export const PASSENGER_LINES: Record<string, readonly Line[]> = {
       text: 'Code Red means the buffet has no line. Think about it. Do not.',
       when: m => isCodeRed(m.outbreak),
     },
+    {
+      text: 'Nobody comes back from that buffet smiling. I would walk faster.',
+      when: m => m.zombies > 0,
+    },
   ],
   honeymoon: [
     {
@@ -186,6 +210,10 @@ export const PASSENGER_LINES: Record<string, readonly Line[]> = {
       text: 'Sunset is about half past seven. Stand at the rail. Just stand.',
       when: m => m.clock > timeAt(16) && m.clock < timeAt(19, 30),
     },
+    {
+      text: 'He came back from lunch and said he was happy. I called the medic.',
+      when: m => m.zombies > 0,
+    },
   ],
   influencer: [
     { text: 'Hold this light. No, up. You have such good arms for free.' },
@@ -211,6 +239,10 @@ export const PASSENGER_LINES: Record<string, readonly Line[]> = {
     {
       text: 'You are, like, wanted? Can we collab?',
       when: m => m.suspicion >= 50,
+    },
+    {
+      text: 'I finally have real followers. They are slow, but they never leave.',
+      when: m => m.zombies > 0,
     },
   ],
   lawyer: [
@@ -238,6 +270,10 @@ export const PASSENGER_LINES: Record<string, readonly Line[]> = {
       text: 'If they invite you to the laundry, decline. Get witnesses.',
       when: m => m.suspicion >= 60,
     },
+    {
+      text: 'If one bites you, do not say thank you. Legally, that is a tip.',
+      when: m => m.zombies > 0,
+    },
   ],
   buffeteer: [
     { text: 'Plate six. I am pacing myself against the clock and the cook.' },
@@ -264,6 +300,14 @@ export const PASSENGER_LINES: Record<string, readonly Line[]> = {
       text: 'Everyone sick, no line. I feel bad. I feel full. Both.',
       when: m => m.outbreak >= 5,
     },
+    {
+      text: 'A man had nine of the shrimp. He left an hour ago. He is still smiling.',
+      when: m => m.due('zombies'),
+    },
+    {
+      text: 'They cut the line. I respect the hunger. I do not respect that.',
+      when: m => m.zombies > 0,
+    },
   ],
   birder: [
     { text: 'That is a gull. That is also a gull. This is going very well.' },
@@ -289,6 +333,10 @@ export const PASSENGER_LINES: Record<string, readonly Line[]> = {
     {
       text: 'Dusk. The gulls clock off. They have a better union than us.',
       when: m => m.clock > timeAt(18),
+    },
+    {
+      text: 'They walk like herons. I have listed them as herons.',
+      when: m => m.zombies > 0,
     },
   ],
   conspiracist: [
@@ -322,6 +370,10 @@ export const PASSENGER_LINES: Record<string, readonly Line[]> = {
       text: 'They have a file on you. I am jealous.',
       when: m => m.suspicion >= 30,
     },
+    {
+      text: 'I SAID ask who profits from soup.',
+      when: m => m.zombies > 0,
+    },
   ],
   quizzer: [
     { text: 'Which sea are we in? Wrong. Nobody ever gets that one.' },
@@ -348,6 +400,10 @@ export const PASSENGER_LINES: Record<string, readonly Line[]> = {
       text: 'Name a guest the crew is watching. No, I need you to say it.',
       when: m => m.suspicion >= 50,
     },
+    {
+      text: 'How many of them are there? Take your time. They will.',
+      when: m => m.zombies > 0,
+    },
   ],
   lost: [
     { text: 'I went to get a towel on day one. What day is it?' },
@@ -373,6 +429,10 @@ export const PASSENGER_LINES: Record<string, readonly Line[]> = {
     {
       text: 'Someone locks up at midnight. I heard it from inside a closet.',
       when: m => m.clock > timeAt(19),
+    },
+    {
+      text: 'I followed a group that seemed to know the way. It was the buffet.',
+      when: m => m.zombies > 0,
     },
   ],
 }

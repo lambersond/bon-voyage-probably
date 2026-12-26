@@ -12,7 +12,10 @@ import {
 } from '../context'
 import { pass } from '../minute'
 import { timeAt } from '../time'
+import { binTheShrimp, recommend } from './zombies'
 import type { Incident, Rule } from './types'
+
+const TELL_ALL = 'You find yourself recommending it. To everyone.'
 
 const rule: Rule = {
   from: [timeAt(10, 30), timeAt(16)],
@@ -35,7 +38,8 @@ const scene: SceneFn = c => ({
         stat(q, 'health', 10)
         setFlag(q, 'shrimp')
         if (chance(q, 75)) poison(q, 45)
-        narrate(q, 'It is delicious. That is how they get you.')
+        recommend(q)
+        narrate(q, 'It is delicious. That is how they get you.', TELL_ALL)
       },
     },
     {
@@ -52,6 +56,20 @@ const scene: SceneFn = c => ({
       run: q => {
         stat(q, 'suspicion', 4)
         say(q, npcName(q, 'cook'), 'More for me, then. No. More for them.')
+      },
+    },
+    {
+      label: 'Tip the tower into the trash',
+      hint: '15 minutes, +12 suspicion. Nobody will thank you',
+      run: q => {
+        pass(q, 15)
+        if (q.s.result) return
+        stat(q, 'suspicion', 12)
+        binTheShrimp(q)
+        narrate(
+          q,
+          'It takes three trips. After the last one, the lid closes by itself.',
+        )
       },
     },
   ],
@@ -76,7 +94,8 @@ const shrimpSniffed: SceneFn = () => ({
         setFlag(q, 'shrimp')
         stat(q, 'health', 6)
         poison(q, 30)
-        narrate(q, 'You swallow. Something swallows back.')
+        recommend(q)
+        narrate(q, 'You swallow. Something swallows back.', TELL_ALL)
       },
     },
   ],

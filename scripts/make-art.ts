@@ -9,6 +9,7 @@ import { drawIcons } from './art/icons/draw-icons'
 import { drawBrochure } from './art/pictures/draw-brochure'
 import { drawIceberg } from './art/pictures/draw-iceberg'
 import { drawRogueWave } from './art/pictures/draw-rogue-wave'
+import { drawSatisfaction } from './art/pictures/draw-satisfaction'
 import { drawTitle } from './art/pictures/draw-title'
 import { drawProps } from './art/props/draw-props'
 import { cutSiteArt } from './art/site/cut-site-art'
@@ -23,4 +24,5 @@ drawTitle()
 drawIceberg()
 drawRogueWave()
 drawBrochure()
+drawSatisfaction()
 cutSiteArt()

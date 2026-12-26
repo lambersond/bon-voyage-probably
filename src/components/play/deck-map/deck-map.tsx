@@ -4,7 +4,7 @@ import { useEffect, useRef } from 'react'
 import { LISTED, PX } from './constants'
 import { drawMap } from './draw-map'
 import { MapLegend } from './map-legend'
-import type { GameState, Spot } from '@/core'
+import { isZombie, type GameState, type Spot } from '@/core'
 
 export function DeckMap({
   state,
@@ -19,7 +19,7 @@ export function DeckMap({
 }>) {
   const ref = useRef<HTMLCanvasElement>(null)
   const { ship, player } = state
-  const { width, height, rooms } = ship
+  const { width, height, rooms, npcs } = ship
   const listed = LISTED.flatMap(kind =>
     rooms.filter(room => room.kind === kind),
   )
@@ -79,7 +79,11 @@ export function DeckMap({
           <span className='mt-0.5 h-2 w-1.5 bg-coral' />
         </span>
       </div>
-      <MapLegend rooms={listed} visited={visited} />
+      <MapLegend
+        rooms={listed}
+        visited={visited}
+        hasZombies={npcs.some(npc => isZombie(npc))}
+      />
     </div>
   )
 }

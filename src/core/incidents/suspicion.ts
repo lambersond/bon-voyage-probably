@@ -12,6 +12,13 @@ import {
 } from '../context'
 import { die } from '../endings'
 import { pass } from '../minute'
+import { isZombie } from '../undead'
+
+/** Whether the rival can put in a word. A zombie only has the one. */
+const canVouch = (c: Ctx) =>
+  flag(c, 'ally') > 0 &&
+  !flag(c, 'vouched') &&
+  !c.s.ship.npcs.some(npc => npc.id === 'rival' && isZombie(npc))
 
 /** Scenes that suspicion opens by itself. They are not drawn for the day. */
 export const suspicionScenes: Record<string, SceneFn> = {
@@ -93,7 +100,7 @@ export const suspicionScenes: Record<string, SceneFn> = {
               },
             ]
           : []),
-        ...(flag(c, 'ally') && !flag(c, 'vouched')
+        ...(canVouch(c)
           ? [
               {
                 label: `Use ${shortName(c, 'rival')}'s name`,

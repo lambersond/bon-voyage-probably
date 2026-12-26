@@ -11,6 +11,7 @@ import {
 import { player } from './player'
 import { bartender, cook, musician, steward } from './service-crew'
 import { swimmer } from './swimmer'
+import { zombie } from './zombie'
 import {
   charFrame,
   DIRS,
@@ -18,6 +19,7 @@ import {
   SHEETS,
   SPRITES,
   swimFrame,
+  type Sheet,
 } from '@/game/atlas'
 import type { Look, View } from './types'
 import type { Dir, SpriteKind } from '@/core/types'
@@ -45,26 +47,32 @@ const VIEWS: Record<Dir, View> = {
   right: 'side',
 }
 
-export const drawCharacters = () => {
-  const spec = SHEETS.characters
+const drawPeople = (spec: Sheet, lookOf: (sprite: SpriteKind) => Look) => {
   const sheet = newSheet(spec)
   for (const sprite of SPRITES)
     for (const dir of DIRS)
       for (const frame of [0, 1, 2] as const) {
-        const img = figure(LOOKS[sprite], VIEWS[dir], frame)
+        const img = figure(lookOf(sprite), VIEWS[dir], frame)
         const r = frameRect(spec, charFrame(sprite, dir, frame))
         sheet.blit(img, r.x, r.y, dir === 'right')
       }
   savePng(sheet, spec.url)
 }
 
+export const drawCharacters = () => {
+  drawPeople(SHEETS.characters, sprite => LOOKS[sprite])
+  drawPeople(SHEETS.zombies, sprite => zombie(LOOKS[sprite]))
+}
+
 export const drawSwimmer = () => {
   const spec = SHEETS.swimmer
   const sheet = newSheet(spec)
-  for (const dir of DIRS)
-    for (const frame of [0, 1, 2] as const) {
-      const r = frameRect(spec, swimFrame(dir, frame))
-      sheet.blit(swimmer(VIEWS[dir], frame), r.x, r.y, dir === 'right')
-    }
+  for (const isGreen of [false, true])
+    for (const dir of DIRS)
+      for (const frame of [0, 1, 2] as const) {
+        const img = swimmer(VIEWS[dir], frame, isGreen)
+        const r = frameRect(spec, swimFrame(dir, frame, isGreen))
+        sheet.blit(img, r.x, r.y, dir === 'right')
+      }
   savePng(sheet, spec.url)
 }

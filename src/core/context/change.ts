@@ -26,6 +26,12 @@ export function warn(c: Ctx, text: string) {
   toast(c, text)
 }
 
+/** A warning about this very moment. It goes before all other messages. */
+export function warnNow(c: Ctx, text: string) {
+  c.s.pastime = undefined
+  c.ev.push({ t: 'toast', text, isUrgent: true })
+}
+
 export function award(c: Ctx, id: string) {
   if (c.y.awards.includes(id)) return
   if (!ACHIEVEMENTS.some(a => a.id === id)) throw new Error(`award ${id}`)

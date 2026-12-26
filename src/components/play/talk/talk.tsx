@@ -3,7 +3,7 @@
 import { TalkPage } from './talk-page'
 import { pageId } from './utils'
 import type { TalkHandle } from './types'
-import type { DialogueView, Ship } from '@/core'
+import type { DialogueView, GameState } from '@/core'
 import type { GameSession } from '@/game/session'
 import type { Ref } from 'react'
 
@@ -11,12 +11,12 @@ import type { Ref } from 'react'
 export function Talk({
   session,
   dialogue,
-  ship,
+  state,
   ref,
 }: Readonly<{
   session: GameSession
   dialogue: DialogueView
-  ship: Ship
+  state: GameState
   ref: Ref<TalkHandle>
 }>) {
   return (
@@ -29,7 +29,7 @@ export function Talk({
         key={pageId(dialogue)}
         session={session}
         dialogue={dialogue}
-        ship={ship}
+        state={state}
         ref={ref}
       />
     </div>

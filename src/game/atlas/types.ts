@@ -67,4 +67,4 @@ export type WalkFrame = 0 | 1 | 2
 export type IconName =
   'health' | 'hydration' | 'money' | 'suspicion' | 'outbreak' | 'clock'
 
-export type EmoteName = 'alert' | 'question' | 'music' | 'sick'
+export type EmoteName = 'alert' | 'question' | 'music' | 'sick' | 'star'

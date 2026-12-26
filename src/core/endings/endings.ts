@@ -13,9 +13,11 @@ import {
   ABANDONED_EPITAPH,
   CABIN_EPITAPHS,
   EPITAPHS,
+  OUTBREAK_EPITAPHS,
   OUTSIDE_EPITAPHS,
 } from './constants'
 import type { DeathCause, GameState, Outcome, RunResult } from '../types'
+import type { Epitaph } from './types'
 
 const cap = (n: number, max: number) => Math.min(n, max)
 
@@ -36,6 +38,7 @@ function endingLine(s: GameState, y: Sys, outcome: Outcome) {
 function breakdown(s: GameState, y: Sys, outcome: Outcome) {
   const lived = outcome === 'survived'
   const goals = doneGoals(s)
+  const { billed = 0, zombies = 0 } = y.flags
   const lines = [
     endingLine(s, y, outcome),
     {
@@ -51,6 +54,9 @@ function breakdown(s: GameState, y: Sys, outcome: Outcome) {
       points: 8 * cap(y.met.length, 18),
     },
   ]
+  if (billed > 0) {
+    lines.push({ label: `Guests disappointed: ${billed}`, points: 10 * billed })
+  }
   if (lived) {
     lines.push(
       { label: 'Health left', points: s.stats.health },
@@ -60,6 +66,8 @@ function breakdown(s: GameState, y: Sys, outcome: Outcome) {
       },
       { label: 'Suspicion', points: -2 * s.stats.suspicion },
     )
+    // What it brings to end an outbreak. No day should be worth more than others.
+    if (zombies) lines.push({ label: 'Satisfaction surcharge', points: -200 })
   }
   return lines
 }
@@ -106,26 +114,31 @@ function finish(
 export function die(c: Ctx, cause: DeathCause) {
   if (c.s.result) return
   c.s.stats.health = 0
-  finish(c, 'died', cause, pickFor(c, epitaphsFor(c, cause)))
+  finish(c, 'died', cause, lastLine(c, EPITAPHS[cause]))
 }
 
-const epitaphsFor = (c: Ctx, cause: DeathCause) =>
-  EPITAPHS[cause].flatMap(line => {
-    if (typeof line === 'string') return line
-    return line.when(name => flag(c, name) > 0) ? line.text : []
-  })
+/** One of those that are true. */
+const lastLine = (c: Ctx, lines: readonly Epitaph[]) =>
+  pickFor(
+    c,
+    lines.flatMap(line => {
+      if (typeof line === 'string') return line
+      return line.when(name => flag(c, name) > 0) ? line.text : []
+    }),
+  )
 
 /** Bedtime or midnight, whichever comes first. */
 export function endDay(c: Ctx) {
   if (c.s.result) return
-  if (inCabin(c)) {
-    c.y.flags.home = 1
-    finish(c, 'survived', undefined, pickFor(c, CABIN_EPITAPHS))
-  } else if (c.s.clock >= MIDNIGHT && c.s.stats.suspicion >= 50) {
-    die(c, 'murderedByCrew')
-  } else {
-    finish(c, 'survived', undefined, pickFor(c, OUTSIDE_EPITAPHS))
+  const isHome = inCabin(c)
+  const isLate = c.s.clock >= MIDNIGHT
+  if (isLate && !isHome && c.s.stats.suspicion >= 50) {
+    return die(c, 'murderedByCrew')
   }
+  if (isHome) c.y.flags.home = 1
+  const usual = isHome ? CABIN_EPITAPHS : OUTSIDE_EPITAPHS
+  const lines = flag(c, 'zombies') ? OUTBREAK_EPITAPHS : usual
+  finish(c, 'survived', undefined, lastLine(c, lines))
 }
 
 function awardSurvivor(c: Ctx) {
@@ -141,6 +154,7 @@ function awardSurvivor(c: Ctx) {
   if (y.seen.length >= 8) award(c, 'eventful')
   if (flag(c, 'steered')) award(c, 'helm')
   if (flag(c, 'evidence')) award(c, 'witness')
+  if (flag(c, 'paidUp')) award(c, 'retail')
 }
 
 /** The result of a run the player walked away from. */

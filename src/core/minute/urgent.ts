@@ -1,3 +1,4 @@
+import { SYMPTOMS } from '../content'
 import {
   isOutside,
   setCondition,
@@ -15,6 +16,8 @@ export function countdown(c: Ctx) {
   const minutesLeft = y.urgent.until - s.clock
   s.urgent = { ...s.urgent, minutesLeft: Math.max(0, minutesLeft) }
   if (y.urgent.kind === 'wave') watchTheDoor(c)
+  const symptom = SYMPTOMS[minutesLeft]
+  if (y.urgent.kind === 'fee' && symptom) toast(c, symptom)
   if (minutesLeft === 5) toast(c, `${LAST_CALL} ${s.urgent.label}.`)
   if (minutesLeft > 0) return
   const { kind } = y.urgent

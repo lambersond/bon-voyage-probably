@@ -37,7 +37,8 @@ function offerOf(c: Ctx, g: GoalDef, offer: GoalOffer): OfferedGoal {
   return {
     label: offer.label,
     hint,
-    disabled: early || poor || c.y.urgent !== undefined,
+    cost,
+    disabled: early || poor,
     run: (q, spend) => {
       if (cost > 0) stat(q, 'money', -cost)
       // Started in time counts, even if the deadline passes meanwhile.

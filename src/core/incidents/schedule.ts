@@ -1,9 +1,10 @@
 import { open, type Ctx, type Scheduled } from '../context'
-import { INCIDENTS } from './incidents'
-import type { Rng } from '../rng'
+import { makeRng, type Rng } from '../rng'
+import { INCIDENTS, ruleOf } from './incidents'
 import type { IncidentId } from '../types'
 
-const ruleOf = (id: IncidentId) => INCIDENTS.find(q => q.id === id)!.rule
+/** In how many of a hundred voyages the guests go back for the shrimp. */
+const OUTBREAKS = 35
 
 /** Eight or nine for the day, always with some large and serious water. */
 export function drawIncidents(r: Rng): Scheduled[] {
@@ -18,6 +19,27 @@ export function drawIncidents(r: Rng): Scheduled[] {
     from: r.int(rule.from[0], rule.from[1]),
     to: rule.to,
   }))
+}
+
+/**
+ * Some days have an outbreak on top. It is drawn apart, so that the rest of
+ * the day stays as it is. Then the shrimp is out all morning, for anyone who
+ * would rather prevent it.
+ */
+export function withOutbreak(day: Scheduled[], seed: string): Scheduled[] {
+  const r = makeRng(`${seed}|outbreak`)
+  if (!r.chance(OUTBREAKS)) return day
+  const outbreak = ruleOf('zombies')
+  const shrimp = ruleOf('dodgyShrimp')
+  return [
+    {
+      id: 'zombies',
+      from: r.int(outbreak.from[0], outbreak.from[1]),
+      to: outbreak.to,
+    },
+    { id: 'dodgyShrimp', from: shrimp.from[0], to: shrimp.to },
+    ...day.filter(q => q.id !== 'dodgyShrimp'),
+  ]
 }
 
 function trigger(c: Ctx, id: IncidentId) {

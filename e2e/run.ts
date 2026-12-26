@@ -16,6 +16,7 @@ import { dev } from './scenarios/dev'
 import { impatient } from './scenarios/impatient'
 import { leisure } from './scenarios/leisure'
 import { offline } from './scenarios/offline'
+import { outbreak } from './scenarios/outbreak'
 import { phone } from './scenarios/phone'
 import { pictures } from './scenarios/pictures'
 import { resuming } from './scenarios/resume'
@@ -34,6 +35,7 @@ const BESIDE = [
   impatient,
   phone,
   pictures,
+  outbreak,
 ]
 
 const args = process.argv.slice(2)

@@ -13,6 +13,7 @@ import { roomAt, STEP } from '../grid'
 import { pass } from '../minute'
 import { validateShip } from '../ship'
 import { timeAt } from '../time'
+import { atHome } from '../undead'
 import { freeTile } from './free-tile'
 import type { Ship, Spot } from '../types'
 import type { Incident, Rule } from './types'
@@ -38,7 +39,7 @@ function nudgeChair(c: Ctx) {
         ...ship,
         props: ship.props.map(p => (p === chair ? { ...p, x, y } : p)),
       }
-      if (validateShip(moved).length > 0) continue
+      if (validateShip(atHome(moved)).length > 0) continue
       c.s.ship = moved
       c.ev.push({ t: 'shipChanged' })
       return

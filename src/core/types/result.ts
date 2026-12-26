@@ -7,6 +7,7 @@ export type DeathCause =
   | 'rogueWave'
   | 'iceberg'
   | 'injury'
+  | 'satisfied'
 
 export type Outcome = 'survived' | 'died' | 'abandoned'
 

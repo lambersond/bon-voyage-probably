@@ -35,6 +35,8 @@ export const HERMIT: Style = {
 /** Answers a sensible person gives, by how they start. First match wins. */
 export const WISE = [
   'Go to bed and end the day',
+  "Print everybody's",
+  'Keep moving',
   'Get to',
   'Phone the medic',
   'Wait for the mop',
@@ -73,6 +75,7 @@ export const FOOLISH = [
   'Stage dive',
   'Eat it anyway',
   'Look at that potted plant',
+  'Hold still',
 ]
 
 export const GOAL_LABELS: Record<string, string> = {
@@ -88,6 +91,7 @@ export const GOAL_LABELS: Record<string, string> = {
   cocktail: 'Order the Blue One',
   checkup: 'Wait to be seen',
   captain: 'Shake hands',
+  bills: 'Ask about the one',
 }
 
 /** When each goal can be started and must be started by. */
@@ -108,6 +112,7 @@ export const WINDOWS: Record<string, GoalWindow> = {
   gossip: [480, 1140],
   crew: [480, 1080],
   laps: [480, 780],
+  bills: [480, 1440],
 }
 
 export const PRICES: Record<string, number> = {

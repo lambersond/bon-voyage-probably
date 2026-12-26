@@ -3,6 +3,7 @@ import { sysOf } from '../context'
 import { defOf, type GoalDef } from '../goals'
 import { lookup, tileAt } from '../grid'
 import { nearestOf } from '../minute'
+import { isZombie, zombiesOf } from '../undead'
 import type { GameState, Spot } from '../types'
 
 /** Where to go for an open goal. Nowhere for a player who is at it already. */
@@ -26,6 +27,9 @@ function placesFor(s: GameState, { id, at, offer, room }: GoalDef): number[] {
   const roomOf = (thing: { roomId: string }) =>
     rooms.find(r => r.id === thing.roomId)!
 
+  if (id === 'bills' && s.conditions.includes('bills')) {
+    return zombiesOf(s.ship).map(n => tileOf(n))
+  }
   if (at) {
     // Nobody can walk where something or someone stands. A bare railing also
     // beats one with a life ring, which asks what to do.
@@ -51,7 +55,7 @@ function placesFor(s: GameState, { id, at, offer, room }: GoalDef): number[] {
   const isStaff = id === 'crew'
   const { met } = sysOf(s)
   return npcs
-    .filter(n => n.staff === isStaff && !met.includes(n.id))
+    .filter(n => n.staff === isStaff && !met.includes(n.id) && !isZombie(n))
     .filter(n => !CREW_ONLY.has(roomOf(n).kind))
     .flatMap(n => [tileOf(n), ...(isStaff ? [] : doorsTo(s, n.roomId))])
 }

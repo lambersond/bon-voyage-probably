@@ -2,7 +2,10 @@ import { FOOLISH, GOAL_LABELS, WINDOWS, WISE } from './constants'
 import { goalTargets, nextGoal } from './goals'
 import { whims } from './whims'
 import {
+  blockersOf,
+  isWalkable,
   roomAt,
+  STEP,
   WATER,
   type Dir,
   type GameState,
@@ -18,6 +21,9 @@ const DIRS: readonly Dir[] = ['up', 'down', 'left', 'right']
 const PATIENCE = 60
 const LONG_AGO = -999
 
+const stepsBetween = (a: Spot, b: Spot) =>
+  Math.abs(a.x - b.x) + Math.abs(a.y - b.y)
+
 /** Walks and talks through a whole day using only what a player can see. */
 class DayBot {
   /** The answer it came for. */
@@ -28,6 +34,7 @@ class DayBot {
   private dressed: boolean
   private since = 0
   private idle = 0
+  private fled = 0
   private whim: () => number
 
   constructor(
@@ -51,6 +58,7 @@ class DayBot {
   private act(): boolean {
     return (
       this.reply() ||
+      this.defend() ||
       this.relax() ||
       this.hurry() ||
       this.dress() ||
@@ -100,7 +108,7 @@ class DayBot {
   /** One step in any direction, as if there were no map. */
   private stray(): boolean {
     const dir = DIRS[Math.floor(this.whim() * DIRS.length)]!
-    this.p.act({ t: 'move', dir })
+    this.p.go(dir)
     return false
   }
 
@@ -126,6 +134,31 @@ class DayBot {
     return find(WISE) ?? sane.at(-1) ?? open[0]!
   }
 
+  /** A bill for whoever is about to bite. Without bills, a step or two away. */
+  private defend(): boolean {
+    const { player, conditions } = this.p.state
+    const zombies = blockersOf(this.p.state)
+    const near = zombies.filter(n => stepsBetween(n, player) === 1)
+    if (near.length === 0 || this.script.deaf) return false
+    if (this.whim() < this.style.lost) return false
+    if (conditions.includes('bills')) return this.p.approach(near)
+    const roomFrom = (spot: Spot) =>
+      Math.min(...zombies.map(n => stepsBetween(n, spot)))
+    const [best] = DIRS.map(dir => {
+      const x = player.x + STEP[dir][0]
+      const y = player.y + STEP[dir][1]
+      const isFree = isWalkable(this.p.state, x, y)
+      return { dir, room: isFree ? roomFrom({ x, y }) : 0 }
+    }).toSorted((a, b) => b.room - a.room)
+    if (best!.room < 2 || this.fled >= 2) {
+      this.fled = 0
+      return false
+    }
+    this.fled++
+    this.p.go(best!.dir)
+    return true
+  }
+
   /** Stays put for as long as that counts for a goal. */
   private relax(): boolean {
     const { pastime } = this.p.state
@@ -139,6 +172,7 @@ class DayBot {
     const { urgent, conditions } = this.p.state
     if (!urgent || this.script.deaf) return false
     if (conditions.includes('urgent')) this.use(this.p.props('toilet'))
+    else if (conditions.includes('bitten')) this.attend('bills')
     else if (urgent.label.includes('wave')) this.takeShelter(urgent.target)
     else this.muster()
     return true
@@ -147,7 +181,8 @@ class DayBot {
   /** Without a target, it is safe where it is. */
   private takeShelter(door?: Spot) {
     const way = door && this.p.toward((x, y) => x === door.x && y === door.y)
-    this.p.act(way?.dir ? { t: 'move', dir: way.dir } : { t: 'wait' })
+    if (way?.dir) this.p.go(way.dir)
+    else this.p.act({ t: 'wait' })
   }
 
   private muster() {
@@ -161,7 +196,7 @@ class DayBot {
         y < room.y + room.h,
     )
     if (!way?.dir) throw new Error('at muster but not mustered')
-    this.p.act({ t: 'move', dir: way.dir })
+    this.p.go(way.dir)
   }
 
   private dress(): boolean {
@@ -295,7 +330,7 @@ class DayBot {
         (x !== player.x || y !== player.y) &&
         ship.tiles[y * ship.width + x] === 'deck',
     )
-    this.p.act({ t: 'move', dir: way!.dir! })
+    this.p.go(way!.dir!)
   }
 
   private attend(goal: string) {

@@ -1,5 +1,6 @@
 import { isWater, lockedRoomAt, STEP, tileAt } from '../grid'
-import type { GameState, Prop } from '../types'
+import { isCalm, isZombie } from '../undead'
+import type { GameState, Npc, Prop } from '../types'
 import type { Target } from './types'
 
 const VERBS: Partial<Record<Prop['kind'], string>> = {
@@ -41,13 +42,26 @@ export function targetOf(state: GameState): Target | undefined {
   return under ? { prop: under } : undefined
 }
 
+/** Whether `interact` would take the player past a zombie. */
+export function isSqueeze(state: GameState) {
+  if (state.pastime?.stop || state.conditions.includes('bills')) return false
+  const npc = targetOf(state)?.npc
+  return npc !== undefined && isZombie(npc)
+}
+
+function describePerson(state: GameState, npc: Npc) {
+  if (!isZombie(npc)) return `Talk to ${npc.name.replace(/^Your /, 'your ')}`
+  if (!isSqueeze(state)) return 'Hand over the bill'
+  return isCalm(state) ? 'Squeeze past' : 'Squeeze past, for a bite'
+}
+
 /** A short prompt for the thing `interact` would use, or undefined. */
 export function describeTarget(state: GameState): string | undefined {
   if (state.phase !== 'explore') return undefined
   if (state.pastime?.stop) return state.pastime.stop
   const target = targetOf(state)
   if (!target) return undefined
-  if (target.npc) return `Talk to ${target.npc.name.replace(/^Your /, 'your ')}`
+  if (target.npc) return describePerson(state, target.npc)
   if (target.prop) return VERBS[target.prop.kind] ?? 'Look'
   if (target.door) return 'Locked. Knock'
   return target.tile === 'pool' ? 'Pool' : 'Lean on the railing'

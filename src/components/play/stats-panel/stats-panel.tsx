@@ -4,7 +4,7 @@ import clsx from 'clsx'
 import { Meter } from './meter'
 import { Purse } from './purse'
 import { useStatChanges } from './use-stat-changes'
-import { conditionLabels } from './utils'
+import { chipsOf } from './utils'
 import { Icon } from '@/components/common/icon'
 import { isCodeRed, roomAt, type GameState } from '@/core'
 import type { MeterStat } from './types'
@@ -26,10 +26,10 @@ export function StatsPanel({
   /** Opens the guide to staying healthy. */
   onHealth: () => void
 }>) {
-  const { stats, outbreak, conditions, ship, player } = state
+  const { stats, outbreak, ship, player } = state
   const changes = useStatChanges(session)
   const codeRed = isCodeRed(outbreak)
-  const chips = conditionLabels(conditions)
+  const chips = chipsOf(state)
 
   return (
     <section

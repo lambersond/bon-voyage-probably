@@ -25,4 +25,11 @@ describe('components/help/health-guide', () => {
     expect(container).toHaveTextContent('Food poisoning takes 90 minutes')
     expect(container).toHaveTextContent('not even rest heals you')
   })
+
+  it('should tell how to live with zombies', () => {
+    const { container } = render(<HealthGuide />)
+    expect(container).toHaveTextContent('one step for every 2 of yours')
+    expect(container).toHaveTextContent('you have at least 60 minutes to pay')
+    expect(container).toHaveTextContent("everybody's final bill for $10")
+  })
 })

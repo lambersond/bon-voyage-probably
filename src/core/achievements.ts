@@ -35,6 +35,7 @@ export const ACHIEVEMENTS: AchievementDef[] = [
   def('mingler', 'Knows Everybody', 'Talk to 14 people in one day.'),
   def('model', 'Model Passenger', 'Live, and end the day with 0 suspicion.'),
   def('broke', 'All Inclusive', 'Live, and end the day with no money left.'),
+  def('killjoy', 'Killjoy', 'Give every satisfied guest aboard their bill.'),
   def('eventful', 'Eventful Crossing', 'Live through 8 incidents in one day.'),
   def('rocks', 'On the Rocks', 'Have a drink over genuine iceberg.', true),
   def(
@@ -53,4 +54,10 @@ export const ACHIEVEMENTS: AchievementDef[] = [
   def('towels', 'They Know Your Name', 'Tip the towel animals.', true),
   def('helm', 'Hands on the Helm', 'Steer the ship and live.', true),
   def('witness', 'Unreliable Witness', 'See inside the boxes and live.', true),
+  def(
+    'retail',
+    'Retail Therapy',
+    'Turn green, pay for something in time, and live.',
+    true,
+  ),
 ]

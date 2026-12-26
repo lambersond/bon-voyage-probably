@@ -103,8 +103,10 @@ describe('game/atlas', () => {
       ),
     )
     expect(people).toEqual(upTo(SHEETS.characters.count))
-    const swimmers = DIRS.flatMap(dir =>
-      ([0, 1, 2] as const).map(frame => swimFrame(dir, frame)),
+    const swimmers = [false, true].flatMap(isGreen =>
+      DIRS.flatMap(dir =>
+        ([0, 1, 2] as const).map(frame => swimFrame(dir, frame, isGreen)),
+      ),
     )
     expect(swimmers).toEqual(upTo(SHEETS.swimmer.count))
     expect(ICONS.map(name => iconFrame(name))).toEqual(upTo(ICONS.length))

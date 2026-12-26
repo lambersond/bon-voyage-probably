@@ -164,4 +164,14 @@ export const EMOTE_ART: Record<EmoteName, string> = {
     ..EeeEE..
     ...ee....
     ...ee....`,
+  star: `
+    ...OO...
+    ...YO...
+    ..YYYO..
+    YYYYYYYO
+    .YYYYYO.
+    ..YYYO..
+    .YYYYYO.
+    .YYO.YO.
+    .O....O.`,
 }

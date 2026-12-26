@@ -19,6 +19,9 @@ function notices(c: Ctx): string[] {
   }
   if (m.due('powerLoss')) out.push('We are testing the fuses today. By hand.')
   if (m.due('dodgyShrimp')) out.push('LUNCH: Shrimp. All of it. It must go.')
+  if (m.due('zombies')) {
+    out.push('GUEST SURVEY: Someone ticked "good." We are looking into it.')
+  }
   if (out.length < 3) out.push('LOST: one deck plan. Owner is also lost.')
   return out
 }

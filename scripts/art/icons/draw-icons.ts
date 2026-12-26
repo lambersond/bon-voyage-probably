@@ -15,7 +15,7 @@ export const drawIcons = () => {
   savePng(icons, SHEETS.icons.url)
   const emotes = newSheet(SHEETS.emotes)
   for (const name of EMOTES) {
-    const x = { alert: 6, question: 5, music: 4, sick: 4 }[name]
+    const x = { alert: 6, question: 5, music: 4, sick: 4, star: 4 }[name]
     put(
       emotes,
       SHEETS.emotes,

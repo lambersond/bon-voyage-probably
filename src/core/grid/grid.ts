@@ -1,3 +1,4 @@
+import { blockersOf } from '../undead'
 import type {
   Dir,
   GameState,
@@ -36,8 +37,8 @@ export const isDoor = (tile: TileKind | undefined) =>
   tile === 'door' || tile === 'crewDoor'
 
 /** What `Lookup.walk` holds for a tile the player can be on. */
-const DRY = 1
-const WATER = 2
+export const DRY = 1
+export const WATER = 2
 
 /** Ships are never mutated, so derived grids can be cached per object. */
 const cache = new WeakMap<Ship, Lookup>()
@@ -47,25 +48,31 @@ const footing = (tile: TileKind) => {
   return isOpenTile(tile) ? DRY : 0
 }
 
-/** Where there is room to stand or to swim, locked doors or not. */
+/**
+ * Where there is room to stand or to swim, locked doors or not. Whoever has
+ * been a zombie steps aside.
+ */
 export function buildWalk(ship: Ship): Uint8Array {
   const { width, tiles } = ship
   const walk = Uint8Array.from(tiles, tile => footing(tile))
   for (const p of ship.props) if (p.solid) walk[p.y * width + p.x] = 0
-  for (const n of ship.npcs) walk[n.y * width + n.x] = 0
+  for (const n of ship.npcs) if (!n.undead) walk[n.y * width + n.x] = 0
   return walk
 }
 
-function lockedDoors({ width, tiles, rooms }: Ship): Map<number, Room> {
+/** The tiles of the doors to some rooms, with the room behind each. */
+export function doorsOf(
+  { width, tiles, rooms }: Ship,
+  test: (room: Room) => boolean,
+): Map<number, Room> {
+  const wanted = rooms.filter(r => test(r))
   const found = new Map<number, Room>()
   for (const [i, tile] of tiles.entries()) {
     if (!isDoor(tile)) continue
     const x = i % width
     const y = Math.floor(i / width)
-    const room = rooms.find(
-      r =>
-        r.locked &&
-        Object.values(STEP).some(([dx, dy]) => contains(r, x + dx, y + dy)),
+    const room = wanted.find(r =>
+      Object.values(STEP).some(([dx, dy]) => contains(r, x + dx, y + dy)),
     )
     if (room) found.set(i, room)
   }
@@ -85,7 +92,7 @@ export function lookup(ship: Ship): Lookup {
     for (const [i, r] of ship.rooms.entries()) if (isOuter(r)) paint(r, i + 1)
     for (const [i, r] of ship.rooms.entries()) if (!isOuter(r)) paint(r, i + 1)
     const walk = buildWalk(ship)
-    const locked = lockedDoors(ship)
+    const locked = doorsOf(ship, r => r.locked === true)
     for (const i of locked.keys()) walk[i] = 0
     found = { walk, room, locked }
     cache.set(ship, found)
@@ -99,7 +106,9 @@ const inside = (ship: Ship, x: number, y: number) =>
 /** Whether the player can step onto a tile, or into the water there. */
 export function isWalkable(state: GameState, x: number, y: number): boolean {
   const { ship } = state
-  return inside(ship, x, y) && lookup(ship).walk[y * ship.width + x] !== 0
+  const isBlocked = blockersOf(state).some(npc => npc.x === x && npc.y === y)
+  if (!inside(ship, x, y) || isBlocked) return false
+  return lookup(ship).walk[y * ship.width + x] !== 0
 }
 
 /** Routes lead out of the water, but never into it. */
@@ -173,17 +182,19 @@ export function isOpenAir(ship: Ship, x: number, y: number): boolean {
   return tile === 'deck' || tile === 'pool' || tile === 'railing'
 }
 
-/** Steps from a tile to every tile, -1 where there is no way. */
+/** Steps from the nearest of some tiles to every tile, -1 where no way leads. */
 export function distances(
   walk: Uint8Array,
   width: number,
-  from: number,
+  ...from: readonly number[]
 ): Int16Array {
   const dist = new Int16Array(walk.length).fill(-1)
   const queue = new Int16Array(walk.length)
   let tail = 0
-  dist[from] = 0
-  queue[tail++] = from
+  for (const at of from) {
+    dist[at] = 0
+    queue[tail++] = at
+  }
   for (let head = 0; head < tail; head++) {
     const at = queue[head]!
     for (const move of [-width, width, -1, 1]) {

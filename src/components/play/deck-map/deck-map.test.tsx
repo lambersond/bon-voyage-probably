@@ -24,6 +24,16 @@ describe('components/play/deck-map', () => {
     expect(screen.getByText('Pool')).toBeInTheDocument()
   })
 
+  it('should explain the green squares once there are any', () => {
+    const visited = new Set<string>()
+    const { rerender } = render(<DeckMap state={state} visited={visited} />)
+    expect(screen.queryByText('Satisfied guest')).not.toBeInTheDocument()
+    const npcs = [{ ...state.ship.npcs[0]!, undead: 'roaming' as const }]
+    const ship = { ...state.ship, npcs }
+    rerender(<DeckMap state={{ ...state, ship }} visited={visited} />)
+    expect(screen.getByText('Satisfied guest')).toBeInTheDocument()
+  })
+
   it('should draw a room that comes to light while the map is open', () => {
     const visited = new Set<string>()
     const { rerender } = render(<DeckMap state={state} visited={visited} />)

@@ -2,9 +2,11 @@ import {
   BANDAGE_BELOW,
   canHeal,
   isIll,
+  isZombie,
   MINUTES_TO_HEAL,
   REMEDIES,
   roomAt,
+  SLOWER,
   WATER,
 } from '@/core'
 import type { Tip } from './types'
@@ -14,6 +16,11 @@ const { fountain } = REMEDIES
 
 /** What to know about staying well. The first that is due comes first. */
 export const TIPS: readonly Tip[] = [
+  {
+    id: 'zombies',
+    text: `Zombies take one step for every ${SLOWER} of yours. When one leans in, step away, or it bites.`,
+    isDue: ({ ship }) => ship.npcs.some(npc => isZombie(npc)),
+  },
   {
     id: 'ill',
     text: 'Being ill stops you from healing, even at rest. Drink a lot, nap in your cabin, and see the medic.',

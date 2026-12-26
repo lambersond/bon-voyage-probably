@@ -1,32 +1,8 @@
 import { Img } from '../img'
 import { savePng } from '../png'
+import { write } from './lettering'
 import { smallShip } from './small-ship'
 import { PICTURES } from '@/game/atlas'
-
-/** Five rows per letter, for the few letters the brochure needs. */
-const LETTERS: Record<string, string> = {
-  A: '.K. K.K KKK K.K K.K',
-  B: 'KK. K.K KK. K.K KK.',
-  E: 'KKK K.. KK. K.. KKK',
-  H: 'K.K K.K KKK K.K K.K',
-  I: 'KKK .K. .K. .K. KKK',
-  K: 'K.K K.K KK. K.K K.K',
-  L: 'K.. K.. K.. K.. KKK',
-  N: 'KK. K.K K.K K.K K.K',
-  P: 'KKK K.K KKK K.. K..',
-  S: 'KKK K.. KKK ..K KKK',
-  T: 'KKK .K. .K. .K. .K.',
-  U: 'K.K K.K K.K K.K KKK',
-  '.': '... ... ... ... .K.',
-  '*': 'K.K .K. K.K ... ...',
-}
-
-const write = (img: Img, text: string, x: number, y: number) => {
-  for (const [i, letter] of [...text].entries()) {
-    const rows = LETTERS[letter]
-    if (rows) img.art(rows.replaceAll(' ', '\n'), x + i * 4, y)
-  }
-}
 
 /** The framed brochure on the wall. The small print has been scraped off. */
 export const drawBrochure = () => {

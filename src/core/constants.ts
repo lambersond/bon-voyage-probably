@@ -5,7 +5,7 @@ import type { Remedy, RoomKind } from './types'
  * log, and run `npm run golden`. A test replays recorded voyages and fails on
  * most such changes, but nothing notices all of them.
  */
-export const RULES_VERSION = 3
+export const RULES_VERSION = 4
 
 /** Steps that take one minute, unless the player picks another pace. */
 export const STANDARD_PACE = 2

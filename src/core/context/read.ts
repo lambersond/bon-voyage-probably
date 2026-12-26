@@ -1,4 +1,5 @@
 import { isOpenAir, roomAt, roomKindAt, STEP } from '../grid'
+import { zombiesOf } from '../undead'
 import type { Mood } from '../content'
 import type { ConditionId, GameState, Spot } from '../types'
 import type { Ctx, Sys } from './types'
@@ -31,17 +32,18 @@ export const npcName = (c: Ctx, id: string) =>
   c.s.ship.npcs.find(n => n.id === id)?.name ?? 'Nobody'
 
 /** The name without a title after a comma, to use inside a sentence. */
-export const shortName = (c: Ctx, id: string) =>
-  npcName(c, id).replace(/,.*/, '')
+export const withoutTitle = (name: string) => name.replace(/,.*/, '')
+
+export const shortName = (c: Ctx, id: string) => withoutTitle(npcName(c, id))
 
 /** Close enough to talk to, with no wall between. In steps, both ways added. */
 const EARSHOT = 5
 
-/** Whether the player can see this person and hear what they say. */
+/** Whether the player can see this person, where they belong, and hear them. */
 export function inEarshot(c: Ctx, npcId: string) {
   const { player, ship } = c.s
   const npc = ship.npcs.find(n => n.id === npcId)
-  if (!npc) return false
+  if (!npc || npc.home) return false
   const steps = Math.abs(npc.x - player.x) + Math.abs(npc.y - player.y)
   if (steps > EARSHOT) return false
   if (isOpenAir(ship, npc.x, npc.y)) return isOutside(c)
@@ -60,6 +62,8 @@ export function moodOf(c: Ctx): Mood {
     health: s.stats.health,
     dark: has(c, 'dark'),
     sick: isIll(s),
+    bitten: has(c, 'bitten'),
+    zombies: zombiesOf(s.ship).length,
     seen: id => y.seen.includes(id),
     due: id => y.sched.some(q => q.id === id && q.to > s.clock),
     flag: name => (y.flags[name] ?? 0) > 0,

@@ -45,6 +45,10 @@ export function goalTargets(p: Player, id: string): Spot[] {
     case 'captain': {
       return p.npc('captain')
     }
+    case 'bills': {
+      const isPrinted = p.state.conditions.includes('bills')
+      return isPrinted ? p.zombies() : p.props('barCounter')
+    }
     default: {
       return p.tiles('railing')
     }

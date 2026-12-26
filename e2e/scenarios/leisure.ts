@@ -1,8 +1,8 @@
 import { shows } from '../browser'
 import { PHONE } from '../constants'
 import { KEYS, withKeys } from '../drivers'
-import { act, boardSeed, readState } from '../game'
-import { play } from '../play'
+import { act, boardSeed, readState, readView } from '../game'
+import { go, readOn } from '../play'
 import {
   isWater,
   lockedRoomAt,
@@ -29,21 +29,6 @@ const BACK: Record<Dir, Dir> = {
 const readClock = async (page: Page) => {
   const { clock } = await readState(page)
   return clock
-}
-
-const readView = (page: Page) => page.evaluate(() => globalThis.__game!.view!())
-
-/** Plans from where the game is now, and plays it with real keys. */
-async function go(page: Page, plan: (player: Player) => void) {
-  const from = await readState(page)
-  const player = new Player(from)
-  plan(player)
-  await play(page, withKeys(page), { from, actions: player.log })
-  return player
-}
-
-const readOn = (player: Player) => {
-  while (player.state.dialogue) player.answer((_, open) => open.at(-1)!)
 }
 
 /** Rooms are dark until the player has looked inside. */

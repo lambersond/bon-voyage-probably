@@ -25,6 +25,9 @@ export const FLOORS: Record<RoomKind, string> = {
 export const UNKNOWN = PALETTE.G
 export const LOCKED = PALETTE.R
 
+/** Has a dark edge, because the medical center is just as green. */
+export const ZOMBIE = PALETTE.l
+
 /** Tiles that look the same in every room. */
 export const TILES: Partial<Record<TileKind, string>> = {
   sea: PALETTE.D,
