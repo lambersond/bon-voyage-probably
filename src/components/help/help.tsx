@@ -37,16 +37,22 @@ export function Help() {
         </li>
         <li>
           Rooms are dark until you have looked inside. Most crew rooms and most
-          cabins are locked, but you can always knock.
+          cabins are locked. You can always knock, and a bent fork from the
+          buffet opens most of them.
         </li>
         <li>
           Stairs lead down to more decks. A higher number is further down.
           Guests may go as far as deck 10. Below that, the crew notices you,
-          faster on every deck.
+          faster on every deck, until you have helped somebody who works there.
         </li>
         <li>
           Suspicion is what the crew thinks of you. If it fills up, they will
           want a word.
+        </li>
+        <li>
+          From right behind somebody you have met, you can reach into their
+          pocket. The answer says how often that works, and what it costs if
+          not.
         </li>
         <li>
           Pick a task on your list, and a yellow arrow leads you to it. When a

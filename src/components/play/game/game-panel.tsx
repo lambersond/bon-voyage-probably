@@ -88,7 +88,7 @@ export function GamePanel({
     }
     case 'map': {
       return (
-        <Modal title={state.ship.name} onClose={onClose} wide>
+        <Modal title={state.ship.name} onClose={onClose} wide scrolls>
           <DeckMap
             state={state}
             target={destination(state, picked)}

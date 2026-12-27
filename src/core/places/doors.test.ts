@@ -2,7 +2,7 @@
 import { describeTarget } from '../engine'
 import { isWalkable, lockedRoomAt } from '../grid'
 import { awakeOn, visit, type Player } from '@/test-utils/player'
-import type { Room, RoomKind, Ship, Spot } from '../types'
+import type { GameState, Room, RoomKind, Ship, Spot } from '../types'
 
 const lockedRooms = ({ rooms }: Ship, kind: RoomKind) =>
   rooms.filter(r => r.kind === kind && r.locked)
@@ -28,6 +28,12 @@ function doorsTo({ state }: Player, test: (room: Room) => boolean): Spot[] {
       const room = lockedRoomAt(ship, x, y)
       return room !== undefined && test(room)
     })
+}
+
+/** Whether the stowaway sits behind a locked door today. */
+const isLockedIn = ({ ship }: GameState) => {
+  const { roomId } = ship.npcs.find(n => n.id === 'stowaway')!
+  return ship.rooms.some(r => r.id === roomId && r.locked)
 }
 
 describe('locked doors', () => {
@@ -65,6 +71,16 @@ describe('locked doors', () => {
     visit(p, doors)
     const met = p.events.flatMap(e => (e.t === 'spoke' ? [e.npcId] : []))
     expect(met.toSorted()).toEqual(guests.map(({ id }) => id).toSorted())
+  })
+
+  it('give away who hides behind them', () => {
+    const p = awakeOn(s => isLockedIn(s))
+    const { roomId } = p.npc('stowaway')[0]!
+    const { said } = visit(
+      p,
+      doorsTo(p, r => r.id === roomId),
+    )
+    expect(said).toContain('somebody holds their breath')
   })
 
   it('say where to get a sticker, which opens those of the crew', () => {

@@ -1,5 +1,6 @@
 import { CREW_ROOMS } from '../constants'
 import { Retry, type Builder } from './builder'
+import { PRIVATE } from './locks'
 import type { Room, RoomKind } from '../types'
 
 /** Rooms that are open to the deck, or that are the way to others. */
@@ -59,7 +60,8 @@ function openRoom(b: Builder, room: Room, hallTiles: ReadonlySet<number>) {
   const staffOnly = CREW_ROOMS.has(room.kind)
   const single =
     staffOnly || room.w * room.h < 18 || room.kind === 'playerCabin'
+  const isSigned = PRIVATE.has(room.kind) && room.kind !== 'cabin'
   for (const side of best.slice(0, single ? 1 : 2)) {
-    b.tiles[b.r.pick(side)] = staffOnly ? 'crewDoor' : 'door'
+    b.tiles[b.r.pick(side)] = isSigned ? 'crewDoor' : 'door'
   }
 }

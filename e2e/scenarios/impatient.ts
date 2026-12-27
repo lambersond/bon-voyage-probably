@@ -25,13 +25,17 @@ const SCREENS = {
   sideways: { ...PHONE, viewport: { width: height, height: width } },
 }
 
-/** The day up to the first talk with more than one page and some answers. */
+/**
+ * The day up to the first incident with more than one page and some answers,
+ * which are long enough to lie where "Next" was.
+ */
 function untilAsked(): Action[] {
   const player = new Player(createGame(SEED))
   let actions: Action[] | undefined
   player.onStep = (_, __, { dialogue }) => {
-    if (!dialogue || dialogue.page > 0 || dialogue.pages.length === 1) return
-    if (dialogue.choices.length > 1) actions ??= [...player.log]
+    if (!dialogue?.incident || dialogue.page > 0) return
+    const { choices, pages } = dialogue
+    if (pages.length > 1 && choices.length > 1) actions ??= [...player.log]
   }
   playDay(player, EXPERT, 1)
   return actions!

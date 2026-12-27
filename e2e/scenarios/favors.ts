@@ -95,7 +95,8 @@ async function readList(tools: Tools) {
   const { y, height } = (await list.boundingBox())!
   const isInSight = third.y + third.height <= y + height
   const what = `${favors} favors leave room for three goals`
-  tools.check(what, favors === 3 && isInSight, [third, y + height])
+  // The board knows of an errand as well.
+  tools.check(what, favors === 4 && isInSight, [third, y + height])
 }
 
 /** What others would like: found, bought or mended. */

@@ -1,14 +1,12 @@
-import { makeRng } from '../rng'
 import { PEOPLE_BELOW } from './roles'
-import type { DeckPlan } from './types'
-
-type Row = Omit<DeckPlan, 'bowRight'>
+import type { Ship } from '../types'
+import type { DeckPlan, DeckRow } from './types'
 
 /** The deck with the pool, and everything else that is on the brochure. */
-const MAIN_DECK = 9
+export const MAIN_DECK = 9
 
 /** Decks below the main one, from the top down. */
-const ROWS: readonly Row[] = [
+const ROWS: readonly DeckRow[] = [
   {
     number: 10,
     name: 'Guest Cabins',
@@ -67,8 +65,15 @@ const ROWS: readonly Row[] = [
   },
 ]
 
-/** The number of the main deck, and what lies below it. */
-export function drawPlans(seed: string): { main: number; below: DeckPlan[] } {
-  const bowRight = makeRng(`${seed}|decks`).chance(50)
-  return { main: MAIN_DECK, below: ROWS.map(row => ({ ...row, bowRight })) }
+/** Which way a deck points. There is more sea around the pointed end. */
+export function isBowRight({ tiles, width }: Ship): boolean {
+  const seaAt = (isIt: (x: number) => boolean) =>
+    tiles.filter((tile, i) => tile === 'sea' && isIt(i % width)).length
+  return seaAt(x => x >= width / 2) > seaAt(x => x < width / 2)
+}
+
+/** What lies below the main deck. All decks point the same way. */
+export function plansBelow(main: Ship): DeckPlan[] {
+  const bowRight = isBowRight(main)
+  return ROWS.map(row => ({ ...row, bowRight }))
 }

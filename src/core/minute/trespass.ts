@@ -1,11 +1,12 @@
 import { stat } from '../body'
-import { NOTICED_EVERY } from '../constants'
+import { NOTICED_EVERY, STANDARD_PACE } from '../constants'
 import { flag, setFlag, toast, type Ctx } from '../context'
-import { isBelow, offLimits, roomKindAt } from '../grid'
+import { isKnownOn } from '../favors'
+import { deckAt, isBelow, offLimits, roomKindAt } from '../grid'
 import type { GameState, Spot, Watch } from '../types'
 
 /** A whole point, in the parts that `Sys.noticed` counts. */
-const WHOLE = 16
+const WHOLE = 32
 
 /** What it feels like, in this order: one of them after so many points. */
 const LOOKS = {
@@ -20,6 +21,14 @@ const LOOKS = {
   ],
 } as const
 
+/**
+ * The minutes that it takes the crew to notice a stranger, so many decks into
+ * the restricted area. Whoever takes a minute for a single step gets twice the
+ * time, as every way is twice as long for them.
+ */
+export const noticedEvery = ({ pace }: GameState, depth: number) =>
+  (NOTICED_EVERY / 2 ** (depth - 1)) * Math.max(1, STANDARD_PACE / pace)
+
 /** How closely the crew would watch the player somewhere. */
 export function watchAt(s: GameState, spot: Spot): Watch {
   const depth = offLimits(s.ship, spot)
@@ -29,12 +38,18 @@ export function watchAt(s: GameState, spot: Spot): Watch {
   if (roomKindAt(s.ship, spot.x, spot.y) === 'laundry') {
     return { every: 0, blind: 'laundry' }
   }
-  const every = NOTICED_EVERY / 2 ** (depth - 1)
-  if (!s.bag.includes('sticker')) return { every }
+  // Whoever has done something for the crew of a deck is no stranger there.
+  if (isBelow(s.ship, spot) && isKnownOn(s, deckAt(s.ship, spot))) {
+    return { every: 0, blind: 'friends' }
+  }
+  const hasSticker = s.bag.includes('sticker')
   // It says HELLO I AM ALLOWED. That goes for the decks of the guests.
-  return isBelow(s.ship, spot)
-    ? { every: 2 * every }
-    : { every: 0, blind: 'sticker' }
+  if (hasSticker && !isBelow(s.ship, spot)) {
+    return { every: 0, blind: 'sticker' }
+  }
+  // Below, it helps to look like part of the crew. Each of the two halves it.
+  const looks = Number(hasSticker) + Number(s.bag.includes('overalls'))
+  return { every: noticedEvery(s, depth) * 2 ** looks }
 }
 
 /** How fast that is, for the player to read. */

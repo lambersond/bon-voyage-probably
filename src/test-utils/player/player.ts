@@ -1,6 +1,7 @@
 import {
   blockersOf,
   DIRS,
+  endOf,
   isOnTheWay,
   isWater,
   isZombie,
@@ -57,7 +58,20 @@ export class Player {
     return clear ?? (avoid.size > 0 ? this.search(test, new Set()) : undefined)
   }
 
+  /** Further down the restricted area only if there is no other way. */
   private search(test: TileTest, avoid: ReadonlySet<number>): Way | undefined {
+    const { player, ship } = this.state
+    const end = endOf(ship, player)
+    const near = this.searchTo(end, test, avoid)
+    const isAll = end === ship.tiles.length
+    return near ?? (isAll ? undefined : this.searchTo(Infinity, test, avoid))
+  }
+
+  private searchTo(
+    end: number,
+    test: TileTest,
+    avoid: ReadonlySet<number>,
+  ): Way | undefined {
     const { ship, player } = this.state
     if (test(player.x, player.y)) return { steps: 0 }
     const { width } = ship
@@ -71,7 +85,7 @@ export class Player {
       for (const [n, dir] of DIRS.entries()) {
         const next = stepFrom(ship, here, dir)
         const to = next.y * width + next.x
-        const isKnown = steps[to] !== -1 || avoid.has(to)
+        const isKnown = to >= end || steps[to] !== -1 || avoid.has(to)
         if (isKnown || !isOnTheWay(this.state, here, next)) continue
         steps[to] = steps[at]! + 1
         first[to] = at === start ? n : first[at]!

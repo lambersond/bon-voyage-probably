@@ -33,6 +33,19 @@ export type ItemId =
   | 'towel'
   | 'wrench'
   | 'keys'
+  // For doors, and for what is behind them.
+  | 'fork'
+  | 'overalls'
+  // Carried from one person to another, on the way below and back.
+  | 'plate'
+  | 'gong'
+  | 'diploma'
+  | 'form'
+  | 'coffee'
+  | 'card'
+  | 'cleanTowel'
+  | 'leftover'
+  | 'manual'
 
 /** What a thing is good for. Two with the same quality are equally good. */
 export type Quality = 'sticky' | 'metal' | 'soft' | 'loud' | 'flat' | 'key'

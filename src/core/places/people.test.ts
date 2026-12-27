@@ -4,6 +4,9 @@ import { awake, visit } from '@/test-utils/player'
 /** The hint of an answer that somebody gives to the player, and its state. */
 function tipFor(p: ReturnType<typeof awake>, id: string) {
   while (!p.state.dialogue) p.approach(p.npc(id))
+  // Whoever comes from behind has to say hello first.
+  const hello = p.state.dialogue.choices.findIndex(q => q.label === 'Say hello')
+  if (hello !== -1) p.act({ t: 'choose', i: hello })
   while (p.state.dialogue!.choices.length === 0) p.act({ t: 'advance' })
   return p.state.dialogue!.choices.find(q => q.label === 'Leave a tip')!
 }

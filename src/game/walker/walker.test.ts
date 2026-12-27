@@ -4,6 +4,7 @@ import { isWater, STEP, type Dir, type PastimeId } from '@/core'
 import {
   clearTiles,
   climbingSession,
+  ropedOffSession,
   exploringSession,
   openWay,
   restingSession,
@@ -46,8 +47,7 @@ const setUpAtRest = (id: PastimeId) => {
 }
 
 /** Someone who faces the stairs down. */
-const setUpAtStairs = () => {
-  const session = climbingSession()
+const setUpAtStairs = (session = climbingSession()) => {
   const walker = new Walker(session)
   const run = (ms: number) => {
     for (let left = ms; left > 0; left -= FRAME_MS) walker.update(FRAME_MS)
@@ -311,6 +311,18 @@ describe('game/walker', () => {
     // The key is still down. It must not lead straight back.
     run(RIM_MS * 3)
     expect(session.getState().player).toEqual({ ...end, facing: 'down' })
+  })
+
+  it('should not set off for another deck when there is a rope', () => {
+    const { session, walker, run } = setUpAtStairs(ropedOffSession())
+    const { player } = session.getState()
+    walker.press('up')
+    run(FRAME_MS)
+    expect(walker.moving).toBe(true)
+    expect(walker.climbing).toBe(false)
+    run(STEP_MS * 2)
+    expect(session.getState().dialogue?.choices).toHaveLength(2)
+    expect(session.getState().player).toEqual(player)
   })
 
   it('should climb stairs for whoever uses them', () => {

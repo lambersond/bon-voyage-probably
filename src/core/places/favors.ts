@@ -2,7 +2,6 @@ import { stat } from '../body'
 import { GUEST_RELATIONS } from '../constants'
 import {
   ahead,
-  award,
   flag,
   narrate,
   npcName,
@@ -18,6 +17,8 @@ import {
 import {
   AT_HOME,
   BROKEN,
+  ERRANDS,
+  errandsWith,
   fitting,
   GIFTS,
   giftsFor,
@@ -118,13 +119,18 @@ const thank = (c: Ctx, { id }: Favor, item: ItemId) =>
 export function wakeWith(c: Ctx, npc: Npc, item: ItemId) {
   minute(c)
   if (c.s.result) return
+  const isGift = giftsFor(c.s, npc.id).includes(item)
+  const [errand] = isGift ? [] : errandsWith(c.s, npc.id)
   wakeUp(
     c,
     npc,
-    `They look at the ${inText(item)}. They remember the price. They are well.`,
+    errand
+      ? ERRANDS[errand.id]!.wake!
+      : `They look at the ${inText(item)}. They remember the price. They are well.`,
   )
   if (c.s.result) return
-  give(c, wantedBy(c.s, npc.id)!, item)
+  if (errand) open(c, 'errand', errand.id)
+  else give(c, wantedBy(c.s, npc.id)!, item)
   spoilTheMood(c)
 }
 
@@ -133,7 +139,6 @@ export function openCabin(c: Ctx, room: Room, { id }: Favor) {
   unlock(c, r => r.id === room.id)
   c.s.player = { ...c.s.player, ...ahead(c) }
   setFlag(c, `secret:${id}`)
-  award(c, 'inspection')
   narrate(
     c,
     `${room.name}. It opens. Nobody is looking.`,

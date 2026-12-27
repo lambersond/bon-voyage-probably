@@ -68,5 +68,21 @@ describe('components/play/deck-map', () => {
     expect(
       screen.getByRole('button', { name: /you are here$/ }),
     ).toHaveAttribute('aria-pressed', 'false')
+    const drawn = jest.mocked(drawMap).mock.calls.map(call => call[2])
+    expect(drawn).toEqual([here, below])
+  })
+
+  it('should follow the player who was on the stairs when it opened', () => {
+    const { rerender } = render(<DeckMap state={state} visited={new Set()} />)
+    const { player, ship } = state
+    const { to } = ship.stairs[0]!
+    const down = { ...state, player: { ...player, ...to } }
+    rerender(<DeckMap state={down} visited={new Set()} />)
+    const { number, y, h } = ship.decks[1]!
+    const plan = `Plan of deck ${number} of the ${ship.name}`
+    expect(screen.getByRole('img', { name: plan })).toHaveTextContent('YOU')
+    const you = screen.getByText('YOU').parentElement!
+    const top = Number.parseFloat(you.style.top)
+    expect(top).toBeCloseTo(((to.y + 0.6 - y) / h) * 100)
   })
 })

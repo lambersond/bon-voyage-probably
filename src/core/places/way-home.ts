@@ -1,4 +1,5 @@
 import { isOnMainDeck, roomKindAt } from '../grid'
+import { howFar } from '../incidents'
 import { minutesHome } from '../minute'
 import { BEDTIME, DAY_START } from '../time'
 import type { GameState, GoalView } from '../types'
@@ -19,7 +20,7 @@ export function wayHome(s: GameState, picked?: string): GoalView | undefined {
   return {
     id: HOME,
     label: 'Your cabin',
-    hint: `The way home. ${minutesHome(s)} minutes from here`,
+    hint: `The way home. It is ${howFar(minutesHome(s))}`,
     status: 'open',
     opensAt: DAY_START,
     points: 0,

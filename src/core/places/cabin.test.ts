@@ -1,6 +1,8 @@
 /** @jest-environment node */
+import { LOCK_TEXT, PINS } from '../content/lock-text'
 import { sysOf } from '../context'
-import { awake } from '@/test-utils/player'
+import { answerTo } from '@/test-utils/pick-lock'
+import { awake, visit } from '@/test-utils/player'
 import type { ConditionId, Stats } from '../types'
 
 const NAP = 'Take a nap'
@@ -58,5 +60,45 @@ describe('a nap', () => {
     const { noroUntil } = sysOf(p.state)
     p.answer(labels => labels.indexOf(NAP))
     expect(sysOf(p.state).noroUntil).toBe(noroUntil - 60)
+  })
+})
+
+describe('the safe in the wardrobe', () => {
+  const PICK = 'Pick the lock of the safe'
+
+  it('is a lock to practice on, with a fork next to it', () => {
+    const p = awake('safe')
+    const wardrobe = p.props('wardrobe', 'playerCabin')
+    visit(p, wardrobe, 'Take the bent fork', 'Too orange')
+    const { stats } = p.state
+    const read: string[] = []
+    p.onStep = ({ dialogue }) => {
+      if (dialogue) read.push(dialogue.pages[dialogue.page]!)
+    }
+    while (!p.state.dialogue) p.approach(wardrobe)
+    while (p.state.dialogue) {
+      const { page, pages } = p.state.dialogue
+      const right = answerTo(pages[page]!)
+      const wrong = PINS.find(({ answer }) => answer !== right)!.answer
+      const wanted = new Set([
+        PICK,
+        read.includes(LOCK_TEXT.alone) ? right : wrong,
+      ])
+      p.answer((labels, open) => open.find(i => wanted.has(labels[i]))!)
+    }
+    expect(read).toContain(LOCK_TEXT.alone)
+    expect(p.state.stats.suspicion).toBeLessThanOrEqual(stats.suspicion)
+    expect(p.state.stats.money).toBe(stats.money + 20)
+    expect(p.state.bag).toEqual(['fork'])
+    expect(visit(p, wardrobe).offered).not.toContain(PICK)
+  })
+
+  it('has only the one fork', () => {
+    const p = awake('safe')
+    const wardrobe = p.props('wardrobe', 'playerCabin')
+    visit(p, wardrobe, 'Take the bent fork', 'Too orange')
+    p.state = { ...p.state, bag: [] }
+    const { offered } = visit(p, wardrobe, 'Too orange')
+    expect(offered).toEqual(['Wear the life jacket', 'Too orange'])
   })
 })

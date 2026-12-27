@@ -4,10 +4,10 @@ import { canStep, deckAt, isWater, stairsAhead, STEP, stepFrom } from '../grid'
 import { minute, stride } from '../minute'
 import { swim } from '../pastimes'
 import {
+  goUpTo,
   isRopedOff,
   knock,
   takeStairs,
-  talk,
   useProp,
   useTile,
 } from '../places'
@@ -148,7 +148,7 @@ function move(
 
 /** A step to another deck, unless there is something to read first. */
 function goThrough(c: Ctx, stairs: Stairs): StepResult {
-  if (isRopedOff(c, stairs)) {
+  if (isRopedOff(c.s, stairs)) {
     open(c, 'rope')
     return done(c)
   }
@@ -188,7 +188,7 @@ function interact(state: GameState): StepResult {
   if (!target) return unchanged(state)
   if (target.stairs) return move(state, { t: 'move', dir: 'up' })
   const c = draft(state)
-  if (target.npc) talk(c, target.npc)
+  if (target.npc) goUpTo(c, target.npc)
   else if (target.prop) useProp(c, target.prop)
   else if (target.door) knock(c, target.door)
   else if (target.tile) useTile(c, target.tile)

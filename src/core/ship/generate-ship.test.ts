@@ -1,5 +1,5 @@
 /** @jest-environment node */
-import { tileAt } from '../grid'
+import { deckAt, depthOf, doorsTo, tileAt } from '../grid'
 import { addLowerDecks, generateMainDeck, generateShip } from './generate-ship'
 import { buildMainDeck } from './main-deck'
 import { validateShip } from './validate-ship'
@@ -89,6 +89,27 @@ describe('generateShip', () => {
       .flatMap(ship => ship.rooms)
       .map(room => room.name)
     expect(names).not.toContain('Cabin 212')
+  })
+
+  it('has a name for a restroom only once, for hints about it', () => {
+    const twice = Array.from({ length: 60 }, (_, i) =>
+      generateShip(`d${i}`),
+    ).filter(({ decks, rooms }) => {
+      const names = rooms.flatMap(r => (r.kind === 'restroom' ? r.name : []))
+      return new Set(names).size < Math.max(names.length, decks.length)
+    })
+    expect(twice.map(({ seed }) => seed)).toEqual([])
+  })
+
+  it('has a sign on every door of the crew in the restricted area', () => {
+    const doors = Array.from({ length: 20 }, (_, i) =>
+      generateShip(`d${i}`),
+    ).flatMap(ship =>
+      ship.rooms
+        .filter(r => r.locked && depthOf(deckAt(ship, r)) > 0)
+        .flatMap(r => doorsTo(ship, r.id).map(at => ship.tiles[at])),
+    )
+    expect(new Set(doors)).toEqual(new Set(['crewDoor']))
   })
 
   it('has a fallback that is itself valid', () => {

@@ -58,6 +58,14 @@ export const ROOM_NAMES: Partial<Record<RoomKind, readonly string[]>> = {
   workshop: ['The Workshop', 'Parts and Repairs'],
 }
 
+/** Every deck has a restroom. One of these is never meant by a hint. */
+export const RESTROOMS_BELOW: Record<number, string> = {
+  10: 'The Quiet Restroom',
+  11: 'The Crew Restroom',
+  12: 'The Far Restroom',
+  14: 'The Deep End',
+}
+
 export const FLOORS: Partial<Record<RoomKind, TileKind>> = {
   cabin: 'carpet',
   playerCabin: 'carpet',

@@ -15,9 +15,19 @@ export const PROP_TEXT: Partial<Record<string, readonly string[]>> = {
   ],
   cabinDoor: [
     'Locked. A sign says DO NOT DISTURB. A second sign says WE MEAN IT.',
-    'You knock. Somebody turns a television up.',
-    'Locked. You hear a hair dryer, an argument, then only the hair dryer.',
-    'Nobody answers. The peephole goes dark, then light again.',
+    'You knock. Nobody answers. A television is talking to itself.',
+    'Locked. Nobody is in. You can hear how tidy it is.',
+    'You knock. Nothing. Then, after a while, a second nothing.',
+  ],
+  bunksDoor: [
+    'Locked. NIGHT SHIFT, says a sign. Somebody has crossed out NIGHT.',
+    'You knock. Nobody answers. Six pairs of boots stand outside. They all point away.',
+    'Locked. A note says BACK ON MONDAY. It does not say which one.',
+  ],
+  storesDoor: [
+    'Locked. A list on the door says what is behind it. The first thing on the list is the list.',
+    'Locked. COUNTED, says the tag on the handle. Somebody has counted the tag, too.',
+    'Locked. IF YOU CAN READ THIS, YOU ARE LOST, says the door.',
   ],
   officeDoor: [
     'Locked. OPEN ALL DAY, says the sign. It does not say which day.',
@@ -64,7 +74,7 @@ export const PROP_TEXT: Partial<Record<string, readonly string[]>> = {
   locker: [
     'A locker. It smells of boots and plans.',
     'The brochure is taped up inside. Somebody has drawn themselves in.',
-    'VALUABLES ONLY, says the sign. It is empty. That was honest.',
+    'A mirror inside the door. It says: THIS IS WHAT THE GUEST SEES. There is a dent in it.',
   ],
   rota: [
     'The rota. Every shift says ALL OF YOU.',

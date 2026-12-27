@@ -98,7 +98,7 @@ export interface Watch {
   /** Minutes in which suspicion grows by one. 0 where nobody minds a guest. */
   every: number
   /** Why nobody notices a guest where none should be. */
-  blind?: 'dark' | 'laundry' | 'sticker'
+  blind?: 'dark' | 'laundry' | 'friends' | 'sticker'
 }
 
 /** What the renderer and UI may read. Internal fields go in `sys`. */

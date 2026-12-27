@@ -1,14 +1,15 @@
 /** @jest-environment node */
-import { distances, lookup, stepsBeside, tileOf } from '../grid'
+import { createGame } from '../engine'
+import { distances, isOnMainDeck, lookup, stepsBeside, tileOf } from '../grid'
 import { ITEMS } from '../items'
-import { generateShip, validateShip } from '../ship'
+import { generateMainDeck, validateShip } from '../ship'
 import { AT_HOME, BROKEN, GIFT_COUNT, GIFTS, LOST } from './constants'
 import { drawFavors } from './draw-favors'
 import type { Prop, Ship } from '../types'
 
 const DAYS = Array.from({ length: 300 }, (_, n) => {
   const seed = `favors-${n}`
-  const { ship, favors } = drawFavors(seed, generateShip(seed))
+  const { ship, favors } = drawFavors(seed, generateMainDeck(seed))
   const [lost, broken, gifts] = favors
   const room = (id: string) => ship.rooms.find(r => r.id === id)!
   const things = ship.props.filter(p => p.item)
@@ -136,6 +137,18 @@ describe('drawFavors', () => {
       )
     })
     expect(bad.map(({ seed }) => seed)).toEqual([])
+  })
+
+  it('keeps to the deck where the day begins, on a ship with many', () => {
+    const astray = DAYS.slice(0, 60).filter(({ seed, things }) => {
+      const { ship } = createGame(seed)
+      const found = ship.props.filter(p => p.item)
+      return (
+        found.length !== things.length ||
+        found.some(p => !isOnMainDeck(ship, p))
+      )
+    })
+    expect(astray.map(({ seed }) => seed)).toEqual([])
   })
 
   it('leaves a ship as good as it was', () => {

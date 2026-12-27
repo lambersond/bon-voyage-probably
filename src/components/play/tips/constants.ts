@@ -51,7 +51,7 @@ export const TIPS: readonly Tip[] = [
   },
   {
     id: 'below',
-    text: 'Below deck 10 the crew notices you, faster on every deck. A visitor sticker halves that. Nobody looks in the laundry.',
+    text: 'The crew notices you here, faster on every deck. Do a favor for somebody who works on this deck, and it stops.',
     panel: 'health',
     isDue: ({ ship, player }) => depthOf(deckAt(ship, player)) > 0,
   },

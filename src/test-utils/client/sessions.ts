@@ -1,4 +1,4 @@
-import { atStairs, awake, Player, settleDown, visit } from '../player'
+import { atStairs, awake, Player, settleDown, toStairs, visit } from '../player'
 import {
   isWalkable,
   STEP,
@@ -50,6 +50,14 @@ export const restingSession = (id: PastimeId = 'railing') => {
 
 /** A voyage in which the player faces the stairs down. */
 export const climbingSession = () => sessionOf(atStairs(SEED))
+
+/** In front of the stairs that have a rope across. */
+export const ropedOffSession = () => {
+  const p = atStairs(SEED)
+  p.go('up')
+  toStairs(p, 11)
+  return sessionOf(p)
+}
 
 /** Walks to the wardrobe in the cabin and puts on what hangs in it. */
 export const takeJacket = (session: GameSession) => {

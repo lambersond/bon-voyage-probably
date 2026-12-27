@@ -3,15 +3,16 @@ import {
   flag,
   npcName,
   setFlag,
+  sysOf,
   toast,
   type Ctx,
   type SceneFn,
 } from '../context'
-import { deckAt, isBelow, roomAt, stairsAhead, tileAt } from '../grid'
-import { stride } from '../minute'
+import { deckAt, depthOf, isBelow, roomAt, stairsAhead, tileAt } from '../grid'
+import { noticedEvery, stride } from '../minute'
 import { climb } from '../zombies'
 import { leave } from './offers'
-import type { Spot, Stairs } from '../types'
+import type { GameState, Spot, Stairs } from '../types'
 
 /** The first impression of each deck, by its number, and of the lift. */
 const ARRIVALS: Record<string, string> = {
@@ -26,8 +27,8 @@ const ARRIVALS: Record<string, string> = {
 const NEAR = 4
 
 /** Whether a rope hangs across some stairs. It asks once. */
-export const isRopedOff = (c: Ctx, { to }: Stairs) =>
-  !flag(c, 'rope') && isBelow(c.s.ship, to) && !isBelow(c.s.ship, c.s.player)
+export const isRopedOff = (s: GameState, { to }: Stairs) =>
+  !sysOf(s).flags.rope && isBelow(s.ship, to) && !isBelow(s.ship, s.player)
 
 /** Goes to the other end of some stairs. Says who made way there. */
 export function takeStairs(c: Ctx, stairs: Stairs) {
@@ -57,12 +58,23 @@ export function passStairs(c: Ctx) {
   toast(c, 'The stairs go down, and down. It smells of real food down there.')
 }
 
+/** How soon the crew notices a stranger, deck by deck. */
+const risks = ({ s }: Ctx) =>
+  s.ship.decks
+    .filter(deck => depthOf(deck) > 0)
+    .map(deck => {
+      const every = noticedEvery(s, depthOf(deck))
+      const often = every === 1 ? 'every minute' : `every ${every} minutes`
+      return `${often} on deck ${deck.number}`
+    })
+    .join(', ')
+
 export const stairScenes: Record<string, SceneFn> = {
   /** The player stands in front of the stairs. */
   rope: c => ({
     pages: [
       'A rope hangs across the stairs. CREW ONLY BELOW THIS POINT. It sags in the middle, where people step over it.',
-      'Below, the crew notices you: +1 suspicion every 4 minutes on deck 11, every 2 on deck 12, every minute on deck 14.',
+      `Below, the crew notices you: +1 suspicion ${risks(c)}.`,
     ],
     choices: [
       {

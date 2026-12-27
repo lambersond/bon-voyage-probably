@@ -94,10 +94,24 @@ export const CABIN_EPITAPHS: readonly Epitaph[] = [
   },
 ]
 
-export const OUTSIDE_EPITAPHS: readonly Epitaph[] = [
-  'Found at dawn, outside, upholstered in dew. Alive. Billed.',
-  'Slept somewhere with a view of a cabin. Not their own.',
-]
+/** For whoever spends the night somewhere else: outside, indoors or below. */
+export const AWAY_EPITAPHS: Record<
+  'outside' | 'indoors' | 'below',
+  readonly Epitaph[]
+> = {
+  outside: [
+    'Found at dawn, outside, upholstered in dew. Alive. Billed.',
+    'Slept somewhere with a view of a cabin. Not their own.',
+  ],
+  indoors: [
+    'Slept where they sat down. Was vacuumed around, twice.',
+    'Slept somewhere with a view of a cabin. Not their own.',
+  ],
+  below: [
+    'Slept below the rope. Woke up with a mop and a shift.',
+    'Found at dawn by the night shift. Was offered the day shift.',
+  ],
+}
 
 /** For whoever lives through an outbreak, which makes a better story. */
 export const OUTBREAK_EPITAPHS: readonly Epitaph[] = [

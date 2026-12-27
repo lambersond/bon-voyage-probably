@@ -7,6 +7,12 @@ import type { Page, Scenario, Tools } from '../types'
 /** A ship on which nothing comes up on the way down and back. */
 const SEED = 'stairs'
 
+const isDrawn = (page: Page, number: number) =>
+  page.waitForFunction(
+    (deck: number) => globalThis.__game!.view!().deck === deck,
+    number,
+  )
+
 /** Up to the stairs to another deck at once, and on with a key. */
 async function take(page: Page, number: number) {
   await skipTo(page, player => toStairs(player, number))
@@ -16,6 +22,7 @@ async function take(page: Page, number: number) {
 async function goDown({ check }: Tools, page: Page) {
   await skipTo(page, player => readOn(player))
   await take(page, 10)
+  await isDrawn(page, 10)
   await page.getByText('Deck 10: Guest Cabins').waitFor()
   check('the stairs lead down', true)
   check('to more guests', !(await shows(page, 'Noticed')))
@@ -24,6 +31,7 @@ async function goDown({ check }: Tools, page: Page) {
   await page.getByText('CREW ONLY').first().waitFor()
   check('the next ones have a rope across', true)
   await go(page, player => say(player, 'Step over the rope'))
+  await isDrawn(page, 11)
   await page.getByText('Restricted area').waitFor()
   check('behind it is the restricted area', true)
   const isTold = await shows(page, 'Noticed: +1 in 4 minutes')
@@ -49,11 +57,13 @@ async function findHome({ check }: Tools, page: Page) {
 async function comeUp({ check }: Tools, page: Page) {
   await take(page, 12)
   await take(page, 14)
+  await isDrawn(page, 14)
   const isFaster = await shows(page, 'Noticed: +1 a minute')
   check('they notice guests faster at the bottom', isFaster)
   await skipTo(page, player => toStairs(player, 9))
   check('but not in the laundry', await shows(page, 'Nobody looks in here'))
   await go(page, player => player.go('up'))
+  await isDrawn(page, 9)
   await page.getByText('Deck 9: Main Deck').waitFor()
   check('its lift goes all the way up', true)
   check('where nobody minds a guest', !(await shows(page, 'Noticed')))

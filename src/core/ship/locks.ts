@@ -2,7 +2,7 @@ import { makeRng } from '../rng'
 import type { Room, RoomKind } from '../types'
 
 /** Crew areas and the cabins of other people. Where they work stays open. */
-const PRIVATE: ReadonlySet<RoomKind> = new Set<RoomKind>([
+export const PRIVATE: ReadonlySet<RoomKind> = new Set<RoomKind>([
   'cabin',
   'crew',
   'bridge',

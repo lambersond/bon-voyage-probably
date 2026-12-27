@@ -6,19 +6,23 @@ import {
   flag,
   has,
   narrate,
+  open,
   removeProps,
   setFlag,
   take,
   toast,
   type Ctx,
+  type SceneChoice,
   type SceneFn,
 } from '../context'
 import { endDay } from '../endings'
 import { isBelow } from '../grid'
 import { pass } from '../minute'
 import { BEDTIME, formatClock } from '../time'
+import { PIN_COUNT, SAFE } from './constants'
 import { gains } from './gains'
-import { busy, leave } from './offers'
+import { forks, isSafeOpen, tryLock } from './locks'
+import { busy, leave, withLeave } from './offers'
 import { prose } from './prose'
 
 const { nap, tap } = REMEDIES
@@ -45,6 +49,27 @@ const soap = (c: Ctx) => {
   const { player, ship } = c.s
   const key = isBelow(ship, player) ? 'sinkBelow' : 'sink'
   return prose(c, key, player.x + player.y)
+}
+
+/** What to do about the safe: a lock to practice on, and a fork for it. */
+function safe(c: Ctx): SceneChoice[] {
+  if (isSafeOpen(c)) return []
+  if (carries(c, 'fork')) {
+    return [
+      {
+        label: 'Pick the lock of the safe',
+        hint: `${PIN_COUNT} pins, a minute each. It is your own safe. Nobody minds`,
+        run: q => tryLock(q, SAFE),
+      },
+    ]
+  }
+  if (flag(c, 'ownFork')) return []
+  const go = (q: Ctx) => {
+    setFlag(q, 'ownFork')
+    open(q, 'wardrobe')
+  }
+  const hint = 'It would fit the keyhole. Somebody has tried before'
+  return forks(c, 'Take the bent fork', go, hint)
 }
 
 export const cabinScenes: Record<string, SceneFn> = {
@@ -76,27 +101,32 @@ export const cabinScenes: Record<string, SceneFn> = {
     ],
   }),
 
-  wardrobe: c => ({
-    pages: [
-      carries(c, 'jacket')
-        ? 'Your wardrobe. There is a gap where the life jacket was.'
-        : 'Your wardrobe. One life jacket, orange, folded with real fear.',
-    ],
-    choices: carries(c, 'jacket')
-      ? []
-      : [
-          {
-            label: 'Wear the life jacket',
-            hint: 'Hot and ugly. It may save your life once',
-            run: q => {
-              take(q, 'jacket')
-              pass(q, 3)
-              toast(q, 'You look ridiculous. You float, though.')
-            },
-          },
-          leave('Too orange'),
-        ],
-  }),
+  wardrobe: c => {
+    const isWorn = carries(c, 'jacket')
+    const jacket: SceneChoice = {
+      label: 'Wear the life jacket',
+      hint: 'Hot and ugly. It may save your life once',
+      run: q => {
+        take(q, 'jacket')
+        pass(q, 3)
+        toast(q, 'You look ridiculous. You float, though.')
+      },
+    }
+    return {
+      pages: [
+        isWorn
+          ? 'Your wardrobe. There is a gap where the life jacket was.'
+          : 'Your wardrobe. One life jacket, orange, folded with real fear.',
+        isSafeOpen(c)
+          ? 'The safe is open. The card with the code for it is still in there.'
+          : 'There is a safe, too. It is locked. The code is on a card. The card is in the safe.',
+      ],
+      choices: withLeave(
+        [...(isWorn ? [] : [jacket]), ...safe(c)],
+        isWorn ? 'Close the wardrobe' : 'Too orange',
+      ),
+    }
+  },
 
   sink: c => ({
     pages: [soap(c)],

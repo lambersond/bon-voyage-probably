@@ -29,7 +29,7 @@
 
 /* A picture, a pad and a talk take more than this. */
 @custom-variant short {
-  @media (max-height: 560px) {
+  @media (max-height: 620px) {
     @slot;
   }
 }

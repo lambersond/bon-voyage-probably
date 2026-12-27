@@ -5,7 +5,14 @@ import { LISTED, PX } from './constants'
 import { DeckPicker } from './deck-picker'
 import { drawMap } from './draw-map'
 import { MapLegend } from './map-legend'
-import { deckAt, depthOf, isZombie, type GameState, type Spot } from '@/core'
+import {
+  deckAt,
+  depthOf,
+  isZombie,
+  type Deck,
+  type GameState,
+  type Spot,
+} from '@/core'
 
 export function DeckMap({
   state,
@@ -22,7 +29,8 @@ export function DeckMap({
   const { ship, player } = state
   const { width, decks, rooms, npcs } = ship
   const here = deckAt(ship, player)
-  const [deck, setDeck] = useState(here)
+  const [chosen, setChosen] = useState<Deck>()
+  const deck = chosen ?? here
   const isShown = (spot: Spot) => deckAt(ship, spot) === deck
   const listed = LISTED.flatMap(kind =>
     rooms.filter(room => room.kind === kind && isShown(room)),
@@ -46,7 +54,7 @@ export function DeckMap({
         shown={deck}
         here={here}
         goal={target && deckAt(ship, target)}
-        onPick={setDeck}
+        onPick={setChosen}
       />
       <p className='mb-3 font-bold'>
         {deck.name}
@@ -55,7 +63,7 @@ export function DeckMap({
       <div className='gap-5 min-[720px]:flex'>
         <div
           className='relative mx-auto bg-deep min-[720px]:sticky min-[720px]:top-0 min-[720px]:flex-none min-[720px]:self-start'
-          // Never higher than the window, so the whole ship shows at once.
+          // Never higher than the window, so the whole deck shows at once.
           style={{
             width: `min(100%, 28rem, (100dvh - 14.75rem) * ${width / deck.h})`,
           }}

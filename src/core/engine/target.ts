@@ -1,10 +1,13 @@
 import {
+  answersFor,
   cureFor,
+  errandAt,
   fitting,
   isSomebodys,
   keysTo,
   labelOf,
   repairOf,
+  stepOf,
 } from '../favors'
 import {
   canStep,
@@ -17,8 +20,9 @@ import {
 } from '../grid'
 import { inText } from '../items'
 import { paceOf, watchAt } from '../minute'
+import { canSneakUp } from '../places'
 import { isCalm, isZombie } from '../undead'
-import type { GameState, Npc, Prop, Stairs } from '../types'
+import type { GameState, Npc, Prop, Stairs, Watch } from '../types'
 import type { Target } from './types'
 
 const VERBS: Partial<Record<Prop['kind'], string>> = {
@@ -39,6 +43,14 @@ const VERBS: Partial<Record<Prop['kind'], string>> = {
   medCabinet: 'Medicine',
   iceChunk: 'Ice',
   towelAnimal: 'Towel animal',
+}
+
+/** Why it costs nothing to be on a deck further down. */
+const UNSEEN: Record<NonNullable<Watch['blind']>, string> = {
+  dark: ': too dark to be seen',
+  friends: ': they know you there',
+  laundry: '',
+  sticker: '',
 }
 
 /** What `interact` would use: the thing ahead, else the thing underfoot. */
@@ -72,7 +84,10 @@ export function isSqueeze(state: GameState) {
 }
 
 function describePerson(state: GameState, npc: Npc) {
-  if (!isZombie(npc)) return `Talk to ${npc.name.replace(/^Your /, 'your ')}`
+  if (!isZombie(npc)) {
+    const verb = canSneakUp(state, npc) ? 'Sneak up on' : 'Talk to'
+    return `${verb} ${npc.name.replace(/^Your /, 'your ')}`
+  }
   const cure = cureFor(state, npc.id)
   if (cure) return `Give the ${inText(cure)}`
   if (!isSqueeze(state)) return 'Hand over the bill'
@@ -85,6 +100,8 @@ function describeProp(state: GameState, prop: Prop) {
     const verb = isSomebodys(state, prop) ? "Take somebody's" : 'Pick up the'
     return `${verb} ${inText(item)}`
   }
+  const errand = errandAt(state, prop)
+  if (errand) return answersFor(state, stepOf(errand)!)[0]!.label
   if (!isBroken) return VERBS[kind] ?? 'Look'
   const favor = repairOf(state)
   return fitting(state, favor).length > 0 ? labelOf(favor.id) : 'Out of order'
@@ -98,9 +115,8 @@ function describeStairs(state: GameState, { to, x, y }: Stairs) {
   if (tileAt(ship, x, y) === 'lift') return `Linen lift: up to deck ${number}`
   if (number < deckAt(ship, player).number) return `Up to deck ${number}`
   const { blind, every } = watchAt(state, to)
-  const isDark = blind === 'dark'
   const price = every > 0 ? `: ${paceOf(every)}` : ''
-  return `Down to deck ${number}${isDark ? ': too dark to be seen' : price}`
+  return `Down to deck ${number}${blind ? UNSEEN[blind] : price}`
 }
 
 /** A short prompt for the thing `interact` would use, or undefined. */

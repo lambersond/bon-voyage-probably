@@ -7,6 +7,8 @@ export interface TestHook {
   actions: () => readonly Action[]
   act: (...actions: Action[]) => void
   view?: () => {
+    /** The number of the deck that is drawn. */
+    deck?: number
     player: { x: number; y: number }
     camera: { x: number; y: number }
     moving: boolean

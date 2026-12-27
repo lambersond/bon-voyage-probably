@@ -99,11 +99,13 @@ export function HealthGuide() {
         <li>
           Suspicion is what the crew thinks of you. Guests may go down to deck
           10. On deck 11 it grows by 1 every {NOTICED_EVERY} minutes, and on
-          each deck below that twice as fast.
+          each deck below that twice as fast. At one step a minute it takes
+          twice as long.
         </li>
         <li>
-          A visitor sticker halves that. Nobody notices you in the dark, or in
-          the laundry.
+          Do a favor for somebody who works on one of these decks, and nobody
+          minds you there any more. A visitor sticker halves it on all of them.
+          Nobody notices you in the dark, or in the laundry.
         </li>
         <li>
           Tips and favors bring it down, and Guest Relations corrects your file

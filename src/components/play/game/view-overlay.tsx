@@ -1,7 +1,8 @@
 import clsx from 'clsx'
 import { Banner } from './banner'
+import { DeckSign } from './deck-sign'
 import { leadOf, timeOf } from './utils'
-import { describeTarget, type GameState } from '@/core'
+import { deckAt, describeTarget, type GameState } from '@/core'
 import { sceneFor } from '@/game/deck/scene-picture'
 
 /** On top of the ship: what is going on, and what the E key would do. */
@@ -15,7 +16,7 @@ export function ViewOverlay({
   /** The id of the goal or favor that the arrow leads to. */
   picked?: string
 }>) {
-  const { dialogue, pastime, urgent } = state
+  const { dialogue, pastime, player, ship, urgent } = state
   const lead = leadOf(state, picked)
   const prompt = describeTarget(state)
   const scene = sceneFor(state)
@@ -31,13 +32,15 @@ export function ViewOverlay({
         <div role='img' aria-label={scene.alt} className='absolute inset-0' />
       )}
       <div className='absolute inset-x-0 bottom-0 z-10 flex flex-col items-center'>
+        {/* Down here it does not push remarks onto the player. */}
+        {isReady && <DeckSign deck={deckAt(ship, player)} />}
         {isReady && prompt && (
-          <p className='mb-2 flex max-w-full items-center gap-2 bg-ink/90 py-1 pr-3 pl-1.5 text-sm font-semibold whitespace-nowrap text-paper @max-[330px]:mb-1 roomy:mb-3 roomy:text-base'>
+          <p className='mb-2 flex max-w-full items-center gap-2 bg-ink/90 py-1 pr-3 pl-1.5 text-sm leading-tight font-semibold text-paper @max-[330px]:mb-1 roomy:mb-3 roomy:text-base'>
             <kbd className='font-pixel flex-none bg-sun px-1.5 pt-1.5 pb-1 text-[0.625rem] leading-none text-ink'>
               <span className='pointer-coarse:hidden'>E</span>
               <span className='hidden pointer-coarse:inline'>Use</span>
             </kbd>
-            <span className='truncate'>{prompt}</span>
+            {prompt}
           </p>
         )}
         {urgent && !scene && (

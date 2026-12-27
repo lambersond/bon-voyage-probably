@@ -1,6 +1,12 @@
-import { FLOORS, LOCKED, PX, UNKNOWN, ZOMBIE } from './constants'
+import { FLOORS, LOCKED, PX, STAIRS, UNKNOWN, ZOMBIE } from './constants'
 import { drawMap } from './draw-map'
-import { lockedRoomAt, type Npc, type RoomKind, type Ship } from '@/core'
+import {
+  deckAt,
+  lockedRoomAt,
+  type Npc,
+  type RoomKind,
+  type Ship,
+} from '@/core'
 import { PALETTE } from '@/game/atlas'
 import { exploringSession } from '@/test-utils/client/sessions'
 
@@ -11,7 +17,7 @@ const isInTheMiddle = (from: number, size: number) =>
   from % PX <= PX / 2 && (from % PX) + size > PX / 2
 
 /** Draws the plan and returns the color in the middle of each square. */
-const drawShip = (aboard: Ship, visited: string[]) => {
+const drawShip = (aboard: Ship, visited: string[], deck = 0) => {
   const colors = new Map<string, string>()
   const pen = {
     fillStyle: '',
@@ -22,8 +28,9 @@ const drawShip = (aboard: Ship, visited: string[]) => {
     },
   }
   const canvas = pen as unknown as CanvasRenderingContext2D
-  drawMap(canvas, aboard, aboard.decks[0]!, new Set(visited))
-  return ({ x, y }: { x: number; y: number }) => colors.get(`${x},${y}`)
+  const { y: top } = aboard.decks[deck]!
+  drawMap(canvas, aboard, aboard.decks[deck]!, new Set(visited))
+  return ({ x, y }: { x: number; y: number }) => colors.get(`${x},${y - top}`)
 }
 
 const draw = (...visited: string[]) => drawShip(ship, visited)
@@ -42,6 +49,23 @@ describe('components/play/deck-map/draw-map', () => {
     expect(draw()(fountain)).toBe(UNKNOWN)
     expect(draw(muster.id)(corner)).toBe(FLOORS.muster)
     expect(draw(muster.id)(fountain)).toBe(PALETTE.b)
+  })
+
+  it('should put a deck further down at the top of its own plan', () => {
+    const mess = roomOf('mess')
+    const deck = ship.decks.indexOf(deckAt(ship, mess))
+    const colorAt = drawShip(ship, [mess.id], deck)
+    const middle = {
+      x: mess.x + Math.floor(mess.w / 2),
+      y: mess.y + Math.floor(mess.h / 2),
+    }
+    expect(deck).toBeGreaterThan(0)
+    expect(colorAt(middle)).toBe(FLOORS.mess)
+    const flights = ship.stairs.filter(
+      s => deckAt(ship, s) === ship.decks[deck],
+    )
+    expect(flights.length).toBeGreaterThan(0)
+    expect(flights.map(s => colorAt(s))).toEqual(flights.map(() => STAIRS))
   })
 
   it('should show what is out in the open from the start', () => {

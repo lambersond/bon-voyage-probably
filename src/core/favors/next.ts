@@ -1,8 +1,8 @@
-import { withoutTitle, type Favor } from '../context'
-import { doorsTo, DRY, lookup, roomAt, roomsBeside, tileOf } from '../grid'
+import { doorsTo, tileOf } from '../grid'
 import { inText, ITEMS } from '../items'
 import { DAY_START } from '../time'
 import { BROKEN, FAVOR_POINTS, GIFTS, LOST } from './constants'
+import { errandsOf, isOver, pointsFor } from './errands'
 import {
   favorsOf,
   fitting,
@@ -11,55 +11,11 @@ import {
   isSomebodys,
   labelOf,
 } from './favors'
-import type {
-  GameState,
-  GoalView,
-  Npc,
-  Quality,
-  Room,
-  RoomKind,
-  Ship,
-} from '../types'
+import { nextForErrand } from './next-errand'
+import { nameOf, placeOf, roomOf, searchIn, whereIs } from './whereabouts'
+import type { Errand, Favor } from '../context'
+import type { GameState, GoalView, Quality } from '../types'
 import type { GiftsDef, LostDef, Next } from './types'
-
-const roomOf = ({ rooms }: Ship, id: string) => rooms.find(r => r.id === id)!
-
-/** Where there is room to stand in a room. */
-function floorOf(ship: Ship, roomId: string) {
-  const { room, walk } = lookup(ship)
-  return [...room].flatMap((n, i) =>
-    ship.rooms[n - 1]?.id === roomId && walk[i] === DRY ? [i] : [],
-  )
-}
-
-/** Where that is, for rooms without a proper name. */
-const PLACES: Partial<Record<RoomKind, string>> = {
-  playerCabin: 'in your cabin',
-  corridor: 'in the corridor',
-  outerDeck: 'on the open deck',
-}
-
-const placeOf = ({ kind, name }: Room) =>
-  PLACES[kind] ?? `${kind === 'cabin' ? 'in' : 'at'} ${name}`
-
-const nameOf = ({ name }: Npc) => withoutTitle(name).replace(/^Your/, 'your')
-
-/**
- * Who it is, and where. Guests do not always stay where they belong, and may
- * stand in a door, which is in no room.
- */
-function whereIs({ ship }: GameState, npc: Npc) {
-  const { x, y, roomId } = npc
-  const room =
-    roomAt(ship, x, y) ?? roomsBeside(ship, x, y)[0] ?? roomOf(ship, roomId)
-  return `${nameOf(npc)}, ${placeOf(room)}`
-}
-
-/** To the room where something lies. The last few steps are the search. */
-function searchIn({ player, ship }: GameState, roomId: string) {
-  const isThere = roomAt(ship, player.x, player.y)?.id === roomId
-  return isThere ? [] : floorOf(ship, roomId)
-}
 
 /** What to buy, for whoever has not found anything that would do. */
 function shopping({ ship }: GameState, wants: string): Next {
@@ -84,7 +40,7 @@ function nextForLost(
     const instead =
       lost === 'keys' ? 'A copy' : `Something ${ITEMS[lost].quality}`
     return {
-      hint: `Last seen ${placeOf(room)}. ${instead} would do, unpaid`,
+      hint: `Last seen ${placeOf(s, room)}. ${instead} would do, unpaid`,
       tiles: searchIn(s, room.id),
     }
   }
@@ -120,7 +76,7 @@ function nextForBroken(s: GameState, favor: Favor): Next {
   const { props } = s.ship
   const [item] = fitting(s, favor)
   if (item) {
-    const place = placeOf(roomOf(s.ship, favor.roomId))
+    const place = placeOf(s, roomOf(s.ship, favor.roomId))
     return {
       hint: `The ${inText(item)} might do. Try it ${place}`,
       tiles: props.filter(p => p.isBroken).map(p => tileOf(s.ship, p)),
@@ -134,13 +90,12 @@ function nextForBroken(s: GameState, favor: Favor): Next {
   if (!lying) return shopping(s, `Needs something ${needs}`)
   const room = roomOf(s.ship, lying.roomId)
   return {
-    hint: `Something ${needs} was seen ${placeOf(room)}`,
+    hint: `Something ${needs} was seen ${placeOf(s, room)}`,
     tiles: searchIn(s, room.id),
   }
 }
 
-/** What to do for a favor now. The list and the arrow both go by this. */
-export function nextFor(s: GameState, favor: Favor): Next {
+function nextForFavor(s: GameState, favor: Favor): Next {
   if (isDone(favor)) return { hint: '', tiles: [] }
   const gifts = GIFTS[favor.id]
   if (gifts) return nextForGifts(s, favor, gifts)
@@ -148,15 +103,34 @@ export function nextFor(s: GameState, favor: Favor): Next {
   return lost ? nextForLost(s, favor, lost) : nextForBroken(s, favor)
 }
 
+/** What to do for something on the list. The arrow goes by this as well. */
+export function nextOf(s: GameState, id: string): Next | undefined {
+  const favor = favorsOf(s).find(f => f.id === id)
+  if (favor) return nextForFavor(s, favor)
+  const errand = errandsOf(s).find(e => e.id === id)
+  return errand && nextForErrand(s, errand)
+}
+
+const viewOf = (
+  s: GameState,
+  { id }: Favor | Errand,
+  isFinished: boolean,
+  points: number,
+): GoalView => ({
+  id,
+  label: labelOf(id),
+  hint: nextOf(s, id)!.hint,
+  status: isFinished ? 'done' : 'open',
+  opensAt: DAY_START,
+  points,
+})
+
 /** What the player has been asked to do, or has seen that needs doing. */
-export const favorViews = (s: GameState): GoalView[] =>
-  favorsOf(s)
+export const favorViews = (s: GameState): GoalView[] => [
+  ...favorsOf(s)
     .filter(favor => favor.isKnown)
-    .map(favor => ({
-      id: favor.id,
-      label: labelOf(favor.id),
-      hint: nextFor(s, favor).hint,
-      status: isDone(favor) ? 'done' : 'open',
-      opensAt: DAY_START,
-      points: FAVOR_POINTS,
-    }))
+    .map(favor => viewOf(s, favor, isDone(favor), FAVOR_POINTS)),
+  ...errandsOf(s)
+    .filter(errand => errand.isKnown)
+    .map(errand => viewOf(s, errand, isOver(errand), pointsFor(errand))),
+]

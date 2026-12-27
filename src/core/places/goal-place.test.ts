@@ -90,6 +90,12 @@ describe('the place for a goal', () => {
     expect(goalPlace(crewMet, 'gossip')).toBeDefined()
   })
 
+  it('is never in the restricted area, where somebody hides', () => {
+    const { state } = eager()
+    const met = having(state, n => n.id !== 'stowaway')
+    expect(goalPlace(met, 'gossip')).toBeUndefined()
+  })
+
   it('is the bar, and with the bills in hand, the nearest zombie', () => {
     const { state } = outbreak('lead-1')
     const { props, npcs } = state.ship

@@ -22,7 +22,7 @@ import { needs } from './needs'
 import { spread } from './outbreak'
 import { trespass, watchAt } from './trespass'
 import { countdown } from './urgent'
-import { minutesHome } from './way-finding'
+import { minutesByStairs } from './way-finding'
 import type { RoomKind } from '../types'
 
 /** Rooms where people leave their germs behind. */
@@ -95,7 +95,7 @@ function announce(c: Ctx) {
           'It is 10 PM. Cabins lock at midnight. Please be in yours.',
           c.s.stats.suspicion >= 50
             ? 'Guests with a file who are found outside will be tidied up.'
-            : 'Guests found outside are left where they are, and billed.',
+            : 'Guests found outside are left where they are, and billed. Guests with a file are tidied up.',
           ...(zombiesOf(c.s.ship).length > 0
             ? [
                 'Final bills go under every door at midnight. After that we expect no satisfied guests.',
@@ -117,7 +117,7 @@ const SPARE = 15
 function callHome(c: Ctx) {
   if (flag(c, 'calledHome')) return
   const left = MIDNIGHT - c.s.clock
-  const walk = minutesHome(c.s)
+  const walk = minutesByStairs(c, c.s.ship.spawn)
   // The next chance to say so is in a quarter of an hour.
   if (left > LAST_CALL && left - 15 >= walk + SPARE) return
   setFlag(c, 'calledHome')

@@ -1,5 +1,5 @@
 import { Retry, type Builder } from './builder'
-import { FLOORS, NEEDS, ROOM_NAMES } from './constants'
+import { FLOORS, NEEDS, RESTROOMS_BELOW, ROOM_NAMES } from './constants'
 import type { Rng } from '../rng'
 import type { RoomKind } from '../types'
 import type { Filler, Need, Rect, Slot, Strip } from './types'
@@ -80,6 +80,8 @@ function finishSlot(b: Builder, slot: Slot, filler: Filler) {
 
 function drawName(b: Builder, kind: RoomKind): string {
   if (kind === 'playerCabin') return 'Your Cabin'
+  const isBelow = kind === 'restroom' && b.number in RESTROOMS_BELOW
+  if (isBelow) return RESTROOMS_BELOW[b.number]!
   const names = ROOM_NAMES[kind]
   if (names) {
     const free = names.filter(name => !b.rooms.some(q => q.name === name))

@@ -17,9 +17,10 @@ import {
   type SceneFn,
 } from '../context'
 import { die } from '../endings'
-import { contains } from '../grid'
+import { contains, isOnMainDeck } from '../grid'
 import {
   clearUrgent,
+  minutesByStairs,
   minutesFor,
   nearestTile,
   pass,
@@ -49,6 +50,9 @@ function iceTiles(c: Ctx): number[] {
   return out
 }
 
+/** Whether somebody has put the part back that was left over. */
+const hasBrakes = (c: Ctx) => flag(c, 'done:part') > 0
+
 /** Enough to walk there, less a little for each enemy. */
 const musterMinutes = (c: Ctx, walk: number) =>
   Math.max(
@@ -56,7 +60,8 @@ const musterMinutes = (c: Ctx, walk: number) =>
     walk +
       Math.ceil(walk / 4) +
       7 +
-      (flag(c, 'ally') ? 4 : 0) -
+      (flag(c, 'ally') ? 4 : 0) +
+      (hasBrakes(c) ? 5 : 0) -
       (flag(c, 'rival') ? 3 : 0),
   )
 
@@ -80,8 +85,11 @@ const rule: Rule = {
 
 const scene: SceneFn = c => {
   const goal = musterTile(c)
-  const walk = minutesFor(c, goal.steps)
+  const { width } = c.s.ship
+  const spot = { x: goal.at % width, y: Math.floor(goal.at / width) }
+  const walk = minutesByStairs(c, spot)
   const minutes = musterMinutes(c, walk)
+  const isQuicker = minutesFor(c, goal.steps) < walk
   const start = (q: Ctx, less = 0) =>
     setUrgent(
       q,
@@ -94,11 +102,18 @@ const scene: SceneFn = c => {
     speaker: SHIP_SPEAKERS,
     incident: 'iceberg',
     pages: [
-      'You may have felt a bump. That was an iceberg. It was very large.',
+      hasBrakes(c)
+        ? 'You may have felt us brake. We did not know that we could. After that, there was an iceberg.'
+        : 'You may have felt a bump. That was an iceberg. It was very large.',
       `Everyone to ${roomName(c, 'muster')}, please. This is not a drill.`,
       carries(c, 'jacket')
         ? 'If you are late, you will be swimming. You do have your jacket.'
         : 'If you are late, you will drown. You have no life jacket.',
+      ...(isQuicker
+        ? [
+            'Whoever is in the engine room: the lift in the laundry goes all the way up. We do not like to say so.',
+          ]
+        : []),
     ],
     choices: [
       {
@@ -154,12 +169,15 @@ export function reachMuster(c: Ctx) {
 
 export function missedMuster(c: Ctx) {
   if (!carries(c, 'jacket')) return die(c, 'iceberg')
+  const isUpThere = isOnMainDeck(c.s.ship, c.s.player)
   setFlag(c, 'mustered', 0)
   harm(c, 45, 'iceberg')
   later(c, {
     text: {
       pages: [
-        'The deck tips. You slide past a man with a dessert cart, into the sea.',
+        isUpThere
+          ? 'The deck tips. You slide past a man with a dessert cart, into the sea.'
+          : 'The deck tips. You were on your way to the sea. It has come down the stairs to meet you.',
         'The life jacket does its job. So does the crew, in the end.',
         'You are hauled out with a hook and asked for your room number.',
       ],

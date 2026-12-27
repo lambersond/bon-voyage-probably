@@ -39,6 +39,7 @@ import { wading } from './wading'
 import {
   deckAt,
   describeTarget,
+  errandAt,
   isCodeRed,
   isIll,
   isOpenAir,
@@ -184,8 +185,8 @@ export class DeckScene extends Phaser.Scene {
     )
     this.#animateProps(artTime)
     this.#fog.update(session.visited, delta, isCalm)
-    for (const { image, roomId } of this.#props) {
-      image.setAlpha(this.#fog.clarity(roomId))
+    for (const { image, prop } of this.#props) {
+      image.setAlpha(this.#fog.clarity(prop.roomId))
     }
     const { ship } = state
     this.#people.update(
@@ -313,12 +314,12 @@ export class DeckScene extends Phaser.Scene {
     for (const { image } of this.#props) image.destroy()
     const props = ship.props.filter(prop => deckAt(ship, prop) === this.#deck)
     this.#props = props.flatMap((prop): PropSprite[] => {
-      const { roomId, x, y } = prop
+      const { x, y } = prop
       const { frame, dx, dy, flat } = shipPropFrame(props, prop)
       const depth = depthAt((y + 1) * TILE, false)
       const outside = isOpenAir(ship, x, y)
       const thing = {
-        roomId,
+        prop,
         image: this.#picture(SHEETS.props.key, frame)
           .setPosition(x * TILE + dx, y * TILE + dy)
           .setDepth(flat ? LAYER.flat : depth),
@@ -330,7 +331,7 @@ export class DeckScene extends Phaser.Scene {
       const image = this.#picture('broken')
         .setPosition(x * TILE + 2, y * TILE + 2)
         .setDepth(depth)
-      return [thing, { roomId, image, frame: 0, frames: 1, outside }]
+      return [thing, { prop, image, frame: 0, frames: 1, outside }]
     })
   }
 
@@ -544,6 +545,20 @@ export class DeckScene extends Phaser.Scene {
       this.#bubbles.show(WISHES[sign], sprite.image, {
         isHeld: () => sprite.image.alpha > 0 && signNow() === sign,
       })
+    }
+    this.#markThings()
+  }
+
+  /** A sign over whatever an errand is about, until that is done. */
+  #markThings() {
+    for (const { prop, image } of this.#props) {
+      const isWanted = () =>
+        image.active &&
+        image.alpha > 0 &&
+        errandAt(this.#o.session.getState(), prop) !== undefined
+      if (isWanted()) {
+        this.#bubbles.show(WISHES.waits, image, { isHeld: isWanted })
+      }
     }
   }
 }

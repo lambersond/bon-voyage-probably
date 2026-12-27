@@ -3,6 +3,13 @@ import { sysOf } from '../context'
 import { onDeck, visit, type Player } from '@/test-utils/player'
 import type { GameState } from '../types'
 
+/** Somebody on a deck where nobody has anything for them to do. */
+function onQuietDeck(number: number) {
+  const p = onDeck(number)
+  p.state = { ...p.state, sys: { ...sysOf(p.state), errands: [] } }
+  return p
+}
+
 const talkTo = (p: Player, id: string, ...answers: string[]) =>
   visit(p, p.npc(id), ...answers)
 
@@ -12,7 +19,7 @@ const withStats = (p: Player, stats: Partial<GameState['stats']>) => {
 
 describe('the review of the laundry', () => {
   it('takes some suspicion away, once', () => {
-    const p = onDeck(14)
+    const p = onQuietDeck(14)
     withStats(p, { suspicion: 40 })
     const { clock } = p.state
     const { said } = talkTo(p, 'launderer', 'Write a review', 'Three stars')
@@ -24,13 +31,13 @@ describe('the review of the laundry', () => {
   })
 
   it('costs nothing if the book is closed again', () => {
-    const p = onDeck(14)
+    const p = onQuietDeck(14)
     talkTo(p, 'launderer', 'Write a review', 'Close the book')
     expect(talkTo(p, 'launderer').offered).toContain('Write a review')
   })
 
   it('is an answer for two of the crew, and the first one', () => {
-    const p = onDeck(14)
+    const p = onQuietDeck(14)
     talkTo(p, 'launderer', 'Write a review', 'Five stars')
     withStats(p, { suspicion: 100 })
     const open = () => {
@@ -48,7 +55,7 @@ describe('the review of the laundry', () => {
 
 describe('the crew cook', () => {
   it('has one free plate a day, and it does no harm', () => {
-    const p = onDeck(11)
+    const p = onQuietDeck(11)
     talkTo(p, 'messcook')
     withStats(p, { health: 50, hydration: 50 })
     const { germs } = sysOf(p.state)

@@ -8,6 +8,7 @@ export const EXPERT: Style = {
   jacket: true,
   goals: true,
   helps: false,
+  dares: false,
   bedtime: 1340,
 }
 
@@ -20,6 +21,7 @@ export const SENSIBLE: Style = {
   jacket: false,
   goals: true,
   helps: false,
+  dares: false,
   bedtime: 1370,
 }
 
@@ -32,12 +34,15 @@ export const HERMIT: Style = {
   jacket: true,
   goals: false,
   helps: false,
+  dares: false,
   bedtime: 480,
 }
 
 /** Answers a sensible person gives, by how they start. First match wins. */
 export const WISE = [
   'Give the',
+  'Say hello',
+  'Say that you were putting',
   'Go to bed and end the day',
   "Print everybody's",
   'Keep moving',
@@ -81,6 +86,7 @@ export const FOOLISH = [
   'Eat it anyway',
   'Look at that potted plant',
   'Hold still',
+  'Reach into',
 ]
 
 export const GOAL_LABELS: Record<string, string> = {

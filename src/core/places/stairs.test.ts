@@ -1,8 +1,8 @@
 /** @jest-environment node */
-import { deckAt, tileAt } from '../grid'
+import { deckAt, distances, lookup, tileAt, tileOf } from '../grid'
 import { watchAt } from '../minute'
 import { atStairs, onDeck, type Player } from '@/test-utils/player'
-import type { GameState, Spot } from '../types'
+import type { GameState, Npc, Spot } from '../types'
 
 const deckOf = ({ state }: Player) => deckAt(state.ship, state.player).number
 
@@ -52,8 +52,9 @@ describe('the rope at the stairs to the restricted area', () => {
     expect(deckOf(p)).toBe(11)
   })
 
-  it('tells the truth about what is below', () => {
+  it.each([1, 2])('tells the truth about what is below, at pace %i', pace => {
     const p = onDeck(10)
+    p.state = { ...p.state, pace }
     const { ship } = p.state
     const [on11, on12, on14] = [11, 12, 14].map(number => {
       const { to } = ship.stairs.find(
@@ -64,9 +65,10 @@ describe('the rope at the stairs to the restricted area', () => {
     climb(p, stairsTo(p.state, 11))
     const said = reply(p, 'Stay up here')
     expect(said).toContain(`every ${on11} minutes on deck 11`)
-    expect(said).toContain(`every ${on12} on deck 12`)
-    expect(on14).toBe(1)
-    expect(said).toContain('every minute on deck 14')
+    expect(said).toContain(`every ${on12} minutes on deck 12`)
+    expect(said).toContain(
+      on14 === 1 ? 'every minute on deck 14' : 'every 2 minutes on deck 14',
+    )
   })
 })
 
@@ -75,6 +77,32 @@ describe('the stairs', () => {
     const p = atStairs('walk')
     const smells = remarks(p).filter(text => /real food/.test(text))
     expect(smells).toHaveLength(1)
+  })
+
+  it('cannot be barred by a crowd at the other end', () => {
+    const p = onDeck(10)
+    const { ship } = p.state
+    const { to } = stairsTo(p.state, 9)
+    const steps = distances(lookup(ship), tileOf(ship, to))
+    const near = [...steps.keys()].filter(
+      at =>
+        steps[at]! >= 0 && steps[at]! < 3 && at < ship.decks[1]!.y * ship.width,
+    )
+    const npcs = ship.npcs.map((npc, i): Npc => {
+      const at = near[i]
+      if (at === undefined) return npc
+      const { width } = ship
+      const spot = { x: at % width, y: Math.floor(at / width) }
+      return { ...npc, ...spot, undead: 'roaming', home: spot }
+    })
+    p.state = { ...p.state, ship: { ...ship, npcs } }
+    p.act({ t: 'move', dir: 'up' })
+    expect(deckOf(p)).toBe(9)
+    const { player, ship: after } = p.state
+    const crowd = after.npcs.slice(0, near.length)
+    expect(crowd.every(npc => deckAt(after, npc).number === 9)).toBe(true)
+    const taken = [player, ...after.npcs].map(at => tileOf(after, at))
+    expect(new Set(taken).size).toBe(taken.length)
   })
 
   it('come with a remark about each deck, the first time', () => {

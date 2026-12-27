@@ -177,12 +177,23 @@ export function stepFrom(ship: Ship, from: Spot, dir: Dir): Spot {
 const isAnyoneAt = ({ npcs }: Ship, { x, y }: Spot) =>
   npcs.some(npc => npc.x === x && npc.y === y)
 
-/** Where somebody at the end of the stairs can step aside to. */
-export const asideOf = (ship: Ship, { x, y }: Spot): Spot | undefined =>
-  DIRS.map(dir => ({ x: x + STEP[dir][0], y: y + STEP[dir][1] })).find(
-    spot =>
-      lookup(ship).walk[tileOf(ship, spot)] === DRY && !isAnyoneAt(ship, spot),
-  )
+/**
+ * Where somebody at the end of the stairs can step aside to. In a crowd that is
+ * behind the others.
+ */
+export function asideOf(ship: Ship, end: Spot): Spot | undefined {
+  const { walk } = lookup(ship)
+  const crowd = [end]
+  for (const { x, y } of crowd) {
+    for (const dir of DIRS) {
+      const spot = { x: x + STEP[dir][0], y: y + STEP[dir][1] }
+      if (walk[tileOf(ship, spot)] !== DRY) continue
+      if (!isAnyoneAt(ship, spot)) return spot
+      if (!crowd.some(q => q.x === spot.x && q.y === spot.y)) crowd.push(spot)
+    }
+  }
+  return undefined
+}
 
 /** Whether nothing is in the way of the player's next step. */
 export function canStep(state: GameState, dir: Dir): boolean {
@@ -285,9 +296,13 @@ export function isOpenAir(ship: Ship, x: number, y: number): boolean {
 export const deckAt = ({ decks }: Ship, { y }: { y: number }): Deck =>
   decks.findLast(deck => deck.y <= y)!
 
-/** Where somebody is, for the player to read. */
-export const placeName = (ship: Ship, { x, y }: Spot) =>
-  `Deck ${deckAt(ship, { y }).number}: ${roomAt(ship, x, y)?.name ?? 'Doorway'}`
+/** What the place is called where somebody is. */
+export const roomNameAt = (ship: Ship, { x, y }: Spot) =>
+  roomAt(ship, x, y)?.name ?? 'Doorway'
+
+/** The same with its deck. */
+export const placeName = (ship: Ship, spot: Spot) =>
+  `Deck ${deckAt(ship, spot).number}: ${roomNameAt(ship, spot)}`
 
 /** The deck where the day begins, with the pool and everything else. */
 export const isOnMainDeck = (ship: Ship, spot: Spot) =>
@@ -309,9 +324,19 @@ export const offLimits = (ship: Ship, spot: Spot) =>
   depthOf(deckAt(ship, spot)) ||
   Number(roomAt(ship, spot.x, spot.y)?.isOffLimits ?? false)
 
+/**
+ * The first tile of the decks that nobody is led through on the way between
+ * some places, as they are further down the restricted area than all of them.
+ */
+export function endOf(ship: Ship, ...places: { y: number }[]): number {
+  const depth = Math.max(...places.map(spot => depthOf(deckAt(ship, spot))))
+  const deeper = ship.decks.find(deck => depthOf(deck) > depth)
+  return deeper ? deeper.y * ship.width : ship.tiles.length
+}
+
 /** Steps from the nearest of some tiles to every tile, -1 where no way leads. */
 export function distances(
-  { width, walk, stairs }: Ground,
+  { width, walk, stairs, end = walk.length }: Ground,
   ...from: readonly number[]
 ): Int16Array {
   const dist = new Int16Array(walk.length).fill(-1)
@@ -327,7 +352,7 @@ export function distances(
       const next = at + move
       const isUp = move === -width
       const to = isUp && walk[next] === STAIRS ? stairs.get(next)! : next
-      if (dist[to] !== -1 || !leadsOn(walk, at, to)) continue
+      if (to >= end || dist[to] !== -1 || !leadsOn(walk, at, to)) continue
       dist[to] = dist[at]! + 1
       queue[tail++] = to
     }

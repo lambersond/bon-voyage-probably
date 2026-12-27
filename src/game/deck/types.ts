@@ -1,7 +1,7 @@
 import type { Picture } from '../atlas'
 import type { GameSession } from '../session'
 import type { Walker } from '../walker'
-import type { Deck, Dir, Npc, Ship } from '@/core'
+import type { Deck, Dir, Npc, Prop, Ship } from '@/core'
 import type Phaser from 'phaser'
 
 export interface Point {
@@ -71,7 +71,7 @@ export interface Cover {
 }
 
 export interface PropSprite {
-  roomId: string
+  prop: Prop
   image: Phaser.GameObjects.Image
   frame: number
   frames: number

@@ -17,8 +17,10 @@ import {
 import { makePeace, rearrange } from '../incidents'
 import { pass } from '../minute'
 import { meals, reviews } from './below'
+import { secondThoughts } from './errands'
 import { handOvers, wishPages } from './favors'
 import { barMenu } from './food'
+import { forks } from './locks'
 import { doctorMenu } from './medical'
 import { busy, leave, offers } from './offers'
 import { shopMenu } from './shop'
@@ -149,7 +151,12 @@ function services(c: Ctx, npc: Npc): SceneChoice[] {
       return [...offers(c, 'staff'), ...corrections(c)]
     }
     case 'messcook': {
-      return meals(c)
+      return [
+        ...meals(c),
+        ...forks(c, 'Ask for a bent fork', q =>
+          say(q, npc.name, 'For a door, is it? Take this one. It listens.'),
+        ),
+      ]
     }
     case 'launderer': {
       return reviews(c)
@@ -176,7 +183,11 @@ export const peopleScenes: Record<string, SceneFn> = {
   npc: (c, arg) => {
     const [id = '', line = '0'] = arg.split(':')
     const npc = c.s.ship.npcs.find(n => n.id === id)!
-    const choices = [...handOvers(c, id), ...services(c, npc)]
+    const choices = [
+      ...handOvers(c, id),
+      ...secondThoughts(c, id),
+      ...services(c, npc),
+    ]
     return {
       speaker: npc.name,
       pages: line === 'wish' ? wishPages(c, id) : lineOf(id, line),

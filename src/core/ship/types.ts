@@ -44,11 +44,10 @@ export interface Slot {
   rooms: { kind: RoomKind; size: number }[]
 }
 
-/** What a deck below the main one is made of. */
-export interface DeckPlan {
+/** What a deck below the main one is made of, on every ship. */
+export interface DeckRow {
   number: number
   name: string
-  bowRight: boolean
   /** What lies in the corridors. */
   floor: TileKind
   /** Rooms it always has, hardest to place first. */
@@ -58,8 +57,14 @@ export interface DeckPlan {
   people: readonly Role[]
 }
 
+export interface DeckPlan extends DeckRow {
+  bowRight: boolean
+}
+
 export interface Role {
   id: string
+  /** Only aboard if this person is. */
+  follows?: string
   sprite: SpriteKind
   staff: boolean
   rooms: RoomKind[]

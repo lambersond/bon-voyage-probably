@@ -1,9 +1,9 @@
 import { CREW_ROOMS } from '../constants'
 import { sysOf } from '../context'
-import { favorsOf, nextFor } from '../favors'
+import { nextOf } from '../favors'
 import { defOf, type GoalDef } from '../goals'
 import { doorsTo, tileAt, tileOf } from '../grid'
-import { nearestOf } from '../minute'
+import { isAllowed, nearestOf } from '../minute'
 import { isZombie, zombiesOf } from '../undead'
 import { HOME, isHome } from './way-home'
 import type { GameState, Spot } from '../types'
@@ -11,8 +11,8 @@ import type { GameState, Spot } from '../types'
 /** Where to go for a goal or a favor, or home. Nowhere for who is there. */
 export function goalPlace(s: GameState, id: string): Spot | undefined {
   if (id === HOME) return isHome(s) ? undefined : s.ship.spawn
-  const favor = favorsOf(s).find(f => f.id === id)
-  const tiles = favor ? nextFor(s, favor).tiles : tilesFor(s, id)
+  const tiles =
+    nextOf(s, id)?.tiles ?? tilesFor(s, id).filter(at => isAllowed(s, at))
   const { at, steps } = nearestOf(s, tiles)
   if (steps < 0) return
   const { width } = s.ship

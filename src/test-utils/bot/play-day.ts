@@ -21,6 +21,8 @@ import {
   type Npc,
   type Spot,
 } from '@/core'
+import { ERRANDS } from '@/core/favors'
+import { answerTo } from '@/test-utils/pick-lock'
 import type { Player } from '../player'
 import type { Script, Style } from './types'
 
@@ -37,8 +39,12 @@ const stepsBetween = (a: Spot, b: Spot) =>
 class DayBot {
   /** The answer it came for. */
   private want?: string
+  /** Whether it has come to do as it is told. */
+  private isKeen = false
   private talked = new Set<string>()
   private hasRead = false
+  /** The board of the crew, which is a long way down. */
+  private hasReadBelow: boolean
   private washed = LONG_AGO
   private treated = LONG_AGO
   private dressed: boolean
@@ -55,6 +61,7 @@ class DayBot {
   ) {
     this.whim = whims(seed)
     this.dressed = !style.jacket
+    this.hasReadBelow = !style.dares
   }
 
   play() {
@@ -139,6 +146,10 @@ class DayBot {
   }
 
   private pick(labels: string[], open: number[]): number {
+    const { incident, page = 0, pages = [] } = this.p.state.dialogue ?? {}
+    const push = answerTo(pages[page] ?? '')
+    if (push) return labels.indexOf(push)
+    if (this.style.dares && labels.includes('Not today')) return open[0]!
     const find = (starts: string[]) =>
       starts
         .map(start => labels.findIndex(l => l.startsWith(start)))
@@ -146,9 +157,9 @@ class DayBot {
     const wanted = this.want === undefined ? [] : [this.want]
     const chosen = find([...wanted, ...(this.script.prefer ?? [])])
     if (chosen !== undefined) return chosen
+    if (this.isKeen && !incident) return open[0]!
     const sane = open.filter(i => !FOOLISH.some(f => labels[i]!.startsWith(f)))
-    const isIncident = this.p.state.dialogue?.incident !== undefined
-    if (isIncident && this.whim() < this.style.careless) {
+    if (incident && this.whim() < this.style.careless) {
       return sane[Math.floor(this.whim() * sane.length)] ?? open[0]!
     }
     return find(WISE) ?? sane.at(-1) ?? open[0]!
@@ -336,14 +347,31 @@ class DayBot {
 
   private doFavor(): boolean {
     const { state } = this.p
-    const favor = favorViews(state).find(({ status }) => status === 'open')
-    if (!favor) return false
-    const { id, hint } = favor
+    const favor = favorViews(state).find(
+      ({ id, status }) =>
+        status === 'open' && (this.style.dares || !(id in ERRANDS)),
+    )
+    if (!favor) return this.readBelow()
+    const { id, hint, label } = favor
     const place = goalPlace(state, id)
     if (!place) throw new Error(`No way to go on: ${hint}`)
-    if (hint.includes(' seen ')) this.search(place)
+    if (id in ERRANDS) this.goBelow(place, label)
+    else if (hint.includes(' seen ')) this.search(place)
     else this.use([place], `Buy the ${this.missing(hint)}`)
     return true
+  }
+
+  private readBelow(): boolean {
+    if (this.hasReadBelow) return false
+    this.hasReadBelow = this.use(this.p.props('rota', 'mess'))
+    return true
+  }
+
+  /** One step of an errand. It is asked for by its name once it was put off. */
+  private goBelow(place: Spot, label: string) {
+    this.isKeen = true
+    this.use([place], label)
+    this.isKeen = false
   }
 
   private search({ x, y }: Spot) {

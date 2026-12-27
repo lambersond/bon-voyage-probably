@@ -17,8 +17,14 @@ in it, and a minute goes by every second.
 - Five decks, and a higher number is further down. Below deck 10 are the crew
   quarters, the stores and the engines, and a guest gets noticed there, faster
   on every deck
+- Three errands a day on those decks: fetch the chef's lunch, wake the night
+  shift, find out what the leftover part is missing from. Whoever runs one has
+  friends on that deck, and nobody there minds them any more
 - Rooms stay dark until you have looked inside, and three in four crew rooms and
-  cabins of others are locked
+  cabins of others are locked. A bent fork from the buffet opens them, for
+  whoever can tell what each pin wants
+- Everybody aboard has pockets. From right behind somebody, there is a choice
+  between a hello and a hand in their pocket
 - Thirteen incidents, among them an iceberg, a rogue wave and a dodgy shrimp
 - Now and then the shrimp turns guests into zombies, and only the bill helps
 - Play at once as a guest, or make an account for the leaderboard and to keep

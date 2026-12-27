@@ -10,6 +10,8 @@ export interface Ground {
   walk: Uint8Array
   /** The tiles of all stairs, with the tile where each of them comes out. */
   stairs: ReadonlyMap<number, number>
+  /** The first tile that is out of bounds. All those after it are, too. */
+  end?: number
 }
 
 export interface Lookup extends Ground {

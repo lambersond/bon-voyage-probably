@@ -1,7 +1,16 @@
 import { expose, stat } from '../body'
 import { REMEDIES } from '../constants'
 import { has, narrate, open, toast, type Ctx } from '../context'
-import { favorsOf, hear, LOST, noticeOf, repairOf } from '../favors'
+import {
+  ERRANDS,
+  errandAt,
+  favorsOf,
+  hear,
+  LOST,
+  noticeOf,
+  noticesFrom,
+  repairOf,
+} from '../favors'
 import { reachToilet } from '../incidents'
 import { pass } from '../minute'
 import { settleDown } from '../pastimes'
@@ -19,7 +28,6 @@ const SIGHTS: ReadonlySet<PropKind> = new Set<PropKind>([
   'puddle',
   'bunk',
   'locker',
-  'rota',
   'washer',
   'cart',
   'shelf',
@@ -40,6 +48,8 @@ export function useProp(c: Ctx, prop: Prop) {
     open(c, 'broken')
     return hear(c, repairOf(c.s))
   }
+  const errand = errandAt(c.s, prop)
+  if (errand) return open(c, 'errand', errand.id)
   if (SIGHTS.has(prop.kind)) {
     return narrate(c, prose(c, prop.kind, prop.x + prop.y))
   }
@@ -97,6 +107,17 @@ export function useProp(c: Ctx, prop: Prop) {
     case 'noticeBoard': {
       open(c, 'noticeBoard')
       for (const favor of favorsOf(c.s)) if (noticeOf(favor)) hear(c, favor)
+      for (const task of noticesFrom(c.s, 'above')) hear(c, task)
+      return
+    }
+    case 'rota': {
+      const tasks = noticesFrom(c.s, 'below')
+      narrate(
+        c,
+        prose(c, 'rota', prop.x + prop.y),
+        ...tasks.map(({ id }) => ERRANDS[id]!.notice),
+      )
+      for (const task of tasks) hear(c, task)
       return
     }
     default: {

@@ -1,6 +1,7 @@
 import {
   blockersOf,
   DIRS,
+  endOf,
   isOnTheWay,
   isWalkable,
   isWater,
@@ -16,7 +17,8 @@ const DETOUR = 6
 /**
  * The walk from the player to a tile, without the starting tile. The last
  * tile is dry, and next to the goal when the goal is solid or in the water.
- * It leads around zombies, unless that takes too long.
+ * It leads around zombies, unless that takes too long, and never through a deck
+ * further down the restricted area than both of its ends.
  */
 export const routeTo = (state: GameState, goal: Point): Point[] => {
   const direct = search(state, goal, [])
@@ -52,6 +54,7 @@ const search = (
   const w = ship.width
   const at = (p: Point) => p.y * w + p.x
   const taken = new Set(avoid.map(p => at(p)))
+  const end = endOf(ship, player, goal)
   const isDry = (p: Point) => !isWater(ship, p.x, p.y)
   const done =
     isDry(goal) && isWalkable(state, goal.x, goal.y)
@@ -74,9 +77,10 @@ const search = (
     }
     for (const dir of DIRS) {
       const next = stepFrom(ship, here, dir)
-      if (from.has(at(next)) || taken.has(at(next))) continue
+      const to = at(next)
+      if (to >= end || from.has(to) || taken.has(to)) continue
       if (!isOnTheWay(state, here, next)) continue
-      from.set(at(next), here)
+      from.set(to, here)
       queue.push(next)
     }
   }

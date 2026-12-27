@@ -2,10 +2,12 @@ export { cleanUp } from './clean-up'
 export { minute, pass } from './minute'
 export { setOutbreak } from './outbreak'
 export { clearUrgent, setUrgent } from './urgent'
-export { paceOf, watchAt } from './trespass'
+export { noticedEvery, paceOf, watchAt } from './trespass'
 export { stride } from './walking'
 export {
+  isAllowed,
   isIndoors,
+  minutesByStairs,
   minutesFor,
   minutesHome,
   nearestOf,

@@ -1,6 +1,7 @@
 import { STEP_MS } from './constants'
 import {
   canStep,
+  isRopedOff,
   isSqueeze,
   isWater,
   stairsAhead,
@@ -26,8 +27,14 @@ export const AFTER_TALK_MS = 500
 /** But whoever is still pressing after this long means it. */
 export const INSISTING_MS = 2500
 
-const isClimb = ({ ship, player }: GameState, dir: Dir) =>
+const isAtStairs = ({ ship, player }: GameState, dir: Dir) =>
   stairsAhead(ship, player, dir) !== undefined
+
+/** Whether a step leads to another deck, and not only up to a rope. */
+const isClimb = (state: GameState, dir: Dir) => {
+  const stairs = stairsAhead(state.ship, state.player, dir)
+  return stairs !== undefined && !isRopedOff(state, stairs)
+}
 
 /**
  * Turns held keys and taps into steps. A step is played first and handed to
@@ -177,7 +184,8 @@ export class Walker {
         this.#chained = false
         const { facing } = state.player
         const isStep =
-          isSqueeze(state) || (isClimb(state, facing) && canStep(state, facing))
+          isSqueeze(state) ||
+          (isAtStairs(state, facing) && canStep(state, facing))
         if (isStep) {
           this.#setOff(facing, { t: 'interact' }, STROKE)
           return
@@ -212,7 +220,7 @@ export class Walker {
     const isOpen = canStep(state, dir)
     const isWet = isWater(ship, player.x, player.y)
     const isEdge =
-      isOpen && (isClimb(state, dir) || isWater(ship, x, y) !== isWet)
+      isOpen && (isAtStairs(state, dir) || isWater(ship, x, y) !== isWet)
     const isTurn = dir !== player.facing
     if (isEdge ? isTurn || this.#chained : isTurn && !this.#chained) {
       this.#session.dispatch({ t: 'face', dir })

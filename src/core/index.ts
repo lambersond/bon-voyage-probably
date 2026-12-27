@@ -38,21 +38,22 @@ export {
   type Target,
   waitMinutes,
 } from './engine'
-export { favorViews, noteOf, purposesOf, wishSign } from './favors'
+export { errandAt, favorViews, noteOf, purposesOf, wishSign } from './favors'
 export {
   canStep,
   contains,
   deckAt,
   depthOf,
   DIRS,
+  endOf,
   isOnTheWay,
   isOpenAir,
   isWalkable,
   isWater,
   lockedRoomAt,
-  offLimits,
   placeName,
   roomAt,
+  roomNameAt,
   roomsInSight,
   stairsAhead,
   STEP,
@@ -60,7 +61,7 @@ export {
 } from './grid'
 export { inText, ITEMS, likenessOf, PRICE_LIST } from './items'
 export { paceOf, watchAt } from './minute'
-export { gains, goalPlace, HOME, wayHome } from './places'
+export { gains, goalPlace, HOME, isRopedOff, wayHome } from './places'
 export {
   dailySeed,
   decodeActions,

@@ -111,7 +111,7 @@ export const PEOPLE_BELOW: Record<number, readonly Role[]> = {
       sprite: 'steward',
       staff: true,
       rooms: ['corridor'],
-      names: ['Alfie the porter', 'Winnie the porter', 'Cuthbert the porter'],
+      names: ['Alfie the porter', 'Agnes the porter', 'Cuthbert the porter'],
     },
     extra(
       'sleeper',
@@ -135,6 +135,17 @@ export const PEOPLE_BELOW: Record<number, readonly Role[]> = {
       staff: true,
       rooms: ['corridor', 'mess'],
       names: ['Bo, off duty', 'Skip, off duty', 'Rae, off duty'],
+    },
+    {
+      id: 'escort',
+      sprite: 'deckhand',
+      staff: true,
+      rooms: ['mess'],
+      names: [
+        'Gus, one of the two',
+        'Abner, one of the two',
+        'Moss, one of the two',
+      ],
     },
   ],
   12: [
@@ -179,6 +190,10 @@ export const PEOPLE_BELOW: Record<number, readonly Role[]> = {
       staff: true,
       rooms: ['boilers'],
       names: ['Old Wallace, boilers', 'Old Nell, boilers'],
+    },
+    {
+      ...extra('judy', 'passengerA', ['laundry'], 'Judy, out for Trudy'),
+      follows: 'lost',
     },
   ],
 }

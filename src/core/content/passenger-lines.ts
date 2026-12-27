@@ -11,6 +11,10 @@ export const PASSENGER_LINES: Record<string, readonly Line[]> = {
     { text: 'You snore in what I think is Morse. It says "help."' },
     { text: 'The tap water tastes of pennies. That is minerals. Or pennies.' },
     {
+      text: 'I have put your key somewhere safe. It is in my back pocket. I cannot reach it.',
+      when: m => !m.flag('picked:mate'),
+    },
+    {
       text: 'Go on, have fun. I will just lie here and make the noise.',
       when: m => m.flag('mateSick'),
     },
@@ -456,6 +460,10 @@ export const PASSENGER_LINES: Record<string, readonly Line[]> = {
       text: 'Question two. Who forgot the wrapping paper? I withdraw the question.',
       when: m => m.flag('done:quizzerGifts'),
     },
+    {
+      text: 'What has forty lifeboats AND brakes? Thank you. Now I have to reprint the round.',
+      when: m => m.flag('done:part'),
+    },
   ],
   lost: [
     { text: 'I went to get a towel on day one. What day is it?' },
@@ -493,6 +501,10 @@ export const PASSENGER_LINES: Record<string, readonly Line[]> = {
     {
       text: 'Somebody has been in my cabin! What does it look like?',
       when: m => m.flag('done:notes') && m.flag('secret:notes'),
+    },
+    {
+      text: 'Midnight, at the stairs. I am not to move. It is the first direction that I have understood.',
+      when: m => m.flag('done:judy'),
     },
   ],
 }

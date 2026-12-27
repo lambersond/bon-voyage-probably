@@ -1,14 +1,28 @@
 /** @jest-environment node */
+import { MIDNIGHT } from '../time'
 import { createGame, isOpenAir, roomAt, step, type GameState } from '@/core'
 import { playDay, playRandom, SENSIBLE } from '@/test-utils/bot'
-import { Player } from '@/test-utils/player'
+import { onDeck, Player } from '@/test-utils/player'
 
 const DAYS = 100
+const EVENINGS = 60
 
-/** Every moment of many days, with someone sensible and someone who is not. */
+/** Somebody who is where guests are not allowed, and too late for it. */
+function below(seed: string, i: number) {
+  const p = onDeck([11, 12, 14][i % 3]!, seed)
+  p.state = { ...p.state, clock: MIDNIGHT - 30 - 3 * i }
+  return p
+}
+
+/**
+ * Every moment of many days, with someone sensible and someone who is not, and
+ * of some evenings in the restricted area.
+ */
 function* moments() {
-  for (let i = 0; i < DAYS * 2; i++) {
-    const p = new Player(createGame(`fair-${i}`))
+  for (let i = 0; i < DAYS * 2 + EVENINGS; i++) {
+    const seed = `fair-${i}`
+    const evening = i - DAYS * 2
+    const p = evening < 0 ? new Player(createGame(seed)) : below(seed, evening)
     const states: GameState[] = []
     p.onStep = (_, __, after) => states.push(after)
     if (i < DAYS) playDay(p, SENSIBLE, i + 1)

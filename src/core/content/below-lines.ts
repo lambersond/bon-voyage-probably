@@ -105,6 +105,10 @@ export const BELOW_LINES: Record<string, readonly Line[]> = {
     },
   ],
   messcook: [
+    {
+      text: 'Trevor! You have lost weight. And height.',
+      when: m => m.carries('overalls'),
+    },
     { text: 'You are a guest. I can tell. You saw the menu and you smiled.' },
     { text: 'You are thin for somebody who paid for a buffet. Sit down.' },
     { text: 'Down here it is called soup because it is soup.' },
@@ -139,8 +143,24 @@ export const BELOW_LINES: Record<string, readonly Line[]> = {
       text: 'Satisfied guests? From THAT kitchen? Something is very wrong.',
       when: m => m.zombies > 0,
     },
+    {
+      text: 'The chef sent the plate back. It has been licked. I am going to frame it.',
+      when: m => m.flag('done:plate'),
+    },
+    {
+      text: 'The night shift is awake. They have asked what day it is. We are drawing straws.',
+      when: m => m.flag('done:gong'),
+    },
+    {
+      text: 'They have had their coffee. Somebody said good morning, and meant it.',
+      when: m => m.flag('done:coffee'),
+    },
   ],
   deckhand: [
+    {
+      text: 'Trevor. You owe me a shift. You owe everybody a shift.',
+      when: m => m.carries('overalls'),
+    },
     { text: 'You are lost. I can tell. People who know the way walk slower.' },
     { text: 'There are two of us. The other one does the smiling.' },
     { text: 'We show people the laundry. It is not a hobby. There is a rota.' },
@@ -172,16 +192,81 @@ export const BELOW_LINES: Record<string, readonly Line[]> = {
       when: m => m.seen('rogueWave'),
     },
     {
-      text: 'They follow us anywhere now. It takes the work out of it.',
+      text: 'Upstairs they follow us now. It takes the work out of it.',
       when: m => m.zombies > 0,
     },
     {
       text: 'We start at ten. Go to bed. I mean that kindly.',
       when: m => m.clock > timeAt(20),
     },
+    {
+      text: 'It is the new words. This morning they ran. Now they only walk fast.',
+      when: m => m.flag('done:invite'),
+    },
+  ],
+  escort: [
+    {
+      text: 'Trevor? But we showed you the laundry. In April. You look rested.',
+      when: m => m.carries('overalls'),
+    },
+    {
+      text: 'The other one does the talking, and I do the smiling. We tried it the other way round. It was worse.',
+    },
+    {
+      text: 'Yes, that is a sack. It is for laundry. We are going there anyway.',
+    },
+    {
+      text: 'They find $75, or they find witnesses. Hardly anybody finds the laundry. It is quite far down.',
+    },
+    {
+      text: 'All I do is walk next to people. You would be surprised what they confess.',
+    },
+    {
+      text: 'Sit down. This is our break from guests. No, stay. We can have it together.',
+    },
+    {
+      text: "You are down for eight o'clock. Wear good shoes. It is mostly stairs.",
+      when: m => m.suspicion >= 60,
+    },
+    {
+      text: 'You paid us to lose your file. It is in the second drawer, if you ever need it.',
+      when: m => m.flag('bribed'),
+    },
+    {
+      text: 'You shouted for witnesses, and they came. I was so pleased for you.',
+      when: m => m.flag('shouted'),
+    },
+    {
+      text: 'I am off when it is dark. Nobody can see who is smiling.',
+      when: m => m.dark,
+    },
+    {
+      text: 'We counted the guests after the ice. One more than before. Nobody wants to count again.',
+      when: m => m.seen('iceberg'),
+    },
+    {
+      text: 'They all smile with the wrong muscles now. For once it is not me.',
+      when: m => m.zombies > 0,
+    },
+    {
+      text: 'Be in your cabin at midnight, please. I would hate to meet you at work.',
+      when: m => m.clock > timeAt(21),
+    },
+    {
+      text: 'I smiled at a woman on the stairs. She smiled back. I had to sit down for a while.',
+      when: m => m.flag('done:smile'),
+    },
+    {
+      text: 'We tried the new words on the porter, who came along at once. We had to take the porter back.',
+      when: m => m.flag('done:invite'),
+    },
   ],
   mechanic: [
     { text: 'I can mend anything that holds still.' },
+    {
+      text: 'Nice suit. I have mended it twice. Trevor was in it, both times.',
+      when: m => m.carries('overalls'),
+    },
     {
       text: 'They send the right part in the wrong size. So I make the ship the wrong size. Here and there.',
     },
@@ -213,8 +298,16 @@ export const BELOW_LINES: Record<string, readonly Line[]> = {
       text: 'I had a look at one of the guests up there. It is not a parts problem.',
       when: m => m.zombies > 0,
     },
+    {
+      text: 'We have brakes. I have not slept since. What else do we have?',
+      when: m => m.flag('done:part'),
+    },
   ],
   storekeeper: [
+    {
+      text: 'One boiler suit, missing since May. One Trevor, missing since April.',
+      when: m => m.carries('overalls'),
+    },
     {
       text: 'Everything in there is on my list. You are not on my list. You see the trouble.',
     },
@@ -247,8 +340,20 @@ export const BELOW_LINES: Record<string, readonly Line[]> = {
       text: 'I take stock in the morning. In the afternoon I take it again, to see if it was true.',
       when: m => m.clock < timeAt(12),
     },
+    {
+      text: 'Twelve barrels. I look at the list, and I feel calm. Then I look at the barrels.',
+      when: m => m.flag('done:count') && m.flag('twelve'),
+    },
+    {
+      text: 'Eleven barrels, and one entry under S. The shoes have asked for a shelf.',
+      when: m => m.flag('done:count') && !m.flag('twelve'),
+    },
   ],
   stowaway: [
+    {
+      text: 'Trevor? I thought that I was the only one aboard who is not here.',
+      when: m => m.carries('overalls'),
+    },
     {
       text: 'You did not see me, and I did not see you. All my friendships start like this.',
     },
@@ -279,8 +384,16 @@ export const BELOW_LINES: Record<string, readonly Line[]> = {
       text: 'Go up before midnight. I was late once.',
       when: m => m.clock > timeAt(19),
     },
+    {
+      text: 'I have it in writing now. I am nowhere. I have never felt so at home.',
+      when: m => m.flag('done:form'),
+    },
   ],
   engineer: [
+    {
+      text: 'Trevor, you are early. That is how I know that you are not Trevor.',
+      when: m => m.carries('overalls'),
+    },
     {
       text: 'She has two engines. One is tired and the other is bitter. I stand between them.',
     },
@@ -320,8 +433,24 @@ export const BELOW_LINES: Record<string, readonly Line[]> = {
       text: 'Those things up there? They pay for the fuel as well. Let them be.',
       when: m => m.zombies > 0,
     },
+    {
+      text: 'I have put the card where the fuel gauge was. It says more.',
+      when: m => m.flag('done:birthday'),
+    },
+    {
+      text: 'My hands are better. Yours was the best encore that we have had this year.',
+      when: m => m.flag('done:applause') && m.flag('clapped'),
+    },
+    {
+      text: 'Forty switches, forty labels. The last one says MUSIC. I look at it before I go to sleep.',
+      when: m => m.flag('done:switch'),
+    },
   ],
   launderer: [
+    {
+      text: "That is Trevor's suit. It has been looking for him.",
+      when: m => m.carries('overalls'),
+    },
     { text: 'Welcome to the laundry. People arrive so tense.' },
     { text: 'Nobody looks for anybody in here. It is the steam.' },
     { text: 'White things with white things. The rest is opinion.' },
@@ -363,6 +492,10 @@ export const BELOW_LINES: Record<string, readonly Line[]> = {
       text: 'We are open all night. That is when it gets busy.',
       when: m => m.clock > timeAt(20),
     },
+    {
+      text: 'The two from deck 11 came to see me. They had never been inside. I have had to bake again.',
+      when: m => m.flag('done:invite'),
+    },
   ],
   stoker: [
     { text: 'Every hot shower up there is me. It has never been in a review.' },
@@ -398,6 +531,40 @@ export const BELOW_LINES: Record<string, readonly Line[]> = {
     {
       text: 'You are not crew. It is all right. I have not seen a face in here since spring.',
       when: m => m.suspicion < 60,
+    },
+  ],
+  judy: [
+    {
+      text: 'I went to find my wife. I thought: where do towels come from? They gave me an apron.',
+    },
+    {
+      text: 'I always turn left. So does she. I have drawn it. It is two circles.',
+    },
+    {
+      text: 'We met in a revolving door. It took most of an afternoon.',
+    },
+    {
+      text: 'I know that she is aboard. I have washed her pillowcase twice.',
+    },
+    {
+      text: 'She will have found the buffet by now. Everybody who is lost finds the buffet.',
+      when: m => m.clock > timeAt(15),
+    },
+    {
+      text: 'I turned right once, in the dark. I met a wall. So that is what it is like.',
+      when: m => m.dark,
+    },
+    {
+      text: 'The whole ship turned right today. I felt it. So it can be done.',
+      when: m => m.seen('iceberg'),
+    },
+    {
+      text: 'If she is one of them, look for the one who walks in a circle.',
+      when: m => m.zombies > 0,
+    },
+    {
+      text: 'Midnight, at the stairs. We have never had a plan before. I have told all the washers.',
+      when: m => m.flag('done:judy'),
     },
   ],
 }

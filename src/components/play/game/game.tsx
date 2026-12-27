@@ -11,7 +11,6 @@ import { Tips, useTip } from '../tips'
 import { Toasts, useToasts } from '../toasts'
 import { TopBar } from '../top-bar'
 import { TouchControls } from '../touch-controls'
-import { DeckSign } from './deck-sign'
 import { FirstSteps } from './first-steps'
 import { GamePanel } from './game-panel'
 import { useControls } from './use-controls'
@@ -22,14 +21,7 @@ import { useRepeatGuard } from './use-repeat-guard'
 import { useWakeLock } from './use-wake-lock'
 import { useWalker } from './use-walker'
 import { ViewOverlay } from './view-overlay'
-import {
-  deckAt,
-  describeTarget,
-  favorViews,
-  HOME,
-  waitMinutes,
-  wayHome,
-} from '@/core'
+import { describeTarget, favorViews, HOME, waitMinutes, wayHome } from '@/core'
 import { canBeRanked, type GameSession } from '@/game/session'
 import type { PanelName } from './types'
 
@@ -122,7 +114,6 @@ export function Game({
       >
         <ViewOverlay state={state} isReady={ready} picked={picked} />
         <div className='pointer-events-none absolute inset-x-2 top-2 z-10 flex flex-col items-start gap-1.5'>
-          {ready && <DeckSign deck={deckAt(state.ship, state.player)} />}
           {isQuiet && !tip && <FirstSteps actions={session.actions} />}
           <Tips tip={tip} onMore={openPanel} />
           <Toasts toasts={toasts} />

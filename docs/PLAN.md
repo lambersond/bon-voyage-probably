@@ -98,7 +98,7 @@ leaderboard.
 Five decks, one day from 8:00 AM to midnight, about 10 minutes to play.
 
 - A new seeded layout of every deck each run, always checked to be walkable,
-  with 16 to 19 people to talk to on the main deck and eleven below it
+  with 16 to 19 people to talk to on the main deck and 12 or 13 below it
 - A restricted area at the bottom of the ship (below)
 - WASD, arrow keys, and touch buttons
 - Walking takes time, so **where things are matters**. Two steps take a minute.
@@ -110,13 +110,14 @@ Five decks, one day from 8:00 AM to midnight, about 10 minutes to play.
   and the deck around the ship are in the open
 - Three in four crew rooms and cabins of others are locked. Passengers talk
   through the door, and the muster officer has a sticker that opens the bridge
-  and Guest Relations
+  and Guest Relations. A bent fork opens the others (below)
 - Health, hydration, money and crew suspicion, plus a ship-wide outbreak level
 - A guide to staying healthy, and nine short tips, each at the moment when it
   is of use
 - Six goals a day from a pool of 16. Some overlap, so nobody finishes them all.
   An arrow leads to the one that the player picks
-- A bag, 26 things that fit into it, a gift shop, and three favors a day (below)
+- A bag, 37 things that fit into it, a gift shop, and three favors a day (below)
+- Three errands a day on the decks of the crew (below)
 - Thirteen incidents (below), eight to ten of them planned for each run. A
   player usually meets seven or eight
 - A zombie outbreak on top of them, on one voyage in three, or for whoever eats
@@ -146,9 +147,10 @@ talk about deck 13.
 - The crew eats well, and has a free plate for whoever gets that far
 - On the decks for guests, the rooms of the crew cost no suspicion. Each of them
   is off limits on one day in fifty, with a red sign on the door
-- Whoever is caught below is walked up to deck 10
-- The rest of the day stays above: no goal, arrow or countdown sends anybody
-  into the restricted area, and zombies never take the stairs
+- Whoever is caught below is walked up to deck 10. Nobody hears them shout down
+  there, but to say that they are lost works once
+- The rest of the day stays above. Only errands send anybody into the restricted
+  area. No goal and no countdown does, and zombies never take the stairs
 - Each deck has its own random numbers, so that a change to one of them leaves
   the others as they are
 
@@ -225,6 +227,55 @@ of order, or the lost keys lie on the floor before anybody has missed them.
   penalty, so that a day without them is as good as before
 - The bag shows what each thing is good for. The final bill shows what came home
 
+### Errands
+
+Favors are for the guests. Errands are for the crew, or for somebody who misses
+something from down there, and they are the reason to go below deck 10.
+
+- Three a day out of 14, one for each deck of the crew. Each has a few steps:
+  somebody asks, something has to be found, brought or done, and somebody pays
+- One of the three begins on the main deck, with a call or on the notice board,
+  so that nobody has to break a rule to hear of it. Half of the time it only
+  leads to deck 11. The other two are for whoever has come down
+- Halfway through, the player has friends on that deck. Nobody there notices
+  them for the rest of the day, which is worth more than the pay
+- They pay $40 or take 20 off the suspicion, and give 60, 80 or 100 points, more
+  for a deck further down
+- Some of them change something. With the leftover part the ship has brakes, and
+  the iceberg leaves more time. The two who show guests the laundry learn how to
+  put it nicely
+- There is no deadline and no penalty. A day without them is as good as before
+
+### Locks
+
+- The buffet and the crew mess have forks that are bent already. There is one in
+  the player's wardrobe too, with a safe to practice on, where nobody listens
+- A lock has two pins. The text says what each of them is like, and there are
+  three ways to push. So it is for whoever reads, and not for whoever is lucky
+- Each try takes a minute. A mistake is loud and adds 3 to the suspicion, and
+  the third one breaks the fork. At one lock in four somebody comes by, and the
+  player can read the fire plan for ten minutes or take the chance
+- Behind the doors there is a little money, a joke, and once a day the boiler
+  suit of a man called Trevor. Whoever wears it is noticed half as fast below
+- It is no way to get rich. Whoever opens every door has a file at Guest
+  Relations before the evening, and about $130 more than in the morning
+
+### Pockets
+
+- Whoever stands right behind somebody they have met can say hello, or reach
+  into the pocket. Everybody is turned so that there is room behind them
+- It works three times in four, half the time if somebody looks, and nine times
+  in ten in the dark. The answer says so before anybody tries, and what it costs
+  to be caught: $10 for a good story, or 15 suspicion
+- One try for each person. Only whoever shares the cabin does not mind, and is
+  there to practice on
+- Only guests have money, $5 to $15. The crew has a joke, something useful, or a
+  page of the player's own file. Nobody is robbed for being poor
+- Whoever wants something looks out for the player, and nobody has a pocket to
+  spare in an emergency, or as a zombie
+- It hardly pays. Whoever tries every pocket finds about $54 a day and is caught
+  four or five times. The fun is in what people carry around
+
 ### Balance
 
 Measured with bots, not people. A careful bot survives almost every day, one
@@ -240,6 +291,11 @@ it has little time for favors and gets about 190 points less.
 A careful bot scores more with favors than without them, and lives as often. A
 careless one hardly gains anything. It walks more and never washes its hands, so
 the virus gets it a little more often.
+
+Whoever does all three errands of a day gets to about 24 suspicion on the way,
+and never to 60, where the crew opens a file. Whoever breaks into every room
+down to the engines gets there on nearly every day, and lives. Nobody has to go
+below deck 10 for a good score.
 
 ## Later milestones
 

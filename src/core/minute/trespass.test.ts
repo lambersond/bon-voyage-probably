@@ -35,6 +35,16 @@ describe('the restricted area', () => {
     expect(gained).toEqual([3, 7, 15])
   })
 
+  it('gives twice the time to whoever takes a minute for every step', () => {
+    const gained = [1, 4].map(pace =>
+      [11, 12, 14].map(number => stay(onDeck(number), { pace })),
+    )
+    expect(gained).toEqual([
+      [3, 7, 15],
+      [7, 15, 30],
+    ])
+  })
+
   it('has no eyes in the dark', () => {
     expect(stay(onDeck(14), NIGHT)).toBe(-1)
   })

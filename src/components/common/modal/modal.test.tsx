@@ -1,16 +1,19 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 import '@/test-utils/client/browser-apis'
 import { Modal } from './modal'
-import type { ReactNode } from 'react'
+import type { ComponentProps } from 'react'
 
 /** Opens a sheet whose text is this high, in a window of 400 pixels. */
-const show = (height: number, children: ReactNode = 'A lot of text') => {
+const show = (
+  height: number,
+  props: Partial<ComponentProps<typeof Modal>> = {},
+) => {
   jest.spyOn(Element.prototype, 'scrollHeight', 'get').mockReturnValue(height)
   jest.spyOn(Element.prototype, 'clientHeight', 'get').mockReturnValue(400)
   const onClose = jest.fn()
   render(
-    <Modal title='Rules' onClose={onClose}>
-      {children}
+    <Modal title='Rules' onClose={onClose} {...props}>
+      {props.children ?? 'A lot of text'}
     </Modal>,
   )
   return { onClose, page: screen.getByRole('document') }
@@ -28,7 +31,13 @@ describe('components/common/modal', () => {
   })
 
   it('should leave it on a button in a menu, for Enter', () => {
-    expect(show(900, <button type='button'>Go</button>).page).not.toHaveFocus()
+    const children = <button type='button'>Go</button>
+    expect(show(900, { children }).page).not.toHaveFocus()
+  })
+
+  it('should let them scroll what only has a few buttons in it', () => {
+    const children = <button type='button'>Go</button>
+    expect(show(900, { children, scrolls: true }).page).toHaveFocus()
   })
 
   it('should close by button and by a click beside it', () => {

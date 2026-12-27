@@ -1,4 +1,5 @@
 import {
+  deckAt,
   paceOf,
   satisfaction,
   WATER,
@@ -37,18 +38,20 @@ const CONDITIONS: readonly (readonly [ConditionId, string])[] = [
   ['dark', 'Power cut'],
 ]
 
-/** Why nobody minds a guest where none should be. */
-const BLIND: Record<NonNullable<Watch['blind']>, string> = {
-  dark: 'Too dark to be noticed',
-  laundry: 'Nobody looks in here',
-  sticker: 'Your sticker is good here',
+/** Why nobody minds a guest where none should be, on a deck of this number. */
+const BLIND: Record<NonNullable<Watch['blind']>, (deck: number) => string> = {
+  dark: () => 'Too dark to be noticed',
+  friends: deck => `Deck ${deck} knows you`,
+  laundry: () => 'Nobody looks in here',
+  sticker: () => 'Your sticker is good here',
 }
 
 /** What it costs to be where the player is, or why it costs nothing. */
 const watchOf = (state: GameState) => {
-  const { every, blind } = watchAt(state, state.player)
+  const { player, ship } = state
+  const { every, blind } = watchAt(state, player)
   if (every > 0) return [`Noticed: ${paceOf(every)}`]
-  return blind ? [BLIND[blind]] : []
+  return blind ? [BLIND[blind](deckAt(ship, player).number)] : []
 }
 
 /** What else there is to know right now. A countdown has its own banner. */
