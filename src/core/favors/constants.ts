@@ -1,8 +1,22 @@
 import type { ItemId, RoomKind } from '../types'
-import type { BrokenDef, GiftsDef, LostDef, Use } from './types'
+import type { AnswerDef, BrokenDef, GiftsDef, LostDef, Use } from './types'
 
 /** Points for each favor, whatever it was. */
 export const FAVOR_POINTS = 35
+
+/** Points for an errand, by the deck that it leads to. */
+export const ERRAND_POINTS: Record<number, number> = { 11: 60, 12: 80, 14: 100 }
+
+/**
+ * The decks that the first errand of the day may lead to. Half of the time it
+ * is only the first one of the crew.
+ */
+export const FIRST_ERRANDS: readonly number[] = [
+  11, 11, 11, 11, 11, 12, 12, 12, 14, 14,
+]
+
+/** The answer of whoever would rather not. They can still ask again. */
+export const NOT_TODAY: AnswerDef = { label: 'Not today', stays: true }
 
 /** People at home who get something. */
 export const GIFT_COUNT = 3

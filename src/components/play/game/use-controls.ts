@@ -67,7 +67,7 @@ export const useControls = ({
     const digit = digitOf(event)
     const press = key === 'enter' || key === ' '
     // A button that has focus keeps its own Enter and Space.
-    const button = target?.closest('button, a')
+    const button = target?.closest('button, a, summary')
     if (press && button && !button.closest('[data-talk]')) return
 
     const isOurs = dir || press || digit || opens || key === 'e' || key === 'r'

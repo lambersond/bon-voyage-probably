@@ -1,6 +1,9 @@
 import {
   BANDAGE_BELOW,
   canHeal,
+  deckAt,
+  depthOf,
+  describeTarget,
   isIll,
   isZombie,
   likenessOf,
@@ -9,6 +12,7 @@ import {
   roomAt,
   SLOWER,
   WATER,
+  watchAt,
 } from '@/core'
 import type { Tip } from './types'
 
@@ -46,6 +50,32 @@ export const TIPS: readonly Tip[] = [
     text: `A minute goes by every second while you rest, and you heal ${awake / resting} times as fast.`,
     panel: 'health',
     isDue: state => canHeal(state) && state.pastime !== undefined,
+  },
+  {
+    id: 'below',
+    text: 'The crew notices you here, faster on every deck. Each deck has an errand for you. Run it, and nobody there minds you.',
+    panel: 'health',
+    isDue: state =>
+      depthOf(deckAt(state.ship, state.player)) > 0 &&
+      watchAt(state, state.player).every > 0,
+  },
+  {
+    id: 'sneak',
+    text: 'From right behind somebody, you can reach into their pocket. Practice on whoever is in your cabin.',
+    panel: 'health',
+    isDue: state => describeTarget(state)?.startsWith('Sneak up') === true,
+  },
+  {
+    id: 'fork',
+    text: 'A fork opens locks. Read what the pin does, then pick the answer that fits. In your own cabin, nobody minds the noise.',
+    panel: 'bag',
+    isDue: ({ bag }) => bag.includes('fork'),
+  },
+  {
+    id: 'watched',
+    text: 'The crew has a file on you. Leave somebody a tip, do a favor, or have the file corrected by Guest Relations.',
+    panel: 'health',
+    isDue: ({ stats }) => stats.suspicion >= 50,
   },
   {
     id: 'bag',

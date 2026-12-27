@@ -9,11 +9,17 @@ export function Modal({
   onClose,
   children,
   wide = false,
+  scrolls = false,
 }: Readonly<{
   title: string
   onClose: () => void
   children: ReactNode
   wide?: boolean
+  /**
+   * The arrow keys are for scrolling, even if there are buttons in it. It
+   * hangs from the top, so that those stay in place when it gets shorter.
+   */
+  scrolls?: boolean
 }>) {
   const ref = useRef<HTMLDialogElement>(null)
   const page = useRef<HTMLDivElement>(null)
@@ -24,10 +30,10 @@ export function Modal({
     // The arrow keys only scroll what has the focus. In a menu, a button
     // keeps it, for Enter.
     const { scrollHeight = 0, clientHeight = 0 } = page.current ?? {}
-    const isMenu = Boolean(page.current?.querySelector('button'))
+    const isMenu = !scrolls && Boolean(page.current?.querySelector('button'))
     if (!isMenu && scrollHeight > clientHeight) page.current?.focus()
     return () => dialog?.close()
-  }, [])
+  }, [scrolls])
 
   return (
     <dialog
@@ -43,6 +49,7 @@ export function Modal({
       className={clsx(
         'max-h-[calc(100dvh-24px)] w-[calc(100vw-24px)] overflow-visible bg-transparent text-ink',
         wide ? 'max-w-3xl' : 'max-w-lg',
+        scrolls && 'mt-3',
       )}
     >
       <div className='sheet pop flex max-h-[calc(100dvh-40px)] flex-col'>

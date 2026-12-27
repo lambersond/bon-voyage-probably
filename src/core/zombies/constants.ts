@@ -1,4 +1,4 @@
-import { CREW_ONLY } from '../constants'
+import { CREW_ROOMS } from '../constants'
 import type { RoomKind } from '../types'
 
 /** How many guests are satisfied at once. The others hear it from them. */
@@ -22,9 +22,9 @@ export const FEE_MINUTES = 60
 /** For the paper, for asking the medic, and for reading a bill. In dollars. */
 export const FEES = { printing: 10, asking: 15, reading: 20 } as const
 
-/** Rooms with a sign on the door. A satisfied guest obeys every sign. */
+/** Rooms that a satisfied guest has no use for, or obeys a sign at. */
 export const SIGNED: ReadonlySet<RoomKind> = new Set([
-  ...CREW_ONLY,
+  ...CREW_ROOMS,
   'playerCabin',
   'shop',
 ])

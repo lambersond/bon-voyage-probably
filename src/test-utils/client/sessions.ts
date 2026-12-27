@@ -1,4 +1,4 @@
-import { awake, Player, settleDown, visit } from '../player'
+import { atStairs, awake, Player, settleDown, toStairs, visit } from '../player'
 import {
   isWalkable,
   STEP,
@@ -8,9 +8,10 @@ import {
 } from '@/core'
 import { GameSession } from '@/game/session'
 
+const SEED = 'deck'
 const DIRS: Dir[] = ['up', 'down', 'left', 'right']
 
-export const newSession = (seed = 'deck', runId?: string) =>
+export const newSession = (seed = SEED, runId?: string) =>
   new GameSession({ runId, seed, mode: 'free', date: '2030-05-01' })
 
 /** Reads on, or picks the first answer that is not crossed out. */
@@ -33,14 +34,29 @@ export const exploringSession = (seed?: string) => {
   return session
 }
 
+/** The voyage in which somebody has done all this. */
+const sessionOf = ({ log }: Player) => {
+  const session = newSession(SEED)
+  for (const action of log) session.dispatch(action)
+  return session
+}
+
 /** A voyage in which the player has just settled down. */
 export const restingSession = (id: PastimeId = 'railing') => {
-  const seed = 'deck'
-  const p = awake(seed)
+  const p = awake(SEED)
   settleDown(p, id)
-  const session = newSession(seed)
-  for (const action of p.log) session.dispatch(action)
-  return session
+  return sessionOf(p)
+}
+
+/** A voyage in which the player faces the stairs down. */
+export const climbingSession = () => sessionOf(atStairs(SEED))
+
+/** In front of the stairs that have a rope across. */
+export const ropedOffSession = () => {
+  const p = atStairs(SEED)
+  p.go('up')
+  toStairs(p, 11)
+  return sessionOf(p)
 }
 
 /** Walks to the wardrobe in the cabin and puts on what hangs in it. */

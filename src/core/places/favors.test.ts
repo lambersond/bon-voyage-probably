@@ -288,10 +288,10 @@ describe('gifts', () => {
 })
 
 describe('the notice board', () => {
-  it('puts what is lost or broken on the list, but no gifts', () => {
+  it('puts what is lost, broken or below on the list, but no gifts', () => {
     const p = dayWith('mateGifts', { outbreak: 9 })
     const { said } = visit(p, p.props('noticeBoard'))
-    expect(favorViews(p.state)).toHaveLength(2)
+    expect(favorViews(p.state)).toHaveLength(3)
     expect(statusOf(p, 'mateGifts')).toBeUndefined()
     expect(said).toMatch(/TODAY.*LOST.*OUT OF ORDER.*CODE RED/s)
   })

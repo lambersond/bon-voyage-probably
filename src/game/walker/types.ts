@@ -7,4 +7,6 @@ export interface Step {
   action: Action
   /** How long it takes, in milliseconds. */
   ms: number
+  /** Over stairs, to another deck. */
+  isClimb: boolean
 }

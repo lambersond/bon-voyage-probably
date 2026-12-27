@@ -16,6 +16,8 @@ export interface Style {
   goals: boolean
   /** Does favors while no goal calls. */
   helps: boolean
+  /** Does the errands that lead below deck as well. */
+  dares: boolean
   /** Goes home from this time on, whatever is left to do. */
   bedtime: number
 }

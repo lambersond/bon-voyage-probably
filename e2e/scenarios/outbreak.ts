@@ -1,6 +1,6 @@
 import { shows } from '../browser'
 import { act, boardSeed, playUntil, readState, readView } from '../game'
-import { go, readOn } from '../play'
+import { go, readOn, say } from '../play'
 import { satisfaction, STEP, type Dir } from '@/core'
 import { Player } from '@/test-utils/player'
 import type { Page, Scenario, Tools } from '../types'
@@ -9,16 +9,6 @@ import type { Page, Scenario, Tools } from '../types'
 const SEED = 'special-39'
 
 const DIRS = Object.keys(STEP) as Dir[]
-
-/** Gives these answers, or else the last one, until nobody asks any more. */
-const say = (player: Player, ...answers: string[]) => {
-  while (player.state.dialogue) {
-    player.answer(
-      (labels, open) =>
-        open.find(i => answers.includes(labels[i]!)) ?? open.at(-1)!,
-    )
-  }
-}
 
 /** Walks up to the nearest zombie, and turns to it. Says which way that is. */
 function meet(player: Player): Dir {

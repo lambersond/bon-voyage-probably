@@ -18,9 +18,13 @@ export const isCalm = ({ clock, conditions, sys }: GameState) =>
 export const blockersOf = (state: GameState) =>
   isCalm(state) && !state.bag.includes('bills') ? [] : zombiesOf(state.ship)
 
-/** How many guests in a hundred have no complaints, the player included. */
+/**
+ * How many guests in a hundred have no complaints, the player included. Nobody
+ * has asked those who stay on the decks below.
+ */
 export function satisfaction(ship: Ship) {
-  const guests = ship.npcs.filter(npc => !npc.staff).length + 1
+  const end = ship.decks[0]!.h
+  const guests = ship.npcs.filter(npc => !npc.staff && npc.y < end).length + 1
   return Math.round((100 * zombiesOf(ship).length) / guests)
 }
 

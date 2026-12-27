@@ -1,5 +1,5 @@
 import { flag, hereKind, setFlag, type Ctx } from '../context'
-import { isWater } from '../grid'
+import { isOnMainDeck, isWater } from '../grid'
 import { startToLikeIt } from './bite'
 import { SIGNED } from './constants'
 import { firstToTurn, turned } from './guests'
@@ -19,5 +19,9 @@ export function startOutbreak(c: Ctx) {
 export function isWithinReach(c: Ctx) {
   const { ship, player } = c.s
   const kind = hereKind(c)
-  return !isWater(ship, player.x, player.y) && !(kind && SIGNED.has(kind))
+  return (
+    isOnMainDeck(ship, player) &&
+    !isWater(ship, player.x, player.y) &&
+    !(kind && SIGNED.has(kind))
+  )
 }

@@ -4,17 +4,19 @@ import {
   SHIP_SPEAKERS,
   STANDARD_PACE,
 } from '../constants'
-import { drawFavors } from '../favors'
+import { drawErrands, drawFavors } from '../favors'
 import { drawGoals } from '../goals'
 import { drawIncidents, withOutbreak } from '../incidents'
 import { hash, makeRng } from '../rng'
-import { generateShip } from '../ship'
+import { addLowerDecks, generateMainDeck } from '../ship'
 import { DAY_START } from '../time'
 import type { Sys } from '../context'
 import type { GameState } from '../types'
 
 export function createGame(seed: string): GameState {
-  const { favors, ship } = drawFavors(seed, generateShip(seed))
+  // The favors keep to the deck where the day begins.
+  const { favors, ship: main } = drawFavors(seed, generateMainDeck(seed))
+  const { errands, ship } = drawErrands(seed, addLowerDecks(main), favors)
   const r = makeRng(`${seed}|day`)
   const sys: Sys = {
     rng: hash(`${seed}|luck`),
@@ -22,6 +24,7 @@ export function createGame(seed: string): GameState {
     thirst: 0,
     hurt: 0,
     heal: 0,
+    noticed: 0,
     germs: 0,
     cleanUntil: 0,
     noroAt: 0,
@@ -33,6 +36,7 @@ export function createGame(seed: string): GameState {
     darkUntil: 0,
     sched: withOutbreak(drawIncidents(r), seed),
     favors,
+    errands,
     followUps: [],
     lastIncident: DAY_START - 30,
     seen: [],

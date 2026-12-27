@@ -1,6 +1,16 @@
 export { cleanUp } from './clean-up'
-export { minute, pass } from './minute'
+export { minute, pass, passUnseen } from './minute'
 export { setOutbreak } from './outbreak'
 export { clearUrgent, setUrgent } from './urgent'
-export { minutesFor, stride } from './walking'
-export { isIndoors, nearestOf, nearestProp, nearestTile } from './way-finding'
+export { noticedEvery, paceOf, watchAt } from './trespass'
+export { stride } from './walking'
+export {
+  isAllowed,
+  isIndoors,
+  minutesByStairs,
+  minutesFor,
+  minutesHome,
+  nearestOf,
+  nearestProp,
+  nearestTile,
+} from './way-finding'

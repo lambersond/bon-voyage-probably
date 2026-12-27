@@ -13,7 +13,9 @@ import path from 'node:path'
 import { launch, visit } from './browser'
 import { betaTest } from './scenarios/beta-test'
 import { cheating } from './scenarios/cheating'
+import { decks } from './scenarios/decks'
 import { dev } from './scenarios/dev'
+import { errand } from './scenarios/errand'
 import { favors } from './scenarios/favors'
 import { impatient } from './scenarios/impatient'
 import { leisure } from './scenarios/leisure'
@@ -21,6 +23,7 @@ import { offline } from './scenarios/offline'
 import { outbreak } from './scenarios/outbreak'
 import { phone } from './scenarios/phone'
 import { pictures } from './scenarios/pictures'
+import { pocket } from './scenarios/pocket'
 import { resuming } from './scenarios/resume'
 import { signIn } from './scenarios/sign-in'
 import { voyage } from './scenarios/voyage'
@@ -32,7 +35,10 @@ const BESIDE = [
   leisure,
   resuming,
   betaTest,
+  decks,
   favors,
+  errand,
+  pocket,
   offline,
   cheating,
   signIn,

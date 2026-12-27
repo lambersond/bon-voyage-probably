@@ -95,10 +95,11 @@ leaderboard.
 
 ## Milestone 1: one day (built)
 
-One deck, one day from 8:00 AM to midnight, about 10 minutes to play.
+Five decks, one day from 8:00 AM to midnight, about 10 minutes to play.
 
-- A new seeded deck layout each run, always checked to be walkable, with 16 to
-  19 people to talk to
+- A new seeded layout of every deck each run, always checked to be walkable,
+  with 16 to 19 people to talk to on the main deck and 12 or 13 below it
+- A restricted area at the bottom of the ship (below)
 - WASD, arrow keys, and touch buttons
 - Walking takes time, so **where things are matters**. Two steps take a minute.
   The menu changes that to one, three or four
@@ -108,23 +109,57 @@ One deck, one day from 8:00 AM to midnight, about 10 minutes to play.
 - Rooms are dark, also on the map, until the player has looked inside. The pool
   and the deck around the ship are in the open
 - Three in four crew rooms and cabins of others are locked. Passengers talk
-  through the door, and the muster officer has a sticker that opens the crew
-  rooms
+  through the door, and the muster officer has a sticker that opens the bridge
+  and Guest Relations. A bent fork opens the others (below)
 - Health, hydration, money and crew suspicion, plus a ship-wide outbreak level
-- A guide to staying healthy, and seven short tips, each at the moment when it
+- A guide to staying healthy, and eleven short tips, each at the moment when it
   is of use
 - Six goals a day from a pool of 16. Some overlap, so nobody finishes them all.
   An arrow leads to the one that the player picks
-- A bag, 26 things that fit into it, a gift shop, and three favors a day (below)
+- A bag, 37 things that fit into it, a gift shop, and three favors a day (below)
+- Three errands a day on the decks of the crew (below)
 - Thirteen incidents (below), eight to ten of them planned for each run. A
   player usually meets seven or eight
 - A zombie outbreak on top of them, on one voyage in three, or for whoever eats
   the shrimp
-- Accounts, a daily voyage, leaderboards and 23 achievements
+- Accounts, a daily voyage, leaderboards and 28 achievements
 
 Sixteen hours are more than most plans need. Resting, naps, waiting and going to
 bed from 9:00 PM pass the rest. Being outside your cabin at midnight costs
 points, and your life if the crew is already suspicious.
+
+### The lower decks
+
+The day begins on deck 9, and a higher number is further down. Deck 10 has more
+cabins for guests, deck 11 the crew quarters, deck 12 the stores and a workshop,
+and deck 14 the engines, the boilers and the laundry. Nobody aboard likes to
+talk about deck 13.
+
+- Guests may go down to deck 10. Everything below is the restricted area. A rope
+  hangs across the stairs there, and asks once. It says how long the way down
+  and back takes, and which goal on the list is over next, if that is soon
+- In the restricted area, suspicion grows by 1 every 4 minutes on deck 11, every
+  2 on deck 12 and every minute on deck 14. The stairs give the price before the
+  first step, and a label beside the meters says it for as long as it lasts
+- A visitor sticker halves that, and nobody notices a guest in the dark
+- Whoever has gathered 24 points down there meets somebody with a clipboard, who
+  is counting the crew. There is always a safe answer. It costs time
+- The crew has threatened guests with the laundry since the first version. It is
+  warm and quiet, it is the one room down there where nobody looks, and it still
+  has to be reviewed. A lift for linen goes from it up to the main deck, one way
+- The crew eats well, and has a free plate for whoever gets that far
+- Nearly every kind of room down there has something to see at first sight, and
+  the duty board knows what the day will bring
+- On the decks for guests, the rooms of the crew cost no suspicion, with one
+  exception. On 4 ships in 100 the office is Head Office. It has a striped door
+  and a lock, and it is where the tips of forty bars go
+- At 60 points of suspicion somebody comes with a file, but never during a
+  countdown. Whoever apologizes below is walked up to deck 10. At 100, nobody
+  hears them shout down there, but to say that they are lost works once
+- The rest of the day stays above. Only errands send anybody into the restricted
+  area. No goal and no countdown does, and zombies never take the stairs
+- Each deck has its own random numbers, so that a change to one of them leaves
+  the others as they are
 
 ### Incidents
 
@@ -161,7 +196,7 @@ the afternoon they are the first satisfied guests in the history of the company.
   it spreads, through doors and along corridors. The crew, the cabin mate and
   whoever has locked their door are safe
 - They obey every sign, and stay out of the player's cabin, the crew rooms, the
-  gift shop and the pool
+  gift shop and the pool. They never take the stairs
 - A bite costs health and starts a countdown of an hour or more, in which the
   player has to pay for something. Anything will do: being content is the
   illness, and the bill is the cure. Until then, the others take the player for
@@ -199,6 +234,56 @@ of order, or the lost keys lie on the floor before anybody has missed them.
   penalty, so that a day without them is as good as before
 - The bag shows what each thing is good for. The final bill shows what came home
 
+### Errands
+
+Favors are for the guests. Errands are for the crew, or for somebody who misses
+something from down there, and they are the reason to go below deck 10.
+
+- Three a day out of 14, one for each deck of the crew. Each has a few steps:
+  somebody asks, something has to be found, brought or done, and somebody pays
+- One of the three begins on the main deck, with a call or on the notice board,
+  so that nobody has to break a rule to hear of it. Half of the time it only
+  leads to deck 11. The other two are for whoever has come down
+- Halfway through, or at the end, the player has friends on that deck. Nobody
+  there notices them for the rest of the day, which is worth more than the pay
+- They pay $40 or take 12 off the suspicion, and give 60, 80 or 100 points, more
+  for a deck further down
+- Some of them change something. With the leftover part the ship has brakes, and
+  the iceberg leaves more time. The two who show guests the laundry learn how to
+  put it nicely
+- There is no deadline and no penalty. A day without them is as good as before
+
+### Locks
+
+- The buffet and the crew mess have forks that are bent already. There is one in
+  the player's wardrobe too, with a safe to practice on, where nobody listens
+- A lock has two pins. The text says what each of them is like, and there are
+  three ways to push. So it is for whoever reads, and not for whoever is lucky
+- Each try takes a minute. A mistake is loud and adds 3 to the suspicion, and
+  the third one breaks the fork. At one lock in four somebody comes by, and the
+  player can read the fire plan for ten minutes or take the chance
+- Behind the doors there is a little money, a joke, and once a day the boiler
+  suit of a man called Trevor. Whoever wears it is noticed half as fast below
+- It is no way to get rich. Whoever opens every door finds $45 at most, or $105
+  on a ship with Head Office, and has a file at Guest Relations on three days in
+  ten. Every mistake adds to that
+
+### Pockets
+
+- Whoever stands right behind somebody they have met can say hello, or reach
+  into the pocket. Everybody is turned so that there is room behind them
+- It works three times in four, half the time if somebody looks, and nine times
+  in ten in the dark. The answer says so before anybody tries, and what it costs
+  to be caught: $10 for a good story, or 15 suspicion
+- One try for each person. Only whoever shares the cabin does not mind, and is
+  there to practice on
+- Only guests have money, $5 to $15. The crew has a joke, something useful, or a
+  page of the player's own file. Nobody is robbed for being poor
+- Whoever wants something looks out for the player, and nobody has a pocket to
+  spare in an emergency, or as a zombie
+- It hardly pays. Whoever tries every pocket finds about $50 a day and is caught
+  four or five times. The fun is in what people carry around
+
 ### Balance
 
 Measured with bots, not people. A careful bot survives almost every day, one
@@ -206,21 +291,31 @@ that ignores some hints about nine days in ten, and one that presses random
 buttons almost none. Hiding in the cabin is safe and scores badly. Tests in
 `src/core/__tests__` keep it that way.
 
-The bot that ignores some hints survives not quite two days in three at one step
-a minute, and nearly all of them at four. All paces share one leaderboard. The
-careful bot scores about the same at two steps a minute as at four. At one step
-it has little time for favors and gets about 190 points less.
+The bot that ignores some hints survives a little more than half of its days at
+one step a minute, and nearly all of them at four. The careful bot scores about
+the same at two steps a minute as at four. At one step it has little time for
+favors and gets about 200 points less.
 
 A careful bot scores more with favors than without them, and lives as often. A
 careless one hardly gains anything. It walks more and never washes its hands, so
 the virus gets it a little more often.
+
+Errands need time on top of that. At four steps a minute the careful bot does
+all three of them and gets about 290 points more, at two it does one or two on
+average and gets about 50 more, and at one it does none. All paces share one
+leaderboard.
+
+Whoever does all three errands of a day gets to about 25 suspicion on the way,
+and on one day in a hundred to 60, where somebody comes with a file. Whoever
+breaks into every room down to the engines gets there on three days in ten, and
+lives. Nobody has to go below deck 10 for a good score.
 
 ## Later milestones
 
 | | Contents |
 |---|---|
 | **2. Email and upkeep** | Email for password reset and verification, automated checks on pull requests, cleaning up old guests |
-| **3. A longer voyage** | Seven days, several decks with stairs and elevators, ports and missing the ship, a named cabin party, starting classes that set difficulty |
+| **3. A longer voyage** | Seven days, ports and missing the ship, a named cabin party, starting classes that set difficulty |
 | **4. AI text** | A fresh set of personalities, dialogue and rumors per run, written in the background, checked before use, with a monthly spending limit. Never controls odds or deaths |
 | **5. Polish** | Music and sound, more incidents and chains between them, player-written plaques (needs moderation), sharing a voyage by link |
 

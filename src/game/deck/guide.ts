@@ -1,7 +1,7 @@
 import { TILE } from '../atlas'
-import { routeTo } from './route'
+import { legTo } from './route'
 import { goalPlace, isWater, type GameState } from '@/core'
-import type { ArrowPose, Point } from './types'
+import type { Ahead, ArrowPose, Point } from './types'
 
 /** How far along the walk the arrow points. */
 const LOOK_AHEAD = 5
@@ -17,19 +17,22 @@ export const destination = (
   return picked === undefined ? undefined : goalPlace(state, picked)
 }
 
-/** The tile the arrow points at on the way there. */
-export const tileAhead = (state: GameState, target: Point): Point => {
+/** The tile the arrow points at on the way there, or the stairs. */
+export const tileAhead = (state: GameState, target: Point): Ahead => {
   const { player, ship } = state
-  const route = routeTo(state, target)
+  const { route, goal } = legTo(state, target)
+  const end = { x: goal.x, y: goal.y, isGoal: true }
   // A swimmer has to see the way out first, however near the goal is.
   if (isWater(ship, player.x, player.y)) {
-    return route.find(({ x, y }) => !isWater(ship, x, y)) ?? target
+    const shore = route.find(({ x, y }) => !isWater(ship, x, y))
+    return shore ? { ...shore, isGoal: false } : end
   }
   const isInView =
-    Math.abs(target.x - player.x) <= IN_VIEW.x &&
-    Math.abs(target.y - player.y) <= IN_VIEW.y
-  if (isInView && route.length <= LOOK_AHEAD + 1) return target
-  return route[Math.min(LOOK_AHEAD, route.length) - 1] ?? target
+    Math.abs(goal.x - player.x) <= IN_VIEW.x &&
+    Math.abs(goal.y - player.y) <= IN_VIEW.y
+  if (isInView && route.length <= LOOK_AHEAD + 1) return end
+  const next = route[Math.min(LOOK_AHEAD, route.length) - 1]
+  return next ? { ...next, isGoal: false } : end
 }
 
 /** Hangs at the goal, or circles the player and points along the walk. */

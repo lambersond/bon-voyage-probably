@@ -3,6 +3,8 @@ import { AFTER_TALK_MS, INSISTING_MS, RIM_MS, TURN_MS, Walker } from './walker'
 import { isWater, STEP, type Dir, type PastimeId } from '@/core'
 import {
   clearTiles,
+  climbingSession,
+  ropedOffSession,
   exploringSession,
   openWay,
   restingSession,
@@ -42,6 +44,15 @@ const setUpAtRest = (id: PastimeId) => {
     for (let left = ms; left > 0; left -= FRAME_MS) walker.update(FRAME_MS)
   }
   return { session, walker, run, ...session.getState().player }
+}
+
+/** Someone who faces the stairs down. */
+const setUpAtStairs = (session = climbingSession()) => {
+  const walker = new Walker(session)
+  const run = (ms: number) => {
+    for (let left = ms; left > 0; left -= FRAME_MS) walker.update(FRAME_MS)
+  }
+  return { session, walker, run, end: session.getState().ship.stairs[0]!.to }
 }
 
 /** Someone who has just stopped talking. */
@@ -284,6 +295,44 @@ describe('game/walker', () => {
     expect(walker.moving).toBe(false)
     run(FRAME_MS * 2)
     expect(walker.moving).toBe(true)
+  })
+
+  it('should pause at stairs, climb them slowly, and stay there', () => {
+    const { session, walker, run, end } = setUpAtStairs()
+    session.dispatch({ t: 'face', dir: 'left' })
+    walker.press('up')
+    run(RIM_MS)
+    expect(walker.climbing).toBe(false)
+    run(FRAME_MS * 2)
+    expect(walker.climbing).toBe(true)
+    run(STEP_MS * 1.5)
+    expect(walker.climbing).toBe(true)
+    run(STEP_MS)
+    // The key is still down. It must not lead straight back.
+    run(RIM_MS * 3)
+    expect(session.getState().player).toEqual({ ...end, facing: 'down' })
+  })
+
+  it('should not set off for another deck when there is a rope', () => {
+    const { session, walker, run } = setUpAtStairs(ropedOffSession())
+    const { player } = session.getState()
+    walker.press('up')
+    run(FRAME_MS)
+    expect(walker.moving).toBe(true)
+    expect(walker.climbing).toBe(false)
+    run(STEP_MS * 2)
+    expect(session.getState().dialogue?.choices).toHaveLength(2)
+    expect(session.getState().player).toEqual(player)
+  })
+
+  it('should climb stairs for whoever uses them', () => {
+    const { session, walker, run, end } = setUpAtStairs()
+    walker.use()
+    run(FRAME_MS)
+    expect(walker.climbing).toBe(true)
+    run(STEP_MS * 2)
+    expect(session.getState().player).toEqual({ ...end, facing: 'down' })
+    expect(session.actions.at(-1)).toEqual({ t: 'interact' })
   })
 
   it('should not take a player into the water by a slip', () => {

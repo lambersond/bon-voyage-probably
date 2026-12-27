@@ -26,6 +26,17 @@ export interface Favor {
   cabinId?: string
 }
 
+/** Something that leads below deck, in steps. The texts are in core/favors. */
+export interface Errand {
+  id: string
+  /** How many of its steps are done. */
+  step: number
+  /** Whether the player has heard of it, so that it is on the list. */
+  isKnown: boolean
+  /** The thing that one of the steps is about. */
+  propId?: string
+}
+
 /**
  * GameState.sys. Plain JSON. Arrays inside are replaced, never changed in
  * place, so a shallow copy per step is enough.
@@ -38,6 +49,8 @@ export interface Sys {
   thirst: number
   hurt: number
   heal: number
+  /** Parts of a point of suspicion, carried over in the same way. */
+  noticed: number
   /** Contact with norovirus in tenths of a percent. 1000 means infected. */
   germs: number
   cleanUntil: number
@@ -51,6 +64,7 @@ export interface Sys {
   urgent?: { kind: UrgentKind; until: number }
   sched: Scheduled[]
   favors: Favor[]
+  errands: Errand[]
   followUps: { id: string; at: number }[]
   lastIncident: number
   seen: IncidentId[]

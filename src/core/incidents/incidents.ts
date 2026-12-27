@@ -1,4 +1,5 @@
 import { billUnderDoor } from './bill-under-door'
+import { clipboardScenes } from './clipboard'
 import { deckChairWar } from './deck-chair-war'
 import { dodgyShrimp } from './dodgy-shrimp'
 import { iceberg } from './iceberg'
@@ -42,5 +43,6 @@ export const ruleOf = (id: IncidentId) =>
 
 export const incidentScenes: Record<string, SceneFn> = {
   ...suspicionScenes,
+  ...clipboardScenes,
   ...Object.fromEntries(ALL_INCIDENTS.flatMap(q => Object.entries(q.scenes))),
 }

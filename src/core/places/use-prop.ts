@@ -1,16 +1,44 @@
 import { expose, stat } from '../body'
 import { REMEDIES } from '../constants'
 import { has, narrate, open, toast, type Ctx } from '../context'
-import { favorsOf, hear, LOST, noticeOf, repairOf } from '../favors'
+import {
+  ERRANDS,
+  errandAt,
+  favorsOf,
+  hear,
+  LOST,
+  noticeOf,
+  noticesFrom,
+  repairOf,
+} from '../favors'
 import { reachToilet } from '../incidents'
 import { pass } from '../minute'
 import { settleDown } from '../pastimes'
+import { readBoard } from './look-around'
 import { offers } from './offers'
 import { pickUp } from './pick-up'
 import { prose } from './prose'
 import type { Prop, PropKind } from '../types'
 
 const QUICK_TOILET = 'You sit for a while, for no reason. It is peaceful.'
+
+/** Things to look at. There is nothing else to do with them. */
+const SIGHTS: ReadonlySet<PropKind> = new Set<PropKind>([
+  'plant',
+  'lifeboat',
+  'puddle',
+  'bunk',
+  'locker',
+  'washer',
+  'cart',
+  'shelf',
+  'engine',
+  'boiler',
+  'pump',
+  'controls',
+  'workbench',
+  'barrel',
+])
 
 /** What belongs to somebody with a secret, for whoever has got that far. */
 const secretOf = (kind: PropKind) =>
@@ -20,6 +48,11 @@ export function useProp(c: Ctx, prop: Prop) {
   if (prop.isBroken) {
     open(c, 'broken')
     return hear(c, repairOf(c.s))
+  }
+  const errand = errandAt(c.s, prop)
+  if (errand) return open(c, 'errand', errand.id)
+  if (SIGHTS.has(prop.kind)) {
+    return narrate(c, prose(c, prop.kind, prop.x + prop.y))
   }
   switch (prop.kind) {
     case 'waterFountain': {
@@ -63,11 +96,6 @@ export function useProp(c: Ctx, prop: Prop) {
         ? open(c, 'table')
         : narrate(c, prose(c, 'table', prop.x + prop.y))
     }
-    case 'plant':
-    case 'lifeboat':
-    case 'puddle': {
-      return narrate(c, prose(c, prop.kind, prop.x + prop.y))
-    }
     case 'thing': {
       return pickUp(c, prop)
     }
@@ -80,6 +108,17 @@ export function useProp(c: Ctx, prop: Prop) {
     case 'noticeBoard': {
       open(c, 'noticeBoard')
       for (const favor of favorsOf(c.s)) if (noticeOf(favor)) hear(c, favor)
+      for (const task of noticesFrom(c.s, 'above')) hear(c, task)
+      return
+    }
+    case 'rota': {
+      const tasks = noticesFrom(c.s, 'below')
+      narrate(
+        c,
+        readBoard(c) ?? prose(c, 'rota', prop.x + prop.y),
+        ...tasks.map(({ id }) => ERRANDS[id]!.notice),
+      )
+      for (const task of tasks) hear(c, task)
       return
     }
     default: {

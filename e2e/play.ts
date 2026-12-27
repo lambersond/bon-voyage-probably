@@ -1,5 +1,5 @@
 import { withKeys } from './drivers'
-import { readState } from './game'
+import { act, readState } from './game'
 import { step, type Action, type GameState } from '@/core'
 import { Player } from '@/test-utils/player'
 import type { Driver, Page, Plan } from './types'
@@ -164,7 +164,22 @@ export async function go(page: Page, plan: (player: Player) => void) {
   return player
 }
 
-/** Hears everybody out and gives the last answer there is. */
-export const readOn = (player: Player) => {
-  while (player.state.dialogue) player.answer((_, open) => open.at(-1)!)
+/** The same at once, without keys. For getting to the part under test. */
+export async function skipTo(page: Page, plan: (player: Player) => void) {
+  const player = new Player(await readState(page))
+  plan(player)
+  await act(page, player.log)
 }
+
+/** Hears everybody out. Gives one of these answers, or the last there is. */
+export const say = (player: Player, ...answers: string[]) => {
+  while (player.state.dialogue) {
+    player.answer(
+      (labels, open) =>
+        open.find(i => answers.includes(labels[i]!)) ?? open.at(-1)!,
+    )
+  }
+}
+
+/** Hears everybody out and gives the last answer there is. */
+export const readOn = (player: Player) => say(player)

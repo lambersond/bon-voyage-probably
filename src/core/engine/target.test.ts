@@ -1,9 +1,9 @@
 /** @jest-environment node */
 import { favorsOf } from '../favors'
-import { isWater, STEP } from '../grid'
+import { deckAt, isWater, STEP, stepFrom } from '../grid'
 import { createGame } from './create-game'
 import { describeTarget, isSqueeze, targetOf } from './target'
-import { awake, awakeOn } from '@/test-utils/player'
+import { atStairs, awake, awakeOn, onDeck } from '@/test-utils/player'
 import type { Dir, GameState, Npc } from '../types'
 
 describe('targetOf', () => {
@@ -112,6 +112,49 @@ describe('describeTarget', () => {
     expect(
       promptFor({ props }, ['toffee', 'mug', 'pillow', 'postcard']),
     ).toMatch(/^Fix the /)
+  })
+
+  it('says where stairs lead, or that somebody is in the way', () => {
+    const p = atStairs('aim')
+    const { ship } = p.state
+    const { to } = ship.stairs[0]!
+    const above = ship.decks[0]!.number
+    const below = deckAt(ship, to).number
+    expect(below).toBeGreaterThan(above)
+    expect(describeTarget(p.state)).toBe(`Down to deck ${below}`)
+    const around = Object.keys(STEP).map(dir => stepFrom(ship, to, dir as Dir))
+    const npcs = [to, ...around].map(at => ({ ...ship.npcs[0]!, ...at }))
+    const crowded = { ...p.state, ship: { ...ship, npcs } }
+    expect(describeTarget(crowded)).toBe('Somebody is in the way')
+    const back: GameState = { ...p.state, player: { ...to, facing: 'up' } }
+    expect(describeTarget(back)).toBe(`Up to deck ${above}`)
+  })
+
+  it('says what it costs to go on down, and why it costs nothing', () => {
+    const { state } = onDeck(11)
+    const { ship } = state
+    const { x, y } = ship.stairs.find(
+      s => deckAt(ship, s).number === 11 && deckAt(ship, s.to).number === 12,
+    )!
+    const ahead: GameState = { ...state, player: { x, y: y + 1, facing: 'up' } }
+    const prompts = [
+      ahead,
+      { ...ahead, bag: ['sticker' as const] },
+      { ...ahead, conditions: ['dark' as const] },
+    ].map(s => describeTarget(s))
+    expect(prompts).toEqual([
+      'Down to deck 12: +1 in 2 minutes',
+      'Down to deck 12: +1 in 4 minutes',
+      'Down to deck 12: too dark to be seen',
+    ])
+  })
+
+  it('knows a lift from stairs', () => {
+    const { state } = onDeck(14)
+    const { x, y } = state.ship.stairs.at(-1)!
+    const player = { x, y: y + 1, facing: 'up' } as const
+    const prompt = describeTarget({ ...state, player })
+    expect(prompt).toBe('Linen lift: up to deck 9')
   })
 
   it('is about getting up first, whoever stands there', () => {

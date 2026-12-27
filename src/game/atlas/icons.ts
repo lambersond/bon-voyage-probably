@@ -9,6 +9,7 @@ export const ICONS: readonly IconName[] = [
   'clock',
   'list',
   'bag',
+  'stairs',
 ]
 export const iconFrame = (name: IconName) => ICONS.indexOf(name)
 

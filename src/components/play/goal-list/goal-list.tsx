@@ -1,11 +1,26 @@
 import clsx from 'clsx'
 import { GoalRows } from './goal-rows'
 import type { GoalView } from '@/core'
+import type { MouseEvent, SyntheticEvent } from 'react'
 
-/** What people have asked for, then what is on today, then what is behind. */
+/** Opened at the lower edge, it would look as if nothing had happened. */
+const show = ({ currentTarget }: SyntheticEvent<HTMLDetailsElement>) => {
+  if (currentTarget.open) currentTarget.scrollIntoView({ block: 'nearest' })
+}
+
+/** Whoever clicks here goes on with the ship. A key has no such detail. */
+const release = ({ currentTarget, detail }: MouseEvent<HTMLElement>) => {
+  if (detail > 0) currentTarget.blur()
+}
+
+/**
+ * The way home, what people have asked for, then what is on today. What is
+ * behind folds into one line.
+ */
 export function GoalList({
   goals,
   favors,
+  home,
   clock,
   picked,
   onPick,
@@ -14,6 +29,8 @@ export function GoalList({
   goals: GoalView[]
   /** Those that the player has heard of. */
   favors: GoalView[]
+  /** The way to the player's own cabin, while it is worth a line. */
+  home?: GoalView
   /** The time, to mark what can be done now. */
   clock?: number
   /** The id of the goal or favor that the arrow leads to. */
@@ -23,8 +40,10 @@ export function GoalList({
   onPaper?: boolean
 }>) {
   const asked = favors.filter(q => q.status === 'open')
-  const done = favors.filter(q => q.status === 'done')
-  const isAnyOpen = [...asked, ...goals].some(q => q.status === 'open')
+  const due = goals.filter(q => q.status === 'open')
+  const over = [...goals, ...favors].filter(q => q.status !== 'open')
+  const missed = over.filter(q => q.status === 'missed').length
+  const isAnyOpen = asked.length + due.length > 0
   const rows = { picked, onPick, onPaper }
   const quiet = onPaper ? 'text-slate' : 'text-silver'
   const heading = clsx('pixel-label mt-2 mb-0.5', quiet)
@@ -35,19 +54,30 @@ export function GoalList({
           Pick one to be led to it.
         </p>
       )}
+      {home && <GoalRows {...rows} goals={[home]} />}
       {asked.length > 0 && (
         <>
-          <h3 className={heading}>Favors</h3>
+          <h3 className={heading}>Favors and errands</h3>
           <GoalRows {...rows} goals={asked} />
-          <h3 className={heading}>Goals</h3>
         </>
       )}
-      <GoalRows {...rows} goals={goals} clock={clock} />
-      {done.length > 0 && (
+      {due.length > 0 && (
         <>
-          <h3 className={heading}>Favors done</h3>
-          <GoalRows {...rows} goals={done} />
+          {asked.length > 0 && <h3 className={heading}>Goals</h3>}
+          <GoalRows {...rows} goals={due} clock={clock} />
         </>
+      )}
+      {over.length > 0 && (
+        <details onToggle={show}>
+          <summary
+            className={clsx(heading, 'cursor-pointer')}
+            onClick={release}
+          >
+            Done: {over.length - missed}
+            {missed > 0 && `, missed: ${missed}`}
+          </summary>
+          <GoalRows {...rows} goals={over} />
+        </details>
       )}
     </>
   )

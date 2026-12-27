@@ -2,7 +2,13 @@ import { award, flag, later, setFlag, toast, type Ctx } from '../context'
 import { makeRng } from '../rng'
 import { DAY_START, formatClock } from '../time'
 import { BILLS, GOAL_COUNT, GOALS, LAPS, PAIRS } from './constants'
-import type { GoalView, PastimeId, PastimeView, Ship } from '../types'
+import type {
+  GameState,
+  GoalView,
+  PastimeId,
+  PastimeView,
+  Ship,
+} from '../types'
 import type { GoalDef } from './types'
 
 export const defOf = (id: string) =>
@@ -71,6 +77,14 @@ export function expireGoals(c: Ctx) {
     }
   }
 }
+
+/** The open goal that is over first, if that is in less than so many minutes. */
+export const nextToEnd = ({ clock, goals }: GameState, minutes: number) =>
+  goals
+    .filter(g => g.status === 'open')
+    .map(({ id, label }) => ({ label, by: defOf(id).by }))
+    .filter(({ by }) => by - clock > 1 && by - clock < minutes)
+    .toSorted((a, b) => a.by - b.by)[0]
 
 /** Whoever has settled down in time may take the rest of their time. */
 const lastMinuteOf = (c: Ctx, { id, by }: GoalDef) =>

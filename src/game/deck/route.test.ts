@@ -1,5 +1,5 @@
-import { routeTo } from './route'
-import { isWalkable, type GameState } from '@/core'
+import { legTo, routeTo } from './route'
+import { deckAt, isWalkable, type GameState } from '@/core'
 import {
   clearTiles,
   exploringSession,
@@ -87,7 +87,37 @@ describe('game/deck/route', () => {
 
   it('should give up on a place nobody can reach', () => {
     const { state } = setUp()
-    expect(routeTo(state, { x: -5, y: -5 })).toEqual([])
+    expect(routeTo(state, { x: 0, y: 0 })).toEqual([])
+  })
+
+  it('should not lead home through a deck further down', () => {
+    // On both of these ships, the lift at the bottom would be a shortcut.
+    const ways = ['way-3', 'way-4'].map(seed => {
+      const { state } = setUp(seed)
+      const { player, ship } = state
+      const { to } = ship.stairs.find(q => deckAt(ship, q.to).number === 12)!
+      const below: GameState = { ...state, player: { ...player, ...to } }
+      const route = routeTo(below, ship.spawn)
+      return new Set(route.map(spot => deckAt(ship, spot).number))
+    })
+    expect(ways).toEqual([new Set([11, 10, 9]), new Set([11, 10, 9])])
+  })
+
+  it('should lead to the stairs first when the goal is on another deck', () => {
+    const { state } = setUp()
+    const { player, ship } = state
+    const [down, up] = ship.stairs
+    const foot = { x: down!.x, y: down!.y + 1 }
+    const whole = routeTo(state, up!)
+    expect(whole).toContainEqual(down!.to)
+
+    const { route, goal } = legTo(state, up!)
+
+    expect(goal).toBe(down)
+    expect(route.at(-1)).toEqual(foot)
+    expect(brokenSteps(state, route)).toEqual([])
+    const below: GameState = { ...state, player: { ...player, ...down!.to } }
+    expect(legTo(below, foot)).toEqual({ route: [], goal: up })
   })
 
   it('should be empty for the tile the player stands on', () => {

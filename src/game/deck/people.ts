@@ -13,7 +13,15 @@ import { STEP_MS } from '../walker/constants'
 import { NECK_DEEP, SINK } from './constants'
 import { depthAt } from './depth'
 import { WHITE } from './light'
-import { isOpenAir, isWater, isZombie, roomAt, STEP, type Ship } from '@/core'
+import {
+  deckAt,
+  isOpenAir,
+  isWater,
+  isZombie,
+  roomAt,
+  STEP,
+  type Ship,
+} from '@/core'
 import type { NpcSprite, Point, Surroundings } from './types'
 import type Phaser from 'phaser'
 
@@ -107,7 +115,7 @@ export class People {
   }
 
   update(around: Surroundings, delta: number) {
-    const { ship, tint, isCalm } = around
+    const { ship, deck, tint, isCalm } = around
     for (const sprite of this.sprites) {
       sprite.walkLeft = Math.max(0, sprite.walkLeft - delta)
       sprite.turnLeft = isCalm ? 0 : Math.max(0, sprite.turnLeft - delta)
@@ -127,6 +135,7 @@ export class People {
         .setDepth(depthAt(y - CHAR_OFFSET.dy + TILE, true))
         .setAlpha(between(before, now, left))
         .setTint(isOpenAir(ship, npc.x, npc.y) ? tint : WHITE)
+        .setVisible(deckAt(ship, npc) === deck)
     }
   }
 }

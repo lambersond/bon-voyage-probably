@@ -37,7 +37,9 @@ import { ShipLayer } from './ship-layer'
 import { paintTextures } from './textures'
 import { wading } from './wading'
 import {
+  deckAt,
   describeTarget,
+  errandAt,
   isCodeRed,
   isIll,
   isOpenAir,
@@ -45,15 +47,19 @@ import {
   targetOf,
   wishSign,
   type ConditionId,
+  type Deck,
   type Dir,
   type GameEvent,
   type GameState,
+  type Ship,
 } from '@/core'
-import type { DeckOptions, Point, PropSprite } from './types'
+import type { Ahead, DeckOptions, Point, PropSprite } from './types'
 
 const PROP_ANIM_MS = 520
 const SHAKE_MS = 650
 const APPEARS_IN_MS = 700
+/** How long it takes to get used to the light of another deck. */
+const LIGHTENS_IN_MS = 300
 /** The longest frame that counts, so walking survives a slow moment. */
 const MAX_FRAME_MS = 60
 /** How far the picture slides up to keep people in sight while they talk. */
@@ -90,16 +96,17 @@ export class DeckScene extends Phaser.Scene {
   #marker!: Phaser.GameObjects.Image
   #arrow!: Phaser.GameObjects.Image
   #scene!: Phaser.GameObjects.Image
+  #curtain!: Phaser.GameObjects.Rectangle
   #props: PropSprite[] = []
   #people!: People
-  #ship: GameState['ship'] | undefined
+  #ship: Ship | undefined
+  #deck: Deck | undefined
   #seen: GameState | undefined
   #tint = -1
   #propTick = -1
   #talkingTo: string | undefined
   #picked: string | undefined
-  #target: Point | undefined
-  #ahead: Point | undefined
+  #ahead: Ahead | undefined
   #shakeLeft = 0
   #lift = 0
   #nextIdle = 2500
@@ -128,10 +135,9 @@ export class DeckScene extends Phaser.Scene {
   create() {
     if (!this.textures.exists(SHEETS.tiles.key)) return
     const { session } = this.#o
-    const { ship } = session.getState()
+    const { ship, player } = session.getState()
     paintTextures(this.textures)
-    this.#layer = new ShipLayer(this, ship)
-    this.#fog = new Fog(this, ship, session.visited)
+    this.#draw(ship, deckAt(ship, player))
     this.#bubbles = new Bubbles(this)
 
     this.#player = this.#picture(SHEETS.characters.key)
@@ -145,6 +151,12 @@ export class DeckScene extends Phaser.Scene {
       .setVisible(false)
     this.#scene = this.#picture('iceberg')
       .setDepth(LAYER.scene)
+      .setScrollFactor(0)
+      .setAlpha(0)
+    this.#curtain = this.add
+      .rectangle(0, 0, VIEW_W, VIEW_H, 0)
+      .setOrigin(0)
+      .setDepth(LAYER.curtain)
       .setScrollFactor(0)
       .setAlpha(0)
     this.#people = new People(this, ship)
@@ -173,11 +185,12 @@ export class DeckScene extends Phaser.Scene {
     )
     this.#animateProps(artTime)
     this.#fog.update(session.visited, delta, isCalm)
-    for (const { image, roomId } of this.#props) {
-      image.setAlpha(this.#fog.clarity(roomId))
+    for (const { image, prop } of this.#props) {
+      image.setAlpha(this.#fog.clarity(prop.roomId))
     }
+    const { ship } = state
     this.#people.update(
-      { ship: state.ship, tint: this.#tint, fog: this.#fog, isCalm },
+      { ship, deck: this.#deck, tint: this.#tint, fog: this.#fog, isCalm },
       delta,
     )
     const player = this.#placePlayer(state, artTime)
@@ -189,12 +202,14 @@ export class DeckScene extends Phaser.Scene {
     this.#pointAhead(player, bob)
     this.#chatter(state, player, time)
     this.#bubbles.update(delta, isCalm)
+    this.#drawCurtain(delta, isCalm)
     this.#showScene(state, delta, isCalm)
   }
 
   /** Where things are on screen, for the end-to-end tests. */
   probe() {
     return {
+      deck: this.#deck?.number,
       player: { x: this.#player.x, y: this.#player.y },
       camera: { x: this.cameras.main.scrollX, y: this.cameras.main.scrollY },
       moving: this.#o.walker.moving,
@@ -206,7 +221,9 @@ export class DeckScene extends Phaser.Scene {
       unknown: this.#fog.size,
       zombies: this.#people.sprites.filter(
         ({ image }) =>
-          image.alpha > 0 && image.texture.key === SHEETS.zombies.key,
+          image.visible &&
+          image.alpha > 0 &&
+          image.texture.key === SHEETS.zombies.key,
       ).length,
       hidden: [...this.#props, ...this.#people.sprites].filter(
         ({ image }) => image.alpha === 0,
@@ -233,8 +250,30 @@ export class DeckScene extends Phaser.Scene {
     return this.add.image(0, 0, key, frame).setOrigin(0)
   }
 
-  #onState(state: GameState, layer: ShipLayer) {
+  /** Draws the floors and walls of a deck, and what covers its rooms. */
+  #draw(ship: Ship, deck: Deck) {
+    const rooms = ship.rooms.filter(room => deckAt(ship, room) === deck)
+    this.#deck = deck
+    this.#fog = new Fog(this, rooms, this.#o.session.visited)
+    this.#layer = new ShipLayer(this, ship, deck)
+    return this.#layer
+  }
+
+  /** The deck that the player is on takes the place of the last one. */
+  #changeDecks({ ship, player }: GameState, layer: ShipLayer) {
+    const deck = deckAt(ship, player)
+    if (deck === this.#deck) return layer
+    layer.destroy()
+    this.#fog.destroy()
+    this.#ship = undefined
+    // Also for whoever does not go there on their own two feet.
+    this.#curtain.setAlpha(1)
+    return this.#draw(ship, deck)
+  }
+
+  #onState(state: GameState, shown: ShipLayer) {
     this.#seen = state
+    const layer = this.#changeDecks(state, shown)
     const { ship, player } = state
     const old = this.#ship
     if (ship !== old) {
@@ -273,13 +312,14 @@ export class DeckScene extends Phaser.Scene {
 
   #buildProps({ ship }: GameState) {
     for (const { image } of this.#props) image.destroy()
-    this.#props = ship.props.flatMap((prop): PropSprite[] => {
-      const { roomId, x, y } = prop
-      const { frame, dx, dy, flat } = shipPropFrame(ship.props, prop)
+    const props = ship.props.filter(prop => deckAt(ship, prop) === this.#deck)
+    this.#props = props.flatMap((prop): PropSprite[] => {
+      const { x, y } = prop
+      const { frame, dx, dy, flat } = shipPropFrame(props, prop)
       const depth = depthAt((y + 1) * TILE, false)
       const outside = isOpenAir(ship, x, y)
       const thing = {
-        roomId,
+        prop,
         image: this.#picture(SHEETS.props.key, frame)
           .setPosition(x * TILE + dx, y * TILE + dy)
           .setDepth(flat ? LAYER.flat : depth),
@@ -291,7 +331,7 @@ export class DeckScene extends Phaser.Scene {
       const image = this.#picture('broken')
         .setPosition(x * TILE + 2, y * TILE + 2)
         .setDepth(depth)
-      return [thing, { roomId, image, frame: 0, frames: 1, outside }]
+      return [thing, { prop, image, frame: 0, frames: 1, outside }]
     })
   }
 
@@ -410,8 +450,8 @@ export class DeckScene extends Phaser.Scene {
     const picked = this.#o.picked()
     if (state === this.#seen && picked === this.#picked) return
     this.#picked = picked
-    this.#target = destination(state, picked)
-    this.#ahead = this.#target && tileAhead(state, this.#target)
+    const target = destination(state, picked)
+    this.#ahead = target && tileAhead(state, target)
   }
 
   /** Turns the arrow along the walk to where the player is led. */
@@ -419,14 +459,22 @@ export class DeckScene extends Phaser.Scene {
     const ahead = this.#ahead
     this.#arrow.setVisible(ahead !== undefined)
     if (!ahead) return
-    const { x, y } = this.#target!
-    const isGoal = ahead.x === x && ahead.y === y
-    const pose = arrowPose(player, ahead, isGoal, bob)
+    const pose = arrowPose(player, ahead, ahead.isGoal, bob)
     this.#arrow
       .setTexture(pose.texture)
       .setOrigin(0.5)
       .setAngle(pose.angle)
       .setPosition(pose.x, pose.y)
+  }
+
+  /** It gets dark on the stairs, and light again at the other end. */
+  #drawCurtain(delta: number, isCalm: boolean) {
+    const { climbing, progress } = this.#o.walker
+    const { alpha } = this.#curtain
+    const next = climbing
+      ? 2 * progress - 1
+      : approach(alpha, 0, delta / LIGHTENS_IN_MS)
+    this.#curtain.setAlpha(isCalm ? 0 : Math.max(0, next))
   }
 
   /** Covers the ship with the picture of what is being told. */
@@ -497,6 +545,20 @@ export class DeckScene extends Phaser.Scene {
       this.#bubbles.show(WISHES[sign], sprite.image, {
         isHeld: () => sprite.image.alpha > 0 && signNow() === sign,
       })
+    }
+    this.#markThings()
+  }
+
+  /** A sign over whatever an errand is about, until that is done. */
+  #markThings() {
+    for (const { prop, image } of this.#props) {
+      const isWanted = () =>
+        image.active &&
+        image.alpha > 0 &&
+        errandAt(this.#o.session.getState(), prop) !== undefined
+      if (isWanted()) {
+        this.#bubbles.show(WISHES.waits, image, { isHeld: isWanted })
+      }
     }
   }
 }

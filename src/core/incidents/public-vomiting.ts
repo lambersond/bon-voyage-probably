@@ -11,7 +11,7 @@ import {
   type Ctx,
   type SceneFn,
 } from '../context'
-import { lookup, STEP } from '../grid'
+import { isOnMainDeck, lookup, STEP } from '../grid'
 import { pass, setOutbreak } from '../minute'
 import { timeAt } from '../time'
 import { freeTile } from './free-tile'
@@ -38,7 +38,11 @@ function spillTiles(c: Ctx): number[] {
 const rule: Rule = {
   from: [timeAt(9), timeAt(15)],
   to: timeAt(21),
-  ready: c => hereKind(c) === 'corridor' && spillTiles(c).length > 0,
+  // Further down, a corridor is often the only way there is.
+  ready: c =>
+    isOnMainDeck(c.s.ship, c.s.player) &&
+    hereKind(c) === 'corridor' &&
+    spillTiles(c).length > 0,
   setup: c => {
     addProps(c, 'puddle', spillTiles(c))
     setFlag(c, 'mopAt', c.s.clock + 60)

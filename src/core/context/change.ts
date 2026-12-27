@@ -1,6 +1,6 @@
 import { ACHIEVEMENTS } from '../achievements'
 import { lookup } from '../grid'
-import { carries, has } from './read'
+import { carries, flag, has } from './read'
 import type { ConditionId, ItemId, Prop, PropKind, Room } from '../types'
 import type { Ctx } from './types'
 
@@ -32,6 +32,21 @@ export function part(c: Ctx, id: ItemId) {
 
 export const toast = (c: Ctx, text: string) => {
   c.ev.push({ t: 'toast', text })
+}
+
+/** Minutes for which nobody else says anything that can wait. */
+const HUSH = 3
+
+/**
+ * Something that nobody has to hear. False if it was not said, because
+ * something else has just been. Whoever is sure says it anyway.
+ */
+export function remark(c: Ctx, text: string, isSure = false) {
+  const { clock } = c.s
+  if (!isSure && flag(c, 'hushUntil') > clock) return false
+  setFlag(c, 'hushUntil', clock + HUSH)
+  toast(c, text)
+  return true
 }
 
 /** A warning. It also ends a rest, or a swim until the next stroke. */

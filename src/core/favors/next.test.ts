@@ -4,7 +4,7 @@ import { doorsTo, lockedRoomAt, lookup, roomAt } from '../grid'
 import { ITEMS } from '../items'
 import { BROKEN, GIFTS } from './constants'
 import { favorsOf, isGoodFor, labelOf } from './favors'
-import { nextFor } from './next'
+import { nextOf } from './next'
 import { awake, awakeOn } from '@/test-utils/player'
 import { fits } from '@/test-utils/text-problems'
 import type { GameState, ItemId } from '../types'
@@ -24,7 +24,9 @@ const isGifts = ({ id }: Favor) => GIFTS[id] !== undefined
 const isRepair = ({ id }: Favor) => BROKEN[id] !== undefined
 const isKeys = ({ cabinId }: Favor) => cabinId !== undefined
 
-describe('nextFor', () => {
+const nextFor = (s: GameState, { id }: Favor) => nextOf(s, id)!
+
+describe('nextOf', () => {
   it('leads to where something was lost, to a tile with room to stand', () => {
     const bad = Array.from({ length: 100 }, (_, n) => {
       const { state } = awake(`next-${n}`)
@@ -173,7 +175,11 @@ describe('nextFor', () => {
 
   it('has nothing to say about what is done', () => {
     const { state } = awake('next')
-    const [lost] = sysOf(state).favors
-    expect(nextFor(state, { ...lost!, wants: [] }).tiles).toEqual([])
+    const sys = sysOf(state)
+    const [lost, ...others] = sys.favors
+    const favors = [{ ...lost!, wants: [] }, ...others]
+    const later: GameState = { ...state, sys: { ...sys, favors } }
+    expect(nextFor(later, lost!)).toEqual({ hint: '', tiles: [] })
+    expect(nextOf(later, 'swim')).toBeUndefined()
   })
 })

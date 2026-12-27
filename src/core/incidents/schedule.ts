@@ -1,4 +1,5 @@
-import { open, type Ctx, type Scheduled } from '../context'
+import { flag, open, setFlag, type Ctx, type Scheduled } from '../context'
+import { isBelow } from '../grid'
 import { makeRng, type Rng } from '../rng'
 import { INCIDENTS, ruleOf } from './incidents'
 import type { IncidentId } from '../types'
@@ -56,11 +57,18 @@ export function checkIncidents(c: Ctx) {
   const { s, y } = c
   if (y.urgent) return
   if (s.stats.suspicion >= 100) return open(c, 'laundry')
+  if (flag(c, 'file')) {
+    setFlag(c, 'file', 0)
+    if (s.stats.suspicion >= 60) return open(c, 'file')
+  }
   if (y.dashAt > 0 && s.clock >= y.dashAt) {
     y.dashAt = 0
     return trigger(c, 'toiletDash')
   }
-  const follow = y.followUps.find(q => q.at <= s.clock)
+  // Nobody comes looking for a guest where there should be none.
+  const follow = isBelow(s.ship, s.player)
+    ? undefined
+    : y.followUps.find(q => q.at <= s.clock)
   if (follow && y.dashAt === 0) {
     y.followUps = y.followUps.filter(q => q !== follow)
     return open(c, follow.id)

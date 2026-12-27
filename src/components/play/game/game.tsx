@@ -21,7 +21,7 @@ import { useRepeatGuard } from './use-repeat-guard'
 import { useWakeLock } from './use-wake-lock'
 import { useWalker } from './use-walker'
 import { ViewOverlay } from './view-overlay'
-import { describeTarget, favorViews, waitMinutes } from '@/core'
+import { describeTarget, favorViews, HOME, waitMinutes, wayHome } from '@/core'
 import { canBeRanked, type GameSession } from '@/game/session'
 import type { PanelName } from './types'
 
@@ -48,6 +48,10 @@ export function Game({
   const { dialogue, goals, pastime } = state
   const talking = ready && dialogue !== undefined
   const free = ready && !talking && panel === undefined
+
+  // Whoever was led home and is there is not sent back at the door.
+  const home = wayHome(state, picked)
+  if (picked === HOME && !home) setPicked(undefined)
 
   // One text at a time, or together they cover the player on a phone.
   const toasts = useToasts(session, notice)
@@ -131,6 +135,7 @@ export function Game({
           <GoalList
             goals={goals}
             favors={favorViews(state)}
+            home={home}
             clock={state.clock}
             picked={picked}
             onPick={pick}

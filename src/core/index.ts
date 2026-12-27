@@ -17,6 +17,7 @@ export {
   MINUTES_TO_HEAL,
   NOROVIRUS_HURTS,
   NOTICE_BOARD,
+  NOTICED_EVERY,
   PACES,
   REMEDIES,
   RULES_VERSION,
@@ -37,20 +38,30 @@ export {
   type Target,
   waitMinutes,
 } from './engine'
-export { favorViews, noteOf, purposesOf, wishSign } from './favors'
+export { errandAt, favorViews, noteOf, purposesOf, wishSign } from './favors'
 export {
+  canStep,
   contains,
+  deckAt,
+  depthOf,
+  DIRS,
+  endOf,
   isOnTheWay,
   isOpenAir,
   isWalkable,
   isWater,
   lockedRoomAt,
+  placeName,
   roomAt,
-  roomsBeside,
+  roomNameAt,
+  roomsInSight,
+  stairsAhead,
   STEP,
+  stepFrom,
 } from './grid'
 export { inText, ITEMS, likenessOf, PRICE_LIST } from './items'
-export { gains, goalPlace } from './places'
+export { paceOf, watchAt } from './minute'
+export { gains, goalPlace, HOME, isRopedOff, wayHome } from './places'
 export {
   dailySeed,
   decodeActions,

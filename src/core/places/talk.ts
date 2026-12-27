@@ -1,7 +1,7 @@
 import { expose } from '../body'
 import { LINES } from '../content'
 import { flag, moodOf, open, setFlag, type Ctx } from '../context'
-import { cureFor, giftsFor, hear, wantedBy } from '../favors'
+import { cureFor, errandsWith, giftsFor, hear, wantedBy } from '../favors'
 import { countPeople } from '../goals'
 import { minute } from '../minute'
 import { hash } from '../rng'
@@ -10,22 +10,36 @@ import { meet } from '../zombies'
 import { wakeWith } from './favors'
 import type { Npc } from '../types'
 
+/** A minute next to somebody. False if there is no player left after it. */
+export function comeClose(c: Ctx, { id }: Npc) {
+  minute(c)
+  if (c.s.result) return false
+  if (id === 'mate' && flag(c, 'mateSick')) expose(c, 15)
+  return true
+}
+
 export function talk(c: Ctx, npc: Npc) {
   if (isZombie(npc)) {
     const cure = cureFor(c.s, npc.id)
     return cure ? wakeWith(c, npc, cure) : meet(c, npc)
   }
-  minute(c)
-  if (c.s.result) return
+  if (!comeClose(c, npc)) return
   c.ev.push({ t: 'spoke', npcId: npc.id })
   countPeople(c, npc.id)
-  if (npc.id === 'mate' && flag(c, 'mateSick')) expose(c, 15)
   const favor = wantedBy(c.s, npc.id)
   const isWaiting = giftsFor(c.s, npc.id).length > 0
   if (favor && (isWaiting || !flag(c, `asked:${favor.id}`))) {
     open(c, 'npc', `${npc.id}:wish`)
     setFlag(c, `asked:${favor.id}`)
     return hear(c, favor)
+  }
+  const errand = errandsWith(c.s, npc.id).find(
+    ({ id, step }) => step > 0 || !flag(c, `asked:${id}`),
+  )
+  if (errand) {
+    open(c, 'errand', errand.id)
+    setFlag(c, `asked:${errand.id}`)
+    return hear(c, errand)
   }
   const line = nextLine(c, npc.id)
   open(c, 'npc', `${npc.id}:${line}`)

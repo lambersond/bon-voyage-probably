@@ -23,6 +23,15 @@ export type RoomKind =
   | 'bridge'
   | 'crew'
   | 'outerDeck'
+  // Below the last guest deck.
+  | 'bunks'
+  | 'mess'
+  | 'laundry'
+  | 'stores'
+  | 'engine'
+  | 'boilers'
+  | 'control'
+  | 'workshop'
 
 export type TileKind =
   | 'sea'
@@ -36,6 +45,11 @@ export type TileKind =
   | 'wall'
   | 'door'
   | 'crewDoor'
+  | 'stairsUp'
+  | 'stairsDown'
+  // Down as well, with a rope across.
+  | 'stairsRoped'
+  | 'lift'
   | 'pool'
 
 export type PropKind =
@@ -69,6 +83,19 @@ export type PropKind =
   | 'hats'
   | 'towels'
   | 'notes'
+  // Below, where guests are not supposed to be.
+  | 'bunk'
+  | 'locker'
+  | 'rota'
+  | 'washer'
+  | 'cart'
+  | 'shelf'
+  | 'engine'
+  | 'boiler'
+  | 'pump'
+  | 'controls'
+  | 'workbench'
+  | 'barrel'
 
 export type SpriteKind =
   | 'player'
@@ -85,6 +112,10 @@ export type SpriteKind =
   | 'passengerC'
   | 'passengerD'
   | 'cabinMate'
+  | 'engineer'
+  | 'mechanic'
+  | 'launderer'
+  | 'deckhand'
 
 export interface Room {
   id: string
@@ -96,6 +127,8 @@ export interface Room {
   h: number
   /** Nobody gets in while this is set. */
   locked?: boolean
+  /** Guests get noticed here, even though the deck is one for guests. */
+  isOffLimits?: boolean
 }
 
 export interface Prop {
@@ -126,6 +159,25 @@ export interface Npc {
   home?: Spot
 }
 
+/** One deck. All of them share one grid, with sea between them. */
+export interface Deck {
+  /** What the signs say. A higher number is further down. */
+  number: number
+  name: string
+  /** Its first row in the grid, and how many rows it has. */
+  y: number
+  h: number
+}
+
+/**
+ * One end of a flight of stairs, set in a wall. It is taken from below. The
+ * lift is one, too, but nothing leads back to it.
+ */
+export interface Stairs extends Spot {
+  /** The tile below the other end, where it comes out. */
+  to: Spot
+}
+
 export interface Ship {
   seed: string
   name: string
@@ -133,6 +185,9 @@ export interface Ship {
   height: number
   /** Row-major: tiles[y * width + x] */
   tiles: TileKind[]
+  /** From the top down. The first one has the player's cabin. */
+  decks: Deck[]
+  stairs: Stairs[]
   rooms: Room[]
   props: Prop[]
   npcs: Npc[]

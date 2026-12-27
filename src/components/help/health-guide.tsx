@@ -9,6 +9,7 @@ import {
   ILL_MINUTES,
   MINUTES_TO_HEAL,
   NOROVIRUS_HURTS,
+  NOTICED_EVERY,
   REMEDIES,
   SLOWER,
   SUN,
@@ -94,6 +95,33 @@ export function HealthGuide() {
           they are over.
         </li>
       </Part>
+      <Part icon='suspicion' title='Stay out of the file'>
+        <li>
+          Suspicion is what the crew thinks of you. Guests may go down to deck
+          10. On deck 11 it grows by 1 every {NOTICED_EVERY} minutes, and on
+          each deck below that twice as fast. At one step a minute it takes
+          twice as long.
+        </li>
+        <li>
+          Each of these decks has an errand for you. Run it, and nobody there
+          minds you for the rest of the day. A visitor sticker halves it on all
+          of them, and so does a boiler suit. Nobody notices you in the dark, or
+          in the laundry.
+        </li>
+        <li>
+          A bent fork opens locks, but a mistake is loud. From right behind
+          somebody you have met, you can reach into their pocket. The answer
+          says how often that works, and what it costs to be caught.
+        </li>
+        <li>
+          Tips and favors bring it down, and Guest Relations corrects your file
+          once a day. Where guests may be, it goes down by itself, slowly.
+        </li>
+        <li>
+          With 50 or more at midnight you have to be in your cabin. At 100,
+          somebody comes for you.
+        </li>
+      </Part>
       <Part icon='suspicion' title='Do not get too satisfied'>
         <li>
           Some afternoons, the shrimp turns guests into zombies. They take one
@@ -110,9 +138,10 @@ export function HealthGuide() {
           one over, and you have an angry guest again.
         </li>
         <li>
-          Zombies obey signs. They stay out of your cabin, the crew rooms and
-          the pool. They also leave you alone during a meal, a show or a nap,
-          but not on a deck chair.
+          Zombies have nothing to complain about. They stay out of your cabin,
+          the shop, the bridge, the pool and Guest Relations, and never take the
+          stairs. They also leave you alone during a meal, a show or a nap, but
+          not on a deck chair.
         </li>
       </Part>
       <table className='w-full text-left text-sm'>

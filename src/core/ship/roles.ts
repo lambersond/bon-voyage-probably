@@ -103,6 +103,101 @@ export const EXTRAS: readonly Role[] = [
   extra('lost', 'passengerA', ['corridor', 'muster'], 'Trudy, out for a towel'),
 ]
 
+/** Who is to be found below the main deck, by the number of the deck. */
+export const PEOPLE_BELOW: Record<number, readonly Role[]> = {
+  10: [
+    {
+      id: 'porter',
+      sprite: 'steward',
+      staff: true,
+      rooms: ['corridor'],
+      names: ['Alfie the porter', 'Agnes the porter', 'Cuthbert the porter'],
+    },
+    extra(
+      'sleeper',
+      'passengerB',
+      ['corridor', 'cabin'],
+      'Hattie, light sleeper',
+    ),
+    extra('window', 'passengerD', ['cabin', 'corridor'], 'Mr. Voss, sea view'),
+  ],
+  11: [
+    {
+      id: 'messcook',
+      sprite: 'cook',
+      staff: true,
+      rooms: ['mess'],
+      names: ['Marge, crew cook', 'Jonty, crew cook', 'Hilda, crew cook'],
+    },
+    {
+      id: 'deckhand',
+      sprite: 'deckhand',
+      staff: true,
+      rooms: ['corridor', 'mess'],
+      names: ['Bo, off duty', 'Skip, off duty', 'Rae, off duty'],
+    },
+    {
+      id: 'escort',
+      sprite: 'deckhand',
+      staff: true,
+      rooms: ['mess'],
+      names: [
+        'Gus, one of the two',
+        'Abner, one of the two',
+        'Moss, one of the two',
+      ],
+    },
+  ],
+  12: [
+    {
+      id: 'mechanic',
+      sprite: 'mechanic',
+      staff: true,
+      rooms: ['workshop'],
+      names: ['Kit the mechanic', 'Juno the mechanic', 'Barney the mechanic'],
+    },
+    {
+      id: 'storekeeper',
+      sprite: 'deckhand',
+      staff: true,
+      rooms: ['corridor'],
+      names: ['Gideon, stores', 'Prue, stores', 'Mr. Ledger, stores'],
+    },
+    extra('stowaway', 'passengerC', ['stores', 'corridor'], 'Gil, not here'),
+  ],
+  14: [
+    {
+      id: 'engineer',
+      sprite: 'engineer',
+      staff: true,
+      rooms: ['engine'],
+      names: ['Chief Thrupp', 'Chief Ogilvie', 'Chief Bracket'],
+    },
+    {
+      id: 'launderer',
+      sprite: 'launderer',
+      staff: true,
+      rooms: ['laundry'],
+      names: [
+        'Opal from the laundry',
+        'Rufus from the laundry',
+        'Posy from the laundry',
+      ],
+    },
+    {
+      id: 'stoker',
+      sprite: 'mechanic',
+      staff: true,
+      rooms: ['boilers'],
+      names: ['Old Wallace, boilers', 'Old Nell, boilers'],
+    },
+    {
+      ...extra('judy', 'passengerA', ['laundry'], 'Judy, out for Trudy'),
+      follows: 'lost',
+    },
+  ],
+}
+
 function extra(
   id: string,
   sprite: SpriteKind,

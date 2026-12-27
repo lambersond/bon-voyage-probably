@@ -1,7 +1,7 @@
 import { Retry, type Builder } from './builder'
+import { FURNISHERS_BELOW } from './furnish-below'
+import { addTables, areaOf } from './tables'
 import type { Room, RoomKind } from '../types'
-
-const areaOf = (room: Room) => room.w * room.h
 
 /** Loose chairs, which can be walked over. */
 function addSeats(b: Builder, room: Room, count: number) {
@@ -12,22 +12,6 @@ function addSeats(b: Builder, room: Room, count: number) {
     if (b.around(i).some(n => b.tiles[n] === 'door')) continue
     b.put('chair', i, room, false)
     placed++
-  }
-}
-
-/** Tables with chairs beside them, from the middle of the room outwards. */
-function addTables(b: Builder, room: Room, count: number) {
-  let left = count
-  for (const i of b.spots(room).toReversed()) {
-    if (left <= 0) break
-    if (!b.canBlock(i)) continue
-    b.put('table', i, room)
-    left--
-    for (const n of [i - 1, i + 1]) {
-      if (b.isFree(n) && !b.used[n] && b.tiles[n] === b.tiles[i]) {
-        b.put('chair', n, room, false)
-      }
-    }
   }
 }
 
@@ -113,6 +97,7 @@ const FURNISHERS: readonly [RoomKind, (b: Builder, room: Room) => void][] = [
   ['shop', furnishShop],
   ['bridge', furnishBridge],
   ['crew', furnishCrewRoom],
+  ...FURNISHERS_BELOW,
 ]
 
 function furnishCorridors(b: Builder, corridors: Room[]) {
@@ -150,14 +135,19 @@ function furnishOpenDeck(b: Builder, outer: Room, pool: Room) {
   }
 }
 
+const roomsOf = (b: Builder, kind: RoomKind) =>
+  b.rooms.filter(q => q.kind === kind)
+
 export function furnish(b: Builder) {
-  const roomsOf = (kind: RoomKind) => b.rooms.filter(q => q.kind === kind)
   for (const [kind, furnishRoom] of FURNISHERS) {
-    for (const room of roomsOf(kind)) furnishRoom(b, room)
+    for (const room of roomsOf(b, kind)) furnishRoom(b, room)
   }
-  furnishCorridors(b, roomsOf('corridor'))
-  const [pool] = roomsOf('pool')
-  const [outer] = roomsOf('outerDeck')
+  furnishCorridors(b, roomsOf(b, 'corridor'))
+}
+
+export function furnishOutside(b: Builder) {
+  const [pool] = roomsOf(b, 'pool')
+  const [outer] = roomsOf(b, 'outerDeck')
   if (!pool || !outer) throw new Retry('no pool')
   furnishPool(b, pool)
   furnishOpenDeck(b, outer, pool)

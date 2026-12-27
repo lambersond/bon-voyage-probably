@@ -2,7 +2,7 @@ import { Icon } from '@/components/common/icon'
 import {
   favorViews,
   formatClock,
-  roomAt,
+  placeName,
   waitMinutes,
   type GameState,
 } from '@/core'
@@ -25,7 +25,6 @@ export function TopBar({
   onWait: () => void
 }>) {
   const { ship, player, clock, goals, bag } = state
-  const room = roomAt(ship, player.x, player.y)
   const minutes = waitMinutes(state)
   const toDo = [...favorViews(state), ...goals]
   const left = toDo.filter(({ status }) => status === 'open').length
@@ -48,7 +47,7 @@ export function TopBar({
         </span>
       </p>
       <p className='pixel-label min-w-0 flex-1 truncate py-1 text-paper max-md:hidden sideways:hidden'>
-        {room?.name ?? 'Doorway'}
+        {placeName(ship, player)}
         <span className='text-silver max-[900px]:hidden'>, {ship.name}</span>
       </p>
       {unranked && (

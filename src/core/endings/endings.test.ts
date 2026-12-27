@@ -1,8 +1,9 @@
 /** @jest-environment node */
 import { sysOf } from '../context'
+import { ERRANDS } from '../favors'
 import { MIDNIGHT } from '../time'
-import { OUTBREAK_EPITAPHS } from './constants'
-import { awake, outbreak, type Player } from '@/test-utils/player'
+import { AWAY_EPITAPHS, OUTBREAK_EPITAPHS } from './constants'
+import { awake, onDeck, outbreak, type Player } from '@/test-utils/player'
 import type { ItemId, Stats } from '../types'
 
 /** The bill for somebody who is in their cabin at midnight. */
@@ -23,6 +24,15 @@ const linesWith = (bag: ItemId[]) =>
     p.state = { ...p.state, bag }
     return billFor(p).epitaph
   }).join(' ')
+
+/** The last line for somebody who spends the night in a room of this kind. */
+function lineAt(kind: string) {
+  const p = awake('deck')
+  const { x, y, w, h } = p.state.ship.rooms.find(r => r.kind === kind)!
+  const spot = { x: x + Math.floor(w / 2), y: y + Math.floor(h / 2) }
+  p.state = { ...p.state, player: { ...p.state.player, ...spot } }
+  return billFor(p).epitaph
+}
 
 describe('the end of the day', () => {
   it('is no danger at home, whatever the crew has on file', () => {
@@ -51,6 +61,14 @@ describe('the end of the day', () => {
     expect(linesWith(['copy'])).toMatch(/the keys/)
   })
 
+  it('ends with a line about the place where the night was spent', () => {
+    expect(AWAY_EPITAPHS.indoors).toContain(lineAt('theatre'))
+    expect(AWAY_EPITAPHS.outside).toContain(lineAt('pool'))
+    for (const number of [11, 12, 14]) {
+      expect(AWAY_EPITAPHS.below).toContain(billFor(onDeck(number)).epitaph)
+    }
+  })
+
   it('counts everybody who was met', () => {
     const p = awake('deck')
     const met = Array.from({ length: 19 }, (_, n) => `person-${n}`)
@@ -59,6 +77,60 @@ describe('the end of the day', () => {
       label: 'People met: 19',
       points: 152,
     })
+  })
+
+  it('has a row for errands, which are worth more the deeper they led', () => {
+    const p = awake('deck')
+    const sys = sysOf(p.state)
+    const errands = sys.errands.map(e => ({
+      ...e,
+      step: ERRANDS[e.id]!.steps.length,
+    }))
+    const rowFor = (count: number) => {
+      const done = errands.map((e, n) => (n < count ? e : { ...e, step: 1 }))
+      const q = awake('deck')
+      q.state = { ...q.state, sys: { ...sys, errands: done } }
+      return billFor(q).breakdown.find(({ label }) =>
+        label.startsWith('Errands below deck'),
+      )
+    }
+    expect(rowFor(0)).toBeUndefined()
+    expect(rowFor(3)).toEqual({
+      label: 'Errands below deck: 3 of 3',
+      points: 60 + 80 + 100,
+    })
+  })
+
+  it('has a badge for three pockets, but not for whoever was caught', () => {
+    const badges = [0, 1].map(caught => {
+      const p = awake('deck')
+      const sys = { ...sysOf(p.state), flags: { pockets: 3, caught } }
+      p.state = { ...p.state, sys }
+      billFor(p)
+      return p.earned('pockets')
+    })
+    expect(badges).toEqual([true, false])
+  })
+
+  it.each([
+    ['pockets', { pockets: 2 }],
+    ['fork', { opened: 2 }],
+    ['employee', {}],
+    ['clean', { 'done:invite': 1 }],
+  ])('has no badge for less than it takes: %s', (id, flags) => {
+    const p = awake('deck')
+    const sys = sysOf(p.state)
+    const [first, ...rest] = sys.errands
+    const errands = [
+      { ...first!, step: ERRANDS[first!.id]!.steps.length },
+      ...rest,
+    ]
+    p.state = {
+      ...p.state,
+      sys: { ...sys, errands, flags: { ...sys.flags, ...flags } },
+    }
+    billFor(p)
+    expect(p.earned(id)).toBe(false)
   })
 
   it('has a surcharge and a last line for whoever survived zombies', () => {

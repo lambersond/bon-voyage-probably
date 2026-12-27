@@ -19,6 +19,7 @@ import { pass } from '../minute'
 import { zombiesOf } from '../undead'
 import { FEES, printBills } from '../zombies'
 import { gains } from './gains'
+import { forks } from './locks'
 import { busy, leave, offers } from './offers'
 import type { Remedy } from '../types'
 
@@ -142,6 +143,9 @@ export const foodScenes: Record<string, SceneFn> = {
             toast(q, 'Your hands are cold and smell of confidence.')
           },
         },
+        ...forks(c, 'Pocket a bent fork', q =>
+          toast(q, 'Nobody looks. Stranger things go into pockets here.'),
+        ),
         leave('Walk on by'),
       ],
     }

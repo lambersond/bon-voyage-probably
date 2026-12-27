@@ -8,8 +8,10 @@ import {
   giftCounter,
   stage,
 } from './counters'
+import { bunk, cart, locker, rota, shelf, washer } from './crew-quarters'
 import { crate, helm, noticeBoard, plant } from './decoration'
 import { iceChunk, puddle } from './hazards'
+import { barrel, boiler, controls, engine, pump, workbench } from './machines'
 import { sink, toilet, waterFountain } from './plumbing'
 import { lifeboat, lifeRing, medBed, medCabinet } from './safety'
 import { chair, deckChair, table } from './seating'
@@ -58,6 +60,18 @@ const PROP_ART: Record<PropKind, PropArt> = {
   hats,
   towels,
   notes,
+  bunk,
+  locker,
+  rota,
+  washer,
+  cart,
+  shelf,
+  engine,
+  boiler,
+  pump,
+  controls,
+  workbench,
+  barrel,
 }
 
 /** The ways a prop can join its neighbors, by how many sides it looks at. */

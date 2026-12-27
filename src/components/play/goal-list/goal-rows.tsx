@@ -61,9 +61,7 @@ const Row = ({
   </>
 )
 
-const isOver = ({ status }: GoalView) => status !== 'open'
-
-/** Goals or favors. Those still open come first, and can be picked. */
+/** Goals or favors. Those still open can be picked. */
 export function GoalRows({
   goals,
   clock,
@@ -78,10 +76,9 @@ export function GoalRows({
   onPick: (id: string) => void
   onPaper: boolean
 }>) {
-  const rows = goals.toSorted((a, b) => Number(isOver(a)) - Number(isOver(b)))
   return (
     <ul className='-mx-1.5'>
-      {rows.map(goal => {
+      {goals.map(goal => {
         const isPicked = goal.status === 'open' && goal.id === picked
         const row = (
           <Row

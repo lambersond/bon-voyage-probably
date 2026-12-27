@@ -1,7 +1,7 @@
 import type { Picture } from '../atlas'
 import type { GameSession } from '../session'
 import type { Walker } from '../walker'
-import type { Dir, Npc, Ship } from '@/core'
+import type { Deck, Dir, Npc, Prop, Ship } from '@/core'
 import type Phaser from 'phaser'
 
 export interface Point {
@@ -32,6 +32,12 @@ export interface DeckOptions {
   picked: () => string | undefined
   onReady: () => void
   onError: () => void
+}
+
+/** Where the arrow points next. */
+export interface Ahead extends Point {
+  /** Whether it hangs there, over the goal or the stairs on the way. */
+  isGoal: boolean
 }
 
 export interface ArrowPose extends Point {
@@ -65,7 +71,7 @@ export interface Cover {
 }
 
 export interface PropSprite {
-  roomId: string
+  prop: Prop
   image: Phaser.GameObjects.Image
   frame: number
   frames: number
@@ -91,6 +97,8 @@ export interface NpcSprite {
 /** What everyone aboard is drawn in. */
 export interface Surroundings {
   ship: Ship
+  /** The deck that is drawn. */
+  deck: Deck | undefined
   /** The light of the open air. */
   tint: number
   /** Knows how much there is to see of a room, from 0 to 1. */

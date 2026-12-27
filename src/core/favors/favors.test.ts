@@ -1,8 +1,10 @@
 /** @jest-environment node */
 import { sysOf } from '../context'
+import { STEP } from '../grid'
 import { BROKEN, GIFTS, LYING_AROUND } from './constants'
+import { ERRANDS, errandsWith } from './errands'
 import { favorsOf, fitting, noteOf, purposesOf, wishSign } from './favors'
-import { awakeOn, type Player } from '@/test-utils/player'
+import { awakeOn, visit, type Player } from '@/test-utils/player'
 import type { GameState } from '../types'
 import type { Use } from './types'
 
@@ -35,6 +37,19 @@ describe('callOut', () => {
     expect(callsOf(besideMate())).toEqual([0, 1])
   })
 
+  it('says what somebody would like to have done below', () => {
+    const p = awakeOn(s => errandsWith(s, 'cook').length > 0)
+    const [cook] = p.npc('cook')
+    const [dx, dy] = STEP[cook!.facing]
+    const { player } = p.state
+    const [x, y] = [cook!.x + dx, cook!.y + dy]
+    p.state = { ...p.state, player: { ...player, x, y } }
+    for (let n = 0; n < 5; n++) p.act({ t: 'wait' })
+    const { call } = ERRANDS[errandsWith(p.state, 'cook')[0]!.id]!
+    const calls = p.events.filter(e => e.t === 'toast' && e.text.includes(call))
+    expect(calls).toHaveLength(1)
+  })
+
   it('leaves alone whoever is in a hurry', () => {
     const p = besideMate()
     const urgent = { kind: 'toilet', until: p.state.clock + 20 }
@@ -58,6 +73,22 @@ describe('wishSign', () => {
   it('asks, until the wish has been heard', () => {
     expect(wishSign(knowing(state, false), rival)).toBe('asks')
     expect(wishSign(knowing(state, true), rival)).toBeUndefined()
+  })
+
+  it('asks for errands as well', () => {
+    const p = awakeOn(s => errandsWith(s, 'cook').length > 0)
+    const [cook] = p.npc('cook')
+    expect(wishSign(p.state, cook!)).toBe('asks')
+    visit(p, [cook!], 'Not today')
+    expect(wishSign(p.state, cook!)).toBeUndefined()
+    // Once it has begun, there is a sign over whoever comes next.
+    const { errands, ...sys } = sysOf(p.state)
+    const { id } = errandsWith(p.state, 'cook')[0]!
+    const next = errands.map(e => (e.id === id ? { ...e, step: 1 } : e))
+    const s = { ...p.state, sys: { ...sys, errands: next } }
+    const helper = ERRANDS[id]!.steps[1]!.npc
+    const npc = s.ship.npcs.find(n => n.id === helper)!
+    expect(wishSign(s, npc)).toBe('waits')
   })
 
   it('waits for what is in the bag, even as a zombie', () => {

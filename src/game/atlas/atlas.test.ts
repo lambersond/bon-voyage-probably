@@ -62,6 +62,9 @@ const allTileFrames = () => [
     ),
   ),
   ...upTo(8).map(n => tileIndex.door(!!(n & 1), !!(n & 2), !!(n & 4))),
+  ...upTo(4).map(n => tileIndex.stairs(!!(n & 1), !!(n & 2))),
+  tileIndex.ropedStairs(),
+  tileIndex.lift(),
 ]
 
 const place = (kind: PropKind, x: number, y: number): Prop => ({

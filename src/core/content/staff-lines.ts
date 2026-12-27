@@ -52,6 +52,10 @@ export const STAFF_LINES: Record<string, readonly Line[]> = {
       text: 'Head office had already ordered the trophy.',
       when: m => m.flag('spoiled'),
     },
+    {
+      text: 'There is a new pedal on my bridge. I am told that it is also the horn.',
+      when: m => m.flag('done:part'),
+    },
   ],
   cook: [
     { text: 'Everything is fresh. Fresh is a feeling.' },
@@ -59,7 +63,7 @@ export const STAFF_LINES: Record<string, readonly Line[]> = {
     {
       text: 'Wash your hands before the tongs. I do not say this for the tongs.',
     },
-    { text: 'I trained in Paris. Paris is a storeroom on this deck.' },
+    { text: 'My soup came second in a contest. It was a contest for paint.' },
     { text: 'Gravy is not a drink. I have had to make a sign.' },
     {
       text: 'The shrimp came aboard before I did. We do not make eye contact.',
@@ -92,6 +96,14 @@ export const STAFF_LINES: Record<string, readonly Line[]> = {
     {
       text: 'They were happy. And you had to show them the price.',
       when: m => m.flag('spoiled'),
+    },
+    {
+      text: 'The diploma hangs over the stove. It is slowly turning back into gravy.',
+      when: m => m.flag('done:paris'),
+    },
+    {
+      text: 'That was a real onion. I have told nobody. I have told the other onions.',
+      when: m => m.flag('done:plate'),
     },
   ],
   bartender: [
@@ -216,6 +228,10 @@ export const STAFF_LINES: Record<string, readonly Line[]> = {
       text: 'I counted them. They all stood still for it. Best drill of my life.',
       when: m => m.zombies > 0,
     },
+    {
+      text: 'I count the right number of guests now. I have counted again, for pleasure.',
+      when: m => m.flag('done:form'),
+    },
   ],
   band: [
     { text: 'We play until we are told to stop. Nobody has thought to.' },
@@ -254,15 +270,33 @@ export const STAFF_LINES: Record<string, readonly Line[]> = {
       text: 'The solo is back. One man has cried already. He had ordered a trivia night.',
       when: m => m.flag('done:trumpet'),
     },
+    {
+      text: 'We have a fan in the engine room. All the loud ones are for the Chief now.',
+      when: m => m.flag('done:applause') && m.flag('fan'),
+    },
+    {
+      text: 'We cannot stop now. I told the drummer why. Nobody has put the sticks down since.',
+      when: m => m.flag('done:applause') && !m.flag('fan'),
+    },
+    {
+      text: 'The speakers are quiet. Now people have to listen to us. Neither side was ready.',
+      when: m => m.flag('quiet'),
+    },
   ],
   security: [
     { text: 'We are Guest Relations. We relate to guests. At length.' },
     { text: 'You are not in trouble. That is a different form.' },
-    { text: 'This area is crew only. I am only going to say it kindly once.' },
+    {
+      text: 'Guests may go down to deck 10. I am only going to say it kindly once.',
+    },
     { text: 'I am not writing. My hand is resting. In sentences.' },
     {
       text: 'We have a file on you now. It is mostly question marks.',
       when: m => m.suspicion >= 30,
+    },
+    {
+      text: 'Nice suit. We have a photo of Trevor. It is blank.',
+      when: m => m.carries('overalls'),
     },
     {
       text: 'You have a memorable face. We printed it. For the staff room.',
@@ -287,6 +321,10 @@ export const STAFF_LINES: Record<string, readonly Line[]> = {
     {
       text: 'Not one complaint since lunch. I have had to invent some.',
       when: m => m.zombies > 0,
+    },
+    {
+      text: 'You have reviewed WHAT? We do not have a form for that. We are making one.',
+      when: m => m.flag('reviewed'),
     },
     {
       text: 'You are handing out bills? To happy guests? That goes in the file.',
@@ -335,8 +373,12 @@ export const STAFF_LINES: Record<string, readonly Line[]> = {
   steward: [
     { text: 'I folded your towel into a swan. Please do not name it.' },
     { text: 'If you need anything, I will be here, needing things also.' },
-    { text: 'The crew doors are for crew. The clue is in the paint.' },
+    { text: 'Below deck 10 it is crew only. The clue is in the smell.' },
     { text: 'I have mopped this ship end to end. It is winning.' },
+    {
+      text: 'Trevor? You are on the wrong deck. You are always on the wrong deck.',
+      when: m => m.carries('overalls'),
+    },
     {
       text: 'Kindly be in your cabin by midnight. We tidy what is left out.',
       when: m => m.clock > timeAt(18),
@@ -388,6 +430,10 @@ export const STAFF_LINES: Record<string, readonly Line[]> = {
     {
       text: 'I hear that I repaired something today. I was very good, they say.',
       when: m => m.flag('credited'),
+    },
+    {
+      text: 'You went down there, and you came back? I had already started on your cabin.',
+      when: m => m.flag('done:birthday'),
     },
   ],
 }

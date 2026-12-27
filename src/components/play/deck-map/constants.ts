@@ -1,5 +1,5 @@
 import { PALETTE } from '@/game/atlas'
-import type { RoomKind, TileKind } from '@/core'
+import type { Room, RoomKind, TileKind } from '@/core'
 
 /** Canvas pixels per tile. */
 export const PX = 10
@@ -20,11 +20,22 @@ export const FLOORS: Record<RoomKind, string> = {
   bridge: PALETTE.b,
   crew: PALETTE.g,
   outerDeck: PALETTE.p,
+  bunks: PALETTE.o,
+  mess: PALETTE.O,
+  laundry: PALETTE.i,
+  stores: PALETTE.p,
+  engine: PALETTE.e,
+  boilers: PALETTE.w,
+  control: PALETTE.s,
+  workshop: PALETTE.B,
 }
 
 /** The floor of a room that the player has not seen, and a door that is shut. */
 export const UNKNOWN = PALETTE.G
 export const LOCKED = PALETTE.R
+
+/** The steps, on black. */
+export const STAIRS = PALETTE.W
 
 /** Has a dark edge, because the medical center is just as green. */
 export const ZOMBIE = PALETTE.l
@@ -42,7 +53,7 @@ export const TILES: Partial<Record<TileKind, string>> = {
 }
 
 /** What a room is for, in player words. */
-export const PURPOSE: Partial<Record<RoomKind, string>> = {
+const PURPOSE: Partial<Record<RoomKind, string>> = {
   playerCabin: 'Home. Be here by midnight',
   buffet: 'Buffet',
   bar: 'Bar',
@@ -53,8 +64,19 @@ export const PURPOSE: Partial<Record<RoomKind, string>> = {
   shop: 'Gift shop',
   restroom: 'Toilets and soap',
   bridge: 'Captain',
-  crew: 'Keep out',
+  crew: 'Complaints',
+  bunks: 'Where the crew sleeps',
+  mess: 'Where the crew eats',
+  laundry: 'Laundry',
+  stores: 'Stores',
+  engine: 'Engines',
+  boilers: 'Boilers and pumps',
+  control: 'Engine controls',
+  workshop: 'Workshop',
 }
+
+export const purposeOf = ({ kind, isOffLimits }: Room) =>
+  isOffLimits ? 'Keep out' : PURPOSE[kind]
 
 /** Rooms that get a number, in the order of the legend. */
 export const LISTED: RoomKind[] = [
@@ -69,4 +91,12 @@ export const LISTED: RoomKind[] = [
   'medical',
   'bridge',
   'crew',
+  'mess',
+  'laundry',
+  'engine',
+  'boilers',
+  'control',
+  'workshop',
+  'stores',
+  'bunks',
 ]

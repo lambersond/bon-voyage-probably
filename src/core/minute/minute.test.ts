@@ -1,7 +1,8 @@
 /** @jest-environment node */
 import { sysOf } from '../context'
 import { roomAt } from '../grid'
-import { awake } from '@/test-utils/player'
+import { BEDTIME, MIDNIGHT } from '../time'
+import { awake, type Player } from '@/test-utils/player'
 
 /** Someone who spends an hour in a corridor, with hands like this. */
 function anHourAmongPeople(hands: { germs: number; isClean: boolean }) {
@@ -43,5 +44,47 @@ describe('germs in shared rooms', () => {
     const { warnings, germs } = anHourAmongPeople({ germs: 0, isClean: true })
     expect(warnings).not.toContain('Your hands feel busy. Find soap.')
     expect(germs).toBeLessThanOrEqual(60)
+  })
+})
+
+/** What a player who stands about all evening is told about the way home. */
+function lastCall(p: Player, pace: number) {
+  p.state = {
+    ...p.state,
+    pace,
+    clock: BEDTIME,
+    sys: { ...sysOf(p.state), sched: [] },
+  }
+  while (p.state.phase !== 'ended') {
+    p.act(p.state.phase === 'dialogue' ? { t: 'advance' } : { t: 'wait' })
+    const call = p.events.find(
+      e => e.t === 'toast' && e.text.includes('minutes to midnight'),
+    )
+    if (call?.t === 'toast') return { text: call.text, clock: p.state.clock }
+  }
+  throw new Error('Nobody called')
+}
+
+describe('the last call for bed', () => {
+  it('comes at a quarter past eleven for whoever is near', () => {
+    const { text } = lastCall(awake('deck'), 2)
+    expect(text).toBe('45 minutes to midnight. Stay in your cabin.')
+  })
+
+  it('comes sooner when the walk is long, and says how long it takes', () => {
+    const p = awake('deck')
+    const bottom = p.state.ship.stairs.at(-2)!.to
+    p.state = {
+      ...p.state,
+      player: { ...p.state.player, ...bottom },
+      // Where nobody comes to ask what a guest is doing there.
+      conditions: ['dark'],
+      sys: { ...sysOf(p.state), darkUntil: MIDNIGHT },
+    }
+    const { text, clock } = lastCall(p, 1)
+    const [, left, walk] = /^(\d+) minutes .* takes (\d+)\.$/.exec(text)!
+    expect(Number(left)).toBeGreaterThan(45)
+    expect(Number(left)).toBe(MIDNIGHT - clock)
+    expect(Number(left)).toBeGreaterThanOrEqual(Number(walk) + 15)
   })
 })

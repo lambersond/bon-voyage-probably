@@ -1,5 +1,19 @@
 export { AT_HOME, BROKEN, FAVOR_POINTS, GIFTS, LOST } from './constants'
+export { drawErrands } from './draw-errands'
 export { drawFavors } from './draw-favors'
+export {
+  answersFor,
+  ERRANDS,
+  errandAt,
+  errandsOf,
+  errandsWith,
+  isKnownOn,
+  isOver,
+  moveOn,
+  noticesFrom,
+  pointsFor,
+  stepOf,
+} from './errands'
 export {
   callOut,
   cureFor,
@@ -20,4 +34,4 @@ export {
   wantedBy,
   wishSign,
 } from './favors'
-export { favorViews, nextFor } from './next'
+export { favorViews, nextOf } from './next'

@@ -1,10 +1,10 @@
 /** @jest-environment node */
 import { PACES } from '../constants'
-import { DIRS, isWalkable, STEP } from '../grid'
+import { deckAt, DIRS, isWalkable, STEP } from '../grid'
 import { createGame } from './create-game'
 import { step } from './step'
 import { EXPERT, playDay, playRandom, SENSIBLE } from '@/test-utils/bot'
-import { awake, Player } from '@/test-utils/player'
+import { atStairs, awake, Player } from '@/test-utils/player'
 import type { Action } from '../types'
 
 function freeze(value: unknown) {
@@ -34,6 +34,22 @@ describe('step', () => {
       const again = step(moved.state, { t: 'move', dir })
       expect(again.state).toBe(moved.state)
     }
+  })
+
+  it('takes the stairs, and has whoever is at the end step aside', () => {
+    const p = atStairs('walk')
+    const { ship } = p.state
+    const { to } = ship.stairs[0]!
+    const npc = { ...ship.npcs[0]!, ...to }
+    p.state = { ...p.state, ship: { ...ship, npcs: [npc] } }
+    const used = step(p.state, { t: 'interact' })
+    p.act({ t: 'move', dir: 'up' })
+    expect(used.state).toEqual(p.state)
+    expect(p.state.player).toEqual({ ...to, facing: 'down' })
+    const [moved] = p.state.ship.npcs
+    expect(moved).toMatchObject({ home: to })
+    expect(deckAt(ship, moved!)).toBe(deckAt(ship, to))
+    expect(Math.abs(moved!.x - to.x) + Math.abs(moved!.y - to.y)).toBe(1)
   })
 
   it.each(PACES)('takes a minute for %i of its steps', steps => {

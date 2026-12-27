@@ -14,6 +14,16 @@ export const SHIP_NAMES = [
   'MV Damp Majesty',
 ]
 
+/** Crew areas and the cabins of other people. Where they work stays open. */
+export const PRIVATE: ReadonlySet<RoomKind> = new Set<RoomKind>([
+  'cabin',
+  'crew',
+  'bridge',
+  'bunks',
+  'stores',
+  'control',
+])
+
 /** Rooms every ship has, hardest to place first. */
 export const NEEDS: readonly Need[] = [
   { kind: 'theatre', area: 28, side: 4 },
@@ -33,14 +43,37 @@ export const NEEDS: readonly Need[] = [
 export const ROOM_NAMES: Partial<Record<RoomKind, readonly string[]>> = {
   buffet: ['The Bottomless Trough', 'Second Helpings', 'The Sneeze Guard'],
   bar: ['The Tilted Glass', 'Bar None Of The Above', 'The Listing Lounge'],
-  pool: ['Lido Deck', 'The Splash Liability', 'The Warm Pool'],
+  pool: ['The Lido', 'The Splash Liability', 'The Warm Pool'],
   medical: ['The Medical Center', 'The Sick Bay', 'The Wellness Desk'],
   muster: ['Muster Station A', 'Muster Station B', 'Muster Station Q'],
   theatre: ['The Grand-ish Theatre', 'The Velvet Rope', 'Encore Hall'],
   shop: ['Duty and Fees', 'The Regrettable Mug', 'Last Chance Souvenirs'],
   restroom: ['The Restroom', 'The Head', 'The Comfort Station'],
   bridge: ['The Bridge'],
-  crew: ['Crew Only', 'Crew Quarters'],
+  crew: ['Guest Relations', 'Complaints'],
+  mess: ['The Crew Mess', 'The Other Buffet', 'The Mess, Officially'],
+  laundry: ['The Laundry', 'The Big Wash', 'Linen Services'],
+  stores: [
+    'Dry Stores',
+    'Cold Stores',
+    'Linen Stores',
+    'The Luggage Hold',
+    'Spare Towels',
+    'Paint and Rope',
+    'Lost and Kept',
+  ],
+  engine: ['The Engine Room', 'Main Engines'],
+  boilers: ['The Boiler Room', 'Pumps and Boilers'],
+  control: ['Engine Control', 'The Control Room'],
+  workshop: ['The Workshop', 'Parts and Repairs'],
+}
+
+/** Every deck has a restroom. One of these is never meant by a hint. */
+export const RESTROOMS_BELOW: Record<number, string> = {
+  10: 'The Quiet Restroom',
+  11: 'The Crew Restroom',
+  12: 'The Far Restroom',
+  14: 'The Deep End',
 }
 
 export const FLOORS: Partial<Record<RoomKind, TileKind>> = {
@@ -53,4 +86,11 @@ export const FLOORS: Partial<Record<RoomKind, TileKind>> = {
   restroom: 'tileFloor',
   bridge: 'crewFloor',
   crew: 'crewFloor',
+  mess: 'tileFloor',
+  laundry: 'tileFloor',
+  stores: 'crewFloor',
+  engine: 'crewFloor',
+  boilers: 'crewFloor',
+  control: 'crewFloor',
+  workshop: 'crewFloor',
 }

@@ -1,10 +1,20 @@
-import { isDoor, isOpenTile } from '../grid'
+import { isDoor, isOpenTile, isStairs } from '../grid'
 import type { Rng } from '../rng'
 import type { Npc, Prop, PropKind, Room, TileKind } from '../types'
 import type { Rect } from './types'
 
 /** A random draw that does not work out. The next attempt draws anew. */
 export class Retry extends Error {}
+
+/** What an attempt makes, or undefined when a draw does not work out. */
+export function orUndefined<T>(attempt: () => T): T | undefined {
+  try {
+    return attempt()
+  } catch (error) {
+    if (error instanceof Retry) return undefined
+    throw error
+  }
+}
 
 /**
  * Takes the eight tiles around one, clockwise from the top left, true where
@@ -35,7 +45,7 @@ function longestRun(line: number[], test: (i: number) => boolean): number[] {
   return best
 }
 
-/** A ship in the making. Tiles are known by their index. */
+/** A deck in the making. Tiles are known by their index. */
 export class Builder {
   readonly tiles: TileKind[]
   /** Rings from the edge of the ship. 0 is sea, 1 the outer skin. */
@@ -52,6 +62,8 @@ export class Builder {
     readonly r: Rng,
     readonly width: number,
     readonly height: number,
+    /** The number of the deck. */
+    readonly number: number,
   ) {
     this.tiles = Array.from({ length: width * height }, () => 'sea')
     this.depth = new Uint8Array(width * height)
@@ -79,7 +91,7 @@ export class Builder {
 
   /**
    * Local rule that keeps the ship walkable: a solid thing may not sit beside
-   * a door, split the free tiles around it, or box in a neighbor.
+   * a door or stairs, split the free tiles around it, or box in a neighbor.
    */
   canBlock(i: number): boolean {
     if (!this.isClear(i)) return false
@@ -153,6 +165,16 @@ export class Builder {
     if (placed < min) throw new Retry(`${kind} row`)
   }
 
+  /** The same along the top wall only, for things with a front. */
+  line(kind: PropKind, room: Room, min: number, max: number) {
+    const top = this.cells({ ...room, h: 1 })
+    const run = longestRun(top, i => this.isClear(i))
+    const length = Math.min(max, run.length)
+    const offset = this.r.int(0, run.length - length)
+    const placed = this.place(kind, room, length, run.slice(offset))
+    if (placed < min) throw new Retry(`${kind} line`)
+  }
+
   /** Longest clear stretch of wall. Settles for the first with `enough`. */
   private longestWall({ x, y, w, h }: Room, enough: number): number[] {
     const top = this.cells({ x, y, w, h: 1 })
@@ -174,5 +196,5 @@ export class Builder {
     this.isFree(i) && !this.used[i] && !this.isByDoor(i)
 
   private isByDoor = (i: number) =>
-    this.around(i).some(n => isDoor(this.tiles[n]))
+    this.around(i).some(n => isDoor(this.tiles[n]) || isStairs(this.tiles[n]))
 }

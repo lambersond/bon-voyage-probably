@@ -9,7 +9,7 @@ export const ITEMS: Record<ItemId, ItemDef> = {
   },
   sticker: {
     name: 'Visitor sticker',
-    note: 'HELLO I AM ALLOWED. Crew doors open, and nobody minds.',
+    note: 'HELLO I AM ALLOWED. Below deck 10: HALF ALLOWED.',
   },
   names: {
     name: 'List of names',
@@ -155,6 +155,50 @@ export const ITEMS: Record<ItemId, ItemDef> = {
     name: 'Keys',
     note: 'The tag says {cabin}. It also says NOT LIABLE.',
     quality: 'key',
+  },
+  fork: {
+    name: 'Bent fork',
+    note: 'It opens locks, if you listen to them. Three mistakes.',
+  },
+  overalls: {
+    name: 'Boiler suit',
+    note: 'It says TREVOR. Below deck 10, that is you.',
+  },
+  plate: {
+    name: 'Covered plate',
+    note: 'Still warm. It smells of a meal, not of a buffet.',
+  },
+  gong: {
+    name: 'Dinner gong',
+    note: 'For dinner, and for everybody who missed it.',
+  },
+  diploma: {
+    name: 'Diploma from Paris',
+    note: 'On a flour bag, in gravy. It is spelled with feeling.',
+  },
+  form: {
+    name: 'Form 12-B',
+    note: 'Proof of absence. To be signed by whoever is not there.',
+  },
+  coffee: {
+    name: 'Sack of coffee',
+    note: 'CREW COFFEE. If found upstairs, it is soil.',
+  },
+  card: {
+    name: 'Birthday card',
+    note: 'Signed by all the crew. Two of them signed as witnesses.',
+  },
+  cleanTowel: {
+    name: 'Clean towel',
+    note: 'Still warm. Somebody has been out for it since day one.',
+  },
+  leftover: {
+    name: 'Leftover part',
+    note: 'It belongs to the ship. The ship has not noticed.',
+  },
+  manual: {
+    name: 'Towel manual',
+    note: 'Page 1: swan. The other pages have let themselves out.',
   },
 }
 

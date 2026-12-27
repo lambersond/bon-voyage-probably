@@ -7,6 +7,8 @@ import type { Ship, TileKind } from '@/core/types'
 export const TILE_ANIM_MS = 260
 
 const isDoor = (k: TileKind | undefined) => k === 'door' || k === 'crewDoor'
+const isStairs = (k: TileKind | undefined) =>
+  k === 'stairsUp' || k === 'stairsDown' || k === 'stairsRoped' || k === 'lift'
 
 /** A door in a wall that runs up and down the screen. */
 const isSidewaysDoor = (at: TileAt, x: number, y: number) =>
@@ -14,10 +16,11 @@ const isSidewaysDoor = (at: TileAt, x: number, y: number) =>
   at(x + 1, y) !== 'wall' &&
   (at(x, y - 1) === 'wall' || at(x, y + 1) === 'wall')
 
-/** Walls, and doors that sit in the same line as a wall seen from the front. */
+/** Walls, and what sits in the same line as a wall seen from the front. */
 const isWallish = (at: TileAt, x: number, y: number) => {
   const k = at(x, y)
-  return k === 'wall' || (isDoor(k) && !isSidewaysDoor(at, x, y))
+  const isFrontDoor = isDoor(k) && !isSidewaysDoor(at, x, y)
+  return k === 'wall' || isStairs(k) || isFrontDoor
 }
 
 const faceStyle = (below: TileKind | undefined): FaceStyle => {
@@ -91,7 +94,7 @@ export const tileFrame = (
       return tileIndex.carpet(
         mask4((dx, dy) => {
           const k = at(x + dx, y + dy)
-          return k === 'carpet' || isDoor(k)
+          return k === 'carpet' || isDoor(k) || (dy < 0 && isStairs(k))
         }),
         shade,
       )
@@ -105,6 +108,16 @@ export const tileFrame = (
     case 'door':
     case 'crewDoor': {
       return tileIndex.door(kind === 'crewDoor', isSidewaysDoor(at, x, y), open)
+    }
+    case 'stairsUp':
+    case 'stairsDown': {
+      return tileIndex.stairs(kind === 'stairsUp', at(x, y + 1) === 'crewFloor')
+    }
+    case 'stairsRoped': {
+      return tileIndex.ropedStairs()
+    }
+    case 'lift': {
+      return tileIndex.lift()
     }
     case 'pool': {
       const water = mask8((dx, dy) => at(x + dx, y + dy) === 'pool')

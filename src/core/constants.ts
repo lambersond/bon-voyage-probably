@@ -5,7 +5,7 @@ import type { Remedy, RoomKind } from './types'
  * log, and run `npm run golden`. A test replays recorded voyages and fails on
  * most such changes, but nothing notices all of them.
  */
-export const RULES_VERSION = 5
+export const RULES_VERSION = 6
 
 /** Steps that take one minute, unless the player picks another pace. */
 export const STANDARD_PACE = 2
@@ -45,6 +45,7 @@ export const REMEDIES = {
   barWater: { minutes: 2, water: 40, cost: 4 },
   bread: { minutes: 10, health: 7, water: -3 },
   melon: { minutes: 10, health: 5, water: 12 },
+  meal: { minutes: 15, health: 14, water: 10 },
   nap: { minutes: 60, health: 15 },
   bandage: { minutes: 20, health: 30, cost: 30 },
   treatment: { minutes: 20, health: 10, water: 30, cost: 60 },
@@ -53,8 +54,20 @@ export const REMEDIES = {
 /** The medic only patches up people with less health than this. */
 export const BANDAGE_BELOW = 70
 
-/** Rooms where guests get noticed. */
-export const CREW_ONLY: ReadonlySet<RoomKind> = new Set(['crew', 'bridge'])
+/** Guests may go this far down. Everything below is the restricted area. */
+export const LAST_GUEST_DECK = 10
+
+/** Sailors do not number any deck like this. */
+export const NO_SUCH_DECK = 13
+
+/**
+ * On the first deck of the restricted area, suspicion grows by one in so many
+ * minutes. It takes half as long on every deck further down.
+ */
+export const NOTICED_EVERY = 4
+
+/** Rooms of the crew on the decks for guests. Hardly any are off limits. */
+export const CREW_ROOMS: ReadonlySet<RoomKind> = new Set(['crew', 'bridge'])
 
 /** Made up, like everyone who works for it. */
 export const COMPANY = 'Small Print Cruises'

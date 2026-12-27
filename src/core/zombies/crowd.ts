@@ -5,6 +5,7 @@ import {
   DRY,
   isWater,
   lookup,
+  STAIRS,
   STEP,
   stepsBeside,
   WATER,
@@ -24,9 +25,13 @@ export const tileBeside = ({ s }: Ctx, at: number, dir: Dir) =>
 /** Nobody goes into the pool. Whoever was pushed in swims out, first of all. */
 export function luresOf(c: Ctx, isSwimming = false): Lures {
   const { ship, player, pastime } = c.s
-  const floor = Uint8Array.from(lookup(ship).walk, tile =>
-    isSwimming && tile === WATER ? DRY : tile,
-  )
+  const { walk, width, stairs } = lookup(ship)
+  const footing = (tile: number) => {
+    // Stairs are not included.
+    if (tile === STAIRS) return 0
+    return isSwimming && tile === WATER ? DRY : tile
+  }
+  const floor = walk.map(tile => footing(tile))
   for (const i of doorsOf(ship, r => SIGNED.has(r.kind)).keys()) floor[i] = 0
   // Whoever is home again stays put.
   for (const npc of ship.npcs) {
@@ -34,8 +39,11 @@ export function luresOf(c: Ctx, isSwimming = false): Lures {
   }
   // The player may sit on a chair that anybody can walk over.
   if (pastime) floor[tileOf(c, pastime.at)] = 0
-  const stepsTo = (spots: readonly Spot[], ground = floor) =>
-    distances(ground, ship.width, ...spots.map(spot => tileOf(c, spot)))
+  const stepsTo = (spots: readonly Spot[], open = floor) =>
+    distances(
+      { width, walk: open, stairs },
+      ...spots.map(spot => tileOf(c, spot)),
+    )
   // Whoever goes home walks around the player, who may rest there for an hour.
   const around = floor.with(tileOf(c, player), 0)
   // The sign at the pool says to shower first. None of them has.

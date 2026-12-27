@@ -9,7 +9,7 @@ const PROBLEMS = new Map([
     'SESSION_EXPIRED',
     'You signed in more than a day ago, so we have to be sure that it is you. Sign out, sign in again, and come back here.',
   ],
-  ['UNAUTHORIZED', 'You are not signed in any more. Reload the page.'],
+  ['UNAUTHORIZED', 'You are not signed in anymore. Reload the page.'],
   [
     'USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL',
     'That email address has an account already. Sign in the way you made it.',

@@ -1,15 +1,28 @@
 import {
+  answersFor,
   cureFor,
+  errandAt,
   fitting,
   isSomebodys,
   keysTo,
   labelOf,
   repairOf,
+  stepOf,
 } from '../favors'
-import { isWater, lockedRoomAt, STEP, tileAt } from '../grid'
+import {
+  canStep,
+  deckAt,
+  isWater,
+  lockedRoomAt,
+  stairsAhead,
+  STEP,
+  tileAt,
+} from '../grid'
 import { inText } from '../items'
+import { paceOf, watchAt } from '../minute'
+import { canSneakUp } from '../places'
 import { isCalm, isZombie } from '../undead'
-import type { GameState, Npc, Prop } from '../types'
+import type { GameState, Npc, Prop, Stairs, Watch } from '../types'
 import type { Target } from './types'
 
 const VERBS: Partial<Record<Prop['kind'], string>> = {
@@ -21,6 +34,7 @@ const VERBS: Partial<Record<Prop['kind'], string>> = {
   barCounter: 'Bar',
   giftCounter: 'Gifts',
   noticeBoard: 'Read',
+  rota: 'Read',
   wardrobe: 'Wardrobe',
   chair: 'Sit down',
   deckChair: 'Lie down',
@@ -29,6 +43,14 @@ const VERBS: Partial<Record<Prop['kind'], string>> = {
   medCabinet: 'Medicine',
   iceChunk: 'Ice',
   towelAnimal: 'Towel animal',
+}
+
+/** Why it costs nothing to be on a deck further down. */
+const UNSEEN: Record<NonNullable<Watch['blind']>, string> = {
+  dark: ': too dark to be seen',
+  friends: ': they know you there',
+  laundry: '',
+  sticker: '',
 }
 
 /** What `interact` would use: the thing ahead, else the thing underfoot. */
@@ -48,6 +70,8 @@ export function targetOf(state: GameState): Target | undefined {
   if ((tile === 'pool' && !isSwimming) || tile === 'railing') return { tile }
   const door = lockedRoomAt(ship, x, y)
   if (door) return { door }
+  const stairs = stairsAhead(ship, player, player.facing)
+  if (stairs) return { stairs }
   const under = ship.props.find(p => p.x === player.x && p.y === player.y)
   return under ? { prop: under } : undefined
 }
@@ -60,7 +84,10 @@ export function isSqueeze(state: GameState) {
 }
 
 function describePerson(state: GameState, npc: Npc) {
-  if (!isZombie(npc)) return `Talk to ${npc.name.replace(/^Your /, 'your ')}`
+  if (!isZombie(npc)) {
+    const verb = canSneakUp(state, npc) ? 'Sneak up on' : 'Talk to'
+    return `${verb} ${npc.name.replace(/^Your /, 'your ')}`
+  }
   const cure = cureFor(state, npc.id)
   if (cure) return `Give the ${inText(cure)}`
   if (!isSqueeze(state)) return 'Hand over the bill'
@@ -73,9 +100,23 @@ function describeProp(state: GameState, prop: Prop) {
     const verb = isSomebodys(state, prop) ? "Take somebody's" : 'Pick up the'
     return `${verb} ${inText(item)}`
   }
+  const errand = errandAt(state, prop)
+  if (errand) return answersFor(state, stepOf(errand)!)[0]!.label
   if (!isBroken) return VERBS[kind] ?? 'Look'
   const favor = repairOf(state)
   return fitting(state, favor).length > 0 ? labelOf(favor.id) : 'Out of order'
+}
+
+/** Says where it goes, and what it costs to be there. */
+function describeStairs(state: GameState, { to, x, y }: Stairs) {
+  if (!canStep(state, 'up')) return 'Somebody is in the way'
+  const { player, ship } = state
+  const { number } = deckAt(ship, to)
+  if (tileAt(ship, x, y) === 'lift') return `Linen lift: up to deck ${number}`
+  if (number < deckAt(ship, player).number) return `Up to deck ${number}`
+  const { blind, every } = watchAt(state, to)
+  const price = every > 0 ? `: ${paceOf(every)}` : ''
+  return `Down to deck ${number}${blind ? UNSEEN[blind] : price}`
 }
 
 /** A short prompt for the thing `interact` would use, or undefined. */
@@ -91,5 +132,6 @@ export function describeTarget(state: GameState): string | undefined {
       ? `Unlock ${target.door.name}`
       : 'Locked. Knock'
   }
+  if (target.stairs) return describeStairs(state, target.stairs)
   return target.tile === 'pool' ? 'Pool' : 'Lean on the railing'
 }

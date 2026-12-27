@@ -47,6 +47,9 @@ const SIZES = {
   door: 4,
   crewDoor: 4,
   pool: BLOB_MASKS.length * 4 * TILE_ANIM_FRAMES,
+  stairs: 4,
+  ropedStairs: 1,
+  lift: 1,
 } as const
 
 const BASE = {} as Record<keyof typeof SIZES, number>
@@ -99,4 +102,7 @@ export const tileIndex = {
     BASE.pool +
     ((blobIndex.get(canonical(mask)) ?? 0) * 4 + pos) * TILE_ANIM_FRAMES +
     f,
+  stairs: (up: boolean, crew: boolean) => BASE.stairs + bit(up) * 2 + bit(crew),
+  ropedStairs: () => BASE.ropedStairs,
+  lift: () => BASE.lift,
 }

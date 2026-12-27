@@ -1,11 +1,14 @@
 import {
   blockersOf,
+  DIRS,
+  endOf,
   isOnTheWay,
   isWater,
   isZombie,
   roomAt,
   STEP,
   step,
+  stepFrom,
   type Action,
   type Dir,
   type GameEvent,
@@ -15,8 +18,6 @@ import {
   type TileKind,
 } from '@/core'
 import type { Picker, TileTest, Way } from './types'
-
-const DIRS = Object.keys(STEP) as Dir[]
 
 const isBeside = (spot: Spot, x: number, y: number) =>
   Math.abs(spot.x - x) + Math.abs(spot.y - y) === 1
@@ -57,7 +58,20 @@ export class Player {
     return clear ?? (avoid.size > 0 ? this.search(test, new Set()) : undefined)
   }
 
+  /** Further down the restricted area only if there is no other way. */
   private search(test: TileTest, avoid: ReadonlySet<number>): Way | undefined {
+    const { player, ship } = this.state
+    const end = endOf(ship, player)
+    const near = this.searchTo(end, test, avoid)
+    const isAll = end === ship.tiles.length
+    return near ?? (isAll ? undefined : this.searchTo(Infinity, test, avoid))
+  }
+
+  private searchTo(
+    end: number,
+    test: TileTest,
+    avoid: ReadonlySet<number>,
+  ): Way | undefined {
     const { ship, player } = this.state
     if (test(player.x, player.y)) return { steps: 0 }
     const { width } = ship
@@ -69,9 +83,9 @@ export class Player {
     for (const at of queue) {
       const here = { x: at % width, y: Math.floor(at / width) }
       for (const [n, dir] of DIRS.entries()) {
-        const next = { x: here.x + STEP[dir][0], y: here.y + STEP[dir][1] }
+        const next = stepFrom(ship, here, dir)
         const to = next.y * width + next.x
-        const isKnown = steps[to] !== -1 || avoid.has(to)
+        const isKnown = to >= end || steps[to] !== -1 || avoid.has(to)
         if (isKnown || !isOnTheWay(this.state, here, next)) continue
         steps[to] = steps[at]! + 1
         first[to] = at === start ? n : first[at]!
@@ -175,6 +189,12 @@ export class Player {
     }
     const labels = d.choices.map(q => q.label)
     const open = d.choices.flatMap((q, i) => (q.disabled ? [] : [i]))
-    this.act({ t: 'choose', i: pick(labels, open) })
+    const i = pick(labels, open)
+    if (!open.includes(i)) {
+      throw new Error(
+        `No such answer to "${d.pages.at(-1)}": ${labels.join(', ')}`,
+      )
+    }
+    this.act({ t: 'choose', i })
   }
 }

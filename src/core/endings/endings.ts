@@ -4,20 +4,29 @@ import {
   closeDialogue,
   flag,
   inCabin,
+  isOutside,
   moodOf,
   pickFor,
   sysOf,
   type Ctx,
   type Sys,
 } from '../context'
-import { FAVOR_POINTS, favorsOf, isDone } from '../favors'
+import {
+  errandsOf,
+  FAVOR_POINTS,
+  favorsOf,
+  isDone,
+  isOver,
+  pointsFor,
+} from '../favors'
+import { isBelow } from '../grid'
 import { DAY_START, formatClock, MIDNIGHT } from '../time'
 import {
   ABANDONED_EPITAPH,
+  AWAY_EPITAPHS,
   CABIN_EPITAPHS,
   EPITAPHS,
   OUTBREAK_EPITAPHS,
-  OUTSIDE_EPITAPHS,
 } from './constants'
 import type { DeathCause, GameState, Outcome, RunResult } from '../types'
 import type { Epitaph } from './types'
@@ -44,6 +53,8 @@ function breakdown(s: GameState, y: Sys, outcome: Outcome) {
   const { billed = 0, zombies = 0 } = y.flags
   const favors = favorsOf(s)
   const helped = favors.filter(f => isDone(f)).length
+  const errands = errandsOf(s)
+  const over = errands.filter(e => isOver(e))
   const lines = [
     endingLine(s, y, outcome),
     {
@@ -63,6 +74,12 @@ function breakdown(s: GameState, y: Sys, outcome: Outcome) {
     lines.push({
       label: `Favors done: ${helped} of ${favors.length}`,
       points: FAVOR_POINTS * helped,
+    })
+  }
+  if (over.length > 0) {
+    lines.push({
+      label: `Errands below deck: ${over.length} of ${errands.length}`,
+      points: over.reduce((sum, errand) => sum + pointsFor(errand), 0),
     })
   }
   if (billed > 0) {
@@ -140,6 +157,14 @@ function lastLine(c: Ctx, lines: readonly Epitaph[]) {
   )
 }
 
+/** What is said about a night depends on where it is spent. */
+function nightLines(c: Ctx): readonly Epitaph[] {
+  if (flag(c, 'zombies')) return OUTBREAK_EPITAPHS
+  if (inCabin(c)) return CABIN_EPITAPHS
+  if (isBelow(c.s.ship, c.s.player)) return AWAY_EPITAPHS.below
+  return isOutside(c) ? AWAY_EPITAPHS.outside : AWAY_EPITAPHS.indoors
+}
+
 /** Bedtime or midnight, whichever comes first. */
 export function endDay(c: Ctx) {
   if (c.s.result) return
@@ -149,9 +174,7 @@ export function endDay(c: Ctx) {
     return die(c, 'murderedByCrew')
   }
   if (isHome) c.y.flags.home = 1
-  const usual = isHome ? CABIN_EPITAPHS : OUTSIDE_EPITAPHS
-  const lines = flag(c, 'zombies') ? OUTBREAK_EPITAPHS : usual
-  finish(c, 'survived', undefined, lastLine(c, lines))
+  finish(c, 'survived', undefined, lastLine(c, nightLines(c)))
 }
 
 function awardSurvivor(c: Ctx) {
@@ -169,6 +192,10 @@ function awardSurvivor(c: Ctx) {
   if (flag(c, 'steered')) award(c, 'helm')
   if (carries(c, 'names')) award(c, 'witness')
   if (flag(c, 'paidUp')) award(c, 'retail')
+  if (errandsOf(s).every(e => isOver(e))) award(c, 'employee')
+  if (flag(c, 'opened') >= 3) award(c, 'fork')
+  if (flag(c, 'pockets') >= 3 && !flag(c, 'caught')) award(c, 'pockets')
+  if (flag(c, 'tasted')) award(c, 'clean')
 }
 
 /** The result of a run the player walked away from. */

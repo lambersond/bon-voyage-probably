@@ -35,6 +35,18 @@ export const ACHIEVEMENTS: AchievementDef[] = [
   def('sniff', 'Nose Knows', 'Sniff the shrimp, then walk away.'),
   def('mingler', 'Knows Everybody', 'Talk to 15 people in one day.'),
   def('model', 'Model Passenger', 'Live, and end the day with 0 suspicion.'),
+  def('review', 'First Review', 'Write the first review of the laundry.'),
+  def(
+    'employee',
+    'Employee of the Day',
+    'Do all 3 errands below deck in one day and live.',
+  ),
+  def('fork', 'Fork in the Door', 'Pick 3 locks in one day and live.'),
+  def(
+    'pockets',
+    'Hand Luggage',
+    'Empty 3 pockets in one day, never get caught, and live.',
+  ),
   def('broke', 'All Inclusive', 'Live, and end the day with no money left.'),
   def('killjoy', 'Killjoy', 'Give every satisfied guest aboard their bill.'),
   def('eventful', 'Eventful Crossing', 'Live through 8 incidents in one day.'),
@@ -61,6 +73,12 @@ export const ACHIEVEMENTS: AchievementDef[] = [
     true,
   ),
   def('witness', 'Unreliable Witness', 'See inside the boxes and live.', true),
+  def(
+    'clean',
+    'Came Out Clean',
+    'Let two of the crew show you the laundry, and live.',
+    true,
+  ),
   def(
     'retail',
     'Retail Therapy',

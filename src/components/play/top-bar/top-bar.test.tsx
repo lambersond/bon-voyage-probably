@@ -18,8 +18,8 @@ describe('components/play/top-bar', () => {
         onWait={jest.fn()}
       />,
     )
-    // The board says what is lost and what is broken.
-    const name = `Your list: ${goals.length + 2}`
+    // The board says what is lost, what is broken and who needs whom below.
+    const name = `Your list: ${goals.length + 3}`
     expect(screen.getByRole('button', { name })).toBeInTheDocument()
   })
 })

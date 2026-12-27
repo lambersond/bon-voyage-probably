@@ -61,7 +61,7 @@ const DEATHS: Record<DeathCause, Plan> = {
   murderedByCrew: [
     LAZY,
     {
-      prefer: ['Follow them'],
+      prefer: ['Follow them', 'Ask what is in the laundry'],
       errands: [
         { when: always, targets: propsOf('console'), label: 'Press something' },
       ],

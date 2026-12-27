@@ -4,6 +4,7 @@ import {
   hereKind,
   narrate,
   npcName,
+  roomName,
   say,
   take,
   toast,
@@ -11,46 +12,34 @@ import {
   type Ctx,
   type SceneFn,
 } from '../context'
-import { contains } from '../grid'
+import { doorsOf } from '../grid'
 import { pass } from '../minute'
 import { timeAt } from '../time'
 import type { Incident, Rule } from './types'
 
-/** Whether the door of the crew room is close by. */
-function nearCrewRoom(c: Ctx) {
+/** Whether the door of the office is close by. */
+function nearOffice(c: Ctx) {
   const { ship, player } = c.s
   if (hereKind(c) === 'crew') return false
-  const crew = ship.rooms.find(q => q.kind === 'crew')
-  if (!crew) return false
-  const walls = {
-    x: crew.x - 1,
-    y: crew.y - 1,
-    w: crew.w + 2,
-    h: crew.h + 2,
-  }
-  return ship.tiles.some((tile, i) => {
-    if (tile !== 'crewDoor') return false
-    const x = i % ship.width
-    const y = Math.floor(i / ship.width)
-    return (
-      Math.abs(x - player.x) <= 2 &&
-      Math.abs(y - player.y) <= 2 &&
-      contains(walls, x, y)
-    )
-  })
+  const doors = doorsOf(ship, room => room.kind === 'crew')
+  return [...doors.keys()].some(
+    i =>
+      Math.abs((i % ship.width) - player.x) <= 2 &&
+      Math.abs(Math.floor(i / ship.width) - player.y) <= 2,
+  )
 }
 
 const rule: Rule = {
   from: [timeAt(9), timeAt(14)],
   to: timeAt(22),
-  ready: nearCrewRoom,
+  ready: nearOffice,
   setup: c => unlock(c, r => r.kind === 'crew'),
 }
 
-const scene: SceneFn = () => ({
+const scene: SceneFn = c => ({
   incident: 'wrongDoor',
   pages: [
-    'A door marked CREW ONLY is open. The latch has given up.',
+    `A door marked ${roomName(c, 'crew').toUpperCase()} is open. The latch has given up.`,
     'Inside: stacked boxes, a photocopier, and a list of names.',
   ],
   choices: [
