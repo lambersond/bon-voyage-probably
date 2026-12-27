@@ -1,3 +1,4 @@
+export { countCrew } from './clipboard'
 export { makePeace } from './deck-chair-war'
 export { missedMuster, reachMuster } from './iceberg'
 export { INCIDENTS, incidentScenes } from './incidents'

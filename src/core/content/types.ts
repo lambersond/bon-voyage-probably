@@ -18,6 +18,12 @@ export interface Mood {
   carries: (id: ItemId) => boolean
 }
 
+/** Something that hangs on a wall for as long as it is true. */
+export interface Notice {
+  text: string
+  when: (m: Mood) => boolean
+}
+
 export interface Line {
   text: string | readonly string[]
   /** Lines with a condition are said first, while it holds. */

@@ -1,44 +1,50 @@
 /** @jest-environment node */
-import { CREW_ROOMS } from '../constants'
-import { doorsOf } from '../grid'
+import { doorsTo } from '../grid'
 import { generateMainDeck } from './generate-ship'
+import { awakeOn, visit } from '@/test-utils/player'
+import type { GameState } from '../types'
 
-const SEEDS = 1000
+const SHIPS = Array.from({ length: 300 }, (_, n) =>
+  generateMainDeck(`sign-${n}`),
+)
 
-describe('signRooms', () => {
-  const ships = Array.from({ length: SEEDS }, (_, i) =>
-    generateMainDeck(`sign-${i}`),
-  )
-  const rooms = ships.flatMap(ship => ship.rooms)
+const officeOf = ({ ship }: GameState) => ship.rooms.find(r => r.isOffLimits)
 
-  it('puts hardly any room of the main deck off limits, but some', () => {
-    const offLimits = rooms.filter(room => room.isOffLimits)
-    expect(offLimits.length).toBeGreaterThan(SEEDS / 100)
-    expect(offLimits.length).toBeLessThan((SEEDS * 8) / 100)
-    expect(offLimits.every(({ kind }) => CREW_ROOMS.has(kind))).toBe(true)
+describe('the head office', () => {
+  it('is on about four ships in a hundred, and is always locked', () => {
+    const offices = SHIPS.flatMap(ship => ship.rooms.filter(r => r.isOffLimits))
+    expect(offices.length).toBeGreaterThan(SHIPS.length * 0.015)
+    expect(offices.length).toBeLessThan(SHIPS.length * 0.08)
+    for (const room of offices) {
+      expect(room).toMatchObject({
+        kind: 'crew',
+        name: 'Head Office',
+        locked: true,
+      })
+    }
   })
 
-  it('has a sign only on the doors to those', () => {
-    const doors = ships.flatMap(ship =>
-      [...doorsOf(ship, room => CREW_ROOMS.has(room.kind))].map(
-        ([i, room]) => [ship.tiles[i], room] as const,
-      ),
-    )
-    const signed = doors.filter(([tile]) => tile === 'crewDoor')
-    expect(signed.length).toBeGreaterThan(0)
-    expect(signed.every(([, room]) => room.isOffLimits)).toBe(true)
-    expect(ships.flatMap(ship => ship.tiles)).toContain('door')
+  it('says so on the door', () => {
+    const p = awakeOn(s => officeOf(s) !== undefined)
+    const { ship } = p.state
+    const doors = doorsTo(ship, officeOf(p.state)!.id).map(at => ({
+      x: at % ship.width,
+      y: Math.floor(at / ship.width),
+    }))
+    expect(visit(p, doors).said).toContain('HEAD OFFICE')
   })
 
-  it('calls an office by its name, unless guests must keep out', () => {
-    const offices = rooms.filter(({ kind }) => kind === 'crew')
-    const names = (isOffLimits: boolean) =>
-      new Set(
-        offices
-          .filter(room => (room.isOffLimits ?? false) === isOffLimits)
-          .map(({ name }) => name),
-      )
-    expect(names(true)).toEqual(new Set(['Crew Only']))
-    expect(names(false)).toEqual(new Set(['Guest Relations', 'Complaints']))
+  it('has the tips of every bar, for whoever gets in', () => {
+    const p = awakeOn(s => officeOf(s) !== undefined)
+    const { id } = officeOf(p.state)!
+    const { ship, stats } = p.state
+    const rooms = ship.rooms.map(r => ({ ...r, locked: false }))
+    p.state = { ...p.state, ship: { ...ship, rooms } }
+    const jars = ship.props.filter(q => q.id === 'crate1' && q.roomId === id)
+    expect(visit(p, jars, 'Take the tips').said).toContain('Forty tip jars')
+    expect(p.state.stats.money).toBe(stats.money + 60)
+    // And a few for the way there.
+    expect(p.state.stats.suspicion).toBeGreaterThan(stats.suspicion + 10)
+    expect(visit(p, jars).said).toContain('They are empty again.')
   })
 })

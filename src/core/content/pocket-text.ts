@@ -94,7 +94,7 @@ export const POCKETS: Record<string, Pocket> = {
   deckhand: { text: 'A paint brush, still wet. So is the pocket.' },
   escort: { text: 'A small mirror. On the back it says: CORNERS UP.' },
   mechanic: {
-    text: 'A screwdriver. It has been used. You take it in for questioning.',
+    text: 'A screwdriver, still in its wrapper. You take it in for questioning.',
     gets: 'screwdriver',
   },
   storekeeper: { text: 'A list of what is in this pocket. It says: 1 LIST.' },

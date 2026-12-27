@@ -192,6 +192,10 @@ function awardSurvivor(c: Ctx) {
   if (flag(c, 'steered')) award(c, 'helm')
   if (carries(c, 'names')) award(c, 'witness')
   if (flag(c, 'paidUp')) award(c, 'retail')
+  if (errandsOf(s).every(e => isOver(e))) award(c, 'employee')
+  if (flag(c, 'opened') >= 3) award(c, 'fork')
+  if (flag(c, 'pockets') >= 3 && !flag(c, 'caught')) award(c, 'pockets')
+  if (flag(c, 'tasted')) award(c, 'clean')
 }
 
 /** The result of a run the player walked away from. */

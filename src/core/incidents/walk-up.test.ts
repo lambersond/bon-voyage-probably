@@ -4,9 +4,9 @@ import { deckAt } from '../grid'
 import { MIDNIGHT } from '../time'
 import { onDeck, type Player } from '@/test-utils/player'
 
-/** Somebody at the bottom of the ship who has been noticed this much. */
-function deepDown(suspicion: number, changes: Partial<Sys> = {}): Player {
-  const p = onDeck(14)
+/** Somebody who has been noticed this much, at the bottom of the ship. */
+function noticed(suspicion: number, changes: Partial<Sys> = {}, deck = 14) {
+  const p = onDeck(deck)
   p.state = {
     ...p.state,
     stats: { ...p.state.stats, suspicion },
@@ -38,7 +38,7 @@ function answer(p: Player, label: string) {
 
 describe('whoever is caught in the restricted area', () => {
   it('is walked up to deck 10 for the form', () => {
-    const p = deepDown(58)
+    const p = noticed(58)
     expect(deckOf(p)).toBe(14)
     const said = answer(p, 'Apologize and fill in a form')
     expect(said).toContain('They walk you up to deck 10.')
@@ -47,36 +47,60 @@ describe('whoever is caught in the restricted area', () => {
     expect(p.state.bag).toEqual(['sticker'])
   })
 
-  it('outlives a form that takes until midnight', () => {
-    const p = deepDown(58)
-    p.state = { ...p.state, clock: MIDNIGHT - 25 }
-    answer(p, 'Apologize and fill in a form')
-    expect(p.state.result?.outcome).toBe('survived')
-  })
+  it.each([60, 75, 95])(
+    'outlives a form that takes until midnight, with %i suspicion',
+    suspicion => {
+      const file = { scene: { id: 'file', arg: '' } }
+      const p = noticed(suspicion, { queue: [file] })
+      choicesFor(p)
+      p.state = { ...p.state, clock: MIDNIGHT - 25 }
+      answer(p, 'Apologize and fill in a form')
+      expect(p.state.clock).toBe(MIDNIGHT)
+      expect(p.state.result?.outcome).toBe('survived')
+    },
+  )
 
   it('may stay after a question, for now', () => {
-    const p = deepDown(58)
+    const p = noticed(58)
     answer(p, 'Ask what is in the laundry')
     expect(deckOf(p)).toBe(14)
   })
 
   it('is let go on deck 10 by those who take money', () => {
-    const p = deepDown(99)
+    const p = noticed(99)
     const said = answer(p, 'Find $75 in your pocket')
     expect(said).toContain('They walk you up to deck 10')
     expect(deckOf(p)).toBe(10)
     expect(p.state.stats.suspicion).toBeLessThan(60)
   })
 
+  it.each([
+    [14, 'Find $75'],
+    [14, 'Use '],
+    [14, LOST],
+    [10, 'Shout for witnesses'],
+  ])(
+    'is safe that night from those who have let them go: deck %i, %s',
+    (deck, start) => {
+      const p = noticed(100, { flags: { ally: 1 } }, deck)
+      p.state = { ...p.state, clock: MIDNIGHT - 8 }
+      const { label } = choicesFor(p).find(q => q.label.startsWith(start))!
+      answer(p, label)
+      while (!p.over) p.act({ t: 'wait' })
+      expect(p.state.clock).toBe(MIDNIGHT)
+      expect(p.state.result?.outcome).toBe('survived')
+    },
+  )
+
   it('is taken up once for saying that they are lost, not for shouting', () => {
-    const p = deepDown(99)
+    const p = noticed(99)
     const { clock } = p.state
     const said = answer(p, LOST)
     expect(said).toContain('They walk you up to deck 10')
     expect(deckOf(p)).toBe(10)
     expect(p.state.stats.suspicion).toBeLessThan(65)
     expect(p.state.clock).toBeGreaterThanOrEqual(clock + 30)
-    const next = deepDown(99, { flags: { strayed: 1 } })
+    const next = noticed(99, { flags: { strayed: 1 } })
     const choices = choicesFor(next)
     expect(choices.find(({ label }) => label === LOST)?.disabled).toBe(true)
     expect(choices.map(({ label }) => label)).not.toContain(
@@ -86,13 +110,13 @@ describe('whoever is caught in the restricted area', () => {
 
   it('may have a cookie, where somebody has asked nicely', () => {
     const flags = { 'done:invite': 1, cookies: 1 }
-    const p = deepDown(99, { flags })
+    const p = noticed(99, { flags })
     const said = answer(p, 'Go along, for the cookies')
     expect(said).toContain('There are cookies. We did not know that.')
     expect(p.here()).toBe('laundry')
     expect(p.over).toBe(false)
     expect(p.state.stats.suspicion).toBeLessThan(45)
-    const labels = choicesFor(deepDown(99, { flags: { ...flags, tasted: 1 } }))
+    const labels = choicesFor(noticed(99, { flags: { ...flags, tasted: 1 } }))
     expect(labels.map(({ label }) => label)).not.toContain(
       'Go along, for the cookies',
     )
@@ -100,7 +124,7 @@ describe('whoever is caught in the restricted area', () => {
 
   it('is not looked for by anybody else', () => {
     const followUps = [{ id: 'billBack', at: 0 }]
-    const p = deepDown(10, { followUps })
+    const p = noticed(10, { followUps })
     p.act({ t: 'wait' })
     expect(p.state.phase).toBe('explore')
     p.act({ t: 'move', dir: 'up' })

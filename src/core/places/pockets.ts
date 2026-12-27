@@ -88,6 +88,7 @@ function reachInto(c: Ctx, npc: Npc) {
   if (!comeClose(c, npc)) return
   if (!chance(c, percent)) return getCaught(c, npc)
   setFlag(c, `picked:${npc.id}`)
+  setFlag(c, 'pockets', flag(c, 'pockets') + 1)
   const { text, money, suspicion, health, gets, isLesson } = POCKETS[npc.id]!
   if (money) stat(c, 'money', money)
   if (suspicion) stat(c, 'suspicion', suspicion)
@@ -101,6 +102,7 @@ function getCaught(c: Ctx, { id, name }: Npc) {
   c.ev.push({ t: 'spoke', npcId: id })
   if (isPractice(id)) return say(c, name, POCKET_TEXT.mate)
   setFlag(c, `picked:${id}`)
+  setFlag(c, 'caught')
   open(c, 'caught', id)
 }
 

@@ -210,7 +210,7 @@ export const BELOW_LINES: Record<string, readonly Line[]> = {
       when: m => m.carries('overalls'),
     },
     {
-      text: 'The other one does the talking, and I do the smiling. We tried it the other way round. It was worse.',
+      text: 'The other one does the talking, and I do the smiling. We tried it the other way around. It was worse.',
     },
     {
       text: 'Yes, that is a sack. It is for laundry. We are going there anyway.',
@@ -225,7 +225,7 @@ export const BELOW_LINES: Record<string, readonly Line[]> = {
       text: 'Sit down. This is our break from guests. No, stay. We can have it together.',
     },
     {
-      text: "You are down for eight o'clock. Wear good shoes. It is mostly stairs.",
+      text: 'You are down for tonight. Wear good shoes. It is mostly stairs.',
       when: m => m.suspicion >= 60,
     },
     {
@@ -377,7 +377,7 @@ export const BELOW_LINES: Record<string, readonly Line[]> = {
       when: m => m.suspicion >= 50,
     },
     {
-      text: 'I hear that nobody up there wants to go home any more. Beginners.',
+      text: 'I hear that nobody up there wants to go home anymore. Beginners.',
       when: m => m.zombies > 0,
     },
     {

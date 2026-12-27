@@ -1,4 +1,5 @@
 /** @jest-environment node */
+import { PROP_TEXT } from '../content'
 import { LOCK_TEXT, PINS } from '../content/lock-text'
 import { sysOf } from '../context'
 import { createGame } from '../engine'
@@ -98,6 +99,24 @@ const wrongAnswer = (page: string) => {
 const lockOf = ({ state }: Player, { id }: Room) =>
   state.ship.rooms.find(r => r.id === id)!.locked
 
+const suspect = (p: Player, suspicion: number) => {
+  p.state = { ...p.state, stats: { ...p.state.stats, suspicion } }
+}
+
+/** At a lock on this deck, just when somebody comes along. */
+function heardOn(deck: number) {
+  for (const seed of SEEDS) {
+    const p = withFork(onDeck(deck, seed))
+    const [room] = lockedOn(p.state, deck, isEmpty(p.state))
+    if (!room) continue
+    toDoor(p, room)
+    choose(p, 'Pick the lock')
+    choose(p, answerTo(pageOf(p))!)
+    if (readOn(p).includes(LOCK_TEXT.steps)) return p
+  }
+  throw new Error('Nobody ever comes along')
+}
+
 describe('a locked door', () => {
   it('says once a day what would fit the keyhole', () => {
     const { p, room } = atCabin({ bag: [] })
@@ -106,17 +125,33 @@ describe('a locked door', () => {
     expect(readOn(p)).not.toContain(LOCK_TEXT.keyhole)
   })
 
+  it('has no advice for whoever has had a fork', () => {
+    const p = withFork(awake(SEEDS[0]!), { bag: [] })
+    visit(p, p.props('buffetCounter'), 'Pocket a bent fork')
+    p.state = { ...p.state, bag: [] }
+    toDoor(p, emptyCabins(p.state)[0]!)
+    expect(readOn(p)).not.toContain(LOCK_TEXT.keyhole)
+  })
+
   it('opens for whoever listens to the pins', () => {
-    const failed = SEEDS.flatMap(seed => {
+    const days = SEEDS.map(seed => {
       const { p, room } = atCabin({}, seed)
-      const { suspicion } = p.state.stats
+      const { money, suspicion } = p.state.stats
       choose(p, 'Pick the lock')
       const read = pick(p)
-      const isLoud = p.state.stats.suspicion > suspicion + 10
-      const isOpen = !lockOf(p, room) && read.includes(LOCK_TEXT.open)
-      return isOpen && !isLoud ? [] : [seed]
+      return {
+        isOpen: !lockOf(p, room) && read.includes(LOCK_TEXT.open),
+        found: p.state.stats.money - money,
+        // It fades by a point every half hour.
+        cost: p.state.stats.suspicion - suspicion,
+      }
     })
-    expect(failed).toEqual([])
+    expect(days.filter(({ isOpen }) => !isOpen)).toEqual([])
+    const [honest, thieves] = [false, true].map(isRich =>
+      days.filter(({ found }) => found > 0 === isRich).map(q => q.cost),
+    )
+    expect(Math.max(...honest!)).toBe(0)
+    expect(Math.min(...thieves!)).toBeGreaterThanOrEqual(9)
   })
 
   it('makes a noise at every mistake, until the fork breaks', () => {
@@ -189,6 +224,40 @@ describe('a locked door', () => {
     expect(pageOf(p)).toMatch(/^Pin 2 of 2\. /)
   })
 
+  it('is seen half the time by whoever comes along', () => {
+    const costs = SEEDS.slice(0, 40).flatMap(seed => {
+      const { p } = atCabin({}, seed)
+      choose(p, 'Pick the lock')
+      choose(p, answerTo(pageOf(p))!)
+      if (!readOn(p).includes(LOCK_TEXT.steps)) return []
+      const { suspicion } = p.state.stats
+      choose(p, 'Keep going')
+      return [p.state.stats.suspicion - suspicion]
+    })
+    expect(new Set(costs)).toEqual(new Set([0, 15]))
+  })
+
+  it('can wait for as long as somebody reads the plan on the wall', () => {
+    const p = heardOn(14)
+    const { clock, stats } = p.state
+    choose(p, 'Read the fire plan')
+    expect(p.state.clock).toBe(clock + 10)
+    expect(p.state.stats.suspicion).toBeLessThanOrEqual(stats.suspicion)
+  })
+
+  it('is left behind when they walk the player up to the guests', () => {
+    const p = withFork(onDeck(11))
+    toDoor(p, lockedOn(p.state, 11, isEmpty(p.state))[0]!)
+    suspect(p, 57)
+    choose(p, 'Pick the lock')
+    choose(p, wrongAnswer(pageOf(p))!)
+    readOn(p)
+    choose(p, 'Apologize and fill in a form')
+    expect(readOn(p).at(-1)).toContain('HELLO I AM ALLOWED')
+    expect(p.state.phase).toBe('explore')
+    expect(deckAt(p.state.ship, p.state.player).number).toBe(10)
+  })
+
   it('explains the answers at the first one, and their price later', () => {
     const { p, room } = atCabin()
     const hints = () => p.state.dialogue!.choices.map(({ hint }) => hint)
@@ -229,10 +298,14 @@ describe('a locked door', () => {
     )
     const [room] = lockedOn(p.state, 9, r => r.kind === 'crew')
     toDoor(p, room!)
-    expect(readOn(p)[0]).toBe(LOCK_TEXT.denied)
+    expect(PROP_TEXT.officeDoor).toContain(readOn(p)[0])
     expect(p.state.dialogue!.choices[0]!.hint).toContain('+8 suspicion')
+    // They speak first, whatever is in the file.
+    suspect(p, 55)
     choose(p, 'Pick the lock')
-    expect(pick(p).join(' ')).toContain('We have a bell.')
+    const read = pick(p)
+    const click = read.findIndex(page => page.startsWith('Click. It opens.'))
+    expect(read[click + 1]).toContain('We have a bell.')
     expect(lockOf(p, room!)).toBe(false)
   })
 

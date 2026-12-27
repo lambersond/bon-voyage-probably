@@ -42,9 +42,10 @@ export const PINS: readonly Pin[] = [
 export const LOCK_TEXT = {
   keyhole:
     'There is a keyhole, about as wide as a fork. The buffet has forks. There is one in your wardrobe, too.',
-  /** For whoever knocks where somebody is in. */
-  denied: 'Locked. Somebody inside says that nobody is inside.',
+  /** For whoever knocks where somebody hides. */
   hiding: 'Locked. Behind the door, somebody holds their breath.',
+  headOffice:
+    'Locked. HEAD OFFICE, says the sign. GUESTS ARE ASKED NOT TO FIND THIS DOOR.',
   /** After the first mistake with a fork, and after the second. */
   scrapes: [
     'Scrape. That was loud. The fork is a little more bent. So is your story.',
@@ -56,7 +57,7 @@ export const LOCK_TEXT = {
     'Click. Then steps. Somebody is coming, and they are whistling one of the nine songs.',
   /** For whoever has walked away from that, and comes back. */
   again:
-    'The steps again, and the same song. They have got to the end of the corridor, and turned around.',
+    'The steps again, and the same song. They have reached the end of the corridor, and turned around.',
   plan: 'IN CASE OF FIRE, says the plan, STAY CALM AND PAY AT THE EXIT. The whistling goes by.',
   ignored: 'They walk by. They are busy looking for the high note.',
   asked: '"Lost?" they ask. "Yes," you say, with a fork in the door.',

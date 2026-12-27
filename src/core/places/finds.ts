@@ -4,7 +4,6 @@ import {
   flag,
   narrate,
   open,
-  say,
   setFlag,
   shortName,
   take,
@@ -135,7 +134,7 @@ const NOTHING_NEW: Find = {
 }
 
 /** Said by whoever looks up from their desk. */
-const BELL = 'We have a bell. It is right next to your fork.'
+const BELL = '"We have a bell. It is right next to your fork."'
 
 /** What lies there. It is something else behind every door of the day. */
 function findAt(c: Ctx, kind: RoomKind, n: number): Find | undefined {
@@ -147,13 +146,14 @@ function findAt(c: Ctx, kind: RoomKind, n: number): Find | undefined {
   return nth < list.length ? list[(start + nth) % list.length] : NOTHING_NEW
 }
 
-function surprise(c: Ctx, { id, name, staff }: Npc) {
+/** They speak at once, before anybody comes with a file. */
+function surprise(c: Ctx, { id, staff }: Npc) {
   narrate(
     c,
     `Click. It opens. ${shortName(c, id)} looks at the door, at you, and at the fork.`,
+    staff ? BELL : '"This is not what it looks like. Is it?"',
   )
   if (staff) stat(c, 'suspicion', RUDE)
-  say(c, name, staff ? BELL : 'This is not what it looks like. Is it?')
 }
 
 /** For whoever has just picked the lock, and stands in the door. */

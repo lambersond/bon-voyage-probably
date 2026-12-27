@@ -1,6 +1,6 @@
 import { CREW_ROOMS } from '../constants'
 import { Retry, type Builder } from './builder'
-import { PRIVATE } from './locks'
+import { PRIVATE } from './constants'
 import type { Room, RoomKind } from '../types'
 
 /** Rooms that are open to the deck, or that are the way to others. */

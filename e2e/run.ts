@@ -23,6 +23,7 @@ import { offline } from './scenarios/offline'
 import { outbreak } from './scenarios/outbreak'
 import { phone } from './scenarios/phone'
 import { pictures } from './scenarios/pictures'
+import { pocket } from './scenarios/pocket'
 import { resuming } from './scenarios/resume'
 import { signIn } from './scenarios/sign-in'
 import { voyage } from './scenarios/voyage'
@@ -37,6 +38,7 @@ const BESIDE = [
   decks,
   favors,
   errand,
+  pocket,
   offline,
   cheating,
   signIn,

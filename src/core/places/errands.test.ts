@@ -1,12 +1,14 @@
 /** @jest-environment node */
-import { sysOf } from '../context'
+import { sysOf, type Ctx } from '../context'
 import { describeTarget } from '../engine'
 import { ERRANDS, errandsOf, favorViews, stepOf } from '../favors'
 import { deckAt } from '../grid'
 import { watchAt } from '../minute'
+import { errandScenes } from './errands'
 import { goalPlace } from './goal-place'
 import { answerTo } from '@/test-utils/pick-lock'
 import {
+  awake,
   awakeOn,
   onDeck,
   toStairs,
@@ -89,6 +91,21 @@ describe('an errand', () => {
     p.state = { ...p.state, sys, stats: { ...stats, money: 0 } }
     follow(p, 'paris')
     expect(p.state.stats.money).toBe(40)
+    // Whoever has been to Paris may sit down and eat.
+    const healed = { t: 'stat', stat: 'health', delta: expect.any(Number) }
+    expect(p.events).toContainEqual(healed)
+  })
+
+  it('has no time for the long answers during a countdown', () => {
+    const p = dayWith('applause')
+    follow(p, 'applause', 1)
+    const urgent = { kind: 'wave', until: 2000 }
+    const c = { s: p.state, y: { ...sysOf(p.state), urgent } }
+    const { choices } = errandScenes.errand!(c as unknown as Ctx, 'applause')
+    expect(choices.map(({ disabled = false }) => disabled)).toEqual([
+      true,
+      false,
+    ])
   })
 
   it('can be turned down, and taken on later', () => {
@@ -118,8 +135,18 @@ describe('an errand', () => {
     const { stats } = seen.findLast(s => isAsked(s))!
     expect(p.state.stats).toEqual({
       ...stats,
-      suspicion: stats.suspicion - 20,
+      suspicion: stats.suspicion - 12,
     })
+  })
+
+  it.each([
+    [9, false],
+    [12, true],
+  ])('is talked about where it is paid: deck %i', (number, isBelow) => {
+    const { state } = number === 9 ? awake('deck') : onDeck(number)
+    const c = { s: state, y: sysOf(state) } as unknown as Ctx
+    const [, goodWord] = errandScenes.errandPaid!(c, 'manual:0').choices
+    expect(goodWord!.hint!.includes('down here')).toBe(isBelow)
   })
 
   it('makes friends of the crew of a deck', () => {
@@ -138,6 +165,19 @@ describe('an errand', () => {
     p.act({ t: 'interact' })
     toStairs(p, deck)
     expect(describeTarget(p.state)).toBe('Down to deck 14: they know you there')
+  })
+
+  it('is not followed by questions about who the player is', () => {
+    const p = dayWith('part')
+    const read = new Set<string>()
+    // Enough for somebody with a clipboard, by the end of the answer.
+    p.onStep = (_, __, { dialogue }) => {
+      sysOf(p.state).flags.gathered = dialogue ? 23 : 0
+      if (dialogue) read.add(dialogue.pages[dialogue.page]!)
+    }
+    follow(p, 'part')
+    expect([...read].join(' ')).toContain('It fits. The light goes out.')
+    expect([...read].join(' ')).not.toContain('a clipboard')
   })
 
   it('is posted on the notice board, if it begins up there', () => {
@@ -182,6 +222,15 @@ describe('an errand', () => {
     const state = { ...p.state, ship: { ...p.state.ship, npcs } }
     const { hint } = favorViews(state).find(f => f.id === 'judy')!
     expect(hint).toBe('Trudy is satisfied. A bill would help')
+    // Nobody is led to a zombie with empty hands.
+    const { props } = p.state.ship
+    const bars = props.filter(({ kind }) => kind === 'barCounter')
+    const placeWith = (bag: GameState['bag']) =>
+      goalPlace({ ...state, bag }, 'judy')!
+    expect(bars).toContainEqual(expect.objectContaining(placeWith([])))
+    expect(p.npc('lost')).toEqual([
+      expect.objectContaining(placeWith(['bills'])),
+    ])
   })
 
   it('has another way for whoever has no fork left', () => {
@@ -196,5 +245,19 @@ describe('an errand', () => {
     )
     expect(p.state.bag).toEqual(['fork'])
     expect(stepOf(errandOf(p, 'paris'))!.npc).toBeUndefined()
+  })
+
+  it('has a shorter way for whoever is down there without a fork', () => {
+    const p = dayWith('paris')
+    follow(p, 'paris', 1)
+    const { player, ship } = p.state
+    const { to } = ship.stairs.find(q => deckAt(ship, q.to).number === 12)!
+    p.state = { ...p.state, bag: [], player: { ...player, ...to } }
+    expect(viewOf(p, 'paris')!.hint).toContain('So has the crew mess')
+    const cook = goalPlace(p.state, 'paris')!
+    expect(p.npc('messcook')).toEqual([expect.objectContaining(cook)])
+    // They may have an errand of their own, and that comes first.
+    for (let n = 0; n < 2; n++) visit(p, [cook], 'Ask for a bent fork')
+    expect(p.state.bag).toEqual(['fork'])
   })
 })

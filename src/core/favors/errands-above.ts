@@ -84,7 +84,7 @@ export const ERRANDS_ABOVE: Record<string, ErrandDef> = {
             hint: 'Below deck 10 the crew will notice you',
             gets: 'fork',
             reply: [
-              'Listen to each pin before you push it. They are like guests. No two of them want the same.',
+              'Listen to each pin before you push it. They are like guests. Every one of them has a complaint.',
             ],
           },
           NOT_TODAY,
@@ -299,7 +299,7 @@ export const ERRANDS_ABOVE: Record<string, ErrandDef> = {
       },
       {
         npc: 'band',
-        todo: 'Say who is clapping to {who}',
+        todo: 'Bring the name of the fan to {who}',
         pages: ['Well? Who is it? Is it a critic?'],
         answers: [
           {

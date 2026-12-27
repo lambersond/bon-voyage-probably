@@ -1,7 +1,7 @@
 /** @jest-environment node */
-import { doorsTo } from '../grid'
-import { favorViews, type GameState } from '@/core'
+import { favorViews } from '@/core'
 import { EXPERT, playDay, type Script } from '@/test-utils/bot'
+import { lockedDoors } from '@/test-utils/pick-lock'
 import { playMany } from '@/test-utils/tally'
 
 /** Nothing on their mind but what others would like, wherever it leads. */
@@ -38,21 +38,14 @@ describe('errands below deck', () => {
   })
 })
 
-/** The doors that nobody would open to somebody without a fork. */
-function lockedDoors({ ship }: GameState) {
-  const { npcs, rooms, width } = ship
-  return rooms
-    .filter(
-      ({ id, kind, locked }) =>
-        locked && !(kind === 'cabin' && npcs.some(n => n.roomId === id)),
-    )
-    .flatMap(({ id }) => doorsTo(ship, id))
-    .map(at => ({ x: at % width, y: Math.floor(at / width) }))
-}
-
 /** Opens every door there is until the evening, and takes what is there. */
 const BURGLAR: Script = {
-  prefer: ['Open the safe', 'Put them on', 'Take the $', 'Read the fire plan'],
+  prefer: [
+    'Open the safe',
+    'Borrow the suit',
+    'Take the $',
+    'Read the fire plan',
+  ],
   errands: [
     {
       when: ({ state }) => !state.bag.includes('fork'),
@@ -84,8 +77,9 @@ describe('picking every lock', () => {
 
   it('takes a day, and is noticed', () => {
     expect(Math.min(...opened)).toBeGreaterThan(5)
-    const inTrouble = peaks.filter(peak => peak >= FILE)
-    expect(inTrouble.length).toBeGreaterThan(tally.runs / 2)
+    // Not every day ends with a file, but no day is far from it.
+    expect(Math.min(...peaks)).toBeGreaterThan(FILE / 2)
+    expect(Math.max(...peaks)).toBeGreaterThanOrEqual(FILE)
   })
 
   it('is no way to get rich, or killed', () => {

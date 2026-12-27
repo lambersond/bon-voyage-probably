@@ -16,7 +16,7 @@ import {
   type SceneChoice,
   type SceneFn,
 } from '../context'
-import { minute, pass, watchAt } from '../minute'
+import { minute, passUnseen, watchAt } from '../minute'
 import { hash } from '../rng'
 import { NOISE, PIN_COUNT, SAFE } from './constants'
 import { openCabin } from './favors'
@@ -46,6 +46,8 @@ const hashOf = ({ s }: Ctx, ...words: (string | number)[]) =>
 export function takeFork(c: Ctx) {
   take(c, 'fork')
   setFlag(c, 'bends', 0)
+  // From now on nobody has to explain what a keyhole is for.
+  setFlag(c, 'keyhole')
 }
 
 /** For whoever has none. Nobody counts them. */
@@ -187,7 +189,7 @@ export const lockScenes: Record<string, SceneFn> = {
         disabled: busy(c),
         run: q => {
           setFlag(q, `steps:${roomId}`, GONE)
-          pass(q, PLAN_MINUTES)
+          passUnseen(q, PLAN_MINUTES)
           narrate(q, LOCK_TEXT.plan)
           open(q, 'lock', roomId)
         },

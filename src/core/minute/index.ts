@@ -1,5 +1,5 @@
 export { cleanUp } from './clean-up'
-export { minute, pass } from './minute'
+export { minute, pass, passUnseen } from './minute'
 export { setOutbreak } from './outbreak'
 export { clearUrgent, setUrgent } from './urgent'
 export { noticedEvery, paceOf, watchAt } from './trespass'

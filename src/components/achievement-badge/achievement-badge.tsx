@@ -25,6 +25,10 @@ const PICTURES: Record<string, ReactNode> = {
   sniff: prop('buffetCounter', 1),
   mingler: <Person sprite='passengerA' scale={2} />,
   model: <Person sprite='officer' scale={2} />,
+  review: prop('washer'),
+  employee: prop('rota'),
+  fork: item('fork'),
+  pockets: <Icon name='bag' scale={3} />,
   broke: <Icon name='money' scale={3} />,
   killjoy: <Person sprite='passengerB' scale={2} isZombie />,
   eventful: prop('wardrobe'),
@@ -36,6 +40,7 @@ const PICTURES: Record<string, ReactNode> = {
   helm: prop('helm'),
   inspection: item('keys'),
   witness: prop('crate'),
+  clean: item('cleanTowel'),
   retail: <Person sprite='player' scale={2} isZombie />,
 }
 

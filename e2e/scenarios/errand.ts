@@ -76,12 +76,12 @@ async function bringItBack({ check }: Tools, page: Page) {
   await go(page, player => say(player, 'Take the towel manual'))
   const { bag, stats } = await readState(page)
   check('it goes into the bag', bag.includes('manual'), bag)
+  await page.getByText('They know you on deck 11 now').waitFor()
+  check('and nobody minds a friend on that deck', true)
   await skipTo(page, player => leadTo(player, 'Give the towel manual'))
   await go(page, player => say(player, 'Give the towel manual', 'Take the $40'))
   const after = await readState(page)
   check('it is paid', after.stats.money === stats.money + 40, after.stats)
-  await page.getByText('They know you on deck 11 now').waitFor()
-  check('and nobody minds a friend on that deck', true)
 }
 
 /** Something to do on the crew's decks, with a lock on the way. */

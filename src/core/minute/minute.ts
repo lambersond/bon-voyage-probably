@@ -70,6 +70,13 @@ export function pass(c: Ctx, minutes: number) {
   for (let i = 0; i < minutes && !c.s.result; i++) minute(c)
 }
 
+/** Time in which nobody minds the player, wherever that is. */
+export function passUnseen(c: Ctx, minutes: number) {
+  setFlag(c, 'unseen')
+  pass(c, minutes)
+  setFlag(c, 'unseen', 0)
+}
+
 /** Shared rooms are as germy as the ship. */
 const mingle = (c: Ctx) => pickUpGerms(c, Math.floor((c.s.outbreak + 3) / 2))
 

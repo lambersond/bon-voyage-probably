@@ -14,6 +14,7 @@ import {
 import { reachToilet } from '../incidents'
 import { pass } from '../minute'
 import { settleDown } from '../pastimes'
+import { readBoard } from './look-around'
 import { offers } from './offers'
 import { pickUp } from './pick-up'
 import { prose } from './prose'
@@ -114,7 +115,7 @@ export function useProp(c: Ctx, prop: Prop) {
       const tasks = noticesFrom(c.s, 'below')
       narrate(
         c,
-        prose(c, 'rota', prop.x + prop.y),
+        readBoard(c) ?? prose(c, 'rota', prop.x + prop.y),
         ...tasks.map(({ id }) => ERRANDS[id]!.notice),
       )
       for (const task of tasks) hear(c, task)

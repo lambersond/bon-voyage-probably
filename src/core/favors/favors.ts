@@ -2,6 +2,7 @@ import {
   flag,
   inEarshot,
   part,
+  remark,
   setFlag,
   shortName,
   sysOf,
@@ -148,7 +149,7 @@ export function callOut(c: Ctx) {
     const wish = callFor(id)
     if (isKnown || !wish || flag(c, `called:${id}`)) continue
     if (!inEarshot(c, wish.owner)) continue
+    if (!remark(c, `${shortName(c, wish.owner)}: "${wish.call}"`)) return
     setFlag(c, `called:${id}`)
-    toast(c, `${shortName(c, wish.owner)}: "${wish.call}"`)
   }
 }

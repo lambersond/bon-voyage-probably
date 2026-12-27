@@ -14,6 +14,16 @@ export const SHIP_NAMES = [
   'MV Damp Majesty',
 ]
 
+/** Crew areas and the cabins of other people. Where they work stays open. */
+export const PRIVATE: ReadonlySet<RoomKind> = new Set<RoomKind>([
+  'cabin',
+  'crew',
+  'bridge',
+  'bunks',
+  'stores',
+  'control',
+])
+
 /** Rooms every ship has, hardest to place first. */
 export const NEEDS: readonly Need[] = [
   { kind: 'theatre', area: 28, side: 4 },
@@ -33,7 +43,7 @@ export const NEEDS: readonly Need[] = [
 export const ROOM_NAMES: Partial<Record<RoomKind, readonly string[]>> = {
   buffet: ['The Bottomless Trough', 'Second Helpings', 'The Sneeze Guard'],
   bar: ['The Tilted Glass', 'Bar None Of The Above', 'The Listing Lounge'],
-  pool: ['Lido Deck', 'The Splash Liability', 'The Warm Pool'],
+  pool: ['The Lido', 'The Splash Liability', 'The Warm Pool'],
   medical: ['The Medical Center', 'The Sick Bay', 'The Wellness Desk'],
   muster: ['Muster Station A', 'Muster Station B', 'Muster Station Q'],
   theatre: ['The Grand-ish Theatre', 'The Velvet Rope', 'Encore Hall'],

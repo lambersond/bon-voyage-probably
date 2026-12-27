@@ -101,6 +101,17 @@ describe('the end of the day', () => {
     })
   })
 
+  it('has a badge for three pockets, but not for whoever was caught', () => {
+    const badges = [0, 1].map(caught => {
+      const p = awake('deck')
+      const sys = { ...sysOf(p.state), flags: { pockets: 3, caught } }
+      p.state = { ...p.state, sys }
+      billFor(p)
+      return p.earned('pockets')
+    })
+    expect(badges).toEqual([true, false])
+  })
+
   it('has a surcharge and a last line for whoever survived zombies', () => {
     const lines = new Set(
       OUTBREAK_EPITAPHS.map(line =>

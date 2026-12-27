@@ -40,6 +40,9 @@ export const HERMIT: Style = {
 
 /** Answers a sensible person gives, by how they start. First match wins. */
 export const WISE = [
+  'Stand with the pipes',
+  'Say that you are lost',
+  'Read the fire plan',
   'Give the',
   'Say hello',
   'Say that you were putting',

@@ -1,6 +1,7 @@
 /** @jest-environment node */
 import { deckAt, distances, lookup, tileAt, tileOf } from '../grid'
 import { watchAt } from '../minute'
+import { timeAt } from '../time'
 import { atStairs, onDeck, type Player } from '@/test-utils/player'
 import type { GameState, Npc, Spot } from '../types'
 
@@ -72,6 +73,41 @@ describe('the rope at the stairs to the restricted area', () => {
   })
 })
 
+/** What the rope says to somebody with this on their list. */
+function ropeAt(id: string, clock: number, pace = 2) {
+  const p = onDeck(10)
+  climb(p, stairsTo(p.state, 11))
+  // Not every goal is called on the list what it is called in the rules.
+  const goal = { label: 'Find out', hint: '', opensAt: 0, points: 0 }
+  const goals = [{ ...goal, id, status: 'open' as const }]
+  p.state = { ...p.state, clock, goals, pace, dialogue: undefined }
+  p.state.phase = 'explore'
+  p.act({ t: 'move', dir: 'up' })
+  const { choices, pages } = p.state.dialogue!
+  return { pages, hint: choices.map(q => q.hint).join(' ') }
+}
+
+describe('the rope and the list', () => {
+  it('says what will be over by the time that somebody is back', () => {
+    expect(ropeAt('lunch', timeAt(13)).pages.at(-1)).toBe(
+      'Your list says: Find out, by 1:45 PM. That leaves 45 minutes.',
+    )
+    expect(ropeAt('lunch', timeAt(12)).pages).toHaveLength(2)
+    expect(ropeAt('lunch', timeAt(12), 1).pages).toHaveLength(3)
+    expect(ropeAt('lunch', timeAt(14)).pages).toHaveLength(2)
+  })
+
+  it('says how long that is', () => {
+    const hints = [1, 2, 3, 4].map(pace => ropeAt('swim', 600, pace).hint)
+    expect(hints.map(hint => hint.split(' to deck')[0])).toEqual([
+      'About an hour',
+      'About half an hour',
+      'About 20 minutes',
+      'About 15 minutes',
+    ])
+  })
+})
+
 describe('the stairs', () => {
   it('smell of food, for whoever comes near them for the first time', () => {
     const p = atStairs('walk')
@@ -110,6 +146,18 @@ describe('the stairs', () => {
     for (let n = 0; n < 4; n++) p.act({ t: 'move', dir: 'up' })
     const first = remarks(p).filter(text => /without a window/.test(text))
     expect(first).toHaveLength(1)
+  })
+})
+
+describe('the stairs up from deck 14', () => {
+  it('are one floor longer than the signs say', () => {
+    const p = onDeck(14)
+    climb(p, stairsTo(p.state, 12))
+    expect(remarks(p)).toContainEqual(expect.stringContaining('two floors'))
+    climb(p, stairsTo(p.state, 11))
+    climb(p, stairsTo(p.state, 12))
+    const { length } = remarks(p).filter(text => text.includes('two floors'))
+    expect(length).toBe(1)
   })
 })
 

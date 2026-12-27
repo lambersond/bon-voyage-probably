@@ -52,7 +52,7 @@ describe('components/play/game/view-overlay', () => {
   })
 
   it.each(['done', 'missed'] as const)(
-    'should not name a goal any more that is %s',
+    'should no longer name a goal that is %s',
     status => {
       const state = { ...createGame('deck'), dialogue: undefined }
       const goal = { ...state.goals[0]!, status }

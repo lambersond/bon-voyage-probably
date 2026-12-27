@@ -2,9 +2,6 @@ import { PEOPLE_BELOW } from './roles'
 import type { Ship } from '../types'
 import type { DeckPlan, DeckRow } from './types'
 
-/** The deck with the pool, and everything else that is on the brochure. */
-export const MAIN_DECK = 9
-
 /** Decks below the main one, from the top down. */
 const ROWS: readonly DeckRow[] = [
   {
@@ -66,7 +63,7 @@ const ROWS: readonly DeckRow[] = [
 ]
 
 /** Which way a deck points. There is more sea around the pointed end. */
-export function isBowRight({ tiles, width }: Ship): boolean {
+function isBowRight({ tiles, width }: Ship): boolean {
   const seaAt = (isIt: (x: number) => boolean) =>
     tiles.filter((tile, i) => tile === 'sea' && isIt(i % width)).length
   return seaAt(x => x >= width / 2) > seaAt(x => x < width / 2)

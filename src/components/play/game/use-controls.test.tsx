@@ -128,10 +128,14 @@ describe('components/play/game/use-controls', () => {
     render(
       <>
         <button type='button'>Map</button>
+        <details>
+          <summary>Done: 2</summary>
+        </details>
         <input aria-label='name' />
       </>,
     )
     fireEvent.keyDown(screen.getByRole('button'), { key: 'Enter' })
+    fireEvent.keyDown(screen.getByText('Done: 2'), { key: 'Enter' })
     fireEvent.keyDown(screen.getByRole('textbox'), { key: 'e' })
     expect(use).not.toHaveBeenCalled()
   })

@@ -13,9 +13,9 @@ import {
 import { callOut } from '../favors'
 import { countLap } from '../goals'
 import { isWater } from '../grid'
-import { checkIncidents, reachMuster } from '../incidents'
+import { checkIncidents, countCrew, reachMuster } from '../incidents'
 import { cleanUp } from '../minute'
-import { passStairs } from '../places'
+import { lookAround, passStairs } from '../places'
 import { payUp } from '../zombies'
 
 /** Steps in the dark between bruises. */
@@ -59,5 +59,8 @@ export function settle(c: Ctx) {
   if (!c.s.dialogue && mustering && hereKind(c) === 'muster') reachMuster(c)
   if (!c.s.dialogue) openNext(c)
   if (!c.s.dialogue && !c.s.result) checkIncidents(c)
-  if (!c.s.dialogue && !c.s.result) callOut(c)
+  if (!c.s.dialogue && !c.s.result) countCrew(c)
+  if (c.s.dialogue || c.s.result) return
+  callOut(c)
+  lookAround(c)
 }

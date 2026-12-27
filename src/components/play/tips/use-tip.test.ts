@@ -1,7 +1,7 @@
 import { act, renderHook } from '@testing-library/react'
 import { useTip } from './use-tip'
 import { exploringSession, restingSession } from '@/test-utils/client/sessions'
-import { onDeck } from '@/test-utils/player'
+import { awake, onDeck, sneakUpOn } from '@/test-utils/player'
 import type { GameState } from '@/core'
 
 jest.mock('@/lib/auth-client', () => ({}))
@@ -11,6 +11,13 @@ const thirsty: GameState = { ...well, stats: { ...well.stats, hydration: 49 } }
 const { ship } = well
 const buffet = ship.rooms.find(({ kind }) => kind === 'buffet')!
 const zombie = { ...ship.npcs[0]!, undead: 'roaming' as const }
+
+/** Right behind whoever shares the cabin. */
+function behindMate() {
+  const p = awake('deck')
+  sneakUpOn(p, 'mate')
+  return p.state
+}
 
 const show = (state: GameState) => {
   const { result, rerender } = renderHook(
@@ -53,8 +60,15 @@ describe('components/play/tips/use-tip', () => {
     ['the first find', { bag: ['tape'] }, 'something sticky, metal'],
     ['a file', { stats: { ...well.stats, suspicion: 50 } }, 'a file on you'],
     ['decks for the crew', onDeck(11).state, 'faster on every deck'],
+    ['a back', behindMate(), 'From right behind somebody'],
+    ['a fork', { bag: ['fork'] }, 'A fork opens locks'],
   ])('should have a word about %s', (_, change, text) => {
     expect(show({ ...well, ...change }).text()).toContain(text)
+  })
+
+  it('should not warn of the crew where nobody notices the player', () => {
+    const { state } = onDeck(11)
+    expect(show({ ...state, conditions: ['dark'] }).text()).toBeUndefined()
   })
 
   it('should explain how time goes by at rest', () => {

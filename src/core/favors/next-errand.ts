@@ -3,16 +3,22 @@ import { isZombie } from '../undead'
 import { broughtFor, stepOf } from './errands'
 import { nameOf, placeOf, placeOfNpc, roomOf, whereIs } from './whereabouts'
 import type { Errand } from '../context'
-import type { GameState, Npc, Prop } from '../types'
+import type { GameState, Npc, Prop, PropKind } from '../types'
 import type { Next, StepDef } from './types'
 
 /** For an errand that nobody has said yes to. */
 const ASK = 'Ask {who}'
 
+const tilesOf = ({ ship }: GameState, kind: PropKind) =>
+  ship.props.filter(p => p.kind === kind).map(p => tileOf(ship, p))
+
 function nextWith(s: GameState, npc: Npc, { todo = ASK }: StepDef): Next {
   const tiles = [tileOf(s.ship, npc)]
   if (isZombie(npc) && !broughtFor(s, npc.id)) {
-    return { hint: `${nameOf(npc)} is satisfied. A bill would help`, tiles }
+    return {
+      hint: `${nameOf(npc)} is satisfied. A bill would help`,
+      tiles: s.bag.includes('bills') ? tiles : tilesOf(s, 'barCounter'),
+    }
   }
   const hint = todo
     .replace('{who}', whereIs(s, npc))
@@ -36,10 +42,10 @@ function nextAt(s: GameState, thing: Prop, { todo, locked }: StepDef): Next {
       tiles: doorsTo(ship, room.id),
     }
   }
-  const counters = ship.props.filter(p => p.kind === 'buffetCounter')
+  const cook = ship.npcs.find(n => n.id === 'messcook')!
   return {
-    hint: 'You need another fork. The buffet has forks',
-    tiles: counters.map(p => tileOf(ship, p)),
+    hint: 'You need another fork. The buffet has forks. So has the crew mess',
+    tiles: [...tilesOf(s, 'buffetCounter'), tileOf(ship, cook)],
   }
 }
 

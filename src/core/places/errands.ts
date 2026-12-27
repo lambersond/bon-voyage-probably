@@ -23,13 +23,14 @@ import {
   moveOn,
   stepOf,
 } from '../favors'
+import { isBelow } from '../grid'
 import { pass } from '../minute'
 import { takeFork } from './locks'
 import { busy } from './offers'
 
 /** Dollars for an errand, or what it takes off the file instead. */
 const PAY = 40
-const GOOD_WORD = -20
+const GOOD_WORD = -12
 
 /** Anything that takes longer has to wait for the end of a countdown. */
 const QUICK = 3
@@ -92,6 +93,7 @@ export const errandScenes: Record<string, SceneFn> = {
   errandPaid: (c, arg) => {
     const [id = '', index] = arg.split(':')
     const { answers, npc } = ERRANDS[id]!.steps.at(-1)!
+    const down = isBelow(c.s.ship, c.s.player) ? ', even down here' : ''
     return {
       speaker: npc && npcName(c, npc),
       pages: withNames(c, answers[Number(index)]!.reply!),
@@ -99,7 +101,7 @@ export const errandScenes: Record<string, SceneFn> = {
         { label: `Take the $${PAY}`, run: q => stat(q, 'money', PAY) },
         {
           label: 'Say it was nothing',
-          hint: `${GOOD_WORD} suspicion. Word gets around, even down here`,
+          hint: `${GOOD_WORD} suspicion. Word gets around${down}`,
           run: q => stat(q, 'suspicion', GOOD_WORD),
         },
       ],

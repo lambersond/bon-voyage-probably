@@ -3,22 +3,24 @@ import { doorsOf } from '../grid'
 import { makeRng } from '../rng'
 import type { Room, Ship } from '../types'
 
-/** How many rooms of the crew are off limits up there, in percent. */
-const RARELY = 2
+/** On so many ships in a hundred, the office is the one that means it. */
+const HEAD_OFFICE = 4
 
-/** Only where a crew room is off limits. Everywhere else it is an office. */
-const nameOf = ({ kind, name }: Room) => (kind === 'crew' ? 'Crew Only' : name)
+const asHeadOffice = (room: Room): Room => ({
+  ...room,
+  name: 'Head Office',
+  isOffLimits: true,
+  locked: true,
+})
 
 /**
- * On their own decks, guests may go nearly everywhere. The few doors that say
- * otherwise have random draws of their own.
+ * On their own decks, guests may go nearly everywhere. The one door that says
+ * otherwise has a random draw of its own.
  */
 export function signRooms(ship: Ship): Ship {
-  const r = makeRng(`${ship.seed}|signs`)
+  const isHere = makeRng(`${ship.seed}|signs`).chance(HEAD_OFFICE)
   const rooms = ship.rooms.map(room =>
-    CREW_ROOMS.has(room.kind) && r.chance(RARELY)
-      ? { ...room, name: nameOf(room), isOffLimits: true }
-      : room,
+    isHere && room.kind === 'crew' ? asHeadOffice(room) : room,
   )
   const welcome = doorsOf(
     { ...ship, rooms },

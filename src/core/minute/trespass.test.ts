@@ -10,6 +10,8 @@ const STICKER = { bag: ['sticker'] } satisfies Partial<GameState>
 /** What half an hour adds to the suspicion of somebody who stands still. */
 function stay(p: Player, changes: Partial<GameState> = {}) {
   p.state = { ...p.state, ...changes }
+  // Nobody comes by with a clipboard.
+  sysOf(p.state).flags.counted = 1
   const { suspicion } = p.state.stats
   for (let n = 0; n < 6; n++) p.act({ t: 'wait' })
   return p.state.stats.suspicion - suspicion
@@ -76,15 +78,21 @@ describe('the restricted area', () => {
     expect(stay(p, STICKER)).toBe(-1)
   })
 
-  it('feels like being watched, a little more after every eight points', () => {
+  it('feels like being watched, until somebody comes to count the crew', () => {
     const p = onDeck(12)
-    stay(p)
-    expect(remarks(p)).toEqual([expect.stringContaining('vacation shoes')])
-    stay(p)
-    expect(remarks(p).slice(1, 3)).toEqual([
+    for (let n = 0; n < 12 && !p.state.dialogue; n++) p.act({ t: 'wait' })
+    expect(remarks(p).slice(0, 2)).toEqual([
+      expect.stringContaining('vacation shoes'),
       expect.stringContaining('A door opens'),
-      expect.stringContaining('It sounds like a question'),
     ])
+    expect(p.state.dialogue!.pages[0]).toContain('a clipboard')
+  })
+
+  it('says so a little later, if somebody else has just said something', () => {
+    const p = onDeck(12)
+    sysOf(p.state).flags.hushUntil = p.state.clock + 18
+    for (let n = 0; n < 5; n++) p.act({ t: 'wait' })
+    expect(remarks(p)).toEqual([expect.stringContaining('vacation shoes')])
   })
 })
 

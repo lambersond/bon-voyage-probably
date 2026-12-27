@@ -29,10 +29,11 @@ export const PROP_TEXT: Partial<Record<string, readonly string[]>> = {
     'Locked. COUNTED, says the tag on the handle. Somebody has counted the tag, too.',
     'Locked. IF YOU CAN READ THIS, YOU ARE LOST, says the door.',
   ],
+  /** Somebody is in there. */
   officeDoor: [
-    'Locked. OPEN ALL DAY, says the sign. It does not say which day.',
-    'You knock. Somebody inside says that nobody is inside.',
-    'Locked. BACK IN 5 MINUTES. The ink has faded.',
+    'Locked. OPEN ALL DAY, says the sign. Somebody inside waits for you to believe it and go.',
+    'Locked. Somebody inside says that nobody is inside.',
+    'Locked. BACK IN 5 MINUTES, says the sign. Behind the door, somebody turns a page.',
   ],
   crewDoor: [
     'Locked. The sign says CREW ONLY. The door says it too, by not opening.',

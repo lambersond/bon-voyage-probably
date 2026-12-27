@@ -1,5 +1,5 @@
 import { makeRng } from '../rng'
-import { MAIN_DECK, plansBelow } from './deck-plans'
+import { plansBelow } from './deck-plans'
 import { turnPeople } from './facing'
 import { joinDecks } from './join-decks'
 import { buildLowerDeck } from './lower-deck'
@@ -8,6 +8,9 @@ import { signRooms } from './signs'
 import { withStairs } from './stairs'
 import type { Ship } from '../types'
 import type { Role } from './types'
+
+/** The deck with the pool, and everything else that is on the brochure. */
+const MAIN_DECK = 9
 
 /** The deck where the day begins. Everything on it is drawn first. */
 export const generateMainDeck = (seed: string): Ship =>

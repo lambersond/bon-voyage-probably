@@ -285,7 +285,7 @@ export const ERRANDS_BELOW: Record<string, ErrandDef> = {
       },
       {
         npc: 'storekeeper',
-        todo: 'Say how many there are to {who}',
+        todo: 'Bring the number to {who}',
         pages: ['Well? How many are there?'],
         answers: [
           {
@@ -405,7 +405,7 @@ export const ERRANDS_BELOW: Record<string, ErrandDef> = {
       },
       {
         npc: 'engineer',
-        todo: 'Say what has happened to {who}',
+        todo: 'Bring the news to {who}',
         pages: [
           'I heard it. Something has stopped, and it was not me. What was it?',
         ],
@@ -450,7 +450,7 @@ export const ERRANDS_BELOW: Record<string, ErrandDef> = {
             label: 'Ask the two from deck 11',
             hint: 'One of them is always in the crew mess',
             reply: [
-              'Take one for the way. I bake them in dryer four. They taste of soap, in a good way.',
+              'Take one for the road. I bake them in dryer four. They taste of soap, in a good way.',
             ],
           },
           NOT_TODAY,

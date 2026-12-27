@@ -7,6 +7,7 @@ export {
   drawGoals,
   expireGoals,
   finishGoal,
+  nextToEnd,
   openBills,
   restingGoal,
   warnEarly,

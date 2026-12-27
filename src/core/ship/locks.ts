@@ -1,15 +1,6 @@
 import { makeRng } from '../rng'
-import type { Room, RoomKind } from '../types'
-
-/** Crew areas and the cabins of other people. Where they work stays open. */
-export const PRIVATE: ReadonlySet<RoomKind> = new Set<RoomKind>([
-  'cabin',
-  'crew',
-  'bridge',
-  'bunks',
-  'stores',
-  'control',
-])
+import { PRIVATE } from './constants'
+import type { Room } from '../types'
 
 /** How many of them are locked, in percent. */
 const LOCKED = 75

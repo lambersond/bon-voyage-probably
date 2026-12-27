@@ -3,6 +3,7 @@ import {
   canHeal,
   deckAt,
   depthOf,
+  describeTarget,
   isIll,
   isZombie,
   likenessOf,
@@ -11,6 +12,7 @@ import {
   roomAt,
   SLOWER,
   WATER,
+  watchAt,
 } from '@/core'
 import type { Tip } from './types'
 
@@ -51,9 +53,23 @@ export const TIPS: readonly Tip[] = [
   },
   {
     id: 'below',
-    text: 'The crew notices you here, faster on every deck. Do a favor for somebody who works on this deck, and it stops.',
+    text: 'The crew notices you here, faster on every deck. Each deck has an errand for you. Run it, and nobody there minds you.',
     panel: 'health',
-    isDue: ({ ship, player }) => depthOf(deckAt(ship, player)) > 0,
+    isDue: state =>
+      depthOf(deckAt(state.ship, state.player)) > 0 &&
+      watchAt(state, state.player).every > 0,
+  },
+  {
+    id: 'sneak',
+    text: 'From right behind somebody, you can reach into their pocket. Practice on whoever is in your cabin.',
+    panel: 'health',
+    isDue: state => describeTarget(state)?.startsWith('Sneak up') === true,
+  },
+  {
+    id: 'fork',
+    text: 'A fork opens locks. Read what the pin does, then pick the answer that fits. In your own cabin, nobody minds the noise.',
+    panel: 'bag',
+    isDue: ({ bag }) => bag.includes('fork'),
   },
   {
     id: 'watched',

@@ -14,7 +14,6 @@ import {
   type SceneFn,
 } from '../context'
 import { ERRANDS, errandsOf, keysTo } from '../favors'
-import { offLimits } from '../grid'
 import { NOISE, PIN_COUNT, RUDE } from './constants'
 import { openCabin } from './favors'
 import { isUnheard, tryLock } from './locks'
@@ -35,14 +34,15 @@ const hostIn = (c: Ctx, { id }: Room) =>
   c.s.ship.npcs.find(n => n.roomId === id)
 
 function signOn(c: Ctx, room: Room): string {
-  const { player, ship } = c.s
+  const { player } = c.s
   const things = errandsOf(c.s).flatMap(({ id }) => ERRANDS[id]!.thing ?? [])
   const special = things.find(({ name }) => name === room.name)?.sign
   if (special) return special
+  if (room.kind === 'crew' && room.isOffLimits) return LOCK_TEXT.headOffice
   const host = hostIn(c, room)
-  if (host) return host.staff ? LOCK_TEXT.denied : LOCK_TEXT.hiding
-  const other = offLimits(ship, room) > 0 ? 'crewDoor' : 'officeDoor'
-  return prose(c, SIGNS[room.kind] ?? other, player.x + player.y)
+  if (host && !host.staff) return LOCK_TEXT.hiding
+  const sign = host ? 'officeDoor' : (SIGNS[room.kind] ?? 'crewDoor')
+  return prose(c, sign, player.x + player.y)
 }
 
 /** What a locked door says, and who else might open it. */

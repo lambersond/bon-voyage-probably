@@ -1,3 +1,5 @@
+export { DUTY_BOARD } from './duty-board'
+export { FIRST_LOOKS } from './first-looks'
 export { LINES } from './lines'
 export { PASTIME_TEXT } from './pastime-text'
 export { PROP_TEXT } from './prop-text'

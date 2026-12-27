@@ -1,6 +1,6 @@
 import { stat } from '../body'
 import { NOTICED_EVERY, STANDARD_PACE } from '../constants'
-import { flag, setFlag, toast, type Ctx } from '../context'
+import { flag, remark, setFlag, sysOf, type Ctx } from '../context'
 import { isKnownOn } from '../favors'
 import { deckAt, isBelow, offLimits, roomKindAt } from '../grid'
 import type { GameState, Spot, Watch } from '../types'
@@ -14,6 +14,8 @@ const LOOKS = {
   text: [
     'Somebody looks at your shoes. They are vacation shoes.',
     'A door opens, sees you, and closes.',
+    // Then somebody comes in person, with a clipboard.
+    undefined,
     'Somebody says hello. It sounds like a question.',
     'You try to walk like somebody who is paid to.',
     'A radio crackles. It describes your shirt.',
@@ -32,7 +34,7 @@ export const noticedEvery = ({ pace }: GameState, depth: number) =>
 /** How closely the crew would watch the player somewhere. */
 export function watchAt(s: GameState, spot: Spot): Watch {
   const depth = offLimits(s.ship, spot)
-  if (depth === 0) return { every: 0 }
+  if (depth === 0 || sysOf(s).flags.unseen) return { every: 0 }
   if (s.conditions.includes('dark')) return { every: 0, blind: 'dark' }
   // Whoever is in the laundry has been shown the laundry.
   if (roomKindAt(s.ship, spot.x, spot.y) === 'laundry') {
@@ -64,6 +66,10 @@ export function trespass(c: Ctx, every: number) {
   stat(c, 'suspicion', 1)
   const gathered = flag(c, 'gathered') + 1
   setFlag(c, 'gathered', gathered)
-  const look = LOOKS.text[gathered / LOOKS.every - 1]
-  if (look) toast(c, look)
+  // It waits for a moment in which nobody else is talking.
+  const stage = Math.floor(gathered / LOOKS.every)
+  const look = LOOKS.text[stage - 1]
+  if (look && flag(c, 'looks') < stage && remark(c, look)) {
+    setFlag(c, 'looks', stage)
+  }
 }

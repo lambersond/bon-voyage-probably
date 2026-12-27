@@ -130,6 +130,8 @@ export function changePlaces(
  * nobody has to change decks to make room there. Says who made way.
  */
 export function climb(c: Ctx, to: Spot) {
+  // Whoever is taken away from a door leaves its lock behind.
+  c.y.queue = c.y.queue.filter(({ scene }) => scene?.id !== 'lock')
   c.s.player = { ...c.s.player, facing: 'down' }
   return changePlaces(c, to, asideOf(c.s.ship, to))
 }

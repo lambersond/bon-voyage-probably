@@ -1,6 +1,7 @@
 import { stat } from '../body'
 import { REMEDIES } from '../constants'
 import {
+  award,
   flag,
   narrate,
   open,
@@ -59,6 +60,7 @@ const stars = (label: string, text: string): SceneChoice => ({
   label,
   run: q => {
     setFlag(q, 'reviewed')
+    award(q, 'review')
     pass(q, REVIEW.minutes)
     stat(q, 'suspicion', REVIEW.suspicion)
     narrate(

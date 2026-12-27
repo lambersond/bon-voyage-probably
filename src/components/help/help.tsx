@@ -43,7 +43,7 @@ export function Help() {
         <li>
           Stairs lead down to more decks. A higher number is further down.
           Guests may go as far as deck 10. Below that, the crew notices you,
-          faster on every deck, until you have helped somebody who works there.
+          faster on every deck, until you have run the errand of that deck.
         </li>
         <li>
           Suspicion is what the crew thinks of you. If it fills up, they will
@@ -62,7 +62,7 @@ export function Help() {
           People lose things, want gifts, and put up with broken chairs. Look
           for question marks, yellow signs and notice boards. What they need is
           lying about somewhere, or something like it is in the gift shop. An
-          exclamation mark means that it is in your bag.
+          exclamation mark shows who or what comes next.
         </li>
         <li>From 9:00 PM you can end the day in your own bed.</li>
       </ul>

@@ -103,9 +103,15 @@ export function HealthGuide() {
           twice as long.
         </li>
         <li>
-          Do a favor for somebody who works on one of these decks, and nobody
-          minds you there any more. A visitor sticker halves it on all of them.
-          Nobody notices you in the dark, or in the laundry.
+          Each of these decks has an errand for you. Run it, and nobody there
+          minds you for the rest of the day. A visitor sticker halves it on all
+          of them, and so does a boiler suit. Nobody notices you in the dark, or
+          in the laundry.
+        </li>
+        <li>
+          A bent fork opens locks, but a mistake is loud. From right behind
+          somebody you have met, you can reach into their pocket. The answer
+          says how often that works, and what it costs to be caught.
         </li>
         <li>
           Tips and favors bring it down, and Guest Relations corrects your file

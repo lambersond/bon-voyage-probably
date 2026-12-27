@@ -112,7 +112,7 @@ Five decks, one day from 8:00 AM to midnight, about 10 minutes to play.
   through the door, and the muster officer has a sticker that opens the bridge
   and Guest Relations. A bent fork opens the others (below)
 - Health, hydration, money and crew suspicion, plus a ship-wide outbreak level
-- A guide to staying healthy, and nine short tips, each at the moment when it
+- A guide to staying healthy, and eleven short tips, each at the moment when it
   is of use
 - Six goals a day from a pool of 16. Some overlap, so nobody finishes them all.
   An arrow leads to the one that the player picks
@@ -122,7 +122,7 @@ Five decks, one day from 8:00 AM to midnight, about 10 minutes to play.
   player usually meets seven or eight
 - A zombie outbreak on top of them, on one voyage in three, or for whoever eats
   the shrimp
-- Accounts, a daily voyage, leaderboards and 23 achievements
+- Accounts, a daily voyage, leaderboards and 28 achievements
 
 Sixteen hours are more than most plans need. Resting, naps, waiting and going to
 bed from 9:00 PM pass the rest. Being outside your cabin at midnight costs
@@ -136,17 +136,23 @@ and deck 14 the engines, the boilers and the laundry. Nobody aboard likes to
 talk about deck 13.
 
 - Guests may go down to deck 10. Everything below is the restricted area. A rope
-  hangs across the stairs there, and asks once
+  hangs across the stairs there, and asks once. It says how long the way down
+  and back takes, and what is on the list that will be over by then
 - In the restricted area, suspicion grows by 1 every 4 minutes on deck 11, every
   2 on deck 12 and every minute on deck 14. The stairs give the price before the
   first step, and a label beside the meters says it for as long as it lasts
 - A visitor sticker halves that, and nobody notices a guest in the dark
+- Whoever has gathered 24 points down there meets somebody with a clipboard, who
+  is counting the crew. There is always a safe answer. It costs time
 - The crew has threatened guests with the laundry since the first version. It is
   warm and quiet, it is the one room down there where nobody looks, and it still
   has to be reviewed. A lift for linen goes from it up to the main deck, one way
 - The crew eats well, and has a free plate for whoever gets that far
-- On the decks for guests, the rooms of the crew cost no suspicion. Each of them
-  is off limits on one day in fifty, with a red sign on the door
+- Nearly every kind of room down there has something to see at first sight, and
+  the duty board knows what the day will bring
+- On the decks for guests, the rooms of the crew cost no suspicion, with one
+  exception. On 4 ships in 100 the office is Head Office. It has a red sign and
+  a lock, and it is where the tips of forty bars go
 - Whoever is caught below is walked up to deck 10. Nobody hears them shout down
   there, but to say that they are lost works once
 - The rest of the day stays above. Only errands send anybody into the restricted
@@ -237,9 +243,9 @@ something from down there, and they are the reason to go below deck 10.
 - One of the three begins on the main deck, with a call or on the notice board,
   so that nobody has to break a rule to hear of it. Half of the time it only
   leads to deck 11. The other two are for whoever has come down
-- Halfway through, the player has friends on that deck. Nobody there notices
-  them for the rest of the day, which is worth more than the pay
-- They pay $40 or take 20 off the suspicion, and give 60, 80 or 100 points, more
+- Halfway through, or at the end, the player has friends on that deck. Nobody
+  there notices them for the rest of the day, which is worth more than the pay
+- They pay $40 or take 12 off the suspicion, and give 60, 80 or 100 points, more
   for a deck further down
 - Some of them change something. With the leftover part the ship has brakes, and
   the iceberg leaves more time. The two who show guests the laundry learn how to
@@ -257,8 +263,8 @@ something from down there, and they are the reason to go below deck 10.
   player can read the fire plan for ten minutes or take the chance
 - Behind the doors there is a little money, a joke, and once a day the boiler
   suit of a man called Trevor. Whoever wears it is noticed half as fast below
-- It is no way to get rich. Whoever opens every door has a file at Guest
-  Relations before the evening, and about $130 more than in the morning
+- It is no way to get rich. Whoever opens every door finds $45 at most, and has
+  a file at Guest Relations on three days in ten. Every mistake adds to that
 
 ### Pockets
 
@@ -283,18 +289,22 @@ that ignores some hints about nine days in ten, and one that presses random
 buttons almost none. Hiding in the cabin is safe and scores badly. Tests in
 `src/core/__tests__` keep it that way.
 
-The bot that ignores some hints survives not quite two days in three at one step
-a minute, and nearly all of them at four. All paces share one leaderboard. The
-careful bot scores about the same at two steps a minute as at four. At one step
-it has little time for favors and gets about 190 points less.
+The bot that ignores some hints survives a little more than half of its days at
+one step a minute, and nearly all of them at four. The careful bot scores about
+the same at two steps a minute as at four. At one step it has little time for
+favors and gets about 200 points less.
 
 A careful bot scores more with favors than without them, and lives as often. A
 careless one hardly gains anything. It walks more and never washes its hands, so
 the virus gets it a little more often.
 
-Whoever does all three errands of a day gets to about 24 suspicion on the way,
+Errands need time on top of that. At four steps a minute the careful bot does
+all three of them and gets about 290 points more, at two it does one or two and
+gets about 50 more, and at one it does none. All paces share one leaderboard.
+
+Whoever does all three errands of a day gets to about 23 suspicion on the way,
 and never to 60, where the crew opens a file. Whoever breaks into every room
-down to the engines gets there on nearly every day, and lives. Nobody has to go
+down to the engines gets there on three days in ten, and lives. Nobody has to go
 below deck 10 for a good score.
 
 ## Later milestones

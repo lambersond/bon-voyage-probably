@@ -2,17 +2,19 @@ import {
   carries,
   flag,
   npcName,
+  remark,
   setFlag,
   sysOf,
-  toast,
   type Ctx,
   type SceneFn,
 } from '../context'
+import { nextToEnd } from '../goals'
 import { deckAt, depthOf, isBelow, roomAt, stairsAhead, tileAt } from '../grid'
 import { noticedEvery, stride } from '../minute'
+import { formatClock } from '../time'
 import { climb } from '../zombies'
 import { leave } from './offers'
-import type { GameState, Spot, Stairs } from '../types'
+import type { GameState, Ship, Spot, Stairs } from '../types'
 
 /** The first impression of each deck, by its number, and of the lift. */
 const ARRIVALS: Record<string, string> = {
@@ -20,7 +22,16 @@ const ARRIVALS: Record<string, string> = {
   11: 'The carpet stops here. So does the music.',
   12: 'It smells of cardboard. Somewhere, somebody is counting.',
   14: 'Warm and loud. Something very large down here is breathing.',
+  /** Up from deck 14. There is no deck 13. */
+  upTo12: 'You climbed two floors of stairs. The signs say that it was one.',
   lift: 'You arrive with forty towels. They are better folded than you.',
+}
+
+/** What there is to say about where some stairs lead. */
+function arrivalOf(ship: Ship, { to, x, y }: Stairs) {
+  if (tileAt(ship, x, y) === 'lift') return 'lift'
+  const { number } = deckAt(ship, to)
+  return number === 12 && to.y < y ? 'upTo12' : String(number)
 }
 
 /** From this close, in steps, one can smell where the stairs lead. */
@@ -35,12 +46,11 @@ export function takeStairs(c: Ctx, stairs: Stairs) {
   const passedId = climb(c, stairs.to)
   c.ev.push({ t: 'moved' })
   stride(c)
-  const isLift = tileAt(c.s.ship, stairs.x, stairs.y) === 'lift'
-  const place = isLift ? 'lift' : deckAt(c.s.ship, stairs.to).number
+  const place = arrivalOf(c.s.ship, stairs)
   const text = ARRIVALS[place]
   if (text && !flag(c, `arrived:${place}`)) {
     setFlag(c, `arrived:${place}`)
-    toast(c, text)
+    remark(c, text, true)
   }
   return passedId
 }
@@ -54,8 +64,9 @@ export function passStairs(c: Ctx) {
   const roomOf = ({ x, y }: Spot) => roomAt(ship, x, y)
   if (steps > NEAR || roomOf(player) !== roomOf({ x: down.x, y: down.y + 1 }))
     return
-  setFlag(c, 'smelled')
-  toast(c, 'The stairs go down, and down. It smells of real food down there.')
+  const text =
+    'The stairs go down, and down. It smells of real food down there.'
+  if (remark(c, text)) setFlag(c, 'smelled')
 }
 
 /** How soon the crew notices a stranger, deck by deck. */
@@ -69,17 +80,38 @@ const risks = ({ s }: Ctx) =>
     })
     .join(', ')
 
+/** How long it takes to go all the way down and back, by the pace. */
+const TRIPS: Record<number, string> = {
+  1: 'About an hour',
+  2: 'About half an hour',
+  3: 'About 20 minutes',
+  4: 'About 15 minutes',
+}
+/** Twice the steps for that, as there is something to do at both ends. */
+const TRIP = 120
+
+/** What is on the list that will be over by the time somebody is back. */
+function missed({ s }: Ctx): string[] {
+  const goal = nextToEnd(s, TRIP / s.pace)
+  if (!goal) return []
+  const { by, label } = goal
+  return [
+    `Your list says: ${label}, by ${formatClock(by)}. That leaves ${by - s.clock} minutes.`,
+  ]
+}
+
 export const stairScenes: Record<string, SceneFn> = {
   /** The player stands in front of the stairs. */
   rope: c => ({
     pages: [
       'A rope hangs across the stairs. CREW ONLY BELOW THIS POINT. It sags in the middle, where people step over it.',
       `Below, the crew notices you: +1 suspicion ${risks(c)}.`,
+      ...missed(c),
     ],
     choices: [
       {
         label: 'Step over the rope',
-        hint: 'You can come back up at any time',
+        hint: `${TRIPS[c.s.pace]} to deck 14 and back. You may turn around`,
         run: q => {
           setFlag(q, 'rope')
           takeStairs(q, stairsAhead(q.s.ship, q.s.player, 'up')!)

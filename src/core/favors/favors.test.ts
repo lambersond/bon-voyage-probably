@@ -1,8 +1,9 @@
 /** @jest-environment node */
 import { sysOf } from '../context'
 import { BROKEN, GIFTS, LYING_AROUND } from './constants'
+import { errandsWith } from './errands'
 import { favorsOf, fitting, noteOf, purposesOf, wishSign } from './favors'
-import { awakeOn, type Player } from '@/test-utils/player'
+import { awakeOn, visit, type Player } from '@/test-utils/player'
 import type { GameState } from '../types'
 import type { Use } from './types'
 
@@ -58,6 +59,14 @@ describe('wishSign', () => {
   it('asks, until the wish has been heard', () => {
     expect(wishSign(knowing(state, false), rival)).toBe('asks')
     expect(wishSign(knowing(state, true), rival)).toBeUndefined()
+  })
+
+  it('asks for errands as well', () => {
+    const p = awakeOn(s => errandsWith(s, 'cook').length > 0)
+    const [cook] = p.npc('cook')
+    expect(wishSign(p.state, cook!)).toBe('asks')
+    visit(p, [cook!], 'Not today')
+    expect(wishSign(p.state, cook!)).toBeUndefined()
   })
 
   it('waits for what is in the bag, even as a zombie', () => {

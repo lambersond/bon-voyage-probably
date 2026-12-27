@@ -8,10 +8,60 @@ import {
   setFlag,
   take,
   toast,
+  type Ctx,
+  type Scene,
   type SceneFn,
 } from '../context'
+import { offLimits } from '../grid'
 import { leave } from './offers'
 import { prose } from './prose'
+
+/** Where the tips go that people leave in the jar at the bar. */
+const tips = (c: Ctx): Scene => ({
+  pages: [
+    flag(c, 'jars')
+      ? 'Forty tip jars. They are empty again. They are used to it.'
+      : 'Forty tip jars, one for each bar of the company. So this is where they go.',
+  ],
+  choices: flag(c, 'jars')
+    ? []
+    : [
+        {
+          label: 'Take the tips',
+          hint: '$60, +15 suspicion. Somebody has counted them',
+          run: q => {
+            setFlag(q, 'jars')
+            stat(q, 'money', 60)
+            stat(q, 'suspicion', 15)
+            toast(q, '$60, all in ones. They smell of limes.')
+          },
+        },
+        leave('Leave them to head office'),
+      ],
+})
+
+/** A list that no guest should see. */
+const names = (c: Ctx): Scene => ({
+  pages: [prose(c, 'crate', c.s.player.x * 3 + c.s.player.y)],
+  choices: carries(c, 'names')
+    ? []
+    : [
+        {
+          label: 'Look inside',
+          hint: 'You will not be able to unknow it',
+          run: q => {
+            take(q, 'names')
+            stat(q, 'suspicion', 15)
+            narrate(
+              q,
+              'Under the brochures: a list of guests nobody would miss.',
+              'You are on page two. You take a copy, for later.',
+            )
+          },
+        },
+        leave('Leave it shut'),
+      ],
+})
 
 export const crewAreaScenes: Record<string, SceneFn> = {
   helm: c => ({
@@ -53,25 +103,7 @@ export const crewAreaScenes: Record<string, SceneFn> = {
     ],
   }),
 
-  crate: c => ({
-    pages: [prose(c, 'crate', c.s.player.x * 3 + c.s.player.y)],
-    choices: carries(c, 'names')
-      ? []
-      : [
-          {
-            label: 'Look inside',
-            hint: 'You will not be able to unknow it',
-            run: q => {
-              take(q, 'names')
-              stat(q, 'suspicion', 15)
-              narrate(
-                q,
-                'Under the brochures: a list of guests nobody would miss.',
-                'You are on page two. You take a copy, for later.',
-              )
-            },
-          },
-          leave('Leave it shut'),
-        ],
-  }),
+  /** arg is the id of the crate. One of those in the head office is special. */
+  crate: (c, id) =>
+    id === 'crate1' && offLimits(c.s.ship, c.s.player) > 0 ? tips(c) : names(c),
 }

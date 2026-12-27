@@ -29,6 +29,11 @@ import { walkUp } from './walk-up'
 
 const INVITATION = 'Would you like to see the laundry?'
 
+/** Below 50, midnight is safe, wherever the guest is by then. */
+const SAFE = 49
+/** Two of the crew come at 100. Whoever they let go is safe that night. */
+const SETTLED = SAFE - 100
+
 /** What they say instead, once somebody has taught them how to ask. */
 const LESSONS: Record<string, string> = {
   cookies: `${INVITATION} There are cookies. We did not know that.`,
@@ -72,7 +77,7 @@ const shout = (c: Ctx): SceneChoice => ({
   disabled: flag(c, 'shouted') > 0,
   run: q => {
     setFlag(q, 'shouted')
-    stat(q, 'suspicion', -35)
+    stat(q, 'suspicion', SETTLED)
     pass(q, 30)
     narrate(q, 'Heads turn. The two crew remember a different job.')
   },
@@ -87,7 +92,7 @@ const getLost = (c: Ctx): SceneChoice => ({
   disabled: flag(c, 'strayed') > 0,
   run: q => {
     setFlag(q, 'strayed')
-    stat(q, 'suspicion', -40)
+    stat(q, 'suspicion', SETTLED)
     letGo(
       q,
       TWO_OF_THE_CREW,
@@ -110,7 +115,7 @@ const goAlong: SceneChoice = {
     narrate(
       q,
       'There are cookies. They take one each. They had never been inside before.',
-      'Then they have to go. They leave you the sack, for the rest of the cookies.',
+      'Then they have to go. They leave you the plate, for the rest of the cookies.',
     )
   },
 }
@@ -139,7 +144,7 @@ export const suspicionScenes: Record<string, SceneFn> = {
         disabled: c.y.urgent !== undefined,
         run: q => {
           // First of all: the rest may take until midnight.
-          stat(q, 'suspicion', -20)
+          stat(q, 'suspicion', Math.min(-20, SAFE - q.s.stats.suspicion))
           if (isCaughtBelow(q)) {
             const gift =
               'The form comes with a sticker: HELLO I AM ALLOWED. That way, it was a tour.'
@@ -200,7 +205,7 @@ export const suspicionScenes: Record<string, SceneFn> = {
           run: q => {
             stat(q, 'money', -price)
             setFlag(q, 'bribed')
-            stat(q, 'suspicion', -45)
+            stat(q, 'suspicion', SETTLED)
             letGo(q, TWO_OF_THE_CREW, 'Wrong guest. Sorry. Lovely shoes.')
           },
         },
@@ -230,7 +235,7 @@ export const suspicionScenes: Record<string, SceneFn> = {
                 hint: 'A friend with nine chairs is a friend indeed',
                 run: (q: Ctx) => {
                   setFlag(q, 'vouched')
-                  stat(q, 'suspicion', -50)
+                  stat(q, 'suspicion', SETTLED)
                   letGo(
                     q,
                     npcName(q, 'rival'),
