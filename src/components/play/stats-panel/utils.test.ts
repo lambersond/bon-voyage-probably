@@ -1,5 +1,6 @@
 import { chipsOf, dollars, warningFor } from './utils'
 import { createGame, type GameState } from '@/core'
+import { sysOf } from '@/core/context'
 import { onDeck } from '@/test-utils/player'
 
 const state = createGame('panel')
@@ -37,17 +38,21 @@ describe('components/play/stats-panel/utils', () => {
     const below = onDeck(14).state
     const washer = below.ship.props.find(({ kind }) => kind === 'washer')!
     const inLaundry = { ...below, player: { ...below.player, ...washer } }
+    const { errands, ...sys } = sysOf(below)
+    const done = errands.map(errand => ({ ...errand, step: 9 }))
     const states: GameState[] = [
       below,
       { ...below, bag: ['sticker'] },
       { ...below, conditions: ['dark'] },
       inLaundry,
+      { ...below, sys: { ...sys, errands: done } },
     ]
     expect(states.map(s => chipsOf(s)[0])).toEqual([
       'Noticed: +1 a minute',
       'Noticed: +1 in 2 minutes',
       'Too dark to be noticed',
       'Nobody looks in here',
+      'Deck 14 knows you',
     ])
   })
 

@@ -1,8 +1,8 @@
 import { act, renderHook } from '@testing-library/react'
 import { useTip } from './use-tip'
+import { describeTarget, type GameState } from '@/core'
 import { exploringSession, restingSession } from '@/test-utils/client/sessions'
-import { awake, onDeck, sneakUpOn } from '@/test-utils/player'
-import type { GameState } from '@/core'
+import { awake, onDeck, sneakUpOn, visit } from '@/test-utils/player'
 
 jest.mock('@/lib/auth-client', () => ({}))
 
@@ -64,6 +64,13 @@ describe('components/play/tips/use-tip', () => {
     ['a fork', { bag: ['fork'] }, 'A fork opens locks'],
   ])('should have a word about %s', (_, change, text) => {
     expect(show({ ...well, ...change }).text()).toContain(text)
+  })
+
+  it('should not speak of pockets to whoever stands before somebody', () => {
+    const p = awake('deck')
+    visit(p, p.npc('mate'))
+    expect(describeTarget(p.state)).toMatch(/^Talk to /)
+    expect(show(p.state).text()).toBeUndefined()
   })
 
   it('should not warn of the crew where nobody notices the player', () => {

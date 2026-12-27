@@ -92,7 +92,7 @@ describe('an errand', () => {
     follow(p, 'paris')
     expect(p.state.stats.money).toBe(40)
     // Whoever has been to Paris may sit down and eat.
-    const healed = { t: 'stat', stat: 'health', delta: expect.any(Number) }
+    const healed = { t: 'stat', stat: 'health', delta: 12 }
     expect(p.events).toContainEqual(healed)
   })
 
@@ -123,19 +123,23 @@ describe('an errand', () => {
     expect(errandOf(p, 'plate').step).toBe(1)
   })
 
-  it('is worth a good word instead of money', () => {
+  it.each([
+    ['Take the $40', 40, 0],
+    ['Say it was nothing', 0, -12],
+  ])('is worth money or a good word: %s', (thanks, money, suspicion) => {
     const p = dayWith('birthday')
     follow(p, 'birthday', 1)
     p.state = { ...p.state, stats: { ...p.state.stats, suspicion: 30 } }
     const seen: GameState[] = []
     p.onStep = before => seen.push(before)
-    visit(p, p.npc('engineer'), 'Give the birthday card', 'Say it was nothing')
+    visit(p, p.npc('engineer'), 'Give the birthday card', thanks)
     const isAsked = ({ dialogue }: GameState) =>
-      dialogue?.choices.some(({ label }) => label === 'Say it was nothing')
+      dialogue?.choices.some(({ label }) => label === thanks)
     const { stats } = seen.findLast(s => isAsked(s))!
     expect(p.state.stats).toEqual({
       ...stats,
-      suspicion: stats.suspicion - 12,
+      money: stats.money + money,
+      suspicion: stats.suspicion + suspicion,
     })
   })
 
@@ -161,6 +165,9 @@ describe('an errand', () => {
       every: 0,
       blind: 'friends',
     })
+    // The other decks have not heard of it.
+    const other = ship.stairs.find(({ to }) => deckAt(ship, to).number === 12)!
+    expect(watchAt(p.state, other.to)).toEqual({ every: 2 })
     toStairs(p, 12)
     p.act({ t: 'interact' })
     toStairs(p, deck)

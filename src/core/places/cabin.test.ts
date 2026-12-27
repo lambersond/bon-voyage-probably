@@ -1,6 +1,7 @@
 /** @jest-environment node */
 import { LOCK_TEXT, PINS } from '../content/lock-text'
 import { sysOf } from '../context'
+import { SAFE } from './constants'
 import { answerTo } from '@/test-utils/pick-lock'
 import { awake, visit } from '@/test-utils/player'
 import type { ConditionId, Stats } from '../types'
@@ -90,7 +91,19 @@ describe('the safe in the wardrobe', () => {
     expect(p.state.stats.suspicion).toBeLessThanOrEqual(stats.suspicion)
     expect(p.state.stats.money).toBe(stats.money + 20)
     expect(p.state.bag).toEqual(['fork'])
+    // The fork is as good as new.
+    expect(sysOf(p.state).flags.bends).toBe(0)
     expect(visit(p, wardrobe).offered).not.toContain(PICK)
+  })
+
+  it('says how many pins are left to do', () => {
+    const p = awake('safe')
+    const wardrobe = p.props('wardrobe', 'playerCabin')
+    visit(p, wardrobe, 'Take the bent fork', 'Too orange')
+    sysOf(p.state).flags[`pin:${SAFE}`] = 1
+    while (!p.state.dialogue) p.approach(wardrobe)
+    const pick = p.state.dialogue.choices.find(({ label }) => label === PICK)
+    expect(pick!.hint).toMatch(/^1 pin, a minute\. /)
   })
 
   it('has only the one fork', () => {

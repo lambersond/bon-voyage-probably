@@ -1,4 +1,5 @@
 /** @jest-environment node */
+import { CREW_ROOMS } from '../constants'
 import { sysOf, type Sys } from '../context'
 import { deckAt } from '../grid'
 import { MIDNIGHT } from '../time'
@@ -40,8 +41,14 @@ describe('whoever is caught in the restricted area', () => {
   it('is walked up to deck 10 for the form', () => {
     const p = noticed(58)
     expect(deckOf(p)).toBe(14)
+    choicesFor(p)
+    const { clock } = p.state
     const said = answer(p, 'Apologize and fill in a form')
     expect(said).toContain('They walk you up to deck 10.')
+    // The form, and the way up. And a sticker opens doors.
+    expect(p.state.clock).toBe(clock + 20 + 10)
+    const crew = p.state.ship.rooms.filter(r => CREW_ROOMS.has(r.kind))
+    expect(crew.filter(r => r.locked)).toEqual([])
     expect(deckOf(p)).toBe(10)
     expect(p.state.stats.suspicion).toBeLessThan(50)
     expect(p.state.bag).toEqual(['sticker'])
@@ -64,6 +71,14 @@ describe('whoever is caught in the restricted area', () => {
     const p = noticed(58)
     answer(p, 'Ask what is in the laundry')
     expect(deckOf(p)).toBe(14)
+  })
+
+  it('hears of the same file once, even if it had to wait', () => {
+    const p = noticed(58, { flags: { file: 1 } })
+    const said = answer(p, 'Ask what is in the laundry')
+    expect(said.split('We have a file on you')).toHaveLength(2)
+    p.act({ t: 'wait' })
+    expect(p.state.dialogue).toBeUndefined()
   })
 
   it('is let go on deck 10 by those who take money', () => {
@@ -89,6 +104,33 @@ describe('whoever is caught in the restricted area', () => {
       while (!p.over) p.act({ t: 'wait' })
       expect(p.state.clock).toBe(MIDNIGHT)
       expect(p.state.result?.outcome).toBe('survived')
+    },
+  )
+
+  it.each([
+    [10, 'Say that you have seen it'],
+    [10, 'Mention the list of names'],
+    [14, 'Go along, for the cookies'],
+  ])('is safe that night, on deck %i, after this: %s', (deck, label) => {
+    const flags = { reviewed: 1, 'done:invite': 1 }
+    const p = noticed(100, { flags })
+    p.state = { ...p.state, bag: ['names'], clock: MIDNIGHT - 8 }
+    answer(p, label)
+    expect(deckOf(p)).toBe(deck)
+    while (!p.over) p.act({ t: 'wait' })
+    expect(p.state.clock).toBe(MIDNIGHT)
+    expect(p.state.result?.outcome).toBe('survived')
+  })
+
+  it.each(['Find $75', 'Use ', 'Mention the list of names'])(
+    'gets away with it once: %s',
+    start => {
+      const p = noticed(99, { flags: { ally: 1 } })
+      p.state = { ...p.state, bag: ['names'] }
+      const find = () => choicesFor(p).find(q => q.label.startsWith(start))
+      answer(p, find()!.label)
+      p.state = { ...p.state, stats: { ...p.state.stats, suspicion: 100 } }
+      expect(find()).toBeUndefined()
     },
   )
 
@@ -128,7 +170,7 @@ describe('whoever is caught in the restricted area', () => {
     p.act({ t: 'wait' })
     expect(p.state.phase).toBe('explore')
     p.act({ t: 'move', dir: 'up' })
-    while (deckOf(p) > 10) {
+    while (deckOf(p) > 10 && !p.state.dialogue) {
       const { ship } = p.state
       const { number } = deckAt(ship, p.state.player)
       const up = ship.stairs.find(
@@ -139,6 +181,7 @@ describe('whoever is caught in the restricted area', () => {
       const way = p.toward((x, y) => x === up.x && y === up.y + 1)
       p.act({ t: 'move', dir: way?.dir ?? 'up' })
     }
+    expect(deckOf(p)).toBe(10)
     expect(p.state.dialogue?.pages[0]).toContain('About your bill')
   })
 })

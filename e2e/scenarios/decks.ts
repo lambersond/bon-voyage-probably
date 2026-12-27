@@ -45,6 +45,10 @@ async function findHome({ check }: Tools, page: Page) {
   check('the map opens at this deck', true)
   await map.getByRole('button', { name: 'Deck 9' }).click()
   check('and has the others', await map.getByText('Main Deck').isVisible())
+  // The sheet gets shorter, and the second click must not miss it.
+  await map.getByRole('button', { name: 'Deck 10' }).dblclick()
+  const isOpen = await map.getByText('Guest Cabins').isVisible()
+  check('whose buttons stay where they are', isOpen)
   await page.keyboard.press('KeyM')
   await map.waitFor({ state: 'detached' })
 

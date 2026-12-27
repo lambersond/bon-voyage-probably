@@ -15,7 +15,10 @@ export function Modal({
   onClose: () => void
   children: ReactNode
   wide?: boolean
-  /** The arrow keys are for scrolling, even if there are buttons in it. */
+  /**
+   * The arrow keys are for scrolling, even if there are buttons in it. It
+   * hangs from the top, so that those stay in place when it gets shorter.
+   */
   scrolls?: boolean
 }>) {
   const ref = useRef<HTMLDialogElement>(null)
@@ -46,6 +49,7 @@ export function Modal({
       className={clsx(
         'max-h-[calc(100dvh-24px)] w-[calc(100vw-24px)] overflow-visible bg-transparent text-ink',
         wide ? 'max-w-3xl' : 'max-w-lg',
+        scrolls && 'mt-3',
       )}
     >
       <div className='sheet pop flex max-h-[calc(100dvh-40px)] flex-col'>

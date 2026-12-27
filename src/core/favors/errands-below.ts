@@ -450,7 +450,7 @@ export const ERRANDS_BELOW: Record<string, ErrandDef> = {
             label: 'Ask the two from deck 11',
             hint: 'One of them is always in the crew mess',
             reply: [
-              'Take one for the road. I bake them in dryer four. They taste of soap, in a good way.',
+              'Tell them that I bake them in dryer four. They taste of soap, in a good way.',
             ],
           },
           NOT_TODAY,

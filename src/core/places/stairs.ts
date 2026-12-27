@@ -120,8 +120,8 @@ export const stairScenes: Record<string, SceneFn> = {
       {
         ...leave('Stay up here'),
         hint: carries(c, 'sticker')
-          ? 'Your sticker halves that'
-          : `A visitor sticker halves that. Ask ${npcName(c, 'muster')}`,
+          ? 'Your sticker halves the suspicion'
+          : `A visitor sticker halves the suspicion. Ask ${npcName(c, 'muster')}`,
       },
     ],
   }),

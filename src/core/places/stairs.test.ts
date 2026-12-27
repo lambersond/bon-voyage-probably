@@ -1,8 +1,15 @@
 /** @jest-environment node */
+import { sysOf } from '../context'
 import { deckAt, distances, lookup, tileAt, tileOf } from '../grid'
 import { watchAt } from '../minute'
 import { timeAt } from '../time'
-import { atStairs, onDeck, type Player } from '@/test-utils/player'
+import {
+  atStairs,
+  awake,
+  onDeck,
+  toStairs,
+  type Player,
+} from '@/test-utils/player'
 import type { GameState, Npc, Spot } from '../types'
 
 const deckOf = ({ state }: Player) => deckAt(state.ship, state.player).number
@@ -44,6 +51,7 @@ describe('the rope at the stairs to the restricted area', () => {
     reply(p, 'Stay up here')
     expect(deckOf(p)).toBe(10)
     p.act({ t: 'move', dir: 'up' })
+    expect(p.state.dialogue).toBeDefined()
     reply(p, 'Step over the rope')
     expect(deckOf(p)).toBe(11)
     p.act({ t: 'move', dir: 'up' })
@@ -51,6 +59,13 @@ describe('the rope at the stairs to the restricted area', () => {
     p.act({ t: 'move', dir: 'up' })
     expect(p.state.dialogue).toBeUndefined()
     expect(deckOf(p)).toBe(11)
+  })
+
+  it('does not hang between the decks below', () => {
+    const p = onDeck(11)
+    climb(p, stairsTo(p.state, 12))
+    expect(p.state.dialogue).toBeUndefined()
+    expect(deckOf(p)).toBe(12)
   })
 
   it.each([1, 2])('tells the truth about what is below, at pace %i', pace => {
@@ -70,6 +85,20 @@ describe('the rope at the stairs to the restricted area', () => {
     expect(said).toContain(
       on14 === 1 ? 'every minute on deck 14' : 'every 2 minutes on deck 14',
     )
+  })
+})
+
+describe('the rope and the sticker', () => {
+  it('says what a sticker is good for, or who has one', () => {
+    const [without, withOne] = [[], ['sticker' as const]].map(bag => {
+      const p = onDeck(10)
+      climb(p, stairsTo(p.state, 11))
+      p.state = { ...p.state, bag, dialogue: undefined, phase: 'explore' }
+      p.act({ t: 'move', dir: 'up' })
+      return p.state.dialogue!.choices.at(-1)!.hint
+    })
+    expect(without).toContain('A visitor sticker halves the suspicion. Ask ')
+    expect(withOne).toBe('Your sticker halves the suspicion')
   })
 })
 
@@ -93,8 +122,28 @@ describe('the rope and the list', () => {
       'Your list says: Find out, by 1:45 PM. That leaves 45 minutes.',
     )
     expect(ropeAt('lunch', timeAt(12)).pages).toHaveLength(2)
+    expect(ropeAt('lunch', timeAt(12, 40)).pages).toHaveLength(2)
+    expect(ropeAt('lunch', timeAt(12, 50)).pages).toHaveLength(3)
     expect(ropeAt('lunch', timeAt(12), 1).pages).toHaveLength(3)
     expect(ropeAt('lunch', timeAt(14)).pages).toHaveLength(2)
+  })
+
+  it('names the goal that is over first, of those that are still open', () => {
+    const p = onDeck(10)
+    climb(p, stairsTo(p.state, 11))
+    const goals = (['trivia', 'show', 'lunch'] as const).map(id => ({
+      id,
+      label: id,
+      hint: '',
+      opensAt: 0,
+      points: 0,
+      status: id === 'lunch' ? ('done' as const) : ('open' as const),
+    }))
+    const clock = timeAt(13, 30)
+    p.state = { ...p.state, clock, goals, pace: 1, dialogue: undefined }
+    p.state.phase = 'explore'
+    p.act({ t: 'move', dir: 'up' })
+    expect(p.state.dialogue!.pages.at(-1)).toContain('Your list says: show,')
   })
 
   it('says how long that is', () => {
@@ -111,8 +160,21 @@ describe('the rope and the list', () => {
 describe('the stairs', () => {
   it('smell of food, for whoever comes near them for the first time', () => {
     const p = atStairs('walk')
+    p.state = { ...p.state, clock: p.state.clock + 10 }
+    for (const dir of ['left', 'right'] as const) p.act({ t: 'move', dir })
     const smells = remarks(p).filter(text => /real food/.test(text))
     expect(smells).toHaveLength(1)
+  })
+
+  it('smell of it a little later, if somebody else is talking', () => {
+    const p = awake('walk')
+    sysOf(p.state).flags.hushUntil = 2000
+    toStairs(p, 10)
+    const smells = () => remarks(p).filter(text => /real food/.test(text))
+    expect(smells()).toEqual([])
+    sysOf(p.state).flags.hushUntil = 0
+    for (const dir of ['left', 'right'] as const) p.act({ t: 'move', dir })
+    expect(smells()).toHaveLength(1)
   })
 
   it('cannot be barred by a crowd at the other end', () => {
@@ -144,8 +206,15 @@ describe('the stairs', () => {
   it('come with a remark about each deck, the first time', () => {
     const p = atStairs('walk')
     for (let n = 0; n < 4; n++) p.act({ t: 'move', dir: 'up' })
-    const first = remarks(p).filter(text => /without a window/.test(text))
-    expect(first).toHaveLength(1)
+    // Nobody else has anything to say today, not even the rope.
+    const { flags, ...sys } = sysOf(p.state)
+    const quiet = { ...sys, sched: [], flags: { ...flags, rope: 1 } }
+    p.state = { ...p.state, sys: quiet }
+    for (const number of [10, 11, 12, 14]) climb(p, stairsTo(p.state, number))
+    const lines = [/without a window/, /carpet/, /cardboard/, /breathing/]
+    expect(
+      lines.map(line => remarks(p).filter(text => line.test(text)).length),
+    ).toEqual([1, 1, 1, 1])
   })
 })
 

@@ -61,7 +61,7 @@ const stickers = (c: Ctx): SceneChoice[] =>
     : [
         {
           label: 'Ask for a visitor sticker',
-          hint: '10 minutes. Opens two doors up here, halves suspicion below',
+          hint: '10 minutes. Opens crew doors up here, halves suspicion below',
           disabled: busy(c),
           run: q => {
             pass(q, 10)

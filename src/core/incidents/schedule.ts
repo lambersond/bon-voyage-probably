@@ -1,4 +1,4 @@
-import { open, type Ctx, type Scheduled } from '../context'
+import { flag, open, setFlag, type Ctx, type Scheduled } from '../context'
 import { isBelow } from '../grid'
 import { makeRng, type Rng } from '../rng'
 import { INCIDENTS, ruleOf } from './incidents'
@@ -57,6 +57,10 @@ export function checkIncidents(c: Ctx) {
   const { s, y } = c
   if (y.urgent) return
   if (s.stats.suspicion >= 100) return open(c, 'laundry')
+  if (flag(c, 'file')) {
+    setFlag(c, 'file', 0)
+    if (s.stats.suspicion >= 60) return open(c, 'file')
+  }
   if (y.dashAt > 0 && s.clock >= y.dashAt) {
     y.dashAt = 0
     return trigger(c, 'toiletDash')

@@ -1,7 +1,8 @@
 /** @jest-environment node */
 import { sysOf } from '../context'
+import { ERRANDS } from '../favors'
 import { deckAt } from '../grid'
-import { onDeck, type Player } from '@/test-utils/player'
+import { onDeck, Player } from '@/test-utils/player'
 import type { ItemId } from '../types'
 
 /** Somebody who will be counted with the next point. */
@@ -11,13 +12,18 @@ function almost(number = 12, seed = 'deck') {
   return p
 }
 
-/** Somebody who has been down there for a while. */
-function counted(bag: ItemId[] = [], number = 12, seed = 'deck') {
-  const p = almost(number, seed)
-  p.state = { ...p.state, bag }
+/** Waits for the clipboard, and hears it out. */
+function wait(p: Player) {
   while (!p.state.dialogue) p.act({ t: 'wait' })
   p.act({ t: 'advance' })
   return p
+}
+
+/** Somebody who has been down there for a while. */
+function counted(bag: ItemId[] = []) {
+  const p = almost()
+  p.state = { ...p.state, bag }
+  return wait(p)
 }
 
 function say(p: Player, label: string) {
@@ -25,15 +31,27 @@ function say(p: Player, label: string) {
   return p.state.dialogue!.pages[0]!
 }
 
-/** What comes of picking up a mop, with the suspicion that it costs. */
-function mop(seed: string, bag: ItemId[] = []) {
-  const p = counted(bag, 12, seed)
-  const { suspicion } = p.state.stats
-  const said = say(p, 'Pick up a mop')
-  return `${said} +${p.state.stats.suspicion - suspicion}`
+/** What comes of picking up a mop, and what it costs, with all kinds of luck. */
+function mop(bag: ItemId[] = []) {
+  const { state } = counted(bag)
+  return Array.from({ length: 200 }, (_, rng) => {
+    const p = new Player({ ...state, sys: { ...sysOf(state), rng } })
+    const said = say(p, 'Pick up a mop')
+    return `${said} +${p.state.stats.suspicion - state.stats.suspicion}`
+  })
 }
 
 describe('somebody who counts the crew', () => {
+  it('comes with the 24th time that they were noticed, not before', () => {
+    const isHere = [18, 19].map(gathered => {
+      const p = onDeck(14)
+      sysOf(p.state).flags.gathered = gathered
+      p.act({ t: 'wait' })
+      return p.state.dialogue !== undefined
+    })
+    expect(isHere).toEqual([false, true])
+  })
+
   it('does not notice a pipe', () => {
     const p = counted()
     const { clock, stats } = p.state
@@ -46,30 +64,49 @@ describe('somebody who counts the crew', () => {
   })
 
   it('believes half of those with a mop, and all of those in overalls', () => {
-    const seeds = Array.from({ length: 30 }, (_, n) => `mop-${n}`)
+    const tries = mop()
     const believed = 'Nobody has ever asked a person with a mop anything. +0'
-    expect(new Set(seeds.map(seed => mop(seed)))).toEqual(
+    expect(new Set(tries)).toEqual(
       new Set([believed, '"That is a broom," says the clipboard. +12']),
     )
-    expect(new Set(seeds.map(seed => mop(seed, ['overalls'])))).toEqual(
-      new Set([believed]),
-    )
+    const luck = tries.filter(text => text === believed).length
+    expect(Math.abs(luck / tries.length - 0.5)).toBeLessThan(0.1)
+    expect(new Set(mop(['overalls']))).toEqual(new Set([believed]))
   })
 
-  it.each([11, 12, 14])(
-    'shows whoever is lost the stairs up from deck %i',
-    number => {
-      const p = counted([], number)
-      const { suspicion } = p.state.stats
-      expect(say(p, 'Say that you are lost')).toContain('They are lost, too.')
-      expect(p.state.stats.suspicion).toBeLessThanOrEqual(suspicion + 5)
-      p.act({ t: 'advance' })
-      expect(deckAt(p.state.ship, p.state.player).number).toBe(number)
-      p.act({ t: 'move', dir: 'up' })
-      const up = { 11: 10, 12: 11, 14: 12 }[number]
-      expect(deckAt(p.state.ship, p.state.player).number).toBe(up)
-    },
-  )
+  it.each([
+    [11, 'messcook', 10],
+    [12, 'storekeeper', 11],
+    [14, 'engineer', 12],
+  ])('takes whoever is lost on deck %i to the stairs up', (from, who, to) => {
+    const p = almost(from)
+    const { x, y } = p.state.player
+    for (let n = 0; n < 6; n++) p.go(p.towardAny(p.npc(who))!.dir!)
+    expect(p.state.player).not.toMatchObject({ x, y })
+    const { suspicion } = wait(p).state.stats
+    expect(say(p, 'Say that you are lost')).toContain('They are lost, too.')
+    expect(p.state.player).toMatchObject({ x, y })
+    // It fades by a point every half hour.
+    expect([4, 5]).toContain(p.state.stats.suspicion - suspicion)
+    p.act({ t: 'advance' })
+    p.act({ t: 'move', dir: 'up' })
+    expect(deckAt(p.state.ship, p.state.player).number).toBe(to)
+  })
+
+  it('leaves alone whoever has friends on that deck', () => {
+    const isAsked = [true, false].map(isFriend => {
+      const p = onDeck(14)
+      const sys = sysOf(p.state)
+      const errands = sys.errands.map(e =>
+        isFriend ? { ...e, step: ERRANDS[e.id]!.steps.length } : e,
+      )
+      const flags = { ...sys.flags, gathered: 24 }
+      p.state = { ...p.state, sys: { ...sys, errands, flags } }
+      p.act({ t: 'wait' })
+      return p.state.dialogue !== undefined
+    })
+    expect(isAsked).toEqual([false, true])
+  })
 
   it('waits until a countdown is over', () => {
     const p = almost()

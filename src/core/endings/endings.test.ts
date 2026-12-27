@@ -112,6 +112,27 @@ describe('the end of the day', () => {
     expect(badges).toEqual([true, false])
   })
 
+  it.each([
+    ['pockets', { pockets: 2 }],
+    ['fork', { opened: 2 }],
+    ['employee', {}],
+    ['clean', { 'done:invite': 1 }],
+  ])('has no badge for less than it takes: %s', (id, flags) => {
+    const p = awake('deck')
+    const sys = sysOf(p.state)
+    const [first, ...rest] = sys.errands
+    const errands = [
+      { ...first!, step: ERRANDS[first!.id]!.steps.length },
+      ...rest,
+    ]
+    p.state = {
+      ...p.state,
+      sys: { ...sys, errands, flags: { ...sys.flags, ...flags } },
+    }
+    billFor(p)
+    expect(p.earned(id)).toBe(false)
+  })
+
   it('has a surcharge and a last line for whoever survived zombies', () => {
     const lines = new Set(
       OUTBREAK_EPITAPHS.map(line =>

@@ -17,14 +17,14 @@ in it, and a minute goes by every second.
 - Five decks, and a higher number is further down. Below deck 10 are the crew
   quarters, the stores and the engines, and a guest gets noticed there, faster
   on every deck
-- Three errands a day on those decks: fetch the chef's lunch, wake the night
-  shift, find out what the leftover part is missing from. Whoever runs one has
-  friends on that deck, and nobody there minds them anymore
+- Three errands a day on those decks: fetch the chef's lunch, count the barrels
+  of mustard, find out what the leftover part is missing from. Whoever runs one
+  has friends on that deck, and nobody there minds them anymore
 - Rooms stay dark until you have looked inside, and three in four crew rooms and
-  cabins of others are locked. A bent fork from the buffet opens them, for
-  whoever can tell what each pin wants
-- Everybody aboard has pockets. From right behind somebody, there is a choice
-  between a hello and a hand in their pocket
+  cabins of others are locked. A bent fork from the buffet opens most of them,
+  for whoever can tell what each pin wants
+- Everybody aboard has pockets. From right behind somebody you have met, there
+  is a choice between a hello and a hand in their pocket
 - Thirteen incidents, among them an iceberg, a rogue wave and a dodgy shrimp
 - Now and then the shrimp turns guests into zombies, and only the bill helps
 - Play at once as a guest, or make an account for the leaderboard and to keep
@@ -97,10 +97,10 @@ It plays a whole voyage with real key presses, signs up, signs in through a
 stand-in for Google and Discord, tries to cheat, clicks without reading, leans
 on the railing, swims, picks a task, looks at the iceberg, gets bitten by a
 zombie, finds things and does favors, goes down to the engines and back up,
-picks a lock and two pockets, tests random ships, goes offline, reloads, and
-uses a tablet, small phones and a split screen. `npm run e2e -- phone` runs one
-part. The test build is removed afterwards, so run `npm run build` again before
-`npm start`.
+picks a lock and a pocket, is caught at the next one, tests random ships, goes
+offline, reloads, and uses a tablet, small phones and a split screen.
+`npm run e2e -- phone` runs one part. The test build is removed afterwards, so
+run `npm run build` again before `npm start`.
 
 ## Settings
 

@@ -92,6 +92,12 @@ const hasVisitor = (c: Ctx, roomId: string) =>
 
 export const isSafeOpen = (c: Ctx) => flag(c, `pin:${SAFE}`) >= PIN_COUNT
 
+/** What is left to do at a lock, and how long that takes. */
+export function pinsLeft(c: Ctx, roomId: string) {
+  const left = PIN_COUNT - flag(c, `pin:${roomId}`)
+  return left === 1 ? '1 pin, a minute' : `${left} pins, a minute each`
+}
+
 /** Goes on with a lock where the last try has stopped. */
 export const tryLock = (c: Ctx, roomId: string) =>
   open(

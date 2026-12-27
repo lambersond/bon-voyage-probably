@@ -19,9 +19,9 @@ import { endDay } from '../endings'
 import { isBelow } from '../grid'
 import { pass } from '../minute'
 import { BEDTIME, formatClock } from '../time'
-import { PIN_COUNT, SAFE } from './constants'
+import { SAFE } from './constants'
 import { gains } from './gains'
-import { forks, isSafeOpen, tryLock } from './locks'
+import { forks, isSafeOpen, pinsLeft, tryLock } from './locks'
 import { busy, leave, withLeave } from './offers'
 import { prose } from './prose'
 
@@ -58,7 +58,7 @@ function safe(c: Ctx): SceneChoice[] {
     return [
       {
         label: 'Pick the lock of the safe',
-        hint: `${PIN_COUNT} pins, a minute each. It is your own safe. Nobody minds`,
+        hint: `${pinsLeft(c, SAFE)}. It is your own safe. Nobody minds`,
         run: q => tryLock(q, SAFE),
       },
     ]

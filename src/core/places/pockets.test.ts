@@ -6,6 +6,9 @@ import { DIRS, STEP } from '../grid'
 import { awake, Player } from '@/test-utils/player'
 import type { Dir, GameState } from '../types'
 
+/** The day that all of them begin with. */
+const { state: MORNING } = awake('pocket')
+
 const personIn = ({ ship }: GameState, id: string) =>
   ship.npcs.find(npc => npc.id === id)!
 
@@ -21,9 +24,9 @@ function beside(state: GameState, id: string, facing: Dir): GameState {
  * without incidents. Nobody else is aboard unless the test says so.
  */
 function behind(id: string, sys: Partial<Sys> = {}, others: string[] = []) {
-  const { state } = awake('pocket')
-  const y = sysOf(state)
-  const npcs = state.ship.npcs.filter(n => n.id === id || others.includes(n.id))
+  const { ship } = MORNING
+  const y = sysOf(MORNING)
+  const npcs = ship.npcs.filter(n => n.id === id || others.includes(n.id))
   const quiet: Sys = {
     ...y,
     sched: [],
@@ -32,8 +35,8 @@ function behind(id: string, sys: Partial<Sys> = {}, others: string[] = []) {
     errands: y.errands.map(errand => ({ ...errand, isKnown: true })),
     ...sys,
   }
-  const s = { ...state, ship: { ...state.ship, npcs }, sys: quiet }
-  return new Player(beside(s, id, personIn(state, id).facing))
+  const s = { ...MORNING, ship: { ...ship, npcs }, sys: quiet }
+  return new Player(beside(s, id, personIn(MORNING, id).facing))
 }
 
 const choose = (p: Player, label: string) =>
@@ -56,7 +59,7 @@ function reach(
 
 const isCaught = (p: Player) => p.events.some(({ t }) => t === 'spoke')
 
-const LUCK = Array.from({ length: 300 }, (_, n) => n)
+const LUCK = Array.from({ length: 1000 }, (_, n) => n)
 const unlucky = (id: string) => LUCK.find(rng => isCaught(reach(id, rng)))!
 const lucky = (id: string) => LUCK.find(rng => !isCaught(reach(id, rng)))!
 
@@ -114,6 +117,26 @@ describe('a pocket', () => {
     expect(socks.state.bag).toEqual(['socks'])
   })
 
+  it('is counted for the badge, and so is being caught', () => {
+    const [clean, caught] = [lucky, unlucky].map(
+      find => sysOf(reach('chairman', find('chairman')).state).flags,
+    )
+    expect(clean).toMatchObject({ pockets: 1 })
+    expect(clean).not.toHaveProperty('caught')
+    expect(caught).toMatchObject({ caught: 1 })
+    expect(caught).not.toHaveProperty('pockets')
+  })
+
+  it('is not there behind a zombie', () => {
+    const p = behind('chairman')
+    const { ship } = p.state
+    const npcs = ship.npcs.map(n => ({ ...n, undead: 'roaming' as const }))
+    p.state = { ...p.state, ship: { ...ship, npcs } }
+    p.act({ t: 'interact' })
+    const labels = p.state.dialogue?.choices.map(({ label }) => label) ?? []
+    expect(labels).not.toContain('Reach into their pocket')
+  })
+
   it('may teach how it is done', () => {
     const { state } = behind('chairman')
     const widow = {
@@ -141,9 +164,39 @@ const hintFor = (p: Player) => {
 describe('the odds of it', () => {
   it('are three in four, and nine in ten in the dark', () => {
     const alone = LUCK.map(rng => reach('chairman', rng))
-    expect(Math.abs(shareOf(alone) - 0.75)).toBeLessThan(0.05)
+    expect(Math.abs(shareOf(alone) - 0.75)).toBeLessThan(0.04)
     const dark = LUCK.map(rng => reach('chairman', rng, ['dark']))
-    expect(Math.abs(shareOf(dark) - 0.9)).toBeLessThan(0.05)
+    expect(Math.abs(shareOf(dark) - 0.9)).toBeLessThan(0.04)
+  })
+
+  it('are one in two while somebody looks', () => {
+    const seen = LUCK.map(rng => {
+      const p = behind('band', { rng }, ['captain'])
+      const { player, ship } = p.state
+      const { x, y } = personIn(p.state, 'band')
+      const [dx, dy] = STEP[player.facing]
+      const facing = DIRS.find(
+        dir => STEP[dir][0] === -dx && STEP[dir][1] === -dy,
+      )!
+      const npcs = ship.npcs.map(npc =>
+        npc.id === 'captain' ? { ...npc, x: x + dx, y: y + dy, facing } : npc,
+      )
+      p.state = { ...p.state, ship: { ...ship, npcs } }
+      p.act({ t: 'interact' })
+      choose(p, 'Reach into their pocket')
+      return p
+    })
+    expect(Math.abs(shareOf(seen) - 0.5)).toBeLessThan(0.04)
+  })
+
+  it('are nine in ten after the lesson', () => {
+    const taught = LUCK.map(rng => {
+      const p = behind('chairman', { rng, flags: { lesson: 1 } })
+      p.act({ t: 'interact' })
+      choose(p, 'Reach into their pocket')
+      return p
+    })
+    expect(Math.abs(shareOf(taught) - 0.9)).toBeLessThan(0.04)
   })
 
   it('are said before anybody tries, and so is the price', () => {
@@ -166,9 +219,10 @@ describe('the odds of it', () => {
     const { x, y } = personIn(p.state, 'band')
     const [dx, dy] = STEP[player.facing]
     /** With the captain ahead of the two, and looking one way or the other. */
-    const oddsWith = (facing: Dir) => {
+    const oddsWith = (facing: Dir, undead?: 'roaming') => {
+      const spot = { x: x + dx, y: y + dy }
       const npcs = ship.npcs.map(npc =>
-        npc.id === 'captain' ? { ...npc, x: x + dx, y: y + dy, facing } : npc,
+        npc.id === 'captain' ? { ...npc, ...spot, facing, undead } : npc,
       )
       const state = { ...p.state, ship: { ...ship, npcs } }
       return hintFor(new Player(state))
@@ -178,6 +232,7 @@ describe('the odds of it', () => {
     )!
     expect(oddsWith(back)).toMatch(/^Half the time/)
     expect(oddsWith(player.facing)).toMatch(/^Three times in four/)
+    expect(oddsWith(back, 'roaming')).toMatch(/^Three times in four/)
   })
 })
 
@@ -194,6 +249,15 @@ describe('whoever is caught at it', () => {
     expect(honest.state.stats).toMatchObject({ money: 200, suspicion: 25 })
     honest.act({ t: 'advance' })
     expect(describeTarget(honest.state)).toMatch(/^Talk to /)
+  })
+
+  it('cannot have been putting $10 in without $10', () => {
+    const p = behind('chairman', { rng: unlucky('chairman') })
+    p.state = { ...p.state, stats: { ...p.state.stats, money: 9 } }
+    p.act({ t: 'interact' })
+    choose(p, 'Reach into their pocket')
+    const isShut = p.state.dialogue!.choices.map(q => !!q.disabled)
+    expect(isShut).toEqual([true, false])
   })
 
   it('may try again in their own cabin, for nothing', () => {

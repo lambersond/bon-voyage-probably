@@ -137,7 +137,7 @@ talk about deck 13.
 
 - Guests may go down to deck 10. Everything below is the restricted area. A rope
   hangs across the stairs there, and asks once. It says how long the way down
-  and back takes, and what is on the list that will be over by then
+  and back takes, and which goal on the list is over next, if that is soon
 - In the restricted area, suspicion grows by 1 every 4 minutes on deck 11, every
   2 on deck 12 and every minute on deck 14. The stairs give the price before the
   first step, and a label beside the meters says it for as long as it lasts
@@ -151,10 +151,11 @@ talk about deck 13.
 - Nearly every kind of room down there has something to see at first sight, and
   the duty board knows what the day will bring
 - On the decks for guests, the rooms of the crew cost no suspicion, with one
-  exception. On 4 ships in 100 the office is Head Office. It has a red sign and
-  a lock, and it is where the tips of forty bars go
-- Whoever is caught below is walked up to deck 10. Nobody hears them shout down
-  there, but to say that they are lost works once
+  exception. On 4 ships in 100 the office is Head Office. It has a striped door
+  and a lock, and it is where the tips of forty bars go
+- At 60 points of suspicion somebody comes with a file, but never during a
+  countdown. Whoever apologizes below is walked up to deck 10. At 100, nobody
+  hears them shout down there, but to say that they are lost works once
 - The rest of the day stays above. Only errands send anybody into the restricted
   area. No goal and no countdown does, and zombies never take the stairs
 - Each deck has its own random numbers, so that a change to one of them leaves
@@ -263,8 +264,9 @@ something from down there, and they are the reason to go below deck 10.
   player can read the fire plan for ten minutes or take the chance
 - Behind the doors there is a little money, a joke, and once a day the boiler
   suit of a man called Trevor. Whoever wears it is noticed half as fast below
-- It is no way to get rich. Whoever opens every door finds $45 at most, and has
-  a file at Guest Relations on three days in ten. Every mistake adds to that
+- It is no way to get rich. Whoever opens every door finds $45 at most, or $105
+  on a ship with Head Office, and has a file at Guest Relations on three days in
+  ten. Every mistake adds to that
 
 ### Pockets
 
@@ -279,7 +281,7 @@ something from down there, and they are the reason to go below deck 10.
   page of the player's own file. Nobody is robbed for being poor
 - Whoever wants something looks out for the player, and nobody has a pocket to
   spare in an emergency, or as a zombie
-- It hardly pays. Whoever tries every pocket finds about $54 a day and is caught
+- It hardly pays. Whoever tries every pocket finds about $50 a day and is caught
   four or five times. The fun is in what people carry around
 
 ### Balance
@@ -299,13 +301,14 @@ careless one hardly gains anything. It walks more and never washes its hands, so
 the virus gets it a little more often.
 
 Errands need time on top of that. At four steps a minute the careful bot does
-all three of them and gets about 290 points more, at two it does one or two and
-gets about 50 more, and at one it does none. All paces share one leaderboard.
+all three of them and gets about 290 points more, at two it does one or two on
+average and gets about 50 more, and at one it does none. All paces share one
+leaderboard.
 
-Whoever does all three errands of a day gets to about 23 suspicion on the way,
-and never to 60, where the crew opens a file. Whoever breaks into every room
-down to the engines gets there on three days in ten, and lives. Nobody has to go
-below deck 10 for a good score.
+Whoever does all three errands of a day gets to about 25 suspicion on the way,
+and on one day in a hundred to 60, where somebody comes with a file. Whoever
+breaks into every room down to the engines gets there on three days in ten, and
+lives. Nobody has to go below deck 10 for a good score.
 
 ## Later milestones
 

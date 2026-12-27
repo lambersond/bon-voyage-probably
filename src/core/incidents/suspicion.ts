@@ -239,7 +239,7 @@ export const suspicionScenes: Record<string, SceneFn> = {
                   letGo(
                     q,
                     npcName(q, 'rival'),
-                    'They are with ME. Put that sack away.',
+                    'They are with ME. Put those smiles away.',
                   )
                 },
               },

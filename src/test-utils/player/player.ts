@@ -189,6 +189,12 @@ export class Player {
     }
     const labels = d.choices.map(q => q.label)
     const open = d.choices.flatMap((q, i) => (q.disabled ? [] : [i]))
-    this.act({ t: 'choose', i: pick(labels, open) })
+    const i = pick(labels, open)
+    if (!open.includes(i)) {
+      throw new Error(
+        `No such answer to "${d.pages.at(-1)}": ${labels.join(', ')}`,
+      )
+    }
+    this.act({ t: 'choose', i })
   }
 }

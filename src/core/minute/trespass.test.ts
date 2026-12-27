@@ -37,6 +37,12 @@ describe('the restricted area', () => {
     expect(gained).toEqual([3, 7, 15])
   })
 
+  it('counts half for somebody in a boiler suit, and half again with both', () => {
+    const suit = stay(onDeck(14), { bag: ['overalls'] })
+    const both = stay(onDeck(14), { bag: ['sticker', 'overalls'] })
+    expect([suit, both]).toEqual([15, 7])
+  })
+
   it('gives twice the time to whoever takes a minute for every step', () => {
     const gained = [1, 4].map(pace =>
       [11, 12, 14].map(number => stay(onDeck(number), { pace })),

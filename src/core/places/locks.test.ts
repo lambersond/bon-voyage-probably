@@ -3,7 +3,7 @@ import { PROP_TEXT } from '../content'
 import { LOCK_TEXT, PINS } from '../content/lock-text'
 import { sysOf } from '../context'
 import { createGame } from '../engine'
-import { favorsOf, LOST } from '../favors'
+import { ERRANDS, favorsOf, LOST } from '../favors'
 import { deckAt, doorsTo } from '../grid'
 import { answerTo } from '@/test-utils/pick-lock'
 import { awake, awakeOn, onDeck, visit, Player } from '@/test-utils/player'
@@ -136,17 +136,21 @@ describe('a locked door', () => {
   it('opens for whoever listens to the pins', () => {
     const days = SEEDS.map(seed => {
       const { p, room } = atCabin({}, seed)
+      const { clock } = p.state
       const { money, suspicion } = p.state.stats
       choose(p, 'Pick the lock')
       const read = pick(p)
       return {
         isOpen: !lockOf(p, room) && read.includes(LOCK_TEXT.open),
+        minutes: p.state.clock - clock,
         found: p.state.stats.money - money,
         // It fades by a point every half hour.
         cost: p.state.stats.suspicion - suspicion,
       }
     })
     expect(days.filter(({ isOpen }) => !isOpen)).toEqual([])
+    // Two pins, and at some doors the plan on the wall in between.
+    expect(new Set(days.map(q => q.minutes))).toEqual(new Set([2, 12]))
     const [honest, thieves] = [false, true].map(isRich =>
       days.filter(({ found }) => found > 0 === isRich).map(q => q.cost),
     )
@@ -168,6 +172,17 @@ describe('a locked door', () => {
     expect(lockOf(p, room)).toBe(true)
   })
 
+  it('takes a new fork for as many mistakes as the first one', () => {
+    const { p, room } = atCabin()
+    choose(p, 'Pick the lock')
+    pick(p, wrongAnswer)
+    visit(p, p.props('buffetCounter'), 'Pocket a bent fork')
+    toDoor(p, room)
+    choose(p, 'Pick the lock')
+    choose(p, wrongAnswer(pageOf(p))!)
+    expect(p.state.bag).toEqual(['fork'])
+  })
+
   it('makes no noise that anybody would ask about in the dark', () => {
     const { p } = atCabin({ conditions: ['dark'] })
     const before = p.state.stats.suspicion
@@ -183,23 +198,21 @@ describe('a locked door', () => {
     choose(p, 'Put the fork away')
     expect(p.state.phase).toBe('explore')
     toDoor(p, room)
+    expect(p.state.dialogue!.choices[0]!.hint).toMatch(/^1 pin, a minute\. /)
     choose(p, 'Pick the lock')
     expect(pageOf(p)).toMatch(/^Pin 2 of 2\. /)
   })
 
-  it('has somebody walk by at some of them', () => {
-    const heard = SEEDS.flatMap(seed => {
-      const { p } = atCabin({}, seed)
+  it('has somebody walk by at one in four', () => {
+    const { state } = atCabin().p
+    const days = Array.from({ length: 1000 }, (_, n) => {
+      const p = new Player({ ...state, seed: `steps-${n}` })
       choose(p, 'Pick the lock')
-      const before = p.state.clock
-      const read = pick(p)
-      const minutes = p.state.clock - before
-      return read.includes(LOCK_TEXT.steps) ? [minutes] : []
+      choose(p, answerTo(pageOf(p))!)
+      return pageOf(p)
     })
-    expect(heard.length).toBeGreaterThan(SEEDS.length * 0.1)
-    expect(heard.length).toBeLessThan(SEEDS.length * 0.4)
-    // Two pins, and the plan on the wall in between.
-    expect(new Set(heard)).toEqual(new Set([12]))
+    const heard = days.filter(page => page === LOCK_TEXT.steps).length
+    expect(Math.abs(heard / days.length - 0.25)).toBeLessThan(0.04)
   })
 
   it('has them come back for whoever has walked away', () => {
@@ -225,16 +238,57 @@ describe('a locked door', () => {
   })
 
   it('is seen half the time by whoever comes along', () => {
-    const costs = SEEDS.slice(0, 40).flatMap(seed => {
-      const { p } = atCabin({}, seed)
-      choose(p, 'Pick the lock')
-      choose(p, answerTo(pageOf(p))!)
-      if (!readOn(p).includes(LOCK_TEXT.steps)) return []
-      const { suspicion } = p.state.stats
+    const { state } = heardOn(11)
+    const costs = Array.from({ length: 200 }, (_, rng) => {
+      const p = new Player({ ...state, sys: { ...sysOf(state), rng } })
       choose(p, 'Keep going')
-      return [p.state.stats.suspicion - suspicion]
+      return p.state.stats.suspicion - state.stats.suspicion
     })
     expect(new Set(costs)).toEqual(new Set([0, 15]))
+    const seen = costs.filter(cost => cost === 15).length
+    expect(Math.abs(seen / costs.length - 0.5)).toBeLessThan(0.1)
+  })
+
+  it('has nobody walk by in the dark', () => {
+    const read = SEEDS.slice(0, 30).flatMap(seed => {
+      const { p } = atCabin({ conditions: ['dark'] }, seed)
+      choose(p, 'Pick the lock')
+      return pick(p)
+    })
+    expect(read).toContain(LOCK_TEXT.open)
+    expect(read).not.toContain(LOCK_TEXT.steps)
+  })
+
+  it('makes no noise where the crew knows the player', () => {
+    const p = withFork(onDeck(11))
+    const sys = sysOf(p.state)
+    const errands = sys.errands.map(e => ({
+      ...e,
+      step: ERRANDS[e.id]!.steps.length,
+    }))
+    p.state = { ...p.state, sys: { ...sys, errands } }
+    toDoor(p, lockedOn(p.state, 11, isEmpty(p.state))[0]!)
+    const { suspicion } = p.state.stats
+    choose(p, 'Pick the lock')
+    pick(p, wrongAnswer)
+    expect(p.state.bag).toEqual([])
+    expect(p.state.stats.suspicion).toBeLessThanOrEqual(suspicion)
+  })
+
+  it('has no time for the plan on the wall during a countdown', () => {
+    const { state } = heardOn(11)
+    const isShut = [undefined, { kind: 'wave' as const, until: 2000 }].map(
+      urgent => {
+        const p = new Player({ ...state, sys: { ...sysOf(state), urgent } })
+        choose(p, 'Put the fork away')
+        p.act({ t: 'interact' })
+        choose(p, 'Pick the lock')
+        const [plan] = p.state.dialogue!.choices
+        expect(plan!.label).toBe('Read the fire plan')
+        return !!plan!.disabled
+      },
+    )
+    expect(isShut).toEqual([false, true])
   })
 
   it('can wait for as long as somebody reads the plan on the wall', () => {
@@ -303,7 +357,12 @@ describe('a locked door', () => {
     // They speak first, whatever is in the file.
     suspect(p, 55)
     choose(p, 'Pick the lock')
+    const costs: number[] = []
+    p.onStep = (before, _, after) => {
+      costs.push(after.stats.suspicion - before.stats.suspicion)
+    }
     const read = pick(p)
+    expect(Math.max(...costs)).toBe(8)
     const click = read.findIndex(page => page.startsWith('Click. It opens.'))
     expect(read[click + 1]).toContain('We have a bell.')
     expect(lockOf(p, room!)).toBe(false)
@@ -323,14 +382,18 @@ describe('a locked door', () => {
     const p = withFork(onDeck(11))
     const rooms = lockedOn(p.state, 11, r => r.kind === 'bunks')
     expect(rooms.length).toBeGreaterThan(1)
+    const found: string[][] = []
     const finds = rooms.map(room => {
       p.state = { ...p.state, bag: ['fork'] }
       toDoor(p, room)
       choose(p, 'Pick the lock')
-      return pick(p).at(-1)!
+      const last = pick(p).at(-1)!
+      found.push(p.state.bag)
+      return last
     })
     expect(new Set(finds).size).toBe(rooms.length)
     expect(finds[0]).toContain('TREVOR')
+    expect(found[0]).toEqual(['fork', 'overalls'])
   })
 })
 

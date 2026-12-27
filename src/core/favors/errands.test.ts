@@ -144,11 +144,17 @@ describe('drawErrands', () => {
   it('only takes people who are aboard, on decks where they belong', () => {
     expect(
       seedsWhere(({ rows, ship }) =>
-        rows.some(({ def }) =>
-          def.steps.some(
-            ({ npc }) => npc && !ship.npcs.some(({ id }) => id === npc),
-          ),
-        ),
+        rows.some(({ def, propId }) => {
+          const ids = def.steps.flatMap(({ npc }) => npc ?? [])
+          const people = ship.npcs.filter(({ id }) => ids.includes(id))
+          const thing = ship.props.filter(({ id }) => id === propId)
+          return (
+            people.length < new Set(ids).size ||
+            ![...people, ...thing].some(
+              at => deckAt(ship, at).number === def.deck,
+            )
+          )
+        }),
       ),
     ).toEqual([])
   })

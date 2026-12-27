@@ -26,7 +26,11 @@ export function stat(c: Ctx, key: keyof Stats, delta: number) {
 
 function watchSuspicion(c: Ctx, before: number, after: number) {
   const crossed = (n: number) => before < n && after >= n
-  if (crossed(60)) later(c, { scene: { id: 'file', arg: '' } })
+  if (crossed(60)) {
+    // Guest Relations bring a form. A countdown leaves no time for that.
+    if (c.y.urgent) setFlag(c, 'file')
+    else if (!flag(c, 'file')) later(c, { scene: { id: 'file', arg: '' } })
+  }
   if (crossed(80)) warn(c, 'The crew stops talking when you walk by.')
   else if (crossed(35)) warn(c, 'A steward writes something down. Near you.')
 }

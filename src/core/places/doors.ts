@@ -14,9 +14,9 @@ import {
   type SceneFn,
 } from '../context'
 import { ERRANDS, errandsOf, keysTo } from '../favors'
-import { NOISE, PIN_COUNT, RUDE } from './constants'
+import { NOISE, RUDE } from './constants'
 import { openCabin } from './favors'
-import { isUnheard, tryLock } from './locks'
+import { isUnheard, pinsLeft, tryLock } from './locks'
 import { leave } from './offers'
 import { prose } from './prose'
 import { talk } from './talk'
@@ -97,7 +97,7 @@ export const doorScenes: Record<string, SceneFn> = {
       choices: [
         {
           label: 'Pick the lock',
-          hint: `${PIN_COUNT} pins, a minute each. ${riskOf(c, room)}`,
+          hint: `${pinsLeft(c, roomId)}. ${riskOf(c, room)}`,
           run: q => tryLock(q, roomId),
         },
         leave('Leave it shut'),
