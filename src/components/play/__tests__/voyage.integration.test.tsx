@@ -83,7 +83,7 @@ describe('components/play', () => {
     )
 
     await user.click(
-      await screen.findByRole('button', { name: /^Free voyage/ }),
+      await screen.findByRole('button', { name: /^Random voyage/ }),
     )
     expect(
       await screen.findByRole('button', { name: /Skip|Next|OK/ }),
@@ -116,7 +116,7 @@ describe('components/play', () => {
       </PlayScreen>,
     )
     await user.click(
-      await screen.findByRole('button', { name: /^Free voyage/ }),
+      await screen.findByRole('button', { name: /^Random voyage/ }),
     )
     await user.click(await screen.findByRole('button', { name: 'Menu' }))
     await user.click(screen.getByRole('button', { name: /title/i }))
@@ -125,8 +125,8 @@ describe('components/play', () => {
     await waitFor(() =>
       expect(screen.getByRole('button', { name: /^Resume/ })).toBeVisible(),
     )
-    await user.click(screen.getByRole('button', { name: /^Free voyage/ }))
-    expect(screen.getByText(/You are still aboard/)).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: /^Random voyage/ }))
+    expect(screen.getByText(/You're still aboard/)).toBeInTheDocument()
     expect(mockFetch).toHaveBeenCalledTimes(1)
   })
 
@@ -161,7 +161,9 @@ describe('components/play', () => {
     expect(screen.getByText(/a test, on ship deck\./)).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: /title/i }))
     await user.click(screen.getByRole('button', { name: /^Random ship/ }))
-    expect(screen.getByRole('dialog')).toHaveTextContent('replaces that one')
+    expect(screen.getByRole('dialog')).toHaveTextContent(
+      'will replace that one',
+    )
     await user.click(screen.getByRole('button', { name: 'Never mind' }))
     await user.click(screen.getByRole('button', { name: /^Resume/ }))
     expect(session().info.seed).toBe('deck')

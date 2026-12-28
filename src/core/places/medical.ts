@@ -24,13 +24,13 @@ export function doctorMenu(c: Ctx): SceneChoice[] {
   if (has(c, 'bitten')) {
     out.push({
       label: 'Ask what this will cost',
-      hint: `$${FEES.asking}. That was the answer`,
+      hint: `$${FEES.asking}. Questions cost extra`,
       run: q => {
         stat(q, 'money', -FEES.asking)
         say(
           q,
           npcName(q, 'doctor'),
-          'Fifteen dollars, for asking. There. You look worse already. Good.',
+          "That'll be fifteen dollars for the question. See? Now you're annoyed. You're cured.",
         )
       },
     })
@@ -70,7 +70,7 @@ export function doctorMenu(c: Ctx): SceneChoice[] {
         stat(q, 'money', -bandage.cost)
         stat(q, 'health', bandage.health)
         spend(q, bandage.minutes)
-        say(q, npcName(q, 'doctor'), 'That is a real bandage. Do not lose it.')
+        say(q, npcName(q, 'doctor'), "That's a real bandage. Don't lose it.")
       },
     })
   }
@@ -79,16 +79,19 @@ export function doctorMenu(c: Ctx): SceneChoice[] {
 
 export const medicalScenes: Record<string, SceneFn> = {
   medCabinet: c => ({
-    pages: ['The medicine cabinet. It is not locked. It is being watched.'],
+    pages: ["The medicine cabinet. It's not locked, but it is being watched."],
     choices: [
       ...offers(c, 'medCabinet'),
       {
         label: 'Help yourself',
-        hint: '+20 health, +25 suspicion. Bad for your file',
+        hint: "+20 health, +25 suspicion. These aren't for guests",
         run: q => {
           stat(q, 'health', 20)
           stat(q, 'suspicion', 25)
-          toast(q, 'You take two of the green ones. They hum.')
+          toast(
+            q,
+            'You take two of the green pills. You feel better. Behind you, a camera zooms in.',
+          )
         },
       },
       leave('Hands off'),

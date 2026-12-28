@@ -86,7 +86,7 @@ export function AchievementBadge({
           {hidden ? 'Secret' : name}
         </span>
         <span className='mt-0.5 block text-sm leading-snug'>
-          {hidden ? 'You will know it when it happens.' : description}
+          {hidden ? "You'll know it when it happens." : description}
         </span>
         {!compact && (
           <span

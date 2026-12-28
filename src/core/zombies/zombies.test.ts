@@ -377,7 +377,7 @@ describe('a bite', () => {
   it('can be paid for without money', () => {
     const p = bitten()
     p.state = { ...p.state, stats: { ...p.state.stats, money: 0 } }
-    orderAt(p, 'Ask about the one who woke up')
+    orderAt(p, 'Ask what cures a satisfied guest')
     expect(p.state.conditions).toEqual([])
   })
 
@@ -472,7 +472,7 @@ describe('a bill', () => {
   })
 
   it('is printed at the bar, once, which changes the task', () => {
-    const ask = 'Ask about the one who woke up'
+    const ask = 'Ask what cures a satisfied guest'
     const p = outbreak('deck')
     const [before] = p.state.goals
     expect(before!.id).toBe('bills')
@@ -579,7 +579,7 @@ describe('an outbreak', () => {
       p.state = { ...p.state, ship: { ...ship, npcs: [...ship.npcs, next] } }
       linger(p, 1)
       expect(p.zombies()).toHaveLength(2)
-      return toasts(p).some(text => text.endsWith('has no further complaints.'))
+      return toasts(p).some(text => text.includes('has no more complaints.'))
     })
     expect(heard).toEqual([true, false])
   })

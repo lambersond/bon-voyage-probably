@@ -36,8 +36,8 @@ in it, and a minute goes by every second.
 | `W` `A` `S` `D` or arrows | Walk or swim. Hold `Shift` to hurry |
 | `E`, `Enter` or `Space` | Talk, use, next page |
 | `1` to `9` | Pick an answer |
-| `R` | Wait five minutes, or one at rest or in trouble |
-| `L` | Your list. Pick a task to be led to it |
+| `R` | Wait five minutes, or just one at rest or in danger |
+| `L` | Your list. Pick a task, and an arrow shows the way |
 | `M` | Deck map |
 | `H` | How to stay healthy |
 | `B` | Your bag, and what each thing is good for |
@@ -48,9 +48,9 @@ in it, and a minute goes by every second.
 `/beta-test` puts every visitor on a random ship, and on another one each time,
 so that testers see all of the game and not only today's ship. Nothing there is
 ranked or sent to the server, and a real voyage on the same device stays as it
-is. The menu and the final bill show the number of the ship. With it,
-`/beta-test?ship=NUMBER` opens the same ship again, and so does a button under
-the bill.
+is. The menu and the final bill show the ship's code. With it,
+`/beta-test?ship=CODE` opens the same ship again, and so does a button under the
+bill.
 
 ## Run it
 
@@ -249,7 +249,7 @@ counts. In all of this, put the value of `BETTER_AUTH_URL` in place of
 - **"redirect_uri_mismatch" at Google, "Invalid OAuth2 redirect_uri" at
   Discord:** the address over there differs from the one the site uses. Compare
   them letter by letter. Google can take some hours to notice a change.
-- **"Signing in did not work" back at the game:** look for "Failed to validate
+- **"Signing in didn't work" back at the game:** look for "Failed to validate
   authorization code" in the server log. With `invalid_client`, the ID or the
   secret is wrong.
 - **"disallowed_useragent" at Google:** the player opened the game inside another

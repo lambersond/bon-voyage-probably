@@ -50,7 +50,7 @@ export function Meter({
             >
               {name}
               <span className='pixel-label bg-sun px-1 pt-1 pb-0.5 text-ink max-[329px]:px-0.5'>
-                ?<span className='sr-only'> How to look after it</span>
+                ?<span className='sr-only'> How to take care of it</span>
               </span>
             </button>
           ) : (

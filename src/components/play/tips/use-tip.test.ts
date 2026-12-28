@@ -53,13 +53,13 @@ describe('components/play/tips/use-tip', () => {
 
   it.each<[string, Partial<GameState>, string]>([
     ['a zombie', { ship: { ...ship, npcs: [zombie] } }, 'every 2 of yours'],
-    ['norovirus', { conditions: ['norovirus'] }, 'Being ill stops you'],
-    ['bad food', { conditions: ['foodPoisoning'] }, 'Being ill stops you'],
+    ['norovirus', { conditions: ['norovirus'] }, "While you're sick"],
+    ['bad food', { conditions: ['foodPoisoning'] }, "While you're sick"],
     ['bruises', { stats: { ...well.stats, health: 69 } }, 'Rest to get well'],
     ['a buffet', { player: { ...well.player, ...buffet } }, 'Wash your hands'],
     ['the first find', { bag: ['tape'] }, 'something sticky, metal'],
     ['a file', { stats: { ...well.stats, suspicion: 50 } }, 'a file on you'],
-    ['decks for the crew', onDeck(11).state, 'faster on every deck'],
+    ['decks for the crew', onDeck(11).state, 'faster the deeper you go'],
     ['a back', behindMate(), 'From right behind somebody'],
     ['a fork', { bag: ['fork'] }, 'A fork opens locks'],
   ])('should have a word about %s', (_, change, text) => {
@@ -97,7 +97,9 @@ describe('components/play/tips/use-tip', () => {
 
   it('should help once, for long enough to read it', () => {
     const { text, next } = show(thirsty)
-    expect(text()).toContain('Below 50 water you no longer heal.')
+    expect(text()).toContain(
+      'Below 50 water, your health stops coming back by itself.',
+    )
     next({ ...thirsty, clock: thirsty.clock + 1 })
     wait(8000)
     expect(text()).toContain('Below 50 water')
@@ -108,7 +110,7 @@ describe('components/play/tips/use-tip', () => {
 
   it('should give one tip after the other', () => {
     const { text } = show({ ...thirsty, conditions: ['norovirus'] })
-    expect(text()).toContain('Being ill')
+    expect(text()).toContain("While you're sick")
     wait(9000)
     expect(text()).toContain('Below 50 water')
   })

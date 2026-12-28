@@ -26,7 +26,7 @@ describe('a tip', () => {
     expect(p.state.stats.money).toBe(170)
     expect(tipFor(p, 'bartender')).toMatchObject({
       disabled: true,
-      hint: 'They have thanked you enough for one day',
+      hint: "You've been thanked enough for one day",
     })
   })
 })

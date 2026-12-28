@@ -42,7 +42,7 @@ describe('errands below deck', () => {
 const BURGLAR: Script = {
   prefer: [
     'Open the safe',
-    'Borrow the suit',
+    'Borrow the jumpsuit',
     'Take the $',
     'Read the fire plan',
   ],

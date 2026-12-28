@@ -306,7 +306,7 @@ describe('a locked door', () => {
     choose(p, 'Pick the lock')
     choose(p, wrongAnswer(pageOf(p))!)
     readOn(p)
-    choose(p, 'Apologize and fill in a form')
+    choose(p, 'Apologize and fill out a form')
     expect(readOn(p).at(-1)).toContain('HELLO I AM ALLOWED')
     expect(p.state.phase).toBe('explore')
     expect(deckAt(p.state.ship, p.state.player).number).toBe(10)
@@ -324,7 +324,7 @@ describe('a locked door', () => {
     toDoor(p, room)
     choose(p, 'Pick the lock')
     expect(new Set(hints().slice(0, 3))).toEqual(
-      new Set(['1 minute. If it is wrong: +3 suspicion']),
+      new Set(["1 minute. If it's wrong: +3 suspicion"]),
     )
   })
 
@@ -364,7 +364,7 @@ describe('a locked door', () => {
     const read = pick(p)
     expect(Math.max(...costs)).toBe(8)
     const click = read.findIndex(page => page.startsWith('Click. It opens.'))
-    expect(read[click + 1]).toContain('We have a bell.')
+    expect(read[click + 1]).toContain('We have a doorbell.')
     expect(lockOf(p, room!)).toBe(false)
   })
 

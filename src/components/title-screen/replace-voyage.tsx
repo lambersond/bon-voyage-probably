@@ -9,7 +9,8 @@ export function ReplaceVoyage({
   return (
     <Modal title='New voyage' onClose={onClose}>
       <p>
-        You are still aboard the {shipName}. A new voyage replaces that one.
+        You&apos;re still aboard the {shipName}. A new voyage will replace that
+        one.
       </p>
       <div className='mt-4 flex flex-wrap gap-3'>
         <button type='button' className='btn btn-coral' onClick={onStart}>

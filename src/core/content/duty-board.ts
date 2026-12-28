@@ -3,23 +3,23 @@ import type { Notice } from './types'
 /** What the crew already knows about the day. The first that is true is up. */
 export const DUTY_BOARD: readonly Notice[] = [
   {
-    text: 'WHO TELLS THE CAPTAIN ABOUT THE ICE? Please sign here. Nobody has signed.',
+    text: 'WHO WANTS TO TELL THE CAPTAIN ABOUT THE ICE? SIGN UP HERE. So far, nobody has.',
     when: m => m.due('iceberg'),
   },
   {
-    text: 'A WAVE IS DUE. Eat your soup before it does.',
+    text: 'BIG WAVE COMING. EAT YOUR SOUP NOW, OR WEAR IT LATER.',
     when: m => m.due('rogueWave'),
   },
   {
-    text: 'THE SHRIMP HAS LEFT FOR THE BUFFET. It went by itself.',
+    text: "THE OLD SHRIMP HAS GONE UP TO THE BUFFET. IF YOU'RE UPSTAIRS TODAY, DON'T EAT IT.",
     when: m => m.due('dodgyShrimp'),
   },
   {
-    text: 'THE NEW BUTTON IS NOW BEHIND THE HORN. The captain never looks there.',
+    text: "THE NEW BUTTON TURNS OFF ALL THE LIGHTS. WE HID IT BEHIND THE HORN, SO THE CAPTAIN WON'T PRESS IT.",
     when: m => m.due('powerLoss'),
   },
   {
-    text: 'HAVE YOU SEEN THIS GUEST? Somebody has drawn a mustache on you. It suits you.',
+    text: "HAVE YOU SEEN THIS GUEST? It's a photo of you. Somebody drew a mustache on it. It suits you.",
     when: m => m.suspicion >= 50,
   },
 ]

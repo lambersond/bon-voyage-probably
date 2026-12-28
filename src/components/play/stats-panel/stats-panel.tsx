@@ -33,7 +33,7 @@ export function StatsPanel({
 
   return (
     <section
-      aria-label='How you are doing'
+      aria-label="How you're doing"
       className='play-stats bg-navy p-2 lg:p-3'
     >
       <div className='play-meters'>
@@ -67,14 +67,7 @@ export function StatsPanel({
           >
             <Icon name='outbreak' />
             <span className='pt-0.5'>
-              {codeRed ? (
-                'Code red: '
-              ) : (
-                <>
-                  Ill<span className='max-[900px]:sr-only'> aboard</span>:{' '}
-                </>
-              )}
-              {Math.round(outbreak)}%
+              {codeRed ? 'Code red' : 'Outbreak'}: {Math.round(outbreak)}%
             </span>
           </span>
           <span className='play-room pixel-label min-w-0 flex-1 truncate pr-1 text-right text-paper md:hidden'>
@@ -91,7 +84,7 @@ export function StatsPanel({
           {chips.map(chip => (
             <li
               key={chip}
-              className='pixel-label bg-sun px-2 pt-1.5 pb-1 text-ink sideways:py-1 sideways:text-[0.5625rem]'
+              className='pixel-label bg-sun px-2 pt-1.5 pb-1 text-balance text-ink sideways:py-1 sideways:text-[0.5625rem]'
             >
               {chip}
             </li>

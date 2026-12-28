@@ -15,5 +15,5 @@ export function pickUp(c: Ctx, prop: Prop) {
   if (lost) hear(c, lost)
   if (!isSomebodys(c.s, prop)) return
   stat(c, 'suspicion', 10)
-  toast(c, "It was somebody else's. They will say so.")
+  toast(c, "That was somebody else's. They're going to report it.")
 }

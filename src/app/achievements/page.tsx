@@ -24,7 +24,7 @@ export default async function AchievementsPage() {
           <strong className='font-pixel text-sm text-maroon'>
             {unlocked.size}
           </strong>{' '}
-          of {ACHIEVEMENTS.length}. Some are for living. Not all.
+          of {ACHIEVEMENTS.length}. Some are for surviving. Others aren&apos;t.
         </p>
       }
     >

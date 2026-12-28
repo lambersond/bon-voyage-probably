@@ -26,7 +26,7 @@ export default function CreditsPage() {
         <p>
           All pictures, maps and words were made for this game. The pictures are
           drawn by a script, one square at a time. Only the logos on the sign-in
-          buttons are not ours. They belong to Google and Discord.
+          buttons aren&apos;t ours. They belong to Google and Discord.
         </p>
         <section>
           <h2 className='heading text-sm'>Built with</h2>
@@ -44,10 +44,10 @@ export default function CreditsPage() {
           </p>
         </section>
         <section>
-          <h2 className='heading text-sm'>A sensible word</h2>
+          <h2 className='heading text-sm'>On a serious note</h2>
           <p className='mt-3'>
             Soap and water really do work against norovirus. Hand sanitizer
-            mostly does not. Real muster drills are worth attending.
+            mostly doesn&apos;t. Real muster drills are worth attending.
           </p>
         </section>
       </div>

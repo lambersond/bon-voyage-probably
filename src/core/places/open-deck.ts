@@ -8,20 +8,20 @@ export const openDeckScenes: Record<string, SceneFn> = {
   pool: c => ({
     pages: [
       isCodeRed(c.s.outbreak)
-        ? 'The pool. There is a sign about the bug. It has been splashed.'
-        : 'The pool. It is the only water here you are meant to be in.',
+        ? 'The pool. The sign warning about the stomach bug is floating in it.'
+        : "The pool. It's the only water around here that you're supposed to be in.",
     ],
     choices: [
       ...offers(c, 'pool'),
       {
         label: 'Go for a swim',
-        hint: 'Restful. Swim where you like. So do the germs',
+        hint: 'Restful. You can swim wherever you like. So can the germs',
         disabled: busy(c),
         run: q => {
           q.s.player = { ...q.s.player, ...ahead(q) }
         },
       },
-      rest(c, 'poolside', 'Sit on the edge', 'Restful. Only the feet get wet'),
+      rest(c, 'poolside', 'Sit on the edge', 'Restful. Only your feet get wet'),
       leave('Stay dry'),
     ],
   }),
@@ -29,7 +29,12 @@ export const openDeckScenes: Record<string, SceneFn> = {
   lifeRing: c => ({
     pages: [prose(c, 'lifeRing', c.s.player.x)],
     choices: [
-      rest(c, 'railing', 'Lean on the railing', 'Restful. Mind the ring'),
+      rest(
+        c,
+        'railing',
+        'Lean on the railing',
+        'Restful. The life ring is mostly for decoration',
+      ),
       leave(),
     ],
   }),
@@ -44,15 +49,18 @@ export const openDeckScenes: Record<string, SceneFn> = {
   }),
 
   iceChunk: (c, arg) => ({
-    pages: ['A piece of the iceberg. It is older than fees.'],
+    pages: ['A piece of the iceberg. It came aboard without a ticket.'],
     choices: [
       {
         label: 'Pocket it',
-        hint: 'A bartender would know what to do',
+        hint: 'A bartender would know what to do with it',
         run: q => {
           removeProps(q, p => p.id === arg)
           take(q, 'ice')
-          toast(q, 'Your leg is now very cold and slightly historic.')
+          toast(
+            q,
+            'You now have an iceberg in your pocket. Your leg has gone numb.',
+          )
         },
       },
       leave(isCodeRed(c.s.outbreak) ? 'Touch nothing' : 'Leave it'),

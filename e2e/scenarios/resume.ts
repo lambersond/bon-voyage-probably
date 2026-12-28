@@ -28,7 +28,9 @@ async function run({ check, visit }: Tools) {
   check('one canvas', (await canvases(page)) === 1)
 
   await page.getByRole('button', { name: 'Menu' }).click()
-  await page.getByRole('button', { name: 'Save and go to the title' }).click()
+  await page
+    .getByRole('button', { name: 'Save and go to the title screen' })
+    .click()
   await page.waitForURL('/')
   await page.getByRole('button', { name: /^Daily voyage/ }).click()
   const question = page.getByRole('dialog', { name: 'New voyage' })
@@ -41,7 +43,7 @@ async function run({ check, visit }: Tools) {
   check('a resumed voyage is ranked', isSame(result, plan.to.result))
 
   await page.goto('/')
-  await page.getByRole('button', { name: /^Free voyage/ }).waitFor()
+  await page.getByRole('button', { name: /^Random voyage/ }).waitFor()
   const saves = await page.getByRole('button', { name: /^Resume/ }).count()
   check('a finished voyage cannot be resumed', saves === 0)
 

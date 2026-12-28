@@ -40,8 +40,8 @@ const rule: Rule = {
 const scene: SceneFn = c => ({
   incident: 'towelAnimals',
   pages: [
-    'There are towel animals in your cabin. You left one swan.',
-    `${shortName(c, 'mate')} has not moved. The animals have.`,
+    'There are towel animals all over your cabin. When you left, there was one swan.',
+    `${shortName(c, 'mate')} hasn't moved. The animals have.`,
   ],
   choices: [
     {
@@ -49,18 +49,21 @@ const scene: SceneFn = c => ({
       hint: '5 minutes. It seems wise',
       run: q => {
         pass(q, 5)
-        narrate(q, 'You turn them around. You wash. They are facing you.')
+        narrate(
+          q,
+          "You turn them all to face the wall. You blink. They're all facing you again.",
+        )
       },
     },
     {
       label: 'Introduce yourself',
-      hint: 'It is only polite',
+      hint: "It's only polite",
       run: q => {
         setFlag(q, 'greeted')
         stat(q, 'health', 5)
         narrate(
           q,
-          'You say your name. A damp ear settles. You feel oddly rested.',
+          'You tell them your name. One of them waves a damp ear. You feel oddly rested.',
         )
       },
     },

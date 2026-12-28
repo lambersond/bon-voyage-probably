@@ -24,6 +24,7 @@ import {
   giftsFor,
   isTheirs,
   LOST,
+  placeOf,
   repairOf,
   satisfy,
   wantedBy,
@@ -31,6 +32,7 @@ import {
 import { makePeace } from '../incidents'
 import { inText, ITEMS } from '../items'
 import { minute, pass } from '../minute'
+import { listed } from '../text'
 import { spoilTheMood, wakeUp } from '../zombies'
 import { busy, withLeave } from './offers'
 import type { ItemId, Npc, Room } from '../types'
@@ -41,8 +43,8 @@ const REPAIR_MINUTES = 15
 const PAY = { lost: 30, repair: 15, gifts: 45, secret: 60 }
 
 const THANKS =
-  'They will say you should not have. They will be right. Thank you.'
-const BUCKET = 'Put them next to the bucket. Not in the bucket.'
+  'Everybody back home will say, "You shouldn\'t have." And they\'ll be right. Thank you!'
+const BUCKET = 'Put the gifts next to the bucket. NOT in the bucket.'
 
 /** Said to whoever comes back with what was lost. */
 const SURPRISE = 'Is that what I think it is?'
@@ -51,11 +53,6 @@ const SURPRISE = 'Is that what I think it is?'
 const GOOD_WORD = -12
 const THREAT = 20
 
-const listed = (words: string[]) =>
-  words.length < 3
-    ? words.join(' and ')
-    : `${words.slice(0, -1).join(', ')}, and ${words.at(-1)}`
-
 /** What somebody would like. Nobody says the same thing twice. */
 export function wishPages(c: Ctx, npcId: string): string[] {
   const { s } = c
@@ -63,9 +60,11 @@ export function wishPages(c: Ctx, npcId: string): string[] {
   const isNew = !flag(c, `called:${favor.id}`) && !flag(c, `asked:${favor.id}`)
   const lost = LOST[favor.id]
   if (lost) {
-    const { name } = s.ship.rooms.find(r => r.id === favor.roomId)!
+    const room = s.ship.rooms.find(r => r.id === favor.roomId)!
     const isFound = s.bag.includes(lost.item)
-    const next = isFound ? SURPRISE : lost.ask.replaceAll('{place}', name)
+    const next = isFound
+      ? SURPRISE
+      : lost.ask.replaceAll('{place}', placeOf(s, room))
     return isNew ? [lost.call, next] : [next]
   }
   const people = favor.wants.flatMap(quality =>
@@ -89,10 +88,10 @@ export function handOvers(c: Ctx, npcId: string): SceneChoice[] {
 }
 
 function reasonFor({ id }: Favor, item: ItemId) {
-  if (GIFTS[id]) return `It is ${ITEMS[item].quality}`
+  if (GIFTS[id]) return `It's ${ITEMS[item].quality}`
   return isTheirs(item, id)
-    ? 'Just what they are missing'
-    : 'Not theirs. It will do, but they will not pay for it'
+    ? 'Just what they lost'
+    : "Not theirs. It'll do, but they won't pay for it"
 }
 
 function give(c: Ctx, favor: Favor, item: ItemId) {
@@ -106,7 +105,7 @@ function give(c: Ctx, favor: Favor, item: ItemId) {
   if (isAll) {
     stat(c, 'money', PAY.gifts)
     const isIll = owner === 'mate' && flag(c, 'mateSick')
-    pages.push(`Here is $${PAY.gifts}. ${isIll ? BUCKET : THANKS}`)
+    pages.push(`Here's $${PAY.gifts}. ${isIll ? BUCKET : THANKS}`)
   }
   say(c, npcName(c, owner), ...pages)
   if (giftsFor(c.s, owner).length > 0) open(c, 'npc', `${owner}:wish`)
@@ -126,7 +125,7 @@ export function wakeWith(c: Ctx, npc: Npc, item: ItemId) {
     npc,
     errand
       ? ERRANDS[errand.id]!.wake!
-      : `They look at the ${inText(item)}. They remember the price. They are well.`,
+      : `They look at the ${inText(item)} and remember the price. The smile is gone. They're cured.`,
   )
   if (c.s.result) return
   if (errand) open(c, 'errand', errand.id)
@@ -141,7 +140,7 @@ export function openCabin(c: Ctx, room: Room, { id }: Favor) {
   setFlag(c, `secret:${id}`)
   narrate(
     c,
-    `${room.name}. It opens. Nobody is looking.`,
+    `${room.name}. The door opens. Nobody's looking.`,
     LOST[id]!.secret!.text,
   )
 }
@@ -174,7 +173,7 @@ function thanksFor(c: Ctx, id: string, item: ItemId) {
   return {
     speaker: GUEST_RELATIONS,
     pages: [
-      'You repaired it? Guests are not insured to repair things. Guests are not insured.',
+      "You repaired it? Guests aren't insured for repairs. Strictly speaking, guests aren't insured at all.",
     ],
     pay: PAY.repair,
   }
@@ -187,7 +186,7 @@ function threats(c: Ctx, id: string): SceneChoice[] {
   return [
     {
       label: secret.mention,
-      hint: `$${PAY.secret}, +${THREAT} suspicion. They will remember you`,
+      hint: `$${PAY.secret}, +${THREAT} suspicion. They'll remember you`,
       run: q => {
         stat(q, 'money', PAY.secret)
         stat(q, 'suspicion', THREAT)
@@ -205,7 +204,7 @@ export const favorScenes: Record<string, SceneFn> = {
     const { hint, sign } = BROKEN[favor.id]!
     const uses = fitting(c.s, favor).map((item): SceneChoice => ({
       label: `Use the ${inText(item)}`,
-      hint: `${REPAIR_MINUTES} minutes. It will have to stay there`,
+      hint: `${REPAIR_MINUTES} minutes. It stays there for good`,
       disabled: busy(c),
       run: q => repair(q, favor, item),
     }))

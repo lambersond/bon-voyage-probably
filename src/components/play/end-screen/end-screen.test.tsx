@@ -91,7 +91,7 @@ describe('components/play/end-screen', () => {
     setUp({ result: makeResult({ outcome: 'died', cause: 'iceberg' }) })
     expect(screen.getByText('Died: Iceberg')).toBeInTheDocument()
     expect(
-      screen.getByRole('heading', { name: 'You have checked out' }),
+      screen.getByRole('heading', { name: "You've checked out" }),
     ).toBeInTheDocument()
   })
 
@@ -125,7 +125,7 @@ describe('components/play/end-screen', () => {
   it('should name the day of a daily voyage that ended after midnight', () => {
     setUp({ delivery: sent({ rank: 1, dailyDate: '2030-05-01' }) })
     expect(screen.getByText('1').closest('p')).toHaveTextContent(
-      'Your best voyage is number 1 on the board for 1 May 2030.',
+      'Your best voyage is number 1 on the board for May 1, 2030.',
     )
     expect(screen.getByRole('link', { name: 'See the board' })).toHaveAttribute(
       'href',

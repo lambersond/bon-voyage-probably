@@ -17,7 +17,7 @@ import { clearUrgent, minutesFor, nearestOf, setUrgent } from '../minute'
 import { BITE, FEE_MINUTES, FEES } from './constants'
 import type { Npc } from '../types'
 
-const SMALL_BITE = 'It is a small bite. It feels fine. Everything feels fine.'
+const SMALL_BITE = "It's a small bite. It feels fine. Everything feels fine."
 
 /** They leave the player alone for a while. Whoever leans in leans back. */
 function keepCalm(c: Ctx) {
@@ -49,10 +49,13 @@ export function bite(c: Ctx, name: string, how = SMALL_BITE) {
     stat(c, 'money', -FEES.reading)
     warnNow(
       c,
-      `Bitten. You read your own bill at once. $${FEES.reading} reading fee. You are livid, and well.`,
+      `Bitten. You quickly read your own bill. There's a $${FEES.reading} reading fee. You're so mad, you're cured.`,
     )
   } else if (c.y.urgent) {
-    warnNow(c, `${name} takes a small bite. You do not have time for this.`)
+    warnNow(
+      c,
+      `${name} takes a small bite. It hurts, but you don't have time to turn green right now.`,
+    )
   } else startToLikeIt(c, how)
 }
 
@@ -84,8 +87,8 @@ export function startToLikeIt(c: Ctx, how: string) {
     text: {
       pages: [
         how,
-        'You look at your hand. It is green, and it is giving a thumbs up.',
-        `You are starting to like it here. Pay for something, anything, within ${minutes} minutes. That has never failed.`,
+        "You look at your hand. It's green, and it's giving a thumbs up.",
+        `You're starting to like it here. Pay for something, anything, within ${minutes} minutes. The price will snap you out of it.`,
       ],
     },
   })
@@ -101,7 +104,7 @@ export function payUp(c: Ctx) {
   setCondition(c, 'bitten', false)
   setFlag(c, 'paidUp')
   keepCalm(c)
-  toast(c, 'They charge you. It hurts. Good. You are yourself again.')
+  toast(c, "They charge you. It hurts. Good. You're yourself again.")
 }
 
 /** The time is up, unless this very action has cost something. */

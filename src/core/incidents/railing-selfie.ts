@@ -7,6 +7,7 @@ import {
   narrate,
   npcName,
   open,
+  say,
   type Ctx,
   type SceneFn,
 } from '../context'
@@ -29,33 +30,43 @@ const rule: Rule = {
 }
 
 const scene: SceneFn = c => {
-  const fan = inEarshot(c, 'influencer')
+  const speaker = inEarshot(c, 'influencer')
+    ? npcName(c, 'influencer')
+    : 'Someone with a camera'
   return {
-    speaker: fan ? npcName(c, 'influencer') : 'Someone with a camera',
+    speaker,
     incident: 'railingSelfie',
     pages: [
-      'Stop! That light! Let me take you at the rail.',
-      'The rail creaks. A sign says DO NOT CLIMB. A shoe is under it.',
+      'Stop! That light is perfect! Let me get a picture of you at the rail.',
+      "Ignore the creaking. And the DO NOT CLIMB sign. And the shoe. That's from the last guy.",
     ],
     choices: [
       {
         label: 'Stand here and smile',
-        hint: 'Safe. Slightly dull',
+        hint: 'Safe, and a little boring',
         run: q => {
           stat(q, 'health', 3)
-          narrate(q, 'Nice. You look like a passport that had lunch.')
+          say(
+            q,
+            speaker,
+            'Nice! You look like your passport photo, but windier.',
+          )
         },
       },
       {
         label: 'Lean back on the rail',
-        hint: 'The rail does not like you. You may get hurt',
+        hint: 'A better picture, if the rail holds. You may get hurt',
         run: q => {
           if (chance(q, 50)) {
             harm(q, 20, 'injury')
             narrate(q, 'The rail gives an inch. Your back gives two.')
           } else {
             stat(q, 'money', 25)
-            narrate(q, 'Superb. It sells at once. You are given $25.')
+            say(
+              q,
+              speaker,
+              "Amazing! I sold that one before I put the camera down. Here's $25 for you.",
+            )
           }
         },
       },
@@ -70,20 +81,20 @@ const scene: SceneFn = c => {
 
 const railingClimb: SceneFn = c => ({
   pages: [
-    'You are on the first rung. The wind has noticed you.',
+    "You're on the first rung. The wind has noticed you.",
     'A steward shouts "NO." A gull shouts something similar.',
   ],
   choices: [
     {
       label: 'Get down',
-      hint: 'Alive, and a bit embarrassed',
+      hint: 'Alive, but +6 suspicion. Also a bit embarrassed',
       run: q => {
         stat(q, 'suspicion', 6)
         narrate(q, 'You climb down. The gull goes back to its fries.')
       },
     },
     {
-      label: 'Both arms up',
+      label: 'Put both arms in the air',
       hint: carries(c, 'jacket')
         ? 'Wet rail. People fall in like this. You have a life jacket'
         : 'Wet rail. People fall in like this. You have no life jacket',
@@ -94,8 +105,8 @@ const railingClimb: SceneFn = c => ({
         pass(q, 30)
         narrate(
           q,
-          'You slip. You go in. You come up. The life jacket has a whistle.',
-          'You are fished out by the hood and charged for the net.',
+          'You slip. You fall in. You come back up. Luckily, your life jacket has a whistle.',
+          'The crew fishes you out with a net, measures you, makes a note, and releases you on deck.',
         )
       },
     },

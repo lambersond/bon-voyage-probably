@@ -72,7 +72,7 @@ describe('describeTarget', () => {
         ...changes,
         ship: { ...ship, npcs: [{ ...npc, undead }] },
       })
-    expect(promptFor('roaming')).toBe('Squeeze past, for a bite')
+    expect(promptFor('roaming')).toBe('Squeeze past and get bitten')
     expect(promptFor('roaming', { conditions: ['bitten'] })).toBe(
       'Squeeze past',
     )
@@ -125,7 +125,7 @@ describe('describeTarget', () => {
     const around = Object.keys(STEP).map(dir => stepFrom(ship, to, dir as Dir))
     const npcs = [to, ...around].map(at => ({ ...ship.npcs[0]!, ...at }))
     const crowded = { ...p.state, ship: { ...ship, npcs } }
-    expect(describeTarget(crowded)).toBe('Somebody is in the way')
+    expect(describeTarget(crowded)).toBe("Somebody's in the way")
     const back: GameState = { ...p.state, player: { ...to, facing: 'up' } }
     expect(describeTarget(back)).toBe(`Up to deck ${above}`)
   })
@@ -143,8 +143,8 @@ describe('describeTarget', () => {
       { ...ahead, conditions: ['dark' as const] },
     ].map(s => describeTarget(s))
     expect(prompts).toEqual([
-      'Down to deck 12: +1 in 2 minutes',
-      'Down to deck 12: +1 in 4 minutes',
+      'Down to deck 12. Suspicion: +1 every 2 min',
+      'Down to deck 12. Suspicion: +1 every 4 min',
       'Down to deck 12: too dark to be seen',
     ])
   })
@@ -154,7 +154,7 @@ describe('describeTarget', () => {
     const { x, y } = state.ship.stairs.at(-1)!
     const player = { x, y: y + 1, facing: 'up' } as const
     const prompt = describeTarget({ ...state, player })
-    expect(prompt).toBe('Linen lift: up to deck 9')
+    expect(prompt).toBe('Linen elevator: up to deck 9')
   })
 
   it('is about getting up first, whoever stands there', () => {

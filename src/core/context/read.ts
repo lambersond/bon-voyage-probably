@@ -67,6 +67,7 @@ export function moodOf(c: Ctx): Mood {
     bitten: has(c, 'bitten'),
     zombies: zombiesOf(s.ship).length,
     seen: id => y.seen.includes(id),
+    afterWave: y.seen.includes('rogueWave') && y.urgent?.kind !== 'wave',
     due: id => y.sched.some(q => q.id === id && q.to > s.clock),
     flag: name => (y.flags[name] ?? 0) > 0,
     carries: id => s.bag.includes(id),

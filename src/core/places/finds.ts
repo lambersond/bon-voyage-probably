@@ -39,22 +39,22 @@ interface Offer {
 
 const CABINS: readonly Find[] = [
   {
-    text: 'Chocolates, with a note: SAVE FOR LATER. There are eleven. You take four. It is later.',
+    text: "Chocolates, with a note: SAVE FOR LATER. There are eleven. It's later, so you eat four.",
     health: 5,
   },
   {
     text: 'A safe. The code is written on the door, for guests who forget it.',
     offer: {
       label: 'Open the safe',
-      hint: '$25, +10 suspicion. It is not your $25',
+      hint: "$25, +10 suspicion. It's not your $25",
       no: 'Leave it shut',
       money: 25,
       suspicion: 10,
-      toast: 'There is a receipt with it: DEPOSIT FOR THE SAFE, $25.',
+      toast: "There's a receipt with the money: DEPOSIT FOR THE SAFE, $25.",
     },
   },
   {
-    text: 'A notebook. THINGS THAT WERE INCLUDED, says the first page. The other pages are empty.',
+    text: 'A notebook. The first page says: THINGS THAT WERE INCLUDED IN THE PRICE. The other pages are empty.',
   },
   {
     text: 'A drawer of tiny shampoos, sorted by deck. This person has a plan, and it ends in clean hair.',
@@ -71,19 +71,19 @@ const CABINS: readonly Find[] = [
     },
   },
   {
-    text: 'A captain made of cardboard, for photos. It is the best talk that you have had with a captain.',
+    text: 'A cardboard captain, for photos. You have a nice chat. It listens better than the real one.',
   },
   {
-    text: 'A framed picture of this cabin hangs in this cabin. It is a better cabin.',
+    text: "A framed photo of this cabin hangs on the wall. In the photo, it's a better cabin.",
   },
 ]
 
 /** What hangs in the first cabin of the crew that anybody opens. */
 const SUIT: Find = {
-  text: 'One bunk is made so well that nobody can have slept in it. In the locker hangs a boiler suit. It says TREVOR.',
+  text: 'One bunk is too neat for anybody to be sleeping in it. A crew jumpsuit hangs in the locker. It says TREVOR.',
   offer: {
-    label: 'Borrow the suit',
-    hint: 'Below deck 10 they notice you half as fast',
+    label: 'Borrow the jumpsuit',
+    hint: 'Below deck 10 the crew notices you half as fast',
     no: 'Leave it for Trevor',
     gets: 'overalls',
     toast: 'It fits. You feel underpaid already.',
@@ -92,10 +92,10 @@ const SUIT: Find = {
 
 const CREW_CABINS: readonly Find[] = [
   {
-    text: 'Six books: HOW TO SMILE, parts one to six. Part one is worn out.',
+    text: 'Six books: HOW TO SMILE, parts one to six. Part one is worn out. The rest look brand new.',
   },
   {
-    text: 'Cookies, in a tin marked PAINT. It was a good try. You eat two.',
+    text: 'Cookies, in a can marked PAINT. Nice try. You eat two.',
     health: 6,
   },
   {
@@ -108,17 +108,17 @@ const CREW_CABINS: readonly Find[] = [
 
 const STORES: readonly Find[] = [
   {
-    text: 'A whole wall of paper umbrellas. So that is where the money goes.',
+    text: "A whole wall of paper umbrellas. So that's where the money goes.",
   },
   {
     text: 'Bottles of water, the good kind. The label says FOR THE INSPECTION. You inspect one.',
     water: 20,
   },
   {
-    text: 'Lifeboat engines, still in the box. The box says SOME ASSEMBLY. It is a large box.',
+    text: 'The lifeboat engines, still in their boxes. The labels say SOME ASSEMBLY REQUIRED. Nobody has started.',
   },
   {
-    text: 'Welcome banners for another ship. The name has been corrected in pen.',
+    text: 'Welcome banners for another ship. Somebody has crossed out its name and written ours.',
   },
 ]
 
@@ -130,11 +130,11 @@ const FINDS: Partial<Record<RoomKind, readonly Find[]>> = {
 
 /** For whoever has seen all there is to see in rooms of one kind. */
 const NOTHING_NEW: Find = {
-  text: 'Somebody has tidied up, and hidden the good things. People have started to talk about you.',
+  text: 'Somebody has tidied up and hidden the good stuff. People must be talking about you.',
 }
 
 /** Said by whoever looks up from their desk. */
-const BELL = '"We have a bell. It is right next to your fork."'
+const BELL = '"We have a doorbell. It\'s right next to your fork."'
 
 /** What lies there. It is something else behind every door of the day. */
 function findAt(c: Ctx, kind: RoomKind, n: number): Find | undefined {
@@ -151,7 +151,7 @@ function surprise(c: Ctx, { id, staff }: Npc) {
   narrate(
     c,
     `Click. It opens. ${shortName(c, id)} looks at the door, at you, and at the fork.`,
-    staff ? BELL : '"This is not what it looks like. Is it?"',
+    staff ? BELL : '"I won\'t mention the fork if you don\'t mention me."',
   )
   if (staff) stat(c, 'suspicion', RUDE)
 }

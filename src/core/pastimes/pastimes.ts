@@ -9,7 +9,7 @@ import type { PastimeId, Spot } from '../types'
 
 /** Settle down on a thing. Not while there is somewhere to be. */
 export function settleDown(c: Ctx, id: PastimeId, { x, y }: Spot) {
-  if (c.y.urgent) return toast(c, 'You try to relax. The clock will not.')
+  if (c.y.urgent) return toast(c, "You try to relax. The clock won't let you.")
   c.s.pastime = {
     id,
     ...PASTIMES[id],

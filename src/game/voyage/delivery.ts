@@ -27,13 +27,13 @@ const FINAL = new Set<string>([
 
 /** The server was offline, or it refused, when the voyage began. */
 const UNKNOWN_SHIP =
-  'This ship left without telling the shore office, so it cannot be ranked.'
+  "This ship left without telling the shore office, so it can't be ranked."
 
 const ADVICE = new Map<string, string>([
-  ['not_signed_in', 'You are signed out. Sign in, then send it again.'],
+  ['not_signed_in', "You're signed out. Sign in, then send it again."],
   [
     'not_found',
-    'This voyage belongs to another player, or to an account that is gone.',
+    "This voyage belongs to another player, or to an account that's gone.",
   ],
 ])
 
@@ -47,13 +47,13 @@ async function send(id: string): Promise<Delivery> {
     return { kind: 'unsent', retry: false, message }
   }
   if (voyage.rulesVersion !== RULES_VERSION) {
-    return giveUp('The game was updated, so this one cannot be ranked.')
+    return giveUp("The game was updated, so this one can't be ranked.")
   }
   try {
     if (!voyage.runId) {
       // Today's daily ship is the same for everyone, so it can still count.
       if (voyage.mode !== 'daily') return giveUp(UNKNOWN_SHIP)
-      const late = 'That daily voyage is over, so it cannot be ranked.'
+      const late = "That daily voyage is over, so it can't be ranked."
       if (voyage.date !== utcDate()) return giveUp(late)
       const run = await requestRun('daily')
       if (run.seed !== voyage.seed) return giveUp(late)

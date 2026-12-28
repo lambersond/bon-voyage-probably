@@ -50,9 +50,9 @@ export const shopScenes: Record<string, SceneFn> = {
       pages: [
         sold
           ? `Sold: one ${inText(sold as ItemId)}. The receipt is longer than the voyage.`
-          : 'The gift shop. All of it has an anchor on it, even the prices.',
+          : 'The gift shop. Everything has an anchor on it, even the price tags.',
       ],
-      choices: [...shopMenu(c), leave(sold ? 'That is all' : 'Just look')],
+      choices: [...shopMenu(c), leave(sold ? "That's all" : 'Just looking')],
     }
   },
 }

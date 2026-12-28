@@ -73,8 +73,8 @@ export const CREW_ROOMS: ReadonlySet<RoomKind> = new Set(['crew', 'bridge'])
 export const COMPANY = 'Small Print Cruises'
 
 /** Speakers who are nobody on the map. The talk box draws each of them. */
-export const SHIP_SPEAKERS = 'Ship speakers'
+export const SHIP_SPEAKERS = 'Loudspeaker'
 export const GUEST_RELATIONS = 'Guest Relations'
 export const TWO_OF_THE_CREW = 'Two of the crew'
-export const NOTICE_BOARD = 'Notice board'
+export const NOTICE_BOARD = 'Bulletin board'
 export const TOWEL_ANIMAL = 'A towel animal'

@@ -19,14 +19,14 @@ const SCENES: Partial<Record<IncidentId, ScenePicture>> = {
   },
   zombies: {
     ...PICTURES.satisfaction,
-    alt: 'Four green guests with a thumb up, and a chart: guest satisfaction. The line leaves the frame.',
+    alt: 'Four green guests giving a thumbs-up, and a chart of guest satisfaction. The line runs right off the chart.',
     x: 0,
     y: 0,
   },
   // Above the talk box, beside whoever stands in the middle.
   unsinkable: {
     ...PICTURES.brochure,
-    alt: 'A framed brochure: The unsinkable ship, with a star.',
+    alt: 'A framed brochure: The unsinkable ship, with an asterisk.',
     x: 142,
     y: 10,
     makesWay: true,

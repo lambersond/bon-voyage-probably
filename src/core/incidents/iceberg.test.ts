@@ -20,7 +20,7 @@ describe('missing the muster', () => {
   it('ends in the sea, which has to come down the stairs for some', () => {
     expect(lateAt(awake('berg'))).toContain('past a man with a dessert cart')
     for (const number of [10, 14]) {
-      expect(lateAt(onDeck(number))).toContain('has come down the stairs')
+      expect(lateAt(onDeck(number))).toContain('the sea takes the stairs')
     }
   })
 })

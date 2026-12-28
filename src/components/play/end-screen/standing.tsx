@@ -51,13 +51,13 @@ export function Standing({
     return (
       <div className='border-4 border-dashed border-coral p-3'>
         <p>
-          <strong>Not ranked.</strong> This score was worked out on your device
-          only. {delivery.message}
+          <strong>Not ranked.</strong> This score was only added up on your
+          device. {delivery.message}
         </p>
         {delivery.retry && (
           <>
             <p className='mt-1 text-sm'>
-              The voyage is kept on this device until it is sent.
+              The voyage stays on this device until it&apos;s sent.
             </p>
             <button
               type='button'

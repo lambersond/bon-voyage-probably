@@ -35,9 +35,9 @@ async function hearTheNews({ check }: Tools, page: Page) {
     () => globalThis.__game!.view!().scene === 'satisfaction',
   )
   check('a picture shows how satisfied they are', true)
-  await go(page, player => say(player, 'Ask if they are zombies'))
+  await go(page, player => say(player, "Ask if they're zombies"))
   const { ship } = await readState(page)
-  const share = `Satisfied: ${satisfaction(ship)}%`
+  const share = `Satisfied guests: ${satisfaction(ship)}%`
   check('all can see how many it is', await shows(page, share), share)
 }
 
@@ -77,7 +77,7 @@ async function pay({ check }: Tools, page: Page) {
     curious.act({ t: 'interact' })
     say(
       curious,
-      'Ask about the one who woke up',
+      'Ask what cures a satisfied guest',
       "Print everybody's final bill",
     )
   })

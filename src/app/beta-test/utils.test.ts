@@ -2,7 +2,7 @@ import { shipFrom } from './utils'
 import { dailySeed } from '@/core'
 
 describe('app/beta-test/shipFrom', () => {
-  it('should take the number of a ship', () => {
+  it('should take the code of a ship', () => {
     expect(shipFrom('3f9a01bc')).toBe('3f9a01bc')
   })
 

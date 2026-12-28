@@ -156,7 +156,7 @@ function createAuth(db: Db) {
         const isUpdate = ctx.path === '/update-user'
         if (!isUpdate && ctx.path !== '/sign-up/email') return
         if (typeof name !== 'string' || !name) {
-          throw refuse('USERNAME_REQUIRED', 'Choose a username.')
+          throw refuse('USERNAME_REQUIRED', 'Choose a public name.')
         }
         // The username is the only name an account has. Nobody can show one
         // name and sign in with another.
@@ -170,7 +170,7 @@ function createAuth(db: Db) {
           throw refuse('GUESTS_HAVE_NO_NAME', 'Make an account first.')
         }
         if (session?.user.username) {
-          throw refuse('USERNAME_IS_IMMUTABLE', 'A name cannot be changed.')
+          throw refuse('USERNAME_IS_IMMUTABLE', "A name can't be changed.")
         }
         keepOnly(ctx.body, names)
       }),

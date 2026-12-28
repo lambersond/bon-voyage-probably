@@ -35,7 +35,7 @@ const CONDITIONS: readonly (readonly [ConditionId, string])[] = [
   ['norovirus', 'Norovirus'],
   ['foodPoisoning', 'Food poisoning'],
   ['bitten', 'Turning green'],
-  ['dark', 'Power cut'],
+  ['dark', 'Power outage'],
 ]
 
 /** Why nobody minds a guest where none should be, on a deck of this number. */
@@ -50,7 +50,7 @@ const BLIND: Record<NonNullable<Watch['blind']>, (deck: number) => string> = {
 const watchOf = (state: GameState) => {
   const { player, ship } = state
   const { every, blind } = watchAt(state, player)
-  if (every > 0) return [`Noticed: ${paceOf(every)}`]
+  if (every > 0) return [paceOf(every)]
   return blind ? [BLIND[blind](deckAt(ship, player).number)] : []
 }
 
@@ -63,6 +63,6 @@ export const chipsOf = (state: GameState) => {
     ...CONDITIONS.filter(([id]) => conditions.includes(id)).map(
       ([, label]) => label,
     ),
-    ...(satisfied > 0 ? [`Satisfied: ${satisfied}%`] : []),
+    ...(satisfied > 0 ? [`Satisfied guests: ${satisfied}%`] : []),
   ]
 }

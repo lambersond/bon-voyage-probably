@@ -23,8 +23,8 @@ const scene: SceneFn = c => ({
   speaker: npcName(c, 'mate'),
   incident: 'sickCabinMate',
   pages: [
-    'Do not worry. It is only everything coming out.',
-    'There is a bucket. It used to be the ice bucket.',
+    "Don't worry. I'm just throwing up everything I've ever eaten.",
+    'I have a bucket. It used to be our ice bucket.',
   ],
   choices: [
     {
@@ -38,14 +38,14 @@ const scene: SceneFn = c => ({
         say(
           q,
           npcName(q, 'mate'),
-          'You are a good person. You are also downwind.',
-          'There is a sink there. Use the soap. Please use the soap.',
+          "You're a good person. You're also downwind.",
+          "The sink's right there. Use the soap. Please use the soap.",
         )
       },
     },
     {
-      label: 'Phone the medic',
-      hint: '20 minutes on hold, $25. Keeps it contained',
+      label: 'Call the doctor',
+      hint: '20 minutes on hold, $25. Keeps the bug from spreading',
       run: q => {
         pass(q, 20)
         stat(q, 'money', -25)
@@ -54,8 +54,8 @@ const scene: SceneFn = c => ({
         say(
           q,
           npcName(q, 'doctor'),
-          'Your call is in a line. The line is also being sick.',
-          'We have sent soap, salts and a form. That is $25.',
+          'Please hold. Everyone ahead of you is holding, too. Mostly buckets.',
+          "We're sending soap, salts, and a form. That'll be $25.",
         )
       },
     },
@@ -68,7 +68,7 @@ const scene: SceneFn = c => ({
         narrate(
           q,
           'You say "feel better" from the far side of the room.',
-          'The bug makes its own plans for the day.',
+          'The bug leaves the cabin right behind you. It has big plans for today.',
         )
       },
     },
@@ -78,8 +78,8 @@ const scene: SceneFn = c => ({
 const mateBetter: SceneFn = c => ({
   speaker: npcName(c, 'mate'),
   pages: [
-    'It is me. I am upright. I have eaten a cracker.',
-    'You held the bucket. Here is $40 and we never speak of it.',
+    "It's me. I'm upright. I ate a cracker.",
+    "You held the bucket. Here's $40. We never speak of it again.",
   ],
   choices: [
     {
@@ -92,7 +92,7 @@ const mateBetter: SceneFn = c => ({
     },
     {
       label: 'Say it was nothing',
-      hint: 'It was not nothing. You feel better, though',
+      hint: "It wasn't nothing. You'll feel better, though",
       run: q => {
         stat(q, 'health', 12)
         setFlag(q, 'mateSick', 0)

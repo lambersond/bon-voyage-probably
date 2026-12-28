@@ -35,5 +35,5 @@ export function leadOf(state: GameState, picked?: string) {
 /** What the menu says about a voyage that cannot count. */
 export const standingOf = (info: VoyageInfo) => {
   if (info.mode === 'test') return `This is a test, on ship ${info.seed}.`
-  return canBeRanked(info) ? undefined : 'This voyage is not ranked.'
+  return canBeRanked(info) ? undefined : "This voyage isn't ranked."
 }

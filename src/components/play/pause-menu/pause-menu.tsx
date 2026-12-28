@@ -45,11 +45,13 @@ export function PauseMenu({
       </button>
       <PacePicker pace={pace} onPick={changePace} />
       <button type='button' className='btn btn-paper' onClick={onLeave}>
-        Save and go to the title
+        Save and go to the title screen
       </button>
       {sure ? (
         <div className='border-4 border-dashed border-coral p-3 text-center'>
-          <p className='mb-2'>Give up on this voyage? It will not be ranked.</p>
+          <p className='mb-2'>
+            Give up on this voyage? It won&apos;t be ranked.
+          </p>
           <div className='flex flex-wrap justify-center gap-3'>
             <button type='button' className='btn btn-coral' onClick={onAbandon}>
               Give up

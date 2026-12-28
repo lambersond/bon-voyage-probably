@@ -65,9 +65,10 @@ describe('somebody who counts the crew', () => {
 
   it('believes half of those with a mop, and all of those in overalls', () => {
     const tries = mop()
-    const believed = 'Nobody has ever asked a person with a mop anything. +0'
+    const believed =
+      'The officer walks right past you. Nobody ever asks a person with a mop anything. +0'
     expect(new Set(tries)).toEqual(
-      new Set([believed, '"That is a broom," says the clipboard. +12']),
+      new Set([believed, '"That\'s a broom," says the officer. +12']),
     )
     const luck = tries.filter(text => text === believed).length
     expect(Math.abs(luck / tries.length - 0.5)).toBeLessThan(0.1)
@@ -84,7 +85,7 @@ describe('somebody who counts the crew', () => {
     for (let n = 0; n < 6; n++) p.go(p.towardAny(p.npc(who))!.dir!)
     expect(p.state.player).not.toMatchObject({ x, y })
     const { suspicion } = wait(p).state.stats
-    expect(say(p, 'Say that you are lost')).toContain('They are lost, too.')
+    expect(say(p, "Say you're lost")).toContain('The officer is lost, too.')
     expect(p.state.player).toMatchObject({ x, y })
     // It fades by a point every half hour.
     expect([4, 5]).toContain(p.state.stats.suspicion - suspicion)

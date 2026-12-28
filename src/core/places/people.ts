@@ -32,8 +32,8 @@ import type { Npc } from '../types'
  */
 const THANKS = [
   { worth: 12, hint: '$10. -12 suspicion' },
-  { worth: 6, hint: '$10. -6 this time. Thanks wear off' },
-  { worth: 3, hint: '$10. -3 this time' },
+  { worth: 6, hint: '$10. -6 suspicion. The second tip does less' },
+  { worth: 3, hint: '$10. -3 suspicion. The third tip does even less' },
 ] as const
 
 function tips(c: Ctx, { id }: Npc, thanks: string): SceneChoice[] {
@@ -43,7 +43,7 @@ function tips(c: Ctx, { id }: Npc, thanks: string): SceneChoice[] {
   return [
     {
       label: 'Leave a tip',
-      hint: next?.hint ?? 'They have thanked you enough for one day',
+      hint: next?.hint ?? "You've been thanked enough for one day",
       disabled: !next,
       run: q => {
         setFlag(q, given, flag(q, given) + 1)
@@ -61,7 +61,7 @@ const stickers = (c: Ctx): SceneChoice[] =>
     : [
         {
           label: 'Ask for a visitor sticker',
-          hint: '10 minutes. Opens crew doors up here, halves suspicion below',
+          hint: '10 minutes. Opens crew doors here, halves suspicion below deck',
           disabled: busy(c),
           run: q => {
             pass(q, 10)
@@ -70,8 +70,8 @@ const stickers = (c: Ctx): SceneChoice[] =>
             say(
               q,
               npcName(q, 'muster'),
-              'It says HELLO I AM ALLOWED. Do not peel it.',
-              `It is good down to deck ${LAST_GUEST_DECK}. Below that it counts half. So do you.`,
+              "Here's your sticker. It says HELLO I AM ALLOWED. Don't peel it off.",
+              `It's good down to deck ${LAST_GUEST_DECK}. Below that, you're only half allowed.`,
             )
           },
         },
@@ -83,7 +83,7 @@ const corrections = (c: Ctx): SceneChoice[] =>
     : [
         {
           label: 'Ask to correct your file',
-          hint: '25 minutes. Suspicion goes down. Once only',
+          hint: '25 minutes. Suspicion goes down. Only works once',
           disabled: busy(c),
           run: q => {
             setFlag(q, 'formed')
@@ -92,7 +92,7 @@ const corrections = (c: Ctx): SceneChoice[] =>
             say(
               q,
               npcName(q, 'security'),
-              'We have changed "menace" to "guest." Same font.',
+              'We\'ve changed "menace" to "guest" in your file. In pencil.',
             )
           },
         },
@@ -101,13 +101,13 @@ const corrections = (c: Ctx): SceneChoice[] =>
 const chairMoving = (c: Ctx, npc: Npc): SceneChoice[] => [
   {
     label: 'Help move a chair',
-    hint: '15 minutes. It will not change anything',
+    hint: "15 minutes. It won't change anything",
     disabled: busy(c),
     run: q => {
       pass(q, 15)
       if (q.s.result) return
       rearrange(q)
-      say(q, npc.name, 'Better. Do you feel that? No? I do.')
+      say(q, npc.name, 'Much better. Can you feel the difference? No? I can.')
     },
   },
 ]
@@ -123,7 +123,11 @@ function peaceOfferings(c: Ctx, npc: Npc): SceneChoice[] {
       run: q => {
         stat(q, 'money', -15)
         makePeace(q)
-        say(q, npc.name, 'Accepted. You may look at the towel.')
+        say(
+          q,
+          npc.name,
+          'Apology accepted. You may look at my towel. From there.',
+        )
       },
     },
   ]
@@ -142,7 +146,10 @@ function services(c: Ctx, npc: Npc): SceneChoice[] {
       return [...offers(c, 'staff'), ...doctorMenu(c)]
     }
     case 'steward': {
-      return [...offers(c, 'staff'), ...tips(c, npc, 'Your face is forgotten.')]
+      return [
+        ...offers(c, 'staff'),
+        ...tips(c, npc, 'The steward has already forgotten your face.'),
+      ]
     }
     case 'muster': {
       return [...offers(c, 'staff'), ...stickers(c)]
@@ -154,7 +161,11 @@ function services(c: Ctx, npc: Npc): SceneChoice[] {
       return [
         ...meals(c),
         ...forks(c, 'Ask for a bent fork', q =>
-          say(q, npc.name, 'For a door, is it? Take this one. It listens.'),
+          say(
+            q,
+            npc.name,
+            "It's for a door, right? Take this one. It's done this before.",
+          ),
         ),
       ]
     }

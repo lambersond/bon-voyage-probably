@@ -45,7 +45,7 @@ async function giveGifts({ check }: Tools, page: Page) {
     .getByRole('button', { name: /^Get gifts/ })
   await task.click()
   await page.waitForFunction(() => globalThis.__game!.view!().arrow)
-  check('an arrow leads to the gift shop', await shows(page, 'or try '))
+  check('an arrow leads to the gift shop', await shows(page, 'Find or buy '))
 
   await skipTo(page, player => {
     visit(player, player.props('giftCounter'), ...BUY)

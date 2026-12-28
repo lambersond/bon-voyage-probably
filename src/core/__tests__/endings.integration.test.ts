@@ -54,14 +54,14 @@ const DEATHS: Record<DeathCause, Plan> = {
   overboard: [
     { ...LAZY, washes: false },
     {
-      prefer: ['Climb up one rung', 'Both arms up'],
+      prefer: ['Climb up one rung', 'Put both arms in the air'],
       errands: [{ when: p => clockOf(p) > 600, targets: railing }],
     },
   ],
   murderedByCrew: [
     LAZY,
     {
-      prefer: ['Follow them', 'Ask what is in the laundry'],
+      prefer: ['Follow them', "Ask what's in the laundry"],
       errands: [
         { when: always, targets: propsOf('console'), label: 'Press something' },
       ],
@@ -120,7 +120,7 @@ describe('endings', () => {
           {
             when: p => clockOf(p) > 1300,
             targets: propsOf('stage'),
-            label: 'Stay on',
+            label: 'Stay off',
           },
         ],
       },
@@ -132,7 +132,7 @@ describe('endings', () => {
     const plan: Plan = [
       { ...EXPERT, goals: false },
       {
-        prefer: ['Ask what is in the laundry'],
+        prefer: ["Ask what's in the laundry"],
         errands: [
           {
             when: p => clockOf(p) > 1280 && p.state.stats.suspicion < 60,

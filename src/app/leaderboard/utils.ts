@@ -18,23 +18,23 @@ export function boardsOn(now: number) {
 }
 
 export function introFor(shown: string, today: string) {
-  if (shown === 'all') return "Each player's best voyage, daily or free."
+  if (shown === 'all') return "Each player's best voyage, daily or not."
   if (shown === today) {
     return "Everyone sails the same ship today. A new one leaves at midnight UTC. Each player's best voyage counts."
   }
-  return `The ship of ${formatDate(new Date(shown))}. Voyages count for the day they began.`
+  return `The ship from ${formatDate(new Date(shown))}. Voyages count for the day they began.`
 }
 
 /** For players without a public name. The link leads to the account page. */
 export const unlistedHint = (hasAccount: boolean) =>
   hasAccount
     ? {
-        why: 'You have no public name yet.',
+        why: "You don't have a public name yet.",
         link: 'Choose one',
-        promise: 'and your best voyages appear here.',
+        promise: 'and your best voyages will appear here.',
       }
     : {
-        why: 'Guests are not listed.',
+        why: "Guests aren't listed.",
         link: 'Make an account',
-        promise: 'and your voyages so far come with you.',
+        promise: 'and your voyages so far will come with you.',
       }

@@ -30,7 +30,10 @@ export function underfoot(c: Ctx) {
   if (flag(c, 'hopUntil') < s.clock && isInPuddle(c)) {
     expose(c, 45)
     harm(c, 2, 'injury')
-    toast(c, 'You step in it. You go some way in it.')
+    toast(
+      c,
+      "You step in the puddle and slide a good ten feet. You're going to want soap.",
+    )
   }
   if (has(c, 'dark') && !carries(c, 'glowStick') && !s.result && !outside) {
     stumble(c)
@@ -47,7 +50,7 @@ function stumble(c: Ctx) {
   setFlag(c, 'darkSteps', steps)
   if (steps % STUMBLE !== 0) return
   harm(c, 4, 'injury')
-  toast(c, 'You find a corner. With your shin.')
+  toast(c, 'You find a corner in the dark. With your shin.')
 }
 
 /** After every action: arrivals, waiting dialogue, then new trouble. */

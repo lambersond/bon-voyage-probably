@@ -19,30 +19,33 @@ const scene: SceneFn = () => ({
   speaker: SHIP_SPEAKERS,
   incident: 'powerLoss',
   pages: [
-    'There is no cause for alarm. We have run out of lights.',
-    'And pumps. And fridges. Please enjoy the mood.',
+    "There's no cause for alarm. We've just run out of lights.",
+    'And water fountains. And fridges. Please enjoy the mood lighting.',
   ],
   choices: [
     {
       label: 'Buy a glow stick',
-      hint: '$10. You will see further, and trip on less',
+      hint: "$10. You'll see farther, and trip over less",
       run: q => {
         stat(q, 'money', -10)
         take(q, 'glowStick')
-        narrate(q, 'It is pink. You are now a landmark.')
+        narrate(q, "It's pink. You're now a landmark.")
       },
     },
     {
-      label: 'Feel your way along',
-      hint: 'Free. You will find some furniture',
-      run: q => toast(q, 'You put a hand out. Something puts one back.'),
+      label: 'Feel your way along the walls',
+      hint: "Free. You'll find the furniture, one bruise at a time",
+      run: q => toast(q, 'You reach for the wall. Somebody shakes your hand.'),
     },
     {
-      label: 'Wait where you are until it passes',
-      hint: '75 minutes without a drink, and no bruises',
+      label: 'Wait here until the lights are back',
+      hint: '75 minutes without a drink, but no bruises',
       run: q => {
         pass(q, 75)
-        narrate(q, 'You wait in the dark and hear a great many secrets.')
+        narrate(
+          q,
+          'You wait in the dark and overhear a lot of secrets. Most of them are about the shrimp.',
+        )
       },
     },
   ],

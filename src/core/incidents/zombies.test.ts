@@ -41,13 +41,13 @@ describe('the news about zombies', () => {
     expect(answers(standingOn('pool'))).not.toContain(HOLD_STILL)
     expect(answers(() => ({}))).toEqual([
       'Check the sign on your door',
-      'Ask if they are zombies',
+      "Ask if they're zombies",
     ])
   })
 
   it('does not ask those who had the shrimp themselves', () => {
     const choices = answers(standingOn('deck'), { shrimp: 1 })
-    expect(choices).toEqual(['Keep moving', 'Ask if they are zombies'])
+    expect(choices).toEqual(['Keep moving', "Ask if they're zombies"])
   })
 
   it('waits until the speakers have power', () => {

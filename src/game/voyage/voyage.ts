@@ -103,11 +103,11 @@ function whyAlone(mode: RunMode, error: unknown) {
   const reason = error instanceof RequestError ? error : undefined
   // From the wrong address, nothing can be sent at the end either.
   if (mode === 'daily' && reason?.code !== 'bad_origin') {
-    return 'The shore office is busy or out of reach. Your score is sent at the end.'
+    return "The shore office is busy or out of reach. We'll send your score at the end."
   }
   return reason && reason.code !== 'offline'
     ? `Not ranked: ${reason.message}`
-    : 'Not ranked: the ship cannot reach the shore office.'
+    : "Not ranked: the ship can't reach the shore office."
 }
 
 /** Starts on the server if it can, and without it if it cannot. */
@@ -159,7 +159,7 @@ export function startTestVoyage(seed = newId().slice(0, 8)) {
 function whyUnranked(info: VoyageInfo) {
   if (info.mode === 'test') return
   if (!canBeRanked(info)) {
-    return 'Not ranked: the shore office does not know this ship.'
+    return "Not ranked: the shore office doesn't know this ship."
   }
   const { startedAt = Infinity } = info
   if (Date.now() - startedAt > RUN_LIFETIME_MS) {
@@ -230,7 +230,7 @@ function endUnranked(session: GameSession, result: RunResult) {
   forget(session)
   const message = isTestRun(session)
     ? `It was a test, on ship ${session.info.seed}.`
-    : 'You left early, so this voyage is not ranked.'
+    : "You left early, so this voyage isn't ranked."
   set({
     status: 'ended',
     session,

@@ -1,18 +1,18 @@
 import { useState, useTransition } from 'react'
 import type { AuthAnswer, AuthProblem } from './types'
 
-const OFFLINE = 'The shore office is not answering. Try again in a moment.'
+const OFFLINE = "The shore office isn't answering. Try again in a moment."
 
 /** For answers that do not say what to do about them. */
 const PROBLEMS = new Map([
   [
     'SESSION_EXPIRED',
-    'You signed in more than a day ago, so we have to be sure that it is you. Sign out, sign in again, and come back here.',
+    "You signed in more than a day ago, so we have to make sure it's you. Sign out, sign in again, and come back here.",
   ],
-  ['UNAUTHORIZED', 'You are not signed in anymore. Reload the page.'],
+  ['UNAUTHORIZED', "You're not signed in anymore. Reload the page."],
   [
     'USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL',
-    'That email address has an account already. Sign in the way you made it.',
+    "There's already an account with that email address. Sign in the same way as before.",
   ],
 ])
 

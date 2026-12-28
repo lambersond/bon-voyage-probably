@@ -1,5 +1,6 @@
 import { doorsTo, tileOf } from '../grid'
 import { inText, ITEMS } from '../items'
+import { listed } from '../text'
 import { DAY_START } from '../time'
 import { BROKEN, FAVOR_POINTS, GIFTS, LOST } from './constants'
 import { errandsOf, isOver, pointsFor } from './errands'
@@ -18,9 +19,9 @@ import type { GameState, GoalView, Quality } from '../types'
 import type { GiftsDef, LostDef, Next } from './types'
 
 /** What to buy, for whoever has not found anything that would do. */
-function shopping({ ship }: GameState, wants: string): Next {
+function shopping({ ship }: GameState, hint: string): Next {
   return {
-    hint: `${wants}. Look around, or try the gift shop`,
+    hint,
     tiles: ship.props
       .filter(p => p.kind === 'giftCounter')
       .map(p => tileOf(ship, p)),
@@ -40,16 +41,16 @@ function nextForLost(
     const instead =
       lost === 'keys' ? 'A copy' : `Something ${ITEMS[lost].quality}`
     return {
-      hint: `Last seen ${placeOf(s, room)}. ${instead} would do, unpaid`,
+      hint: `Last seen ${placeOf(s, room)}. ${instead} will do, but it pays nothing`,
       tiles: searchIn(s, room.id),
     }
   }
   const npc = npcs.find(n => n.id === owner)!
-  const to = `${whereIs(s, npc)}${item === lost ? '' : ', unpaid'}`
+  const to = `${whereIs(s, npc)}${item === lost ? '' : ' (no pay)'}`
   const cabin = rooms.find(r => r.id === favor.cabinId && r.locked)
   return cabin
     ? {
-        hint: `They open ${cabin.name}. Or take them to ${to}`,
+        hint: `Open ${cabin.name}, or take the keys to ${to}`,
         tiles: doorsTo(s.ship, cabin.id),
       }
     : {
@@ -64,10 +65,11 @@ function nextForGifts(s: GameState, favor: Favor, { owner }: GiftsDef): Next {
   const missing = favor.wants.filter(quality => !isThere(quality))
   const npc = s.ship.npcs.find(n => n.id === owner)!
   if (missing.length > 0) {
-    return shopping(s, `For ${nameOf(npc)}. Missing: ${missing.join(', ')}`)
+    const things = listed(missing.map(quality => `something ${quality}`))
+    return shopping(s, `For ${nameOf(npc)}. Find or buy ${things}`)
   }
   return {
-    hint: `You have it all. Take it to ${whereIs(s, npc)}`,
+    hint: `You have everything. Take it to ${whereIs(s, npc)}`,
     tiles: [tileOf(s.ship, npc)],
   }
 }
@@ -87,10 +89,15 @@ function nextForBroken(s: GameState, favor: Favor): Next {
   const lying = props.find(
     p => p.item && isGoodFor(p.item, favor) && !isSomebodys(s, p),
   )
-  if (!lying) return shopping(s, `Needs something ${needs}`)
+  if (!lying) {
+    return shopping(
+      s,
+      `Needs something ${needs}. Look around, or try the gift shop`,
+    )
+  }
   const room = roomOf(s.ship, lying.roomId)
   return {
-    hint: `Something ${needs} was seen ${placeOf(s, room)}`,
+    hint: `Needs something ${needs}. Look for it ${placeOf(s, room)}`,
     tiles: searchIn(s, room.id),
   }
 }

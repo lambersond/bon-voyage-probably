@@ -27,8 +27,8 @@ const CURES = [
   ['Bread at the buffet', REMEDIES.bread],
   ['Melon at the buffet', REMEDIES.melon],
   ['Nap in your cabin', REMEDIES.nap],
-  [`Medic, below ${BANDAGE_BELOW} health`, REMEDIES.bandage],
-  ['Medic, when you are ill', REMEDIES.treatment],
+  [`Doctor, below ${BANDAGE_BELOW} health`, REMEDIES.bandage],
+  ["Doctor, when you're sick", REMEDIES.treatment],
 ] as const
 
 const Part = ({
@@ -51,102 +51,109 @@ const Part = ({
 export function HealthGuide() {
   return (
     <div className='space-y-5'>
-      <Part icon='hydration' title='Drink before you are thirsty'>
+      <Part icon='hydration' title="Drink before you're thirsty">
         <li>
-          Water goes down all day. On the open deck and by the pool it goes
-          twice as fast from {formatClock(SUN.from)} to {formatClock(SUN.to)}.
+          Your water goes down all day. On the open deck and by the pool, it
+          goes down twice as fast from {formatClock(SUN.from)} to{' '}
+          {formatClock(SUN.to)}.
         </li>
         <li>
-          With {WATER.heals} or more you heal by yourself. Below {WATER.harms}{' '}
-          you lose health, and at 0 you lose it fast.
+          With {WATER.heals} or more, your health comes back by itself. Below{' '}
+          {WATER.harms} you lose health, and at 0 you lose it fast.
         </li>
         <li>
-          There is a fountain by the pool. The map shows the others once you
-          have found them.
+          There&apos;s a fountain by the pool. The map shows the others once
+          you&apos;ve found them.
         </li>
       </Part>
       <Part icon='health' title='Rest to get well'>
         <li>
-          Lean on a railing, swim, sit down or lie on a deck chair. You heal 1
-          point in {resting} minutes that way, and 1 in {awake} on your feet.
+          Lean on a railing, swim, sit down, or lie on a deck chair. That heals
+          1 point every {resting} minutes. On your feet, it&apos;s 1 every{' '}
+          {awake} minutes.
         </li>
         <li>
-          A minute goes by every second while you rest, until you get up, or out
-          of the pool.
+          While you rest, a minute goes by every second, until you get up or
+          climb out of the pool.
         </li>
       </Part>
       <Part icon='outbreak' title='Keep the germs off'>
         <li>
-          Corridors and other shared rooms leave germs on your hands. When they
-          feel busy, find some soap.
+          Corridors and other shared rooms leave germs on your hands. When you
+          get a warning, find some soap.
         </li>
         <li>
           Wash your hands before you eat, too. Soap keeps most germs off for{' '}
-          {CLEAN_MINUTES} minutes. The hand gel is mostly for morale.
+          {CLEAN_MINUTES} minutes. The hand sanitizer mostly doesn&apos;t work
+          on the stomach bug.
         </li>
         <li>
-          Norovirus takes {ILL_MINUTES.norovirus / 60} hours to pass, and 1
+          Norovirus lasts {ILL_MINUTES.norovirus / 60} hours and costs you 1
           health every {NOROVIRUS_HURTS} minutes. A nap in your cabin makes it
-          an hour shorter, and the medic halves what is left.
+          an hour shorter, and the doctor cuts what&apos;s left in half.
         </li>
         <li>
-          Food poisoning takes {ILL_MINUTES.foodPoisoning} minutes, unless the
-          medic ends it. Both dry you out, and not even rest heals you until
-          they are over.
+          Food poisoning lasts {ILL_MINUTES.foodPoisoning} minutes, unless the
+          doctor ends it sooner. Both illnesses dry you out, and until
+          they&apos;re over, your health won&apos;t come back by itself, not
+          even at rest.
         </li>
       </Part>
-      <Part icon='suspicion' title='Stay out of the file'>
+      <Part icon='suspicion' title="Stay out of the crew's files">
         <li>
-          Suspicion is what the crew thinks of you. Guests may go down to deck
-          10. On deck 11 it grows by 1 every {NOTICED_EVERY} minutes, and on
-          each deck below that twice as fast. At one step a minute it takes
-          twice as long.
+          The Suspicion bar shows how little the crew trusts you. Guests are
+          allowed down to deck 10. On deck 11, suspicion grows by 1 every{' '}
+          {NOTICED_EVERY} minutes, and each deck below doubles the speed. With
+          &quot;Steps per minute&quot; set to 1, it grows half as fast, because
+          every walk takes twice as long.
         </li>
         <li>
-          Each of these decks has an errand for you. Run it, and nobody there
-          minds you for the rest of the day. A visitor sticker halves it on all
-          of them, and so does a boiler suit. Nobody notices you in the dark, or
-          in the laundry.
+          Each of these decks has an errand for you. Run it, and the crew there
+          leaves you alone for the rest of the day. A visitor sticker makes
+          suspicion grow half as fast, and so does a crew jumpsuit. Nobody
+          notices you in the dark, or in the laundry.
         </li>
         <li>
-          A bent fork opens locks, but a mistake is loud. From right behind
-          somebody you have met, you can reach into their pocket. The answer
-          says how often that works, and what it costs to be caught.
+          A bent fork opens locks, but a mistake is loud and can raise
+          suspicion. From right behind somebody you&apos;ve met, you can pick
+          their pocket. The button tells you how often it works, and what it
+          costs to get caught.
         </li>
         <li>
-          Tips and favors bring it down, and Guest Relations corrects your file
-          once a day. Where guests may be, it goes down by itself, slowly.
+          Tips bring suspicion down. So do favors, if you don&apos;t take the
+          money. Guest Relations will correct your file, but only once. Where
+          guests are allowed, suspicion slowly goes down by itself.
         </li>
         <li>
-          With 50 or more at midnight you have to be in your cabin. At 100,
-          somebody comes for you.
+          With 50 or more suspicion at midnight, you&apos;d better be in your
+          cabin. At 100, somebody comes for you.
         </li>
       </Part>
-      <Part icon='suspicion' title='Do not get too satisfied'>
+      <Part icon='suspicion' title="Don't get bitten">
         <li>
           Some afternoons, the shrimp turns guests into zombies. They take one
           step for every {SLOWER} of yours. When one leans in, step away, or it
           bites.
         </li>
         <li>
-          Once you are bitten, the others let you through, and you have at least{' '}
-          {FEE_MINUTES} minutes to pay for something. A drink, a tip or the
-          medic: it is the bill that helps.
+          Once you&apos;re bitten, the others let you through. You have at least{' '}
+          {FEE_MINUTES} minutes to pay for something, or you turn into one of
+          them. A drink, a tip or the doctor: paying is the cure.
         </li>
         <li>
-          The bar prints everybody&apos;s final bill for ${FEES.printing}. Hand
-          one over, and you have an angry guest again.
+          For ${FEES.printing}, the bar prints everybody&apos;s final bill. Hand
+          a zombie theirs, and you get a normal, angry guest back.
         </li>
         <li>
-          Zombies have nothing to complain about. They stay out of your cabin,
-          the shop, the bridge, the pool and Guest Relations, and never take the
-          stairs. They also leave you alone during a meal, a show or a nap, but
-          not on a deck chair.
+          Zombies never complain, so the crew calls them &quot;satisfied
+          guests.&quot; They stay out of your cabin, the shop, the bridge, the
+          pool and Guest Relations, and never take the stairs. They leave you
+          alone during a meal, a show or a nap, but not on a deck chair.
         </li>
       </Part>
       <table className='w-full text-left text-sm'>
         <caption className='mb-2 text-left text-base font-bold'>
-          What does you good
+          What&apos;s good for you
         </caption>
         <tbody>
           {CURES.map(([what, remedy]) => (

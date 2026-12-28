@@ -45,15 +45,15 @@ const scene: SceneFn = c => ({
   choices: [
     {
       label: 'Read the list',
-      hint: 'Useful one day. The crew will notice today',
+      hint: '+20 suspicion. A list like that could be useful one day',
       run: q => {
         pass(q, 4)
         take(q, 'names')
         stat(q, 'suspicion', 20)
         narrate(
           q,
-          'It is a list of guests by how much they would be missed.',
-          'You are near the bottom. You take a copy. The copier is loud.',
+          "It's a list of guests, ranked by how much they'd be missed.",
+          "You're near the bottom. You make a copy. The copier is very loud.",
         )
       },
     },
@@ -68,29 +68,29 @@ const scene: SceneFn = c => ({
           say(
             q,
             npcName(q, 'security'),
-            'Inspector! Of course. All of this was about to be in order.',
-            'You are handed $20 and a cookie. It is best not to ask.',
+            'Inspector! Of course. We were just about to put all of this in order.',
+            "Here's $20 and a cookie for your trouble. This inspection never happened.",
           )
         } else {
           stat(q, 'suspicion', 28)
           say(
             q,
             npcName(q, 'security'),
-            'We had the inspector in last week. He is still in.',
+            "We had an inspector last week. He's still in here somewhere.",
           )
         }
       },
     },
     {
       label: 'Close it and tell a steward',
-      hint: '10 minutes. Very good of you',
+      hint: '10 minutes. Very responsible of you',
       run: q => {
         pass(q, 10)
         stat(q, 'suspicion', -12)
         say(
           q,
           npcName(q, 'steward'),
-          'What door? Good. That is the right answer. Thank you.',
+          "What door? That's what we both say if anyone asks. Thank you.",
         )
       },
     },

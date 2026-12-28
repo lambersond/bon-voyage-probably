@@ -57,7 +57,7 @@ describe('the head office', () => {
     expect(p.state.stats.money).toBe(stats.money + 60)
     // And a few for the way there.
     expect(p.state.stats.suspicion).toBeGreaterThan(stats.suspicion + 10)
-    expect(visit(p, jars).said).toContain('They are empty again.')
+    expect(visit(p, jars).said).toContain('all empty again.')
   })
 
   it('has the only tip jars aboard', () => {

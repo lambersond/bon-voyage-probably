@@ -16,7 +16,7 @@ export const ready = (page: Page) =>
 
 export async function board(page: Page, mode: RunMode) {
   await page.goto('/')
-  const name = mode === 'daily' ? /^Daily voyage/ : /^Free voyage/
+  const name = mode === 'daily' ? /^Daily voyage/ : /^Random voyage/
   await page.getByRole('button', { name }).click()
   await ready(page)
 }

@@ -12,14 +12,14 @@ const WHOLE = 32
 const LOOKS = {
   every: 8,
   text: [
-    'Somebody looks at your shoes. They are vacation shoes.',
-    'A door opens, sees you, and closes.',
+    "A crew member looks at your shoes. They're vacation shoes.",
+    'A door opens, somebody sees you, and the door closes again.',
     // Then somebody comes in person, with a clipboard.
     undefined,
     'Somebody says hello. It sounds like a question.',
-    'You try to walk like somebody who is paid to.',
-    'A radio crackles. It describes your shirt.',
-    'Somebody holds a door open for you. They hold it for a long time.',
+    'You try to walk like somebody who gets paid to be here.',
+    'A radio crackles. Somebody is describing your shirt.',
+    "A crew member holds a door open for you. It's the way out.",
   ],
 } as const
 
@@ -56,7 +56,9 @@ export function watchAt(s: GameState, spot: Spot): Watch {
 
 /** How fast that is, for the player to read. */
 export const paceOf = (every: number) =>
-  every === 1 ? '+1 a minute' : `+1 in ${every} minutes`
+  every === 1
+    ? 'Suspicion: +1 every minute'
+    : `Suspicion: +1 every ${every} min`
 
 /** A minute where no guest should be, with a point for every so many of them. */
 export function trespass(c: Ctx, every: number) {

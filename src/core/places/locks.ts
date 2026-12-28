@@ -112,8 +112,8 @@ export const tryLock = (c: Ctx, roomId: string) =>
 function hintFor(c: Ctx, roomId: string, lesson: string) {
   if (!flag(c, 'opened')) return lesson
   return isUnheard(c, roomId)
-    ? '1 minute. Nobody would hear it here'
-    : `1 minute. If it is wrong: +${NOISE} suspicion`
+    ? '1 minute. Nobody minds the noise here'
+    : `1 minute. If it's wrong: +${NOISE} suspicion`
 }
 
 /** A minute at the lock. False if there is no player left to go on. */
@@ -191,7 +191,7 @@ export const lockScenes: Record<string, SceneFn> = {
     choices: [
       {
         label: 'Read the fire plan',
-        hint: `${PLAN_MINUTES} minutes. Nobody minds a guest who reads`,
+        hint: `${PLAN_MINUTES} minutes. Nobody bothers a guest who's reading`,
         disabled: busy(c),
         run: q => {
           setFlag(q, `steps:${roomId}`, GONE)
@@ -213,7 +213,7 @@ export const lockScenes: Record<string, SceneFn> = {
       },
       {
         label: 'Put the fork away',
-        hint: 'The pins stay where they are. So do they, for now',
+        hint: 'You keep your progress. The whistler stays around, too',
         run: q => setFlag(q, `steps:${roomId}`, ABOUT),
       },
     ],

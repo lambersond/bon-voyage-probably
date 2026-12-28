@@ -15,7 +15,7 @@ import { timeAt } from '../time'
 import { binTheShrimp, recommend } from './zombies'
 import type { Incident, Rule } from './types'
 
-const TELL_ALL = 'You find yourself recommending it. To everyone.'
+const TELL_ALL = 'You find yourself recommending the shrimp. To everyone.'
 
 const rule: Rule = {
   from: [timeAt(10, 30), timeAt(16)],
@@ -27,8 +27,8 @@ const scene: SceneFn = c => ({
   speaker: npcName(c, 'cook'),
   incident: 'dodgyShrimp',
   pages: [
-    'Shrimp tower! It has been out since Tuesday. That is called resting.',
-    'You feel heat coming off it. One of the shrimp is facing you.',
+    "Shrimp tower! It's been out since Tuesday. We call that resting.",
+    'Feel how warm it is? I never heated it up. And the one on top is looking right at you.',
   ],
   choices: [
     {
@@ -39,12 +39,12 @@ const scene: SceneFn = c => ({
         setFlag(q, 'shrimp')
         if (chance(q, 75)) poison(q, 45)
         recommend(q)
-        narrate(q, 'It is delicious. That is how they get you.', TELL_ALL)
+        narrate(q, "It's delicious. That's how they get you.", TELL_ALL)
       },
     },
     {
       label: 'Sniff the shrimp',
-      hint: '1 minute. You will know',
+      hint: "1 minute. Then you'll know",
       run: q => {
         pass(q, 1)
         open(q, 'shrimpSniffed')
@@ -52,14 +52,14 @@ const scene: SceneFn = c => ({
     },
     {
       label: 'Politely decline',
-      hint: 'Safe. The cook will remember',
+      hint: 'Safe, but +4 suspicion. The chef will remember this',
       run: q => {
         stat(q, 'suspicion', 4)
-        say(q, npcName(q, 'cook'), 'More for me, then. No. More for them.')
+        say(q, npcName(q, 'cook'), 'Smart choice. I mean, how dare you.')
       },
     },
     {
-      label: 'Tip the tower into the trash',
+      label: 'Dump the tower in the trash',
       hint: '15 minutes, +12 suspicion. Nobody will thank you',
       run: q => {
         pass(q, 15)
@@ -68,7 +68,7 @@ const scene: SceneFn = c => ({
         binTheShrimp(q)
         narrate(
           q,
-          'It takes three trips. After the last one, the lid closes by itself.',
+          'It takes three trips. After the last one, the trash can slams its own lid.',
         )
       },
     },
@@ -76,26 +76,28 @@ const scene: SceneFn = c => ({
 })
 
 const shrimpSniffed: SceneFn = () => ({
-  pages: ['It smells of low tide and a decision. Your eyes water.'],
+  pages: [
+    "It smells like low tide in August. Your eyes water. Even a gull wouldn't touch it.",
+  ],
   choices: [
     {
       label: 'Put it down and walk away',
-      hint: 'Your nose has earned this',
+      hint: 'Safe. Your best decision of the day',
       run: q => {
         setFlag(q, 'sniffed')
         award(q, 'sniff')
-        narrate(q, 'You set it down gently, as one would a grenade.')
+        narrate(q, 'You set it down very gently, like a live grenade.')
       },
     },
     {
       label: 'Eat it anyway',
-      hint: 'You have been told. By your own nose',
+      hint: "You've been warned. By your own nose",
       run: q => {
         setFlag(q, 'shrimp')
         stat(q, 'health', 6)
         poison(q, 30)
         recommend(q)
-        narrate(q, 'You swallow. Something swallows back.', TELL_ALL)
+        narrate(q, 'You swallow. The shrimp puts up a fight.', TELL_ALL)
       },
     },
   ],

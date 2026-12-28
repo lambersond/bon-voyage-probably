@@ -88,9 +88,9 @@ describe('components/play/goal-list', () => {
     const { rerender } = render(
       <GoalList {...props} goals={[{ ...song, status: 'open' }]} />,
     )
-    expect(screen.getByText(/be led to it/)).toBeVisible()
+    expect(screen.getByText(/an arrow shows the way/)).toBeVisible()
     rerender(<GoalList {...props} goals={[{ ...song, status: 'done' }]} />)
-    expect(screen.queryByText(/be led to it/)).toBeNull()
+    expect(screen.queryByText(/an arrow shows the way/)).toBeNull()
   })
 
   it('should fold what is behind into one line', async () => {

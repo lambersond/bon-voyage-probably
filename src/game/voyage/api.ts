@@ -22,7 +22,7 @@ export class RequestError extends Error {
 }
 
 const offline = () =>
-  new RequestError('offline', 'The ship cannot reach the shore office.')
+  new RequestError('offline', "The ship can't reach the shore office.")
 
 /** The reason in an answer of our own server, if there is one. */
 const reasonIn = (answer: unknown) => {

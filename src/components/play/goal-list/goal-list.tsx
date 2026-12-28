@@ -51,7 +51,7 @@ export function GoalList({
     <>
       {isAnyOpen && (
         <p className={clsx('mb-1 text-[0.8125rem] leading-tight', quiet)}>
-          Pick one to be led to it.
+          Pick one, and an arrow shows the way.
         </p>
       )}
       {home && <GoalRows {...rows} goals={[home]} />}

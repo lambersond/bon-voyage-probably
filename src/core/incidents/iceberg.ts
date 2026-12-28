@@ -103,32 +103,32 @@ const scene: SceneFn = c => {
     incident: 'iceberg',
     pages: [
       hasBrakes(c)
-        ? 'You may have felt us brake. We did not know that we could. After that, there was an iceberg.'
-        : 'You may have felt a bump. That was an iceberg. It was very large.',
+        ? "You may have felt us brake. We didn't know we could. We still hit an iceberg, just more politely."
+        : "You may have felt a bump. That was an iceberg. Don't worry, the iceberg is fine.",
       `Everyone to ${roomName(c, 'muster')}, please. This is not a drill.`,
       carries(c, 'jacket')
-        ? 'If you are late, you will be swimming. You do have your jacket.'
-        : 'If you are late, you will drown. You have no life jacket.',
+        ? "If you're late, you'll be swimming. If you brought a life jacket, you'll be floating. We recommend floating."
+        : "Anyone who's late without a life jacket will drown. You know who you are.",
       ...(isQuicker
         ? [
-            'Whoever is in the engine room: the lift in the laundry goes all the way up. We do not like to say so.',
+            "Anyone down in the engine room: the linen elevator in the laundry goes all the way up. We don't like to talk about it.",
           ]
         : []),
     ],
     choices: [
       {
         label: 'Go to the muster station',
-        hint: `It is ${howFar(walk)}. You have ${minutes}`,
+        hint: `It's ${howFar(walk)}. You have ${minutes} minutes`,
         run: q => start(q),
       },
       {
         label: 'Fill your pockets with ice first',
-        hint: 'Costs 4 minutes. It is very good ice',
+        hint: "Costs 4 minutes. It's very good ice",
         disabled: minutes - walk < 7,
         run: q => {
           take(q, 'ice')
           start(q, 4)
-          toast(q, 'You have iceberg in your pockets. Now run.')
+          toast(q, 'Your pockets are full of iceberg. Now run.')
         },
       },
       {
@@ -137,7 +137,7 @@ const scene: SceneFn = c => {
         disabled: minutes - walk < 9,
         run: q => {
           start(q, 6)
-          toast(q, 'You finish your sentence. Nobody is there to hear it.')
+          toast(q, "You finish your sentence. There's nobody left to hear it.")
         },
       },
     ],
@@ -160,10 +160,10 @@ export function reachMuster(c: Ctx) {
   say(
     c,
     npcName(c, 'muster'),
-    'You are here. You are on the list. I have checked you off twice.',
-    'You are given water and stood in a row for half an hour.',
-    'The ship is fine. It has a dent. The dent has a gift shop.',
-    'The brochure is being reprinted. Off you go.',
+    "You came! You're on my list. I checked you off twice.",
+    "Here's some water. Now we all stand in a row for half an hour. It's my favorite part.",
+    "The ship's fine. There's a dent, but it's on the side we never photograph.",
+    "You're free to go. We're taking the word UNSINKABLE out of the brochure.",
   )
 }
 
@@ -177,9 +177,9 @@ export function missedMuster(c: Ctx) {
       pages: [
         isUpThere
           ? 'The deck tips. You slide past a man with a dessert cart, into the sea.'
-          : 'The deck tips. You were on your way to the sea. It has come down the stairs to meet you.',
-        'The life jacket does its job. So does the crew, in the end.',
-        'You are hauled out with a hook and asked for your room number.',
+          : "The deck tips. You're too far down to fall into the sea, so the sea takes the stairs.",
+        'The life jacket does its job. So does the crew, eventually.',
+        "They haul you out with a hook and ask for your cabin number. Then they ask if you're okay.",
       ],
     },
   })

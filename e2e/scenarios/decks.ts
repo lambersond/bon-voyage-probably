@@ -7,6 +7,9 @@ import type { Page, Scenario, Tools } from '../types'
 /** A ship on which nothing comes up on the way down and back. */
 const SEED = 'stairs'
 
+/** How the screen says that the crew minds a guest there. */
+const NOTICED = 'Suspicion: +'
+
 const isDrawn = (page: Page, number: number) =>
   page.waitForFunction(
     (deck: number) => globalThis.__game!.view!().deck === deck,
@@ -25,7 +28,7 @@ async function goDown({ check }: Tools, page: Page) {
   await isDrawn(page, 10)
   await page.getByText('Deck 10: Guest Cabins').waitFor()
   check('the stairs lead down', true)
-  check('to more guests', !(await shows(page, 'Noticed')))
+  check('to more guests', !(await shows(page, NOTICED)))
 
   await take(page, 11)
   await page.getByText('CREW ONLY').first().waitFor()
@@ -34,7 +37,7 @@ async function goDown({ check }: Tools, page: Page) {
   await isDrawn(page, 11)
   await page.getByText('Restricted area').waitFor()
   check('behind it is the restricted area', true)
-  const isTold = await shows(page, 'Noticed: +1 in 4 minutes')
+  const isTold = await shows(page, `${NOTICED}1 every 4 min`)
   check('the crew notices guests there', isTold)
 }
 
@@ -62,15 +65,15 @@ async function comeUp({ check }: Tools, page: Page) {
   await take(page, 12)
   await take(page, 14)
   await isDrawn(page, 14)
-  const isFaster = await shows(page, 'Noticed: +1 a minute')
+  const isFaster = await shows(page, `${NOTICED}1 every minute`)
   check('they notice guests faster at the bottom', isFaster)
   await skipTo(page, player => toStairs(player, 9))
   check('but not in the laundry', await shows(page, 'Nobody looks in here'))
   await go(page, player => player.go('up'))
   await isDrawn(page, 9)
   await page.getByText('Deck 9: Main Deck').waitFor()
-  check('its lift goes all the way up', true)
-  check('where nobody minds a guest', !(await shows(page, 'Noticed')))
+  check('its elevator goes all the way up', true)
+  check('where nobody minds a guest', !(await shows(page, NOTICED)))
 }
 
 /** Down all the stairs, and up with the linen. */

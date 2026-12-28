@@ -9,36 +9,37 @@ export const ITEMS: Record<ItemId, ItemDef> = {
   },
   sticker: {
     name: 'Visitor sticker',
-    note: 'HELLO I AM ALLOWED. Below deck 10: HALF ALLOWED.',
+    note: 'It says HELLO I AM ALLOWED. Below deck 10: half the suspicion.',
   },
   names: {
     name: 'List of names',
     note: 'Guests nobody would miss. The crew would miss the list.',
   },
   ice: {
-    name: 'Lump of iceberg',
+    name: 'Chunk of iceberg',
     note: 'Ten thousand years old. A bartender would know what to do.',
   },
   glowStick: {
     name: 'Glow stick',
-    note: 'Pink. You see further, and trip on less.',
+    note: 'Pink. In the dark, you see farther and trip over less.',
   },
   bills: {
     name: 'Final bills',
-    note: 'One for everybody aboard. Hand them out. Mind the teeth.',
+    note: 'One for everybody aboard. Start with the guests who bite.',
   },
   toffee: {
     name: 'Iceberg toffee',
-    note: 'Nine tenths of it is under the wrapper.',
+    note: 'Nine tenths of it is wrapper.',
     quality: 'sticky',
     gift: 'Toffee, for my nephew. His dentist will write to thank you.',
-    repair: 'The toffee sets. It will still hold when the ship does not.',
+    repair:
+      "The toffee sets, and the leak stops. It'll hold longer than the ship.",
   },
   mug: {
     name: 'Enamel mug',
     note: 'It says I SURVIVED. Small print: SO FAR.',
     quality: 'metal',
-    gift: 'The mug, for my uncle. He will turn it over to look for the price.',
+    gift: "The mug's for my uncle. He'll turn it over to look for the price.",
     repair: 'The mug holds. The lifeboat is now worth $24 more.',
   },
   pillow: {
@@ -46,68 +47,73 @@ export const ITEMS: Record<ItemId, ItemDef> = {
     note: 'Shaped like this ship. It goes down slowly.',
     quality: 'soft',
     gift: 'A neck pillow, for my cat. Nobody has ever found her neck.',
-    repair: 'It fills the gap. The chair now has better support than you do.',
+    repair:
+      'The pillow fills the gap. The chair now has better back support than you do.',
   },
   lobster: {
     name: 'Singing lobster',
     note: 'It has a switch. The switch says ON and MORE.',
     quality: 'loud',
-    gift: 'The lobster, for the neighbors. It knows what they did.',
+    gift: "The singing lobster goes to the neighbors. It's payback for the leaf blower.",
   },
   postcard: {
     name: 'Postcard',
-    note: 'A ship, but another one. Ours was not ready.',
+    note: "It shows another ship. Ours wasn't finished yet.",
     quality: 'flat',
-    gift: 'A postcard, for my landlord. The ship looks nothing like the picture. He will understand.',
-    repair: 'The other ship goes under the leg. It is carrying this one now.',
+    gift: 'A postcard, for my landlord. The ship looks nothing like the picture. He writes his ads that way, too.',
+    repair:
+      "The postcard goes under the short leg. The table stops rocking. The ship doesn't.",
   },
   copy: {
     name: 'Copy of the keys',
-    note: 'It works. They have one of yours, too.',
+    note: 'It works. The gift shop has a copy of yours, too.',
     quality: 'key',
   },
   tape: {
     name: 'Roll of tape',
     note: 'Most of this ship is made of it.',
     quality: 'sticky',
-    gift: 'Tape, for my nephew. He said sticky. He did not say fun.',
-    repair: 'You tape it until it stops. The roll says: KEEP AWAY FROM WATER.',
+    gift: "Tape, for my nephew. He said sticky. He didn't say fun.",
+    repair:
+      'You tape it up until it stops leaking. The roll says: KEEP AWAY FROM WATER.',
   },
   glue: {
     name: 'Bottle of glue',
-    note: 'FOR INTERNAL USE ONLY. The ship, one hopes.',
+    note: 'FOR INTERNAL USE ONLY. You hope that means inside the ship.',
     quality: 'sticky',
-    gift: 'Glue, for my nephew. His parents will call. Do not pick up.',
-    repair: 'You glue it. It holds. So does your thumb, for a minute.',
+    gift: "Glue, for my nephew. His parents will call. Don't pick up.",
+    repair: 'The glue stops the leak. It also holds your thumb, for a minute.',
   },
   ladle: {
     name: 'Soup ladle',
     note: 'Somewhere, soup is being served by hand.',
     quality: 'metal',
-    gift: 'A ladle, for my uncle. He likes metal. He meant the music.',
-    repair: 'The ladle holds. Seats: 40. Cup holders: 2. Ladles: 1.',
+    gift: 'A ladle, for my uncle. He told me he likes metal. I think he meant the music.',
+    repair:
+      'The ladle holds. The boat now has 40 seats, 2 cup holders, and 1 ladle.',
   },
   screwdriver: {
     name: 'Screwdriver',
-    note: 'It has never been used. That explains a lot.',
+    note: 'It has never been used. That explains a lot about this ship.',
     quality: 'metal',
-    gift: 'A screwdriver, for my uncle. He is always ordering those.',
+    gift: 'A screwdriver, for my uncle. He orders those at every bar.',
     repair:
-      'You leave the screwdriver in. It is now the best part of the boat.',
+      "You leave the screwdriver in the hole. It's now the best part of the boat.",
   },
   slipper: {
     name: 'Slipper',
     note: 'One slipper, complimentary. The other one is $9.',
     quality: 'soft',
-    gift: 'One slipper, for my cat. She only wanted the one.',
-    repair: 'It goes under the short leg. It is the best-dressed leg on deck.',
+    gift: "One slipper, for my cat. That's fine. She only ever destroys the left one.",
+    repair:
+      "The slipper goes on the wobbly leg. It's now the best-dressed leg on deck.",
   },
   socks: {
     name: 'Pair of socks',
-    note: 'Clean. You did not check. You just decided.',
+    note: "Clean. You didn't check. You just decided.",
     quality: 'soft',
-    gift: 'Socks! For my cat. Yes. Not for me. I will be fine.',
-    repair: 'The socks go over the sharp bit. The chair stops biting.',
+    gift: "Socks! For my cat. Yes. Not for me. I'll be fine.",
+    repair: 'The socks go over the sharp parts. The chair stops biting.',
   },
   whistle: {
     name: 'Whistle',
@@ -123,32 +129,32 @@ export const ITEMS: Record<ItemId, ItemDef> = {
   },
   brochure: {
     name: 'Brochure',
-    note: 'It says UNSINKABLE. It is damp.',
+    note: "It says UNSINKABLE. It's damp.",
     quality: 'flat',
-    gift: 'The brochure, for my landlord. UNSINKABLE. He said that about the roof.',
+    gift: 'The brochure, for my landlord. It says UNSINKABLE. He says that about my kitchen floor, too.',
     repair: 'Folded four times, the brochure is finally holding something up.',
   },
   photo: {
     name: 'Gangway photo',
     note: 'You, coming aboard, mid-blink. They wanted $29 for it.',
     quality: 'flat',
-    gift: 'You, for my landlord? He will ask who that is. That buys me a month.',
+    gift: "A photo of you, for my landlord? He'll be so confused, he'll forget the rent. Perfect.",
     repair:
-      'The photo goes under the leg, face down. It is better for everyone.',
+      "The photo goes under the short leg, face down. It's better for everyone.",
   },
   trumpet: {
     name: 'Trumpet',
-    note: 'There is soup in it.',
+    note: 'It belongs to the band. So does the soup in it.',
     quality: 'loud',
   },
   towel: {
     name: 'Numbered towel',
-    note: 'Number 4 of 9. It has been ironed. It has been briefed.',
+    note: "Number 4 of 9. It's been ironed. Somebody takes this seriously.",
     quality: 'soft',
   },
   wrench: {
     name: 'Wrench',
-    note: 'It is engraved: FOR CHAIRS ONLY.',
+    note: "It's engraved: FOR CHAIRS ONLY.",
     quality: 'metal',
   },
   keys: {
@@ -158,47 +164,47 @@ export const ITEMS: Record<ItemId, ItemDef> = {
   },
   fork: {
     name: 'Bent fork',
-    note: 'It opens locks, if you listen to them. Three mistakes.',
+    note: 'It opens locks, if you listen. The third mistake breaks it.',
   },
   overalls: {
-    name: 'Boiler suit',
-    note: 'It says TREVOR. Below deck 10, that is you.',
+    name: 'Crew jumpsuit',
+    note: "It says TREVOR. Below deck 10, that's you.",
   },
   plate: {
     name: 'Covered plate',
-    note: 'Still warm. It smells of a meal, not of a buffet.',
+    note: 'Still warm. It smells like a real meal, not like the buffet.',
   },
   gong: {
     name: 'Dinner gong',
-    note: 'For dinner, and for everybody who missed it.',
+    note: 'The night shift sleeps through everything but dinner.',
   },
   diploma: {
     name: 'Diploma from Paris',
-    note: 'On a flour bag, in gravy. It is spelled with feeling.',
+    note: 'Written in gravy, on a flour bag. The spelling is a guess.',
   },
   form: {
     name: 'Form 12-B',
-    note: 'Proof of absence. To be signed by whoever is not there.',
+    note: "Proof of absence. To be signed by the person who isn't here.",
   },
   coffee: {
     name: 'Sack of coffee',
-    note: 'CREW COFFEE. If found upstairs, it is soil.',
+    note: "The sack says CREW COFFEE. If a guest asks, it's dirt.",
   },
   card: {
     name: 'Birthday card',
-    note: 'Signed by all the crew. Two of them signed as witnesses.',
+    note: 'The whole crew signed it. Nobody wanted to deliver it.',
   },
   cleanTowel: {
     name: 'Clean towel',
-    note: 'Still warm. Somebody has been out for it since day one.',
+    note: 'Still warm. Trudy has been looking for a towel since day one.',
   },
   leftover: {
     name: 'Leftover part',
-    note: 'It belongs to the ship. The ship has not noticed.',
+    note: "It came out of the ship. The ship hasn't noticed yet.",
   },
   manual: {
     name: 'Towel manual',
-    note: 'Page 1: swan. The other pages have let themselves out.',
+    note: 'Page 1: the swan. The other animals have let themselves out.',
   },
 }
 

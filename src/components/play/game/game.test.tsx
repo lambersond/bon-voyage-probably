@@ -244,7 +244,7 @@ describe('components/play/game', () => {
     const { name } = session.getState().ship
     const map = within(screen.getByRole('dialog', { name }))
     expect(map.getByText('Home. Be here by midnight')).toBeInTheDocument()
-    expect(map.getByText('Buffet, not seen')).toBeInTheDocument()
+    expect(map.getByText('Buffet, not seen yet')).toBeInTheDocument()
   })
 
   it('should show what is in the bag', () => {

@@ -90,6 +90,8 @@ export interface StepDef {
   todo?: string
   /** For the list, for as long as the door is locked. */
   locked?: string
+  /** What there is to do with the thing, if it isn't the first answer. */
+  prompt?: string
   /** What they say, or what there is to see. Any {id} becomes a name. */
   pages: string[]
   answers: AnswerDef[]

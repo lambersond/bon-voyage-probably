@@ -68,7 +68,7 @@ export const secondThoughts = (c: Ctx, npcId: string): SceneChoice[] =>
     .filter(({ id }) => flag(c, `asked:${id}`))
     .map(({ id }) => ({
       label: labelOf(id),
-      hint: 'You said not today. It is still today',
+      hint: "You said not today. It's still today",
       run: q => open(q, 'errand', id),
     }))
 

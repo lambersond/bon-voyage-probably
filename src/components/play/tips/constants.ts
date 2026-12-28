@@ -29,19 +29,19 @@ export const TIPS: readonly Tip[] = [
   },
   {
     id: 'ill',
-    text: 'Being ill stops you from healing, even at rest. Drink a lot, nap in your cabin, and see the medic.',
+    text: "While you're sick, your health won't come back by itself. Drink a lot, nap in your cabin, and see the doctor.",
     panel: 'health',
     isDue: isIll,
   },
   {
     id: 'water',
-    text: `Below ${WATER.heals} water you no longer heal. A fountain gives you ${fountain.water}, for free.`,
+    text: `Below ${WATER.heals} water, your health stops coming back by itself. A fountain gives you ${fountain.water}, for free.`,
     panel: 'health',
     isDue: ({ stats }) => stats.hydration < WATER.heals,
   },
   {
     id: 'health',
-    text: `Rest to get well: sit, swim, lie down, or nap in your cabin. The medic sells bandages below ${BANDAGE_BELOW} health.`,
+    text: `Rest to get well: sit, swim, lie down, or nap in your cabin. Below ${BANDAGE_BELOW} health, the doctor will sell you a bandage.`,
     panel: 'health',
     isDue: state => canHeal(state) && state.stats.health < BANDAGE_BELOW,
   },
@@ -53,7 +53,7 @@ export const TIPS: readonly Tip[] = [
   },
   {
     id: 'below',
-    text: 'The crew notices you here, faster on every deck. Each deck has an errand for you. Run it, and nobody there minds you.',
+    text: "The crew gets suspicious down here, faster the deeper you go. Run a deck's errand, and they'll leave you alone there.",
     panel: 'health',
     isDue: state =>
       depthOf(deckAt(state.ship, state.player)) > 0 &&
@@ -61,19 +61,19 @@ export const TIPS: readonly Tip[] = [
   },
   {
     id: 'sneak',
-    text: 'From right behind somebody, you can reach into their pocket. Practice on whoever is in your cabin.',
+    text: "From right behind somebody, you can pick their pocket. Practice on your cabin mate. They don't mind.",
     panel: 'health',
     isDue: state => describeTarget(state)?.startsWith('Sneak up') === true,
   },
   {
     id: 'fork',
-    text: 'A fork opens locks. Read what the pin does, then pick the answer that fits. In your own cabin, nobody minds the noise.',
+    text: 'A fork opens locks. Read what the pin does, then pick the answer that fits. Practice on the safe in your cabin. Nobody minds the noise.',
     panel: 'bag',
     isDue: ({ bag }) => bag.includes('fork'),
   },
   {
     id: 'watched',
-    text: 'The crew has a file on you. Leave somebody a tip, do a favor, or have the file corrected by Guest Relations.',
+    text: 'The crew has a file on you now. To bring suspicion down, leave a tip, do a favor for free, or have Guest Relations correct the file.',
     panel: 'health',
     isDue: ({ stats }) => stats.suspicion >= 50,
   },
@@ -85,7 +85,7 @@ export const TIPS: readonly Tip[] = [
   },
   {
     id: 'germs',
-    text: 'People leave germs on you. Wash your hands with soap before you eat, and when they feel busy.',
+    text: 'You pick up germs from other people. Wash your hands with soap before you eat, and when you get a warning.',
     panel: 'health',
     isDue: ({ ship, player }) =>
       roomAt(ship, player.x, player.y)?.kind === 'buffet',

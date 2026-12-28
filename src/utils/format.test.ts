@@ -12,7 +12,7 @@ describe('utils/format', () => {
   })
 
   it('should write dates in UTC', () => {
-    expect(formatDate(new Date('2030-05-01T23:59:00Z'))).toBe('1 May 2030')
+    expect(formatDate(new Date('2030-05-01T23:59:00Z'))).toBe('May 1, 2030')
   })
 
   it('should put outcomes and causes in player words', () => {

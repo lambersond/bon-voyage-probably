@@ -92,10 +92,10 @@ function read(id: IncidentId) {
 
 describe('the duty board', () => {
   it.each([
-    ['iceberg', 'WHO TELLS THE CAPTAIN ABOUT THE ICE?'],
-    ['rogueWave', 'A WAVE IS DUE.'],
-    ['dodgyShrimp', 'THE SHRIMP HAS LEFT FOR THE BUFFET.'],
-    ['powerLoss', 'THE NEW BUTTON IS NOW BEHIND THE HORN.'],
+    ['iceberg', 'WHO WANTS TO TELL THE CAPTAIN ABOUT THE ICE?'],
+    ['rogueWave', 'BIG WAVE COMING.'],
+    ['dodgyShrimp', 'THE OLD SHRIMP HAS GONE UP TO THE BUFFET.'],
+    ['powerLoss', 'THE NEW BUTTON TURNS OFF ALL THE LIGHTS.'],
   ] as const)('knows of what is due, and says so once: %s', (id, line) => {
     const said = read(id).map(text => text.includes(line))
     expect(said).toEqual([true, false])

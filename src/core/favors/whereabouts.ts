@@ -13,7 +13,17 @@ const PLACES: Partial<Record<RoomKind, string>> = {
 }
 
 /** Rooms that somebody is in, and not at. */
-const SMALL: ReadonlySet<RoomKind> = new Set(['cabin', 'bunks', 'stores'])
+const INSIDE: ReadonlySet<RoomKind> = new Set([
+  'cabin',
+  'restroom',
+  'bunks',
+  'stores',
+  'laundry',
+  'engine',
+  'boilers',
+  'control',
+  'workshop',
+])
 
 /** The deck, for whoever is on another one. */
 function deckOf({ player, ship }: GameState, room: Room) {
@@ -23,7 +33,7 @@ function deckOf({ player, ship }: GameState, room: Room) {
 
 export function placeOf(s: GameState, room: Room) {
   const { kind, name } = room
-  const place = PLACES[kind] ?? `${SMALL.has(kind) ? 'in' : 'at'} ${name}`
+  const place = PLACES[kind] ?? `${INSIDE.has(kind) ? 'in' : 'at'} ${name}`
   return place + deckOf(s, room)
 }
 

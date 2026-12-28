@@ -9,40 +9,40 @@ export const EPITAPHS: Record<DeathCause, readonly Epitaph[]> = {
   dehydration: [
     'Died of thirst at {time}, surrounded by water.',
     'There were fountains. There were several fountains.',
-    'Became jerky aboard the {ship}. Was not on the menu long.',
+    'Dried up like beef jerky aboard the {ship}. Tap water was included.',
   ],
   norovirus: [
-    'Left us at {time}, from both directions.',
-    'Caught it from someone who had also read the sign.',
+    "Left us at {time}. Everything they'd eaten had already left.",
+    'Caught the bug from somebody who thought the soap sign was meant for other people.',
     {
-      text: 'Used the hand gel. Only the hand gel.',
+      text: 'Used the hand sanitizer. Only the hand sanitizer.',
       when: m => m.flag('gelled') && !m.flag('washes'),
     },
   ],
   foodPoisoning: [
-    'It was warm. It should not have been warm.',
+    'Was warned about the food by the food itself.',
     'Passed at {time}. So did lunch.',
     {
-      text: 'The shrimp is survived by several other shrimp.',
+      text: 'Ate the shrimp. Is survived by the rest of the shrimp.',
       when: m => m.flag('shrimp'),
     },
   ],
   overboard: [
-    'The photo was excellent. The phone is being dried in rice.',
+    'The photo came out great. The passenger did not.',
     'Left the {ship} early, without a refund.',
-    'Read the sign. Leaned on the sign.',
+    'Read the sign that said DO NOT CLIMB. Used it as a step.',
   ],
   murderedByCrew: [
-    'Guest Relations has closed this file. And that hatch.',
-    'Checked out late, at {time}. Was helped with the bags.',
+    'Guest Relations considers this guest resolved.',
+    'Checked out at {time}. The crew carried the luggage, and then the guest.',
     {
       text: 'Was invited to see the laundry. Saw it.',
       when: m => m.flag('laundry'),
     },
   ],
   rogueWave: [
-    'The announcement said ripple. The announcement was brief.',
-    'Left the {ship} at {time}, by the side.',
+    'The captain called it a slight ripple. This guest believed the captain.',
+    'Left the {ship} at {time}, over the side.',
     {
       text: 'Swept off the {ship} at {time}, still filming.',
       when: m => m.flag('filming'),
@@ -50,14 +50,14 @@ export const EPITAPHS: Record<DeathCause, readonly Epitaph[]> = {
   ],
   iceberg: [
     'Was going to go to the muster station right after this.',
-    'It had one job, and it was mostly under the water.',
-    'Late for the only appointment that mattered, {time}.',
+    'The announcement said, "This is not a drill." For once, it was right.',
+    'Late for the one appointment that mattered: the muster station, {time}.',
   ],
   satisfied: [
-    'Left five stars at {time}. The review was one long vowel.',
-    'Recommended the {ship} to a friend, and then to the arm of that friend.',
+    'Gave this cruise five stars at {time}. Then ate the survey.',
+    'Recommended the {ship} to a friend, and then bit the friend.',
     {
-      text: 'Would not pay four dollars for a water. Loves it here now.',
+      text: 'Refused to pay four dollars for a water. Loves it here now.',
       when: m => m.flag('likesIt'),
     },
     {
@@ -65,12 +65,12 @@ export const EPITAPHS: Record<DeathCause, readonly Epitaph[]> = {
       when: m => m.flag('heldStill'),
     },
     {
-      text: 'Tried the shrimp. Told everyone.',
+      text: 'Tried the shrimp. Then tried everybody else.',
       when: m => m.flag('shrimp'),
     },
   ],
   injury: [
-    'Defeated by the ship itself at {time}.',
+    "Lost a fight with the ship at {time}. The ship didn't notice.",
     'The waiver covered this. The waiver covered exactly this.',
     'Walked it off. Not far.',
   ],
@@ -85,11 +85,11 @@ export const CABIN_EPITAPHS: readonly Epitaph[] = [
     when: m => m.carries('mug'),
   },
   {
-    text: 'Came home with a lobster that sings. It has not stopped.',
+    text: "Came home with a singing lobster. It hasn't stopped since.",
     when: m => m.carries('lobster'),
   },
   {
-    text: 'Kept the keys to a cabin that was not theirs. Slept well.',
+    text: "Kept the keys to somebody else's cabin. Slept just fine.",
     when: m => m.carries('keys') || m.carries('copy'),
   },
 ]
@@ -100,15 +100,15 @@ export const AWAY_EPITAPHS: Record<
   readonly Epitaph[]
 > = {
   outside: [
-    'Found at dawn, outside, upholstered in dew. Alive. Billed.',
-    'Slept somewhere with a view of a cabin. Not their own.',
+    'Found on deck at dawn, soaked with dew. Alive. Billed for the shower.',
+    'Slept under the stars. Woke up under a seagull.',
   ],
   indoors: [
-    'Slept where they sat down. Was vacuumed around, twice.',
-    'Slept somewhere with a view of a cabin. Not their own.',
+    'Fell asleep right where they sat. The crew vacuumed around them, twice.',
+    'Spent the night on the carpet. The pattern should be off their face by Thursday.',
   ],
   below: [
-    'Slept below the rope. Woke up with a mop and a shift.',
+    'Fell asleep in the crew area. Woke up with a mop and a shift.',
     'Found at dawn by the night shift. Was offered the day shift.',
   ],
 }
@@ -125,14 +125,14 @@ export const OUTBREAK_EPITAPHS: readonly Epitaph[] = [
     when: m => m.flag('spoiled'),
   },
   {
-    text: 'At midnight the bills went out. The screaming was entirely about the bills.',
+    text: 'At midnight the bills went out. All of the screaming was about the bills.',
     when: m => m.flag('home') && !m.flag('spoiled'),
   },
   {
-    text: 'Spent the night among satisfied guests. By morning there were none.',
+    text: 'Spent the evening on a ship full of satisfied guests. Then the bills came, and nobody was satisfied.',
     when: m => !m.flag('home') && !m.flag('spoiled'),
   },
 ]
 
 export const ABANDONED_EPITAPH =
-  'Wandered off mid-cruise. The buffet still asks after them.'
+  'Went for a walk and never came back. Their towel is still saving a chair.'

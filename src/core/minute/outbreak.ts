@@ -11,6 +11,9 @@ export function setOutbreak(c: Ctx, value: number) {
   const before = c.s.outbreak
   c.s.outbreak = Math.max(0, Math.min(100, value))
   if (!isCodeRed(before) && isCodeRed(c.s.outbreak)) {
-    toast(c, 'CODE RED: stomach bug aboard. Soap works. Gel does not.')
+    toast(
+      c,
+      'CODE RED: stomach bug aboard. Soap works. Hand sanitizer does not.',
+    )
   }
 }

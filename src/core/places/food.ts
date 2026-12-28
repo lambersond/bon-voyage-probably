@@ -32,8 +32,8 @@ const hearsay = (c: Ctx): SceneChoice[] =>
     ? []
     : [
         {
-          label: 'Ask about the one who woke up',
-          hint: 'It was loud. It was beautiful',
+          label: 'Ask what cures a satisfied guest',
+          hint: 'One of them got better right here at the bar',
           run: q => open(q, 'whatHelps'),
         },
       ]
@@ -51,14 +51,14 @@ export function barMenu(c: Ctx): SceneChoice[] {
         stat(q, 'money', -barWater.cost)
         pass(q, barWater.minutes)
         stat(q, 'hydration', barWater.water)
-        toast(q, 'It tastes of nothing. It is perfect.')
+        toast(q, "It tastes like nothing. It's perfect.")
       },
     },
     ...(carries(c, 'ice')
       ? [
           {
             label: 'Hand over the iceberg',
-            hint: '10 minutes. A free drink, on the actual rocks',
+            hint: '10 minutes. A free drink on the rocks. You brought the rocks',
             disabled: busy(c),
             run: (q: Ctx) => {
               part(q, 'ice')
@@ -69,7 +69,7 @@ export function barMenu(c: Ctx): SceneChoice[] {
               say(
                 q,
                 npcName(q, 'bartender'),
-                'Ten thousand years old, this ice. Older than the peanuts.',
+                'This ice is ten thousand years old. Finally, something older than the peanuts.',
               )
             },
           },
@@ -94,7 +94,7 @@ export const foodScenes: Record<string, SceneFn> = {
   buffet: c => {
     const full = flag(c, 'fullUntil') > c.s.clock
     const hint = (text: string) =>
-      full ? 'You are full. Truly, medically full' : text
+      full ? "You're full. Truly, medically full" : text
     return {
       pages: ['The buffet. The tongs have met everyone on this ship.'],
       choices: [
@@ -107,18 +107,18 @@ export const foodScenes: Record<string, SceneFn> = {
             eat(q, {
               ...bread,
               germs: 4,
-              text: 'It is bread. It is on your side.',
+              text: "It's bread. It's on your side.",
             }),
         },
         {
           label: 'Take some melon',
-          hint: hint(`${gains(melon)}. The tongs were wet first`),
+          hint: hint(`${gains(melon)}. Everybody touched the tongs`),
           disabled: full || busy(c),
           run: q =>
             eat(q, {
               ...melon,
               germs: 16,
-              text: 'It is mostly water. So are you.',
+              text: "It's mostly water. So are you.",
             }),
         },
         {
@@ -129,22 +129,28 @@ export const foodScenes: Record<string, SceneFn> = {
             eat(q, {
               ...STEW,
               germs: 8,
-              text: 'It is warm all the way down. All the way.',
+              text: "It's warm and filling. You can still feel it moving.",
             })
             if (chance(q, 50)) poison(q, 60)
           },
         },
         {
-          label: 'Use the hand gel',
-          hint: 'It mostly does not work on the bug',
+          label: 'Use the hand sanitizer',
+          hint: "It mostly doesn't work on the stomach bug",
           run: q => {
             q.y.germs = Math.floor((q.y.germs * 9) / 10)
             setFlag(q, 'gelled')
-            toast(q, 'Your hands are cold and smell of confidence.')
+            toast(
+              q,
+              'Your hands are cold and smell clean. Most of the germs are fine.',
+            )
           },
         },
         ...forks(c, 'Pocket a bent fork', q =>
-          toast(q, 'Nobody looks. Stranger things go into pockets here.'),
+          toast(
+            q,
+            'Nobody looks up. People leave this buffet with stranger things in their pockets.',
+          ),
         ),
         leave('Walk on by'),
       ],
@@ -159,9 +165,9 @@ export const foodScenes: Record<string, SceneFn> = {
   whatHelps: c => ({
     speaker: npcName(c, 'bartender'),
     pages: [
-      'One of them put a hand on a water. I said four dollars. He woke right up.',
-      'He has gone to look for a manager. I have never been so happy for a man.',
-      'It is the price that does it. I can print all the final bills now, a few hours early.',
+      'One of those satisfied guests grabbed a water. I said, "Four dollars." He snapped right out of it.',
+      "Now he's off looking for a manager to complain to. I've never been so proud of a guest.",
+      "It's the price that does it. I could print everybody's final bill right now. Why wait until midnight?",
     ],
     choices: [
       {
@@ -172,7 +178,7 @@ export const foodScenes: Record<string, SceneFn> = {
           say(
             q,
             npcName(q, 'bartender'),
-            'There. Nobody has ever read theirs and stayed calm. Mind the teeth.',
+            'Go hand these out. Nobody has ever read their bill and stayed calm. Watch out for the teeth.',
           )
         },
       },

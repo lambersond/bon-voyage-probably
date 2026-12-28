@@ -35,7 +35,7 @@ export function ViewOverlay({
         {/* Down here it does not push remarks onto the player. */}
         {isReady && <DeckSign deck={deckAt(ship, player)} />}
         {isReady && prompt && (
-          <p className='mb-2 flex max-w-full items-center gap-2 bg-ink/90 py-1 pr-3 pl-1.5 text-sm leading-tight font-semibold text-paper @max-[330px]:mb-1 roomy:mb-3 roomy:text-base'>
+          <p className='mb-2 flex max-w-full items-center gap-2 bg-ink/90 py-1 pr-3 pl-1.5 text-sm leading-tight font-semibold text-balance text-paper @max-[330px]:mb-1 roomy:mb-3 roomy:text-base'>
             <kbd className='font-pixel flex-none bg-sun px-1.5 pt-1.5 pb-1 text-[0.625rem] leading-none text-ink'>
               <span className='pointer-coarse:hidden'>E</span>
               <span className='hidden pointer-coarse:inline'>Use</span>

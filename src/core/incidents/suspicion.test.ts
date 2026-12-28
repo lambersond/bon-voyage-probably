@@ -30,10 +30,10 @@ describe('two of the crew', () => {
     const stats = { ...p.state.stats, suspicion: 100 }
     p.state = { ...p.state, stats, sys: { ...sysOf(p.state), flags } }
     while (!p.state.dialogue) p.act({ t: 'wait' })
-    expect(p.state.dialogue.pages[1]).toContain('Look: no sack.')
+    expect(p.state.dialogue.pages[1]).toContain('Look, no sack.')
     p.act({ t: 'advance' })
     p.answer(labels => labels.findIndex(label => label.startsWith('Use ')))
-    expect(p.state.dialogue.pages[0]).toContain('They are with ME.')
+    expect(p.state.dialogue.pages[0]).toContain("This one's with ME.")
     expect(p.state.dialogue.pages[0]).not.toContain('sack')
   })
 })

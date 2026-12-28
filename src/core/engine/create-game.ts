@@ -63,7 +63,7 @@ export function createGame(seed: string): GameState {
       speaker: SHIP_SPEAKERS,
       pages: [
         `Good morning. ${COMPANY} welcomes you aboard the ${ship.name}.`,
-        'Today is a full day at sea. There is a list. You will not finish it.',
+        "Today is a full day at sea. We made you a to-do list. You won't finish it.",
         'Drink water. Wash your hands. Be back in this cabin by midnight.',
       ],
       page: 0,

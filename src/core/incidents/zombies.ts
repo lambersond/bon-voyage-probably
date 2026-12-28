@@ -33,34 +33,34 @@ const checkTheSign: SceneChoice = {
     say(
       c,
       undefined,
-      'They read it, nod, and shuffle on. Nobody has ever obeyed that sign before.',
+      'The satisfied guests read it, nod, and shuffle on. Nobody has ever obeyed that sign before.',
     )
   },
 }
 
 const keepMoving: SceneChoice = {
   label: 'Keep moving',
-  hint: 'They are slow, and in no hurry at all',
+  hint: "They're slow, and in no hurry at all",
   run: addBills,
 }
 
 const askThem: SceneChoice = {
-  label: 'Ask if they are zombies',
+  label: "Ask if they're zombies",
   hint: 'Somebody has to',
   run: c => {
     addBills(c)
     say(
       c,
       SHIP_SPEAKERS,
-      'We do not say zombies. The manual says loyal.',
-      'The shrimp has been out since Tuesday, and they went back for seconds.',
+      'We don\'t say "zombies." The manual says "loyal guests."',
+      "The shrimp has been out since Tuesday, and they still went back for seconds. That's loyalty.",
     )
   },
 }
 
 const holdStill: SceneChoice = {
   label: 'Hold still',
-  hint: 'As asked. You will be satisfied within the hour',
+  hint: "As requested. You'll be one of them within the hour",
   run: c => {
     addBills(c)
     setFlag(c, 'heldStill')
@@ -69,7 +69,7 @@ const holdStill: SceneChoice = {
     bite(
       c,
       'Someone',
-      'You hold still. Someone comes over and recommends the soup, through your sleeve.',
+      'You hold still. A guest walks up, recommends the soup, and bites you through your sleeve.',
     )
   },
 }
@@ -79,8 +79,8 @@ const scene: SceneFn = c => ({
   incident: 'zombies',
   pages: [
     'Wonderful news about the shrimp. For the first time in our history, this ship has satisfied guests.',
-    'They do not sleep, they do not leave, and they have stopped complaining. We are as surprised as you are.',
-    'It spreads by word of mouth. Mostly mouth. If you are not satisfied yet, please hold still.',
+    "They don't sleep, they don't leave, and they've stopped complaining. We're as surprised as you are.",
+    "It spreads by word of mouth. Mostly mouth. If you're not satisfied yet, please hold still.",
   ],
   choices: [
     inCabin(c) ? checkTheSign : keepMoving,
@@ -91,8 +91,8 @@ const scene: SceneFn = c => ({
 
 const quietAfternoon: SceneFn = () => ({
   pages: [
-    'An hour goes by, and nobody recommends the shrimp.',
-    'You did that. Nobody will ever know. The cook has a theory.',
+    "It's been a while since you dumped the shrimp. Nobody has turned green. Nobody has bitten anybody.",
+    "That's all thanks to you. Nobody will ever know. The chef has a theory, though.",
   ],
   choices: [],
 })

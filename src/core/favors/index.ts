@@ -35,3 +35,4 @@ export {
   wishSign,
 } from './favors'
 export { favorViews, nextOf } from './next'
+export { placeOf } from './whereabouts'

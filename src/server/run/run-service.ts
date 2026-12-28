@@ -29,15 +29,14 @@ const expired = () =>
   new ApiError(410, 'run_expired', 'That voyage has already sailed.')
 const rulesChanged = () =>
   new ApiError(409, 'rules_changed', 'The game was updated. Reload to play.')
-const badLog = () =>
-  new ApiError(400, 'bad_log', 'This voyage does not add up.')
+const badLog = () => new ApiError(400, 'bad_log', "This voyage doesn't add up.")
 const tooManyAttempts = () =>
-  new ApiError(429, 'too_many_attempts', 'This voyage could not be checked.')
+  new ApiError(429, 'too_many_attempts', "This voyage couldn't be checked.")
 const tooManyRuns = () =>
   new ApiError(
     429,
     'too_many_runs',
-    'That is a lot of cruises. Take a break and try again later.',
+    "That's a lot of cruises. Take a break and try again later.",
     { 'Retry-After': '600' },
   )
 
