@@ -98,7 +98,7 @@ describe('the rope and the sticker', () => {
       return p.state.dialogue!.choices.at(-1)!.hint
     })
     expect(without).toContain('A visitor sticker halves the suspicion. Ask ')
-    expect(withOne).toBe('Your sticker halves the suspicion')
+    expect(withOne).toBe('Even though your sticker halves the suspicion')
   })
 })
 
@@ -211,7 +211,7 @@ describe('the stairs', () => {
     const quiet = { ...sys, sched: [], flags: { ...flags, rope: 1 } }
     p.state = { ...p.state, sys: quiet }
     for (const number of [10, 11, 12, 14]) climb(p, stairsTo(p.state, number))
-    const lines = [/without a window/, /carpet/, /cardboard/, /breathing/]
+    const lines = [/have no windows/, /carpet/, /cardboard/, /breathing/]
     expect(
       lines.map(line => remarks(p).filter(text => line.test(text)).length),
     ).toEqual([1, 1, 1, 1])
@@ -222,10 +222,10 @@ describe('the stairs up from deck 14', () => {
   it('are one floor longer than the signs say', () => {
     const p = onDeck(14)
     climb(p, stairsTo(p.state, 12))
-    expect(remarks(p)).toContainEqual(expect.stringContaining('two floors'))
+    expect(remarks(p)).toContainEqual(expect.stringContaining('two flights'))
     climb(p, stairsTo(p.state, 11))
     climb(p, stairsTo(p.state, 12))
-    const { length } = remarks(p).filter(text => text.includes('two floors'))
+    const { length } = remarks(p).filter(text => text.includes('two flights'))
     expect(length).toBe(1)
   })
 })

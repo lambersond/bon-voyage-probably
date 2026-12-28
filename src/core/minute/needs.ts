@@ -43,11 +43,13 @@ function drain(c: Ctx, tenths: number) {
     const before = s.stats.hydration
     if (before <= 0) continue
     s.stats.hydration = before - 1
-    if (before === WATER.low) warn(c, 'Your mouth is a carpet. Find water.')
+    if (before === WATER.low)
+      warn(c, 'Your mouth feels like carpet. Find water.')
     if (before === WATER.harms) {
-      warn(c, 'You are very dry. Drink something now.')
+      warn(c, "You're so thirsty that it hurts. Drink something now.")
     }
-    if (before === 1) warn(c, 'You have run out of water. You are fading.')
+    if (before === 1)
+      warn(c, "There's no water left in you, and you're fading fast. Drink.")
   }
   if (s.stats.hydration < WATER.heals) setFlag(c, 'wasDry')
 }

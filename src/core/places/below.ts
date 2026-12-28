@@ -27,8 +27,8 @@ export const meals = (c: Ctx): SceneChoice[] =>
     ? []
     : [
         {
-          label: 'Eat in the corner, standing',
-          hint: `${gains(meal)}. It is free`,
+          label: 'Eat in the corner, standing up',
+          hint: `${gains(meal)}. It's free`,
           disabled: busy(c),
           run: q => {
             setFlag(q, 'fed')
@@ -37,7 +37,7 @@ export const meals = (c: Ctx): SceneChoice[] =>
             stat(q, 'hydration', meal.water)
             toast(
               q,
-              'It tastes of something. You had forgotten that food could do that.',
+              "It actually tastes like something. You'd forgotten that food could do that.",
             )
           },
         },
@@ -50,7 +50,7 @@ export const reviews = (c: Ctx): SceneChoice[] =>
     : [
         {
           label: 'Write a review',
-          hint: `${REVIEW.minutes} minutes. ${REVIEW.suspicion} suspicion. Nobody has ever done it`,
+          hint: `${REVIEW.minutes} minutes. ${REVIEW.suspicion} suspicion. Nobody has ever written one`,
           disabled: busy(c),
           run: q => open(q, 'review'),
         },
@@ -66,7 +66,7 @@ const stars = (label: string, text: string): SceneChoice => ({
     narrate(
       q,
       text,
-      'You turn the page. Tomorrow is reserved already. It is your handwriting.',
+      "You're the first guest to leave a review. You may also be the first guest to leave.",
     )
   },
 })
@@ -76,21 +76,21 @@ export const belowScenes: Record<string, SceneFn> = {
     const host = shortName(c, 'launderer')
     return {
       pages: [
-        "The visitors' book. Every page is empty. Somebody has dusted it.",
+        'The guest book. It gets dusted a lot more often than it gets opened.',
         'How many stars for the laundry?',
       ],
       choices: [
         stars(
           'Five stars',
-          `You write: warm, clean, and nobody tried to sell me anything. ${host} reads it twice, and then irons it.`,
+          `You write: "Warm, clean, and nobody tried to sell me anything." ${host} reads it twice, then irons it.`,
         ),
         stars(
           'Three stars',
-          `You write: no view. ${host} nods. It has been said before.`,
+          `You write: "Very clean, but no ocean view." ${host} knocks on the wall. The ocean is right behind it.`,
         ),
         stars(
           'One star',
-          `You write: I was told to be afraid. I was not. ${host} says that is the night shift.`,
+          `You write: "I was told this place is scary. It isn't." ${host} says to come back for the night shift.`,
         ),
         leave('Close the book'),
       ],

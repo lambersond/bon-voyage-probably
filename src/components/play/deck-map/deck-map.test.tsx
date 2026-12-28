@@ -20,9 +20,9 @@ describe('components/play/deck-map', () => {
 
   it('should say which rooms are still unknown, but not of the pool', () => {
     render(<DeckMap state={state} visited={new Set()} />)
-    expect(screen.getByText('Buffet, not seen')).toBeInTheDocument()
+    expect(screen.getByText('Buffet, not seen yet')).toBeInTheDocument()
     expect(screen.getByText('Pool')).toBeInTheDocument()
-    expect(screen.getByText('Gift shop, not seen')).toBeInTheDocument()
+    expect(screen.getByText('Gift shop, not seen yet')).toBeInTheDocument()
   })
 
   it('should explain the green squares once there are any', () => {

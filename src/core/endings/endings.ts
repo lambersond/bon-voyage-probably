@@ -83,7 +83,10 @@ function breakdown(s: GameState, y: Sys, outcome: Outcome) {
     })
   }
   if (billed > 0) {
-    lines.push({ label: `Guests disappointed: ${billed}`, points: 10 * billed })
+    lines.push({
+      label: `Happy guests disappointed: ${billed}`,
+      points: 10 * billed,
+    })
   }
   if (lived) {
     lines.push(

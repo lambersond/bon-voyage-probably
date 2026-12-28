@@ -26,7 +26,7 @@ export default async function AccountPage({
         title='Account'
         intro={
           hasSailed
-            ? 'You are playing as a guest. Make an account, or sign in, and your voyages and badges come with you.'
+            ? "You're playing as a guest. Make an account, or sign in, and your voyages and badges come with you."
             : 'An account keeps your voyages and puts you on the leaderboard. You can also just play.'
         }
       >
@@ -53,7 +53,7 @@ export default async function AccountPage({
           <p>
             {profile.username
               ? 'This is the name others see on the leaderboard.'
-              : 'You are signed in. Choose a name, and your voyages appear on the leaderboard. Do you have a name here already? Then this is a second account. Sign out, and come back the way you did before.'}
+              : "You're signed in. Choose a name, and your voyages will appear on the leaderboard. Do you already have a name here? Then this is a second account. Sign out, and sign in the way you did before."}
           </p>
           <SignOutButton />
         </div>

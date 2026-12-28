@@ -69,16 +69,25 @@ function pagesFor(c: Ctx, isHit: boolean): string[] {
     return [
       'The framed brochure still says UNSINKABLE. Someone has added "so far."',
       isBand
-        ? quote(band, 'We played right through it. Nobody said stop.')
-        : quote(chairman, 'She is down at one end. I am lining the chairs up.'),
+        ? quote(
+            band,
+            'We played right through the iceberg. Nobody told us to stop.',
+          )
+        : quote(
+            chairman,
+            "The ship's lower at one end now. I have to line up every chair all over again.",
+          ),
     ]
   }
   return [
-    'A framed brochure hangs here. It says THE UNSINKABLE SHIP.*',
+    "There's a framed brochure on the wall. It says THE UNSINKABLE SHIP.*",
     'The star leads to small print. The small print has been removed.',
     isBand
-      ? quote(band, 'We have been told to keep playing whatever happens.')
-      : quote(chairman, 'I have moved these chairs all day. It feels vital.'),
+      ? quote(band, "We've been told to keep playing, no matter what.")
+      : quote(
+          chairman,
+          "I've been rearranging these deck chairs all day. It feels important.",
+        ),
   ]
 }
 
@@ -91,20 +100,21 @@ const scene: SceneFn = c => {
     choices: [
       {
         label: isBand
-          ? 'Straighten the front row'
+          ? 'Straighten the front row of chairs'
           : 'Help move the deck chairs',
-        hint: '15 minutes. It will not change anything',
+        hint: "15 minutes. It won't change anything",
         run: q => {
           pass(q, 15)
           if (q.s.result) return
           rearrange(q)
-          if (isBand) return narrate(q, 'One chair, one inch. The band nods.')
+          if (isBand)
+            return narrate(q, 'You move one chair one inch. The band nods.')
           say(
             q,
             npcName(q, 'chairman'),
             isHit
-              ? 'There. If she goes, she goes tidy. She will not go.'
-              : 'A finger to the left. Yes. Now I can sleep.',
+              ? 'There. If this ship goes down, it goes down tidy. Not that it will.'
+              : 'A little to the left... a little more... there. Now I can sleep.',
           )
         },
       },
@@ -115,22 +125,22 @@ const scene: SceneFn = c => {
           narrate(
             q,
             isHit
-              ? 'Enough for all, and two spare. They counted again just now.'
-              : 'Enough for all. The brochure calls them "extra balconies."',
+              ? 'Enough for everyone, and two spares. The crew just counted again.'
+              : 'Enough for everyone. The brochure calls them "extra balconies."',
           ),
       },
       {
         label: isBand
-          ? 'Ask the band for one more'
-          : 'Ask if you can hear a band',
+          ? 'Ask the band for one more song'
+          : 'Ask where that music is coming from',
         hint: isBand
           ? '$10, 10 minutes. They have nowhere to be'
-          : 'You can. You are fairly sure you can',
+          : "You do hear music. You're fairly sure",
         run: q => {
           if (!isBand) {
             return narrate(
               q,
-              'Faintly, from the theater. They have not stopped since port.',
+              "It's the band, way over in the theater. They haven't stopped since the ship left port.",
             )
           }
           pass(q, 10)
@@ -140,8 +150,8 @@ const scene: SceneFn = c => {
             q,
             npcName(q, 'band'),
             isHit
-              ? 'One more, then. And one after that. It is a long contract.'
-              : 'This one has a slow bit. The floor usually helps us with it.',
+              ? "One more, then. And one more after that. It's a long contract."
+              : "This one's a slow dance. Just stand there. The ship will do the swaying.",
           )
         },
       },

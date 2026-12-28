@@ -35,7 +35,7 @@ const VERBS: Partial<Record<Prop['kind'], string>> = {
   giftCounter: 'Gifts',
   noticeBoard: 'Read',
   rota: 'Read',
-  wardrobe: 'Wardrobe',
+  wardrobe: 'Closet',
   chair: 'Sit down',
   deckChair: 'Lie down',
   helm: 'Wheel',
@@ -91,7 +91,7 @@ function describePerson(state: GameState, npc: Npc) {
   const cure = cureFor(state, npc.id)
   if (cure) return `Give the ${inText(cure)}`
   if (!isSqueeze(state)) return 'Hand over the bill'
-  return isCalm(state) ? 'Squeeze past' : 'Squeeze past, for a bite'
+  return isCalm(state) ? 'Squeeze past' : 'Squeeze past and get bitten'
 }
 
 function describeProp(state: GameState, prop: Prop) {
@@ -101,7 +101,10 @@ function describeProp(state: GameState, prop: Prop) {
     return `${verb} ${inText(item)}`
   }
   const errand = errandAt(state, prop)
-  if (errand) return answersFor(state, stepOf(errand)!)[0]!.label
+  if (errand) {
+    const step = stepOf(errand)!
+    return step.prompt ?? answersFor(state, step)[0]!.label
+  }
   if (!isBroken) return VERBS[kind] ?? 'Look'
   const favor = repairOf(state)
   return fitting(state, favor).length > 0 ? labelOf(favor.id) : 'Out of order'
@@ -109,13 +112,14 @@ function describeProp(state: GameState, prop: Prop) {
 
 /** Says where it goes, and what it costs to be there. */
 function describeStairs(state: GameState, { to, x, y }: Stairs) {
-  if (!canStep(state, 'up')) return 'Somebody is in the way'
+  if (!canStep(state, 'up')) return "Somebody's in the way"
   const { player, ship } = state
   const { number } = deckAt(ship, to)
-  if (tileAt(ship, x, y) === 'lift') return `Linen lift: up to deck ${number}`
+  if (tileAt(ship, x, y) === 'lift')
+    return `Linen elevator: up to deck ${number}`
   if (number < deckAt(ship, player).number) return `Up to deck ${number}`
   const { blind, every } = watchAt(state, to)
-  const price = every > 0 ? `: ${paceOf(every)}` : ''
+  const price = every > 0 ? `. ${paceOf(every)}` : ''
   return `Down to deck ${number}${blind ? UNSEEN[blind] : price}`
 }
 

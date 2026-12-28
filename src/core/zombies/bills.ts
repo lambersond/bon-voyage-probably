@@ -68,8 +68,8 @@ export function spoilTheMood(c: Ctx) {
     text: {
       speaker: SHIP_SPEAKERS,
       pages: [
-        'Guest satisfaction is back to its usual level. We would like to thank nobody.',
-        'There is a line for complaints again. It goes around the ship and joins itself.',
+        'We regret to announce that guest satisfaction is back to its usual level.',
+        "There's a line for complaints again. It goes around the ship and joins itself.",
       ],
     },
   })

@@ -63,25 +63,28 @@ const scene: SceneFn = c => ({
   speaker: npcName(c, 'rival'),
   incident: 'deckChairWar',
   pages: [
-    'That chair is taken. You can tell by the towel.',
-    'I put it there at four in the morning. I have not sat in it yet.',
+    "That chair's taken. You can tell by the towel.",
+    "I put it there at four in the morning. I haven't even sat in the chair yet.",
   ],
   choices: [
     {
       label: 'Move the towel and lie down',
-      hint: 'Restful, for as long as you like. And an enemy',
+      hint: "Restful, but +6 suspicion. And you'll make an enemy",
       run: q => {
         stat(q, 'suspicion', 6)
         setFlag(q, 'rival')
         followUp(q, 'rivalReports', roll(q, 80, 140))
         lieDown(q)
         const name = shortName(q, 'rival')
-        toast(q, `${name} is not angry. ${name} is writing. Those look alike.`)
+        toast(
+          q,
+          `${name} isn't yelling. ${name} is writing it all down. That's worse.`,
+        )
       },
     },
     {
       label: 'Admire the folding',
-      hint: '15 minutes of towel talk. You may make a friend',
+      hint: "15 minutes of towel talk. You'll make a friend",
       run: q => {
         pass(q, 15)
         setFlag(q, 'ally')
@@ -89,13 +92,13 @@ const scene: SceneFn = c => ({
           q,
           npcName(q, 'rival'),
           'You noticed the corners! Nobody notices the corners.',
-          'If you are ever in trouble with the crew, use my name.',
+          "If you're ever in trouble with the crew, use my name.",
         )
       },
     },
     {
       label: 'Report the towel to a steward',
-      hint: 'By the book. Somebody will be upset',
+      hint: "By the book. The towel's owner won't like it",
       run: q => {
         stat(q, 'suspicion', -6)
         setFlag(q, 'rival')
@@ -103,13 +106,13 @@ const scene: SceneFn = c => ({
         say(
           q,
           npcName(q, 'steward'),
-          'A towel left alone. I will need to call the towel people.',
+          "An unattended towel? Don't touch it. I'll call the towel people.",
         )
       },
     },
     {
       label: 'Walk away',
-      hint: 'Nobody wins. That is fine',
+      hint: "Nobody wins. That's fine",
       run: q => toast(q, 'You have the moral high ground. It has no chairs.'),
     },
   ],
@@ -119,7 +122,7 @@ const rivalReports: SceneFn = c => ({
   speaker: GUEST_RELATIONS,
   pages: [
     `${shortName(c, 'rival')} has filed a complaint about you.`,
-    'It runs to nine pages. There is a diagram of the towel.',
+    "It's nine pages long. There's a diagram of the towel.",
   ],
   choices: [
     {
@@ -128,15 +131,22 @@ const rivalReports: SceneFn = c => ({
       run: q => {
         stat(q, 'money', -15)
         makePeace(q)
-        narrate(q, 'The drinks are accepted. The diagram is kept, framed.')
+        narrate(
+          q,
+          'The drinks are accepted, and so is the apology. The diagram is getting framed anyway.',
+        )
       },
     },
     {
       label: 'Deny everything',
-      hint: 'Free. It goes in your file',
+      hint: '+18 suspicion. It goes in your file',
       run: q => {
         stat(q, 'suspicion', 18)
-        say(q, GUEST_RELATIONS, 'Denied. With two underlines. Noted.')
+        say(
+          q,
+          GUEST_RELATIONS,
+          "So you deny it. That's going in your file, underlined. Twice.",
+        )
       },
     },
   ],

@@ -81,6 +81,9 @@ export function moveOn(c: Ctx, { id, step }: Errand) {
     toast(c, `Done: ${label}`)
   }
   if (done === friendsAfter) {
-    toast(c, `They know you on deck ${deck} now. Nobody minds you there.`)
+    toast(
+      c,
+      `The crew on deck ${deck} knows you now. Nobody down there will report you.`,
+    )
   }
 }

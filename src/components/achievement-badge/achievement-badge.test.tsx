@@ -35,9 +35,13 @@ describe('components/achievement-badge', () => {
 
   it('should say when it was unlocked, unless there is no room', () => {
     const { rerender } = render(
-      <AchievementBadge achievement={achievement} unlocked when='1 May 2030' />,
+      <AchievementBadge
+        achievement={achievement}
+        unlocked
+        when='May 1, 2030'
+      />,
     )
-    expect(screen.getByText('1 May 2030')).toBeInTheDocument()
+    expect(screen.getByText('May 1, 2030')).toBeInTheDocument()
 
     rerender(<AchievementBadge achievement={achievement} unlocked={false} />)
     expect(screen.getByText('Locked')).toBeInTheDocument()

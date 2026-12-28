@@ -46,7 +46,7 @@ function placeOf(g: GoalDef, { npcs, rooms }: Ship) {
   const place = g.where ?? room?.name ?? g.room
   if (!room?.locked) return place
   const officer = npcs.find(n => n.id === 'muster')!
-  return `${place}, with a sticker from ${officer.name}`
+  return `${place}, with a visitor sticker from ${officer.name}`
 }
 
 const timeOf = (g: GoalDef) =>
@@ -105,7 +105,10 @@ export function warnEarly(c: Ctx, id: PastimeId) {
   const g = openGoalOf(c, id)
   if (!g || c.s.clock >= g.from || flag(c, `early:${id}`)) return
   setFlag(c, `early:${id}`)
-  toast(c, `This counts for your list from ${formatClock(g.from)}.`)
+  toast(
+    c,
+    `Too early. This won't count toward your list before ${formatClock(g.from)}.`,
+  )
 }
 
 /** How far along the goal of a pastime is. */
@@ -140,7 +143,7 @@ export function addBills(c: Ctx) {
   const { id, points } = BILLS
   const goal: GoalView = {
     id,
-    label: 'Find out what helps',
+    label: 'Find a cure for satisfied guests',
     hint: 'Ask the bartender',
     status: 'open',
     opensAt: c.s.clock,
@@ -153,7 +156,7 @@ export function addBills(c: Ctx) {
 /** Now the player knows what helps, and carries it around. */
 export function openBills(c: Ctx) {
   const { id, label } = BILLS
-  const hint = 'Walk right up to them'
+  const hint = 'Walk right up to every satisfied guest'
   c.s.goals = c.s.goals.map(g => (g.id === id ? { ...g, label, hint } : g))
   toast(c, `Now on your list: ${label}.`)
 }
@@ -162,6 +165,9 @@ export function countLap(c: Ctx) {
   if (!goalOpen(c, 'laps')) return
   setFlag(c, 'laps', flag(c, 'laps') + 1)
   if (flag(c, 'laps') === LAPS / 2)
-    toast(c, 'Halfway around. Or around halfway.')
+    toast(
+      c,
+      "You're halfway done with your walk on deck. The view hasn't changed.",
+    )
   if (flag(c, 'laps') >= LAPS) finishGoal(c, 'laps')
 }

@@ -56,7 +56,7 @@ async function run({ check, visit }: Tools) {
 
   await press(page, 'Continue with Google')
   await follow(page, 'Agree')
-  await page.getByText('You are signed in.').waitFor()
+  await page.getByText("You're signed in.").waitFor()
   const { Voyages: voyages } = await readTotals(page)
   check('the voyage of the guest comes along', voyages === '1', voyages)
   check('nobody sees the real name', !(await shows(page, 'Real Name')))
@@ -87,7 +87,7 @@ async function run({ check, visit }: Tools) {
   await page.getByText('Your account is gone').waitFor()
   await press(page, 'Close')
   await page.getByRole('button', { name: 'Continue with Google' }).waitFor()
-  const isTold = await shows(page, 'We lost track of that')
+  const isTold = await shows(page, 'We lost track of your sign-in')
   check('an old problem does not come back', !isTold)
   await follow(page, 'More about privacy')
   await page.getByRole('heading', { level: 1, name: 'Privacy' }).waitFor()

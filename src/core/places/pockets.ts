@@ -68,11 +68,11 @@ const witnessTo = (c: Ctx, id: string) =>
 
 /** How likely it is to work right now, and what speaks for it or against it. */
 function oddsOf(c: Ctx, id: string) {
-  const easy = { percent: 90, words: 'Nine times in ten' }
+  const easy = { percent: 90, words: 'Nine times out of ten' }
   if (has(c, 'dark')) return { ...easy, news: POCKET_TEXT.dark }
   if (flag(c, 'lesson')) return { ...easy, news: POCKET_TEXT.lesson }
   const witness = witnessTo(c, id)
-  if (!witness) return { percent: 75, words: 'Three times in four' }
+  if (!witness) return { percent: 75, words: 'Three times out of four' }
   const news = POCKET_TEXT.witness.replace('{name}', shortName(c, witness.id))
   return { percent: 50, words: 'Half the time', news }
 }
@@ -125,7 +125,7 @@ export const pocketScenes: Record<string, SceneFn> = {
           hint: `${words} it works. If not, ${priceOf(c, id)}`,
           run: q => reachInto(q, npc),
         },
-        leave('Leave them be'),
+        leave('Leave them alone'),
       ],
     }
   },
@@ -138,8 +138,8 @@ export const pocketScenes: Record<string, SceneFn> = {
       pages: [POCKET_TEXT.caught.replace('{name}', shortName(c, id))],
       choices: [
         {
-          label: `Say that you were putting $${EXCUSE} in`,
-          hint: `${price}. They will look, so it has to be true`,
+          label: `Say you were putting $${EXCUSE} in`,
+          hint: `${price}. They'll check, so it has to be true`,
           disabled: isPoor,
           run: q => {
             stat(q, 'money', -EXCUSE)
@@ -147,8 +147,8 @@ export const pocketScenes: Record<string, SceneFn> = {
           },
         },
         {
-          label: 'Say that you were looking for yours',
-          hint: `+${CAUGHT} suspicion. It is the best you can do`,
+          label: 'Say you were looking for your pocket',
+          hint: `+${CAUGHT} suspicion. It's the best you can do`,
           run: q => {
             stat(q, 'suspicion', CAUGHT)
             say(q, npcName(q, id), POCKET_TEXT.noted)

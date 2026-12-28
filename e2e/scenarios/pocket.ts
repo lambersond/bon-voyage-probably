@@ -6,7 +6,7 @@ import type { Scenario, Tools } from '../types'
 
 /** A ship on which the first pocket is easy, and the steward notices. */
 const SEED = 'hands-45'
-const STORY = 'Say that you were putting $10 in'
+const STORY = 'Say you were putting $10 in'
 
 const choose = (player: Player, label: string) =>
   player.answer(labels => labels.indexOf(label))
@@ -27,7 +27,7 @@ async function run({ check, visit }: Tools) {
   await page.getByText('Sneak up on').waitFor()
   check('from behind, one can sneak up', true)
   await go(page, player => player.act({ t: 'interact' }))
-  await page.getByText(/^Three times in four/).waitFor()
+  await page.getByText(/^Three times out of four/).waitFor()
   check('the answer says how often that works', true)
   await go(page, player => choose(player, 'Reach into their pocket'))
   await page.getByText(POCKETS.mate!.text).first().waitFor()

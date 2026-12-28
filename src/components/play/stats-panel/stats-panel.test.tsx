@@ -8,18 +8,18 @@ const show = (changes: Partial<GameState>, onHealth = jest.fn()) => {
   const session = exploringSession()
   const state = { ...session.getState(), ...changes }
   render(<StatsPanel session={session} state={state} onHealth={onHealth} />)
-  return screen.getByRole('region', { name: 'How you are doing' })
+  return screen.getByRole('region', { name: "How you're doing" })
 }
 
 describe('components/play/stats-panel', () => {
   it('should name everything that is wrong with the player', () => {
     show({ conditions: ['dark', 'norovirus'] })
     expect(screen.getByText('Norovirus')).toBeInTheDocument()
-    expect(screen.getByText('Power cut')).toBeInTheDocument()
+    expect(screen.getByText('Power outage')).toBeInTheDocument()
   })
 
   it('should say how many are ill', () => {
-    expect(show({ outbreak: 1.4 })).toHaveTextContent('Ill aboard: 1%')
+    expect(show({ outbreak: 1.4 })).toHaveTextContent('Outbreak: 1%')
   })
 
   it('should raise code red when too many are', () => {

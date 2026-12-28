@@ -13,23 +13,27 @@ describe('components/help/health-guide', () => {
   it('should tell when water helps and when it is missing', () => {
     const { container } = render(<HealthGuide />)
     expect(container).toHaveTextContent('from 11:00 AM to 4:00 PM')
-    expect(container).toHaveTextContent('With 50 or more you heal by yourself')
+    expect(container).toHaveTextContent(
+      'With 50 or more, your health comes back by itself',
+    )
     expect(container).toHaveTextContent('Below 15 you lose health')
   })
 
   it('should tell what to do about an illness', () => {
     const { container } = render(<HealthGuide />)
     expect(container).toHaveTextContent(
-      'Norovirus takes 6 hours to pass, and 1 health every 5 minutes.',
+      'Norovirus lasts 6 hours and costs you 1 health every 5 minutes.',
     )
-    expect(container).toHaveTextContent('Food poisoning takes 90 minutes')
-    expect(container).toHaveTextContent('not even rest heals you')
+    expect(container).toHaveTextContent('Food poisoning lasts 90 minutes')
+    expect(container).toHaveTextContent("your health won't come back by itself")
   })
 
   it('should tell how to live with zombies', () => {
     const { container } = render(<HealthGuide />)
     expect(container).toHaveTextContent('one step for every 2 of yours')
-    expect(container).toHaveTextContent('you have at least 60 minutes to pay')
-    expect(container).toHaveTextContent("everybody's final bill for $10")
+    expect(container).toHaveTextContent('You have at least 60 minutes to pay')
+    expect(container).toHaveTextContent(
+      "For $10, the bar prints everybody's final bill",
+    )
   })
 })

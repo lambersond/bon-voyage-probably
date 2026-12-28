@@ -51,7 +51,7 @@ describe('nextOf', () => {
     const y = Math.floor(tiles[0]! / width)
     const there = { ...state, player: { ...state.player, x, y } }
     expect(nextFor(there, lost!)).toMatchObject({
-      hint: expect.stringContaining('Last seen at'),
+      hint: expect.stringContaining('Last seen in'),
       tiles: [],
     })
   })
@@ -82,10 +82,10 @@ describe('nextOf', () => {
     const [lost] = favorsOf(state)
     const hintWith = (...bag: ItemId[]) =>
       nextFor({ ...state, bag }, lost!).hint
-    expect(hintWith()).toMatch(/^Last seen .* would do, unpaid$/)
-    expect(hintWith(instead)).toMatch(/ to .*, at .*, unpaid$/)
+    expect(hintWith()).toMatch(/^Last seen .* will do, but it pays nothing$/)
+    expect(hintWith(instead)).toMatch(/ to .*, at .* \(no pay\)$/)
     expect(hintWith(instead, real)).toMatch(/ to .*, at /)
-    expect(hintWith(instead, real)).not.toMatch(/unpaid/)
+    expect(hintWith(instead, real)).not.toMatch(/no pay/)
   })
 
   it('says what is still missing, and once nothing is, where to take it', () => {
@@ -96,9 +96,12 @@ describe('nextOf', () => {
       const now = { ...state, bag: items }
       return nextFor(now, favorOn(now, isGifts)).hint
     }
-    expect(hintWith([])).toContain(`Missing: ${wants.join(', ')}.`)
-    expect(hintWith(bag.slice(1))).toContain(`Missing: ${wants[0]}.`)
-    expect(hintWith(bag)).toMatch(/^You have it all. Take it to /)
+    const [first, second, third] = wants.map(quality => `something ${quality}`)
+    expect(hintWith([])).toMatch(
+      new RegExp(`Find or buy ${first}, ${second}, and ${third}$`),
+    )
+    expect(hintWith(bag.slice(1))).toMatch(new RegExp(`Find or buy ${first}$`))
+    expect(hintWith(bag)).toMatch(/^You have everything. Take it to /)
   })
 
   it('names people as one does in the middle of a sentence', () => {
@@ -145,7 +148,7 @@ describe('nextOf', () => {
       p => p.item && isGoodFor(p.item, favor),
     )
     const { hint, at } = roomsOf(state)
-    expect(hint).toContain(`Something ${needs} was seen at `)
+    expect(hint).toContain(`Needs something ${needs}. Look for it at `)
     expect(at).toEqual([lying!.roomId])
 
     // The other one lies in the cabin of somebody else, which is open now.

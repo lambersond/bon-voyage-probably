@@ -16,7 +16,7 @@ const scene: SceneFn = () => ({
   incident: 'billUnderDoor',
   pages: [
     'A bill slides under the door. $65. "Door use, in and out."',
-    'There is a thank-you line. It says THANK YOU ($3).',
+    'At the bottom it says THANK YOU ($3).',
   ],
   choices: [
     {
@@ -25,29 +25,35 @@ const scene: SceneFn = () => ({
       run: q => {
         stat(q, 'money', -65)
         stat(q, 'suspicion', -5)
-        narrate(q, 'You pay. A receipt slides under. It is itemized: $1.')
+        narrate(
+          q,
+          'You pay. A receipt slides under the door. Then a bill for the receipt: $1. You pretend not to see it.',
+        )
       },
     },
     {
       label: 'Dispute it by phone',
-      hint: '45 minutes. They will write your name down',
+      hint: "45 minutes, +10 suspicion. They'll write your name down",
       run: q => {
         pass(q, 45)
         stat(q, 'suspicion', 10)
         narrate(
           q,
-          'You are passed between nine people. Two of them are the same.',
-          'They withdraw the bill. They do not sound finished.',
+          'You get transferred to nine different people. Two of them are the same guy doing a voice.',
+          "In the end, they cancel the bill. They don't sound like they're done with you.",
         )
       },
     },
     {
-      label: 'Push it back under',
-      hint: 'Free for now. It will return, larger',
+      label: 'Push it back under the door',
+      hint: "Free for now, +12 suspicion. It'll come back bigger",
       run: q => {
         stat(q, 'suspicion', 12)
         followUp(q, 'billBack', 150)
-        narrate(q, 'It goes out. A second later it comes in an inch.')
+        narrate(
+          q,
+          'You push the bill back out. A second later, it slides back in. Just an inch.',
+        )
       },
     },
   ],
@@ -56,8 +62,8 @@ const scene: SceneFn = () => ({
 const billBack: SceneFn = () => ({
   speaker: GUEST_RELATIONS,
   pages: [
-    'About your bill. It has been out there on its own. It has grown.',
-    'It is $95 now. We have taken it, to save you the trouble.',
+    "About that bill you pushed back out. It's been all alone out there, and it's grown.",
+    "It's $95 now. We'd love to just take it, but Legal says you have to sign.",
   ],
   choices: [
     {
@@ -67,7 +73,7 @@ const billBack: SceneFn = () => ({
     },
     {
       label: 'Refuse to sign',
-      hint: 'Free. They will take it personally',
+      hint: "+25 suspicion. They'll take it personally",
       run: q => stat(q, 'suspicion', 25),
     },
   ],

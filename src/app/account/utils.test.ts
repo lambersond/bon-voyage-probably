@@ -7,7 +7,7 @@ describe('app/account/signInProblem', () => {
 
   it.each([
     ['access_denied', /turned back/],
-    ['account_not_linked', /has an account already/],
+    ['account_not_linked', /already an account/],
     ['email_not_found', /needs one/],
     ['state_mismatch', /lost track/],
   ])('should explain %s', (code, words) => {
@@ -19,7 +19,7 @@ describe('app/account/signInProblem', () => {
     'should never repeat what the address says, as in %j',
     code => {
       expect(signInProblem(code)).toBe(
-        'Signing in did not work. Try again in a moment.',
+        "Signing in didn't work. Try again in a moment.",
       )
     },
   )

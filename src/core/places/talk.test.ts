@@ -1,16 +1,21 @@
 /** @jest-environment node */
 import { LINES, type Line } from '../content'
-import { moodOf, sysOf, type Ctx } from '../context'
+import { moodOf, sysOf, type Ctx, type Sys } from '../context'
 import { GIFTS, LOST } from '../favors'
 import { createGame } from '@/core'
 import { awake, Player } from '@/test-utils/player'
-import type { ConditionId } from '../types'
+import type { ConditionId, IncidentId } from '../types'
 
-/** What the bartender may bring up with somebody in this state. */
-function topicsAtTheBar(conditions: ConditionId[]) {
+/** What somebody may bring up on such a day, with a player in this state. */
+function topicsOf(
+  id: string,
+  day: Partial<Sys>,
+  conditions: ConditionId[] = [],
+) {
   const { state } = awake('chatty')
-  const mood = moodOf({ s: { ...state, conditions }, y: sysOf(state) } as Ctx)
-  return LINES.bartender!.filter(line => line.when?.(mood)).map(q => q.text)
+  const y = { ...sysOf(state), ...day }
+  const mood = moodOf({ s: { ...state, conditions }, y } as Ctx)
+  return LINES[id]!.filter(line => line.when?.(mood)).map(q => q.text)
 }
 
 /** Everybody who has a favor to ask, and has nothing to say about it later. */
@@ -47,7 +52,15 @@ describe('talk', () => {
 
   it('is about looking happy, once somebody is bitten', () => {
     const line = expect.stringContaining('You look happy.')
-    expect(topicsAtTheBar(['bitten'])).toContainEqual(line)
-    expect(topicsAtTheBar([])).not.toContainEqual(line)
+    expect(topicsOf('bartender', {}, ['bitten'])).toContainEqual(line)
+    expect(topicsOf('bartender', {})).not.toContainEqual(line)
+  })
+
+  it('is about the wave once it has come, not once it is announced', () => {
+    const line = expect.stringContaining('I filmed the wave')
+    const seen: IncidentId[] = ['rogueWave']
+    const urgent = { kind: 'wave' as const, until: 700 }
+    expect(topicsOf('influencer', { seen, urgent })).not.toContainEqual(line)
+    expect(topicsOf('influencer', { seen })).toContainEqual(line)
   })
 })

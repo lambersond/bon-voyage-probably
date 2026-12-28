@@ -41,16 +41,16 @@ export const HERMIT: Style = {
 /** Answers a sensible person gives, by how they start. First match wins. */
 export const WISE = [
   'Stand with the pipes',
-  'Say that you are lost',
+  "Say you're lost",
   'Read the fire plan',
   'Give the',
   'Say hello',
-  'Say that you were putting',
+  'Say you were putting',
   'Go to bed and end the day',
   "Print everybody's",
   'Keep moving',
   'Get to',
-  'Phone the medic',
+  'Call the doctor',
   'Wait for the mop',
   'Put it down',
   'Sniff the shrimp',
@@ -65,7 +65,7 @@ export const WISE = [
   'Get down',
   'Get indoors',
   'Step over the rope',
-  'Carry on, but stay',
+  'Go on with your day',
   'Go to the muster',
   'Ask how many',
   'Take the $',
@@ -74,7 +74,7 @@ export const WISE = [
   'Refuse to sign',
   'Mention the list',
   'Use ',
-  'Find $',
+  'Slip them $',
   'Shout for',
   'Ask to be treated',
   'Get patched up',
@@ -83,11 +83,11 @@ export const WISE = [
 /** Answers that anyone who can read would avoid. */
 export const FOOLISH = [
   'Follow them',
-  'Both arms up',
+  'Put both arms in the air',
   'Climb up',
   'Stage dive',
   'Eat it anyway',
-  'Look at that potted plant',
+  'Use that potted plant',
   'Hold still',
   'Reach into',
 ]
@@ -105,7 +105,7 @@ export const GOAL_LABELS: Record<string, string> = {
   cocktail: 'Order the Blue One',
   checkup: 'Wait to be seen',
   captain: 'Shake hands',
-  bills: 'Ask about the one',
+  bills: 'Ask what cures',
 }
 
 /** When each goal can be started and must be started by. */

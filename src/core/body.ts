@@ -32,7 +32,8 @@ function watchSuspicion(c: Ctx, before: number, after: number) {
     else if (!flag(c, 'file')) later(c, { scene: { id: 'file', arg: '' } })
   }
   if (crossed(80)) warn(c, 'The crew stops talking when you walk by.')
-  else if (crossed(35)) warn(c, 'A steward writes something down. Near you.')
+  else if (crossed(35))
+    warn(c, "Somebody from the crew writes something down. It's about you.")
 }
 
 /** Whether health comes back by itself. */
@@ -41,7 +42,7 @@ export const canHeal = (s: GameState) =>
 
 /** Whoever feels like this is mostly too dry or too ill to heal at rest. */
 export const feelDreadful = (c: Ctx) =>
-  warn(c, 'You feel dreadful. Drink something, then see the medic.')
+  warn(c, 'You feel terrible. Drink something, then see the doctor.')
 
 /** Take health away. The cause is what goes on the certificate. */
 export function harm(c: Ctx, amount: number, cause: DeathCause) {
@@ -63,9 +64,15 @@ export function pickUpGerms(c: Ctx, germs: number) {
   y.germs += washed ? Math.floor(germs / 5) : germs
   if (y.germs >= 1000) {
     y.noroAt = c.s.clock + roll(c, 40, 80)
-    toast(c, 'You touch your face. You regret it at once.')
+    toast(
+      c,
+      "You touch your face with your dirty hands. You'll regret it in about an hour.",
+    )
   } else if (before < 500 && y.germs >= 500) {
-    toast(c, 'Your hands feel busy. Find soap.')
+    toast(
+      c,
+      'There are more germs on your hands now than guests on this ship. Find soap.',
+    )
   }
 }
 

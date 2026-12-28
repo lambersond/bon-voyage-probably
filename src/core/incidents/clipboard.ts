@@ -43,25 +43,25 @@ function wayUp({ s }: Ctx): Stairs {
 export const clipboardScenes: Record<string, SceneFn> = {
   clipboard: c => ({
     pages: [
-      'Steps, and a clipboard. Somebody is counting the crew, one corridor at a time.',
-      'They have counted the pipes already. You are next.',
+      'Footsteps. An officer with a clipboard is counting the crew, one corridor at a time.',
+      "The officer counts everything, even the pipes. You're next, and you're not on the list.",
     ],
     choices: [
       {
         label: 'Stand with the pipes',
-        hint: '10 minutes. Nobody notices a pipe',
+        hint: "10 minutes, and safe. Stand up straight and don't drip",
         run: q => {
           passUnseen(q, 10)
           narrate(
             q,
-            '"Pipe. Pipe. Pipe. New pipe," says the clipboard, and walks on.',
+            '"Pipe. Pipe. Pipe. New pipe," says the officer, and walks on.',
           )
         },
       },
       {
         label: 'Pick up a mop',
         hint: carries(c, 'overalls')
-          ? 'It goes with your boiler suit. It will work'
+          ? "It goes with your jumpsuit. It'll work"
           : `Half the time it works. If not, +${MOP} suspicion`,
         run: q => {
           const isCrew = carries(q, 'overalls') || chance(q, 50)
@@ -69,13 +69,13 @@ export const clipboardScenes: Record<string, SceneFn> = {
           narrate(
             q,
             isCrew
-              ? 'Nobody has ever asked a person with a mop anything.'
-              : '"That is a broom," says the clipboard.',
+              ? 'The officer walks right past you. Nobody ever asks a person with a mop anything.'
+              : '"That\'s a broom," says the officer.',
           )
         },
       },
       {
-        label: 'Say that you are lost',
+        label: "Say you're lost",
         hint: '5 minutes, +5 suspicion. They show you the stairs up',
         run: q => {
           const { x, y } = wayUp(q)
@@ -84,7 +84,7 @@ export const clipboardScenes: Record<string, SceneFn> = {
           stat(q, 'suspicion', 5)
           narrate(
             q,
-            'They walk you to the stairs. It takes a while. They are lost, too.',
+            'The officer walks you to the stairs. It takes a while. The officer is lost, too.',
           )
         },
       },

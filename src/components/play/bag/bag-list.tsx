@@ -7,8 +7,8 @@ export function BagList({ state }: Readonly<{ state: GameState }>) {
   if (bag.length === 0) {
     return (
       <p>
-        Your bag is empty. Look about: whatever somebody has lost, left or wants
-        to sell can end up in here.
+        Your bag is empty. Look around. Things that people lose, leave behind or
+        sell can end up in here.
       </p>
     )
   }

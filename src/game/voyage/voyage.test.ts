@@ -73,7 +73,7 @@ describe('game/voyage', () => {
       runId: undefined,
       seed: dailySeed(utcDate()),
     })
-    expect(playing().notice).toMatch(/Your score is sent at the end/)
+    expect(playing().notice).toMatch(/send your score at the end/)
 
     leaveVoyage()
     expect(resumeVoyage()).toBe(true)
@@ -83,7 +83,7 @@ describe('game/voyage', () => {
   it('should say that a free voyage without the server cannot count', async () => {
     mockRequestRun.mockRejectedValue(new RequestError('offline', 'x'))
     await startVoyage('free')
-    expect(playing().notice).toMatch(/^Not ranked: the ship cannot reach/)
+    expect(playing().notice).toMatch(/^Not ranked: the ship can't reach/)
   })
 
   it('should not promise to send a daily voyage from the wrong address', async () => {
@@ -128,7 +128,7 @@ describe('game/voyage', () => {
     expect(savedVoyage()?.state).toEqual(session.getState())
     expect(resumeVoyage()).toBe(true)
     expect(playing().session.getState()).toEqual(session.getState())
-    expect(playing().notice).toMatch(/does not know this ship/)
+    expect(playing().notice).toMatch(/doesn't know this ship/)
   })
 
   it('should keep a test and the real voyage apart', async () => {

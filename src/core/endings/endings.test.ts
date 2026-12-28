@@ -56,7 +56,7 @@ describe('the end of the day', () => {
   })
 
   it('ends with a line about something only if it came home', () => {
-    expect(linesWith([])).not.toMatch(/a mug|a lobster|the keys/)
+    expect(linesWith([])).not.toMatch(/a mug|lobster|the keys/)
     expect(linesWith(['mug'])).toMatch(/a mug/)
     expect(linesWith(['copy'])).toMatch(/the keys/)
   })

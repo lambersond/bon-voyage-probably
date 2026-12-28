@@ -30,7 +30,7 @@ describe('components/play/stats-panel/utils', () => {
   it('should label conditions in a fixed order', () => {
     expect(chips({ conditions: ['dark', 'norovirus'] })).toEqual([
       'Norovirus',
-      'Power cut',
+      'Power outage',
     ])
   })
 
@@ -48,8 +48,8 @@ describe('components/play/stats-panel/utils', () => {
       { ...below, sys: { ...sys, errands: done } },
     ]
     expect(states.map(s => chipsOf(s)[0])).toEqual([
-      'Noticed: +1 a minute',
-      'Noticed: +1 in 2 minutes',
+      'Suspicion: +1 every minute',
+      'Suspicion: +1 every 2 min',
       'Too dark to be noticed',
       'Nobody looks in here',
       'Deck 14 knows you',
@@ -65,6 +65,6 @@ describe('components/play/stats-panel/utils', () => {
     expect(chips({})).toEqual([])
     expect(
       chips({ conditions: ['bitten'], ship: { ...state.ship, npcs } }),
-    ).toEqual(['Turning green', 'Satisfied: 25%'])
+    ).toEqual(['Turning green', 'Satisfied guests: 25%'])
   })
 })

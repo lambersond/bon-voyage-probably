@@ -81,10 +81,10 @@ export function knock(c: Ctx, room: Room) {
 /** What it costs to try. */
 function riskOf(c: Ctx, room: Room) {
   const host = hostIn(c, room)
-  if (host?.staff) return `They will see you: +${RUDE} suspicion`
-  if (host) return 'Somebody is in there'
+  if (host?.staff) return `The crew will see you: +${RUDE} suspicion`
+  if (host) return "Somebody's in there"
   return isUnheard(c, room.id)
-    ? 'Nobody would hear it here'
+    ? 'Nobody minds the noise here'
     : `A mistake is loud: +${NOISE} suspicion`
 }
 

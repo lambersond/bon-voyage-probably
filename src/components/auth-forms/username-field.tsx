@@ -6,7 +6,7 @@ export function UsernameField({ problem }: Readonly<{ problem?: string }>) {
     <AuthField
       id='username'
       label='Public name'
-      hint='Shown on the leaderboard. It cannot be changed later.'
+      hint="Shown on the leaderboard. You can't change it later."
       problem={problem}
       autoComplete='username'
       autoCapitalize='none'

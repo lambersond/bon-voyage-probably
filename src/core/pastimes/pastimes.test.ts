@@ -121,7 +121,7 @@ describe('pastimes', () => {
     expect(p.state.pastime).toBeUndefined()
     expect(p.events.at(-1)).toEqual({
       t: 'toast',
-      text: 'Your mouth is a carpet. Find water.',
+      text: 'Your mouth feels like carpet. Find water.',
     })
   })
 
@@ -242,7 +242,7 @@ describe('pastimes', () => {
       'at the railing',
       'railing',
       (p: Player) => p.act({ t: 'interact' }),
-      [{ t: 'toast', text: 'You try to relax. The clock will not.' }],
+      [{ t: 'toast', text: "You try to relax. The clock won't let you." }],
     ],
     ['in the water', 'swim', (p: Player) => stroke(p), []],
   ] as const)('is not for people with somewhere to be: %s', (...row) => {
@@ -266,7 +266,10 @@ describe('pastimes', () => {
     p.events = []
     for (let n = 0; n < 4; n++) p.act({ t: 'interact' })
     expect(p.events.filter(e => e.t === 'toast')).toEqual([
-      { t: 'toast', text: 'This counts for your list from 6:45 PM.' },
+      {
+        t: 'toast',
+        text: "Too early. This won't count toward your list before 6:45 PM.",
+      },
     ])
   })
 

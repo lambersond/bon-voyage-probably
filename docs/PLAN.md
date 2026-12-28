@@ -52,7 +52,7 @@ from before it are refused rather than scored wrongly.
 
 A voyage is saved in the browser as it is played and can be resumed. If the
 server cannot be reached at the end, the finished voyage waits in the browser
-and can be sent later. A free voyage that began without the server is not
+and can be sent later. A random voyage that began without the server is not
 ranked, because its seed did not come from there. A daily voyage still can be,
 until the day is over. That needs seeds the browser can work out, so the source
 gives away the ships of days to come.
@@ -146,7 +146,8 @@ talk about deck 13.
   is counting the crew. There is always a safe answer. It costs time
 - The crew has threatened guests with the laundry since the first version. It is
   warm and quiet, it is the one room down there where nobody looks, and it still
-  has to be reviewed. A lift for linen goes from it up to the main deck, one way
+  has to be reviewed. An elevator for linen goes from it up to the main deck,
+  one way
 - The crew eats well, and has a free plate for whoever gets that far
 - Nearly every kind of room down there has something to see at first sight, and
   the duty board knows what the day will bring
@@ -212,8 +213,8 @@ the afternoon they are the first satisfied guests in the history of the company.
 ### Items and favors
 
 The morning list holds what the player came for. Favors are what others want,
-and they come up on the way: somebody calls out, a notice board says what is out
-of order, or the lost keys lie on the floor before anybody has missed them.
+and they come up on the way: somebody calls out, a bulletin board says what is
+out of order, or the lost keys lie on the floor before anybody has missed them.
 
 - Three a day, one of each kind: find what somebody has lost, get three gifts
   for people at home, repair what is out of order
@@ -241,9 +242,9 @@ something from down there, and they are the reason to go below deck 10.
 
 - Three a day out of 14, one for each deck of the crew. Each has a few steps:
   somebody asks, something has to be found, brought or done, and somebody pays
-- One of the three begins on the main deck, with a call or on the notice board,
-  so that nobody has to break a rule to hear of it. Half of the time it only
-  leads to deck 11. The other two are for whoever has come down
+- One of the three begins on the main deck, with a call or on the bulletin
+  board, so that nobody has to break a rule to hear of it. Half of the time it
+  only leads to deck 11. The other two are for whoever has come down
 - Halfway through, or at the end, the player has friends on that deck. Nobody
   there notices them for the rest of the day, which is worth more than the pay
 - They pay $40 or take 12 off the suspicion, and give 60, 80 or 100 points, more
@@ -256,14 +257,15 @@ something from down there, and they are the reason to go below deck 10.
 ### Locks
 
 - The buffet and the crew mess have forks that are bent already. There is one in
-  the player's wardrobe too, with a safe to practice on, where nobody listens
+  the player's closet too, with a safe to practice on, where nobody listens
 - A lock has two pins. The text says what each of them is like, and there are
   three ways to push. So it is for whoever reads, and not for whoever is lucky
 - Each try takes a minute. A mistake is loud and adds 3 to the suspicion, and
   the third one breaks the fork. At one lock in four somebody comes by, and the
   player can read the fire plan for ten minutes or take the chance
-- Behind the doors there is a little money, a joke, and once a day the boiler
-  suit of a man called Trevor. Whoever wears it is noticed half as fast below
+- Behind the doors there is a little money, a joke, and once a day the crew
+  jumpsuit of a man called Trevor. Whoever wears it is noticed half as fast
+  below
 - It is no way to get rich. Whoever opens every door finds $45 at most, or $105
   on a ship with Head Office, and has a file at Guest Relations on three days in
   ten. Every mistake adds to that
@@ -330,3 +332,11 @@ the replay still gives the same score.
   nationality, not on frail passengers.
 - Soap works against norovirus. Hand sanitizer mostly does not.
 - Zombies are guests who like it here. No gore, and all of them can be cured.
+  Only the player, the tips and the help pages call them zombies. To everybody
+  aboard they are "happy guests" or "satisfied guests."
+- A text may joke, but it has to make sense to somebody who reads it for the
+  first time, in that very place: first what it is about, then the joke that
+  follows from it.
+- A line that is only true at times has a condition, or says it in a way that is
+  always true.
+- Everyday American English: closet, elevator, bulletin board, hand sanitizer.

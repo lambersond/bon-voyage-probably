@@ -14,10 +14,10 @@ describe('app/leaderboard/utils', () => {
     const today = '2030-03-01'
     expect(introFor(today, today)).toMatch(/^Everyone sails the same ship/)
     expect(introFor('all', today)).toBe(
-      "Each player's best voyage, daily or free.",
+      "Each player's best voyage, daily or not.",
     )
     expect(introFor('2030-02-28', today)).toBe(
-      'The ship of 28 Feb 2030. Voyages count for the day they began.',
+      'The ship from Feb 28, 2030. Voyages count for the day they began.',
     )
   })
 

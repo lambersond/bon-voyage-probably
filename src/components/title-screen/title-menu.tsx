@@ -36,15 +36,15 @@ export function TitleMenu() {
       <div className='flex flex-col gap-2.5'>
         {saved && (
           <VoyageButton title='Resume' className='btn-coral' onClick={resume}>
-            {saved.mode === 'daily' ? 'Daily' : 'Free'} voyage,{' '}
+            {saved.mode === 'daily' ? 'Daily' : 'Random'} voyage,{' '}
             {formatClock(saved.state.clock)}
           </VoyageButton>
         )}
         <div className='grid gap-2.5 min-[430px]:grid-cols-2'>
           <VoyageButton title='Daily voyage' onClick={() => pick('daily')}>
-            Today, same ship for all
+            Same ship for everyone today
           </VoyageButton>
-          <VoyageButton title='Free voyage' onClick={() => pick('free')}>
+          <VoyageButton title='Random voyage' onClick={() => pick('free')}>
             A new ship every time
           </VoyageButton>
         </div>

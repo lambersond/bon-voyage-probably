@@ -31,8 +31,8 @@ export function PacePicker({
         ))}
       </div>
       <p className='mt-1.5 text-sm text-slate'>
-        The more steps fit into a minute, the easier the day. A change waits for
-        the end of a countdown.
+        The more steps you get per minute, the easier your day. During a
+        countdown, the change has to wait.
       </p>
     </fieldset>
   )

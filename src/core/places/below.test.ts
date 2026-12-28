@@ -23,8 +23,8 @@ describe('the review of the laundry', () => {
     withStats(p, { suspicion: 40 })
     const { clock } = p.state
     const { said } = talkTo(p, 'launderer', 'Write a review', 'Three stars')
-    expect(said).toContain('You write: no view.')
-    expect(said).toContain('It is your handwriting.')
+    expect(said).toContain('no ocean view.')
+    expect(said).toContain("You're the first guest to leave a review.")
     expect(p.state.clock).toBeGreaterThanOrEqual(clock + 10)
     expect(p.state.stats.suspicion).toBeLessThanOrEqual(40)
     expect(talkTo(p, 'launderer').offered).not.toContain('Write a review')
@@ -45,11 +45,11 @@ describe('the review of the laundry', () => {
       while (p.state.dialogue?.page === 0) p.act({ t: 'advance' })
       return p.state.dialogue!.choices.map(q => q.label)
     }
-    expect(open()[0]).toBe('Say that you have seen it')
+    expect(open()[0]).toBe("Say you've already seen it")
     while (p.state.dialogue) p.answer(() => 0)
     expect(p.state.stats.suspicion).toBeLessThanOrEqual(45)
     withStats(p, { suspicion: 100 })
-    expect(open()).not.toContain('Say that you have seen it')
+    expect(open()).not.toContain("Say you've already seen it")
   })
 })
 
@@ -59,7 +59,7 @@ describe('the crew cook', () => {
     talkTo(p, 'messcook')
     withStats(p, { health: 50, hydration: 50 })
     const { germs } = sysOf(p.state)
-    const label = 'Eat in the corner, standing'
+    const label = 'Eat in the corner, standing up'
     talkTo(p, 'messcook', label)
     expect(p.state.stats.health).toBeGreaterThanOrEqual(64)
     expect(p.state.stats.hydration).toBeGreaterThan(50)

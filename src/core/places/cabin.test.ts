@@ -39,7 +39,7 @@ describe('a nap', () => {
   it('is not for the dry, who might not wake up', () => {
     const { nap } = byTheBed({ hydration: 49 })
     expect(nap).toMatchObject({
-      hint: 'Too dry to sleep. Drink first',
+      hint: 'Too thirsty to sleep. Drink first',
       disabled: true,
     })
   })
@@ -65,7 +65,7 @@ describe('a nap', () => {
 })
 
 describe('the safe in the wardrobe', () => {
-  const PICK = 'Pick the lock of the safe'
+  const PICK = 'Pick the lock on the safe'
 
   it('is a lock to practice on, with a fork next to it', () => {
     const p = awake('safe')

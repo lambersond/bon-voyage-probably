@@ -80,7 +80,7 @@ describe('locked doors', () => {
       p,
       doorsTo(p, r => r.id === roomId),
     )
-    expect(said).toContain('somebody holds their breath')
+    expect(said).toContain("somebody's holding their breath")
   })
 
   it('say where to get a sticker, which opens those of the crew', () => {

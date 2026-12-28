@@ -52,7 +52,7 @@ export function LeaderboardTable({
                   {isYou && ' (you)'}
                 </span>
                 <span className='block text-sm font-normal text-slate sm:hidden'>
-                  {outcomeName(row.outcome)}, {row.goalsDone} goals
+                  {outcomeName(row.outcome)}, goals done: {row.goalsDone}
                 </span>
               </td>
               <td className='pr-6 whitespace-nowrap max-sm:hidden'>

@@ -50,7 +50,7 @@ describe('large incidents', () => {
         if (urgent.label.includes('toilet')) return
         const { hint } = before.dialogue!.choices[0]!
         const walk = minutesThere(after)
-        const isTold = hint?.startsWith(`It is ${howFar(walk)}.`)
+        const isTold = hint?.startsWith(`It's ${howFar(walk)}.`)
         const isInTime = walk + DETOUR <= urgent.minutesLeft
         if (!isTold || !isInTime) wrong.push(`berg-${i}`)
         met++

@@ -7,7 +7,7 @@ const SEEDS = Array.from({ length: 20 }, (_, n) => `list-${n}`)
 
 describe('the list for the day', () => {
   it.each([
-    [true, /^The Bridge, with a sticker from Officer \w+, by 5:00 PM$/],
+    [true, /^The Bridge, with a visitor sticker from Officer \w+, by 5:00 PM$/],
     [false, /^The Bridge, by 5:00 PM$/],
   ])(
     'says how to get to the captain, locked away or not: %s',

@@ -32,59 +32,70 @@ export function Help() {
       </p>
       <ul className='list-disc space-y-1.5 pl-5'>
         <li>
-          {STANDARD_PACE} steps take a minute, unless you pick another number in
-          the menu. Time only moves when you do, and while you rest or swim.
+          {STANDARD_PACE} steps take a minute, unless you change &quot;Steps per
+          minute&quot; in the menu. Time only moves when you do, and while you
+          rest or swim.
         </li>
         <li>
-          Rooms are dark until you have looked inside. Most crew rooms and most
-          cabins are locked. You can always knock, and a bent fork from the
+          Rooms are dark until you&apos;ve looked inside. Most crew rooms and
+          most cabins are locked. You can always knock, and a bent fork from the
           buffet opens most of them.
         </li>
         <li>
-          Stairs lead down to more decks. A higher number is further down.
-          Guests may go as far as deck 10. Below that, the crew notices you,
-          faster on every deck, until you have run the errand of that deck.
+          Stairs lead down to more decks. The higher the number, the deeper you
+          are. Guests are allowed down to deck 10. Below that, the crew gets
+          suspicious until you&apos;ve done that deck&apos;s errand. The deeper,
+          the faster.
         </li>
         <li>
-          Suspicion is what the crew thinks of you. If it fills up, they will
-          want a word.
+          The Suspicion bar shows what the crew thinks of you. If it fills up,
+          they&apos;ll want a word.
         </li>
         <li>
-          From right behind somebody you have met, you can reach into their
-          pocket. The answer says how often that works, and what it costs if
-          not.
+          Stand right behind somebody you&apos;ve met, and you can pick their
+          pocket. The button tells you how often it works, and what it costs if
+          it doesn&apos;t.
         </li>
         <li>
           Pick a task on your list, and a yellow arrow leads you to it. When a
           countdown starts, it leads you to safety first.
         </li>
         <li>
-          People lose things, want gifts, and put up with broken chairs. Look
-          for question marks, yellow signs and notice boards. What they need is
-          lying about somewhere, or something like it is in the gift shop. An
-          exclamation mark shows who or what comes next.
+          You can help people who have lost something or want gifts, and you can
+          fix what&apos;s out of order. Look for question marks, yellow signs,
+          and bulletin boards. What you need is lying around somewhere, or the
+          gift shop has something like it. An exclamation point shows who or
+          what comes next.
         </li>
-        <li>From 9:00 PM you can end the day in your own bed.</li>
+        <li>Starting at 9:00 PM, you can end the day in your own bed.</li>
       </ul>
       <ul className='space-y-2 pointer-coarse:hidden'>
-        <Row keys={['W', 'A', 'S', 'D']}>Walk and swim. Or arrow keys</Row>
-        <Row keys={['E', 'Enter']}>Talk, use, next page. Or Space</Row>
+        <Row keys={['W', 'A', 'S', 'D']}>
+          Walk and swim. Arrow keys work, too
+        </Row>
+        <Row keys={['E', 'Enter']}>Talk, use, next page. Space works, too</Row>
         <Row keys={['1', '2', '3']}>Pick an answer</Row>
-        <Row keys={['Shift']}>Hold to hurry</Row>
-        <Row keys={['R']}>Wait five minutes. One at rest or in trouble</Row>
-        <Row keys={['L']}>Your list. Pick a task to be led to it</Row>
+        <Row keys={['Shift']}>
+          Hold to hurry, or to slow down if your walking speed is brisk
+        </Row>
+        <Row keys={['R']}>
+          Wait five minutes. Just one minute at rest or in danger
+        </Row>
+        <Row keys={['L']}>
+          Your list. Pick a task, and an arrow shows the way
+        </Row>
         <Row keys={['B']}>Your bag, and what each thing is good for</Row>
         <Row keys={['M']}>Deck map</Row>
         <Row keys={['H']}>How to stay healthy</Row>
         <Row keys={['Esc']}>Menu</Row>
       </ul>
       <p className='hidden pointer-coarse:block'>
-        Slide your thumb on the pad to walk or swim. A tap turns you around,
-        holding it walks. Press Use to talk to people and use things. At the top
-        are your list <Icon name='list' className='align-middle' />, where you
-        pick a task to be led to it, and your bag{' '}
-        <Icon name='bag' className='align-middle' />, which says what each thing
-        is good for.
+        Slide your thumb on the pad to walk or swim. Tap a direction to turn, or
+        hold it to walk. Press Use to talk to people and use things. Your list{' '}
+        <Icon name='list' className='align-middle' /> and your bag{' '}
+        <Icon name='bag' className='align-middle' /> are at the top, or on the
+        side of a big screen. Pick a task on your list, and an arrow shows the
+        way. The bag says what each thing is good for.
       </p>
       <h2 className='heading border-t-4 border-dashed border-teak pt-5 text-xs sm:text-sm'>
         How to stay healthy

@@ -16,7 +16,7 @@ function nextWith(s: GameState, npc: Npc, { todo = ASK }: StepDef): Next {
   const tiles = [tileOf(s.ship, npc)]
   if (isZombie(npc) && !broughtFor(s, npc.id)) {
     return {
-      hint: `${nameOf(npc)} is satisfied. A bill would help`,
+      hint: `${nameOf(npc)} is too satisfied to talk. Show them a final bill`,
       tiles: s.bag.includes('bills') ? tiles : tilesOf(s, 'barCounter'),
     }
   }
@@ -44,7 +44,7 @@ function nextAt(s: GameState, thing: Prop, { todo, locked }: StepDef): Next {
   }
   const cook = ship.npcs.find(n => n.id === 'messcook')!
   return {
-    hint: 'You need another fork. The buffet has forks. So has the crew mess',
+    hint: 'You need another fork. Try the buffet or the crew mess',
     tiles: [...tilesOf(s, 'buffetCounter'), tileOf(ship, cook)],
   }
 }

@@ -18,13 +18,14 @@ import type { GameState, Ship, Spot, Stairs } from '../types'
 
 /** The first impression of each deck, by its number, and of the lift. */
 const ARRIVALS: Record<string, string> = {
-  10: 'Cabins without a window. The brochure calls that privacy.',
+  10: 'The cabins down here have no windows. The brochure calls that privacy.',
   11: 'The carpet stops here. So does the music.',
-  12: 'It smells of cardboard. Somewhere, somebody is counting.',
-  14: 'Warm and loud. Something very large down here is breathing.',
+  12: 'It smells like cardboard. Somewhere, somebody is counting out loud.',
+  14: "It's warm and loud. Something very large is breathing down here.",
   /** Up from deck 14. There is no deck 13. */
-  upTo12: 'You climbed two floors of stairs. The signs say that it was one.',
-  lift: 'You arrive with forty towels. They are better folded than you.',
+  upTo12:
+    "That was two flights of stairs, from deck 14 to deck 12. Nobody says what's in between.",
+  lift: 'You ride up with forty towels. They come out less wrinkled than you do.',
 }
 
 /** What there is to say about where some stairs lead. */
@@ -65,7 +66,7 @@ export function passStairs(c: Ctx) {
   if (steps > NEAR || roomOf(player) !== roomOf({ x: down.x, y: down.y + 1 }))
     return
   const text =
-    'The stairs go down, and down. It smells of real food down there.'
+    'The stairs go down, and down. It smells like real food down there.'
   if (remark(c, text)) setFlag(c, 'smelled')
 }
 
@@ -111,7 +112,7 @@ export const stairScenes: Record<string, SceneFn> = {
     choices: [
       {
         label: 'Step over the rope',
-        hint: `${TRIPS[c.s.pace]} to deck 14 and back. You may turn around`,
+        hint: `${TRIPS[c.s.pace]} to deck 14 and back. Turn around anytime`,
         run: q => {
           setFlag(q, 'rope')
           takeStairs(q, stairsAhead(q.s.ship, q.s.player, 'up')!)
@@ -120,7 +121,7 @@ export const stairScenes: Record<string, SceneFn> = {
       {
         ...leave('Stay up here'),
         hint: carries(c, 'sticker')
-          ? 'Your sticker halves the suspicion'
+          ? 'Even though your sticker halves the suspicion'
           : `A visitor sticker halves the suspicion. Ask ${npcName(c, 'muster')}`,
       },
     ],

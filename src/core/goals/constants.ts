@@ -29,7 +29,7 @@ export const GOALS: readonly GoalDef[] = [
       effect: c => stat(c, 'suspicion', -10),
       text: [
         'You learn to put on a life jacket. You learn it four times.',
-        'A video explains that this will not come up.',
+        "Then a video explains that you'll never need a life jacket.",
       ],
     },
   },
@@ -50,8 +50,8 @@ export const GOALS: readonly GoalDef[] = [
         stat(c, 'hydration', -10)
       },
       text: [
-        'You reach for the sky. The sky is not interested.',
-        'Something in your hip makes the sound of a cabin door.',
+        "You reach for the sky. The sky isn't interested.",
+        'Something in your hip creaks like a cabin door.',
       ],
     },
   },
@@ -68,7 +68,7 @@ export const GOALS: readonly GoalDef[] = [
       minutes: 100,
       props: ['stage', 'chair'],
       text: [
-        'A magician saws a deck plan in half. The deck plan is fine.',
+        'A magician makes a passenger disappear. The magician looks more surprised than anybody.',
         'For the encore, the band plays the same song, but proudly.',
       ],
     },
@@ -86,8 +86,8 @@ export const GOALS: readonly GoalDef[] = [
       minutes: 90,
       props: ['barCounter', 'table', 'chair'],
       text: [
-        'Your team is called Table. It was on the table.',
-        'You come second. You win a pen. It does not write.',
+        "Your team is called Reserved. That's what the sign on your table said.",
+        "You come in second and win a pen. It doesn't write.",
       ],
     },
   },
@@ -100,12 +100,12 @@ export const GOALS: readonly GoalDef[] = [
     room: 'theatre',
     offer: {
       label: 'Sing with the band',
-      hint: '75 minutes, -8 water. You cannot unsing it',
+      hint: "75 minutes, -8 water. You can't unsing it",
       minutes: 75,
       props: ['stage'],
       effect: c => stat(c, 'hydration', -8),
       text: [
-        'You sing. The band follows you, the way one follows an ambulance.',
+        'You sing. The band follows you at a safe distance.',
         'Someone claps. It may have been a door.',
       ],
     },
@@ -129,13 +129,13 @@ export const GOALS: readonly GoalDef[] = [
       },
       text: [
         'Seven courses. Four of them are the same course, introduced again.',
-        'The captain does not attend. The captain never attends.',
+        "The captain isn't there. The captain is never there.",
       ],
     },
   },
   {
     id: 'lunch',
-    label: 'Eat a proper hot lunch',
+    label: 'Eat a real hot lunch',
     points: 120,
     from: timeAt(11, 30),
     by: timeAt(13, 45),
@@ -150,8 +150,8 @@ export const GOALS: readonly GoalDef[] = [
         expose(c, 20 + c.s.outbreak * 3)
       },
       text: [
-        'It is brown, it is hot, and it is included. You have three.',
-        'The tongs were warm from other hands. You try not to dwell on it.',
+        "It's brown, it's hot, and it's included. You have three.",
+        "The tongs were still warm from other people's hands. You try not to think about it.",
       ],
     },
   },
@@ -185,8 +185,8 @@ export const GOALS: readonly GoalDef[] = [
       id: 'deckChair',
       minutes: 45,
       text: [
-        'Three quarters of an hour of nothing. Nobody has done it better.',
-        'You are now two colors. The line is quite sharp.',
+        'You did nothing for 45 minutes. Nobody has ever done it better.',
+        "You're two different colors now. The line in between is very sharp.",
       ],
     },
   },
@@ -205,14 +205,14 @@ export const GOALS: readonly GoalDef[] = [
       props: ['barCounter'],
       effect: c => stat(c, 'hydration', -18),
       text: [
-        'It tastes of a color. Not blue, oddly.',
-        'The umbrella is load-bearing.',
+        "It tastes like a color. Oddly, that color isn't blue.",
+        'The drink is so thick that the little umbrella stands up on its own.',
       ],
     },
   },
   {
     id: 'checkup',
-    label: 'Get your ears looked at',
+    label: 'Get your ears checked',
     points: 160,
     from: timeAt(9),
     by: timeAt(16),
@@ -224,8 +224,8 @@ export const GOALS: readonly GoalDef[] = [
       cost: 10,
       props: ['medBed', 'medCabinet'],
       text: [
-        'You read a magazine from a year you do not recognize.',
-        'You have two ears. It is good to have it confirmed.',
+        "You read a magazine from a year you don't recognize.",
+        "You have two ears. It's good to have that confirmed.",
       ],
     },
   },
@@ -256,13 +256,13 @@ export const GOALS: readonly GoalDef[] = [
     room: 'bridge',
     offer: {
       label: 'Shake hands',
-      hint: '10 minutes. It is a busy hand',
+      hint: '10 minutes. That hand has shaken a lot of hands today',
       minutes: 10,
       props: [],
       effect: c => expose(c, 10),
       text: [
-        'It is a firm handshake. The captain wipes it off at once.',
-        'You are given a signed photo of a different captain.',
+        "It's a firm handshake. The captain wipes it off right away.",
+        'You get a signed photo of a different captain.',
       ],
     },
   },
@@ -277,12 +277,12 @@ export const GOALS: readonly GoalDef[] = [
   },
   {
     id: 'crew',
-    label: 'Learn the names of 6 crew',
+    label: 'Learn the names of 6 crew members',
     points: 190,
     from: 0,
     by: timeAt(18),
     room: 'corridor',
-    where: 'Anywhere, 6 crew',
+    where: 'Anywhere, 6 crew members',
   },
   {
     id: 'laps',

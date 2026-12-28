@@ -19,7 +19,7 @@ export async function assertRoomForGuest(request: Request) {
     throw new ApiError(
       429,
       'too_many_guests',
-      'Too many new guests. Try later.',
+      'Too many new guests. Try again later.',
     )
   }
 }

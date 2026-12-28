@@ -20,7 +20,7 @@ import { pickUp } from './pick-up'
 import { prose } from './prose'
 import type { Prop, PropKind } from '../types'
 
-const QUICK_TOILET = 'You sit for a while, for no reason. It is peaceful.'
+const QUICK_TOILET = "You sit there for a while, for no reason. It's peaceful."
 
 /** Things to look at. There is nothing else to do with them. */
 const SIGHTS: ReadonlySet<PropKind> = new Set<PropKind>([
@@ -56,7 +56,11 @@ export function useProp(c: Ctx, prop: Prop) {
   }
   switch (prop.kind) {
     case 'waterFountain': {
-      if (has(c, 'dark')) return toast(c, 'The pump is off. It gurgles sadly.')
+      if (has(c, 'dark'))
+        return toast(
+          c,
+          'No power, no pump, no water. The fountain gurgles sadly.',
+        )
       pass(c, REMEDIES.fountain.minutes)
       if (c.s.result) return
       stat(c, 'hydration', REMEDIES.fountain.water)

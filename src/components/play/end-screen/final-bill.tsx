@@ -10,7 +10,7 @@ import { causeName, formatScore, outcomeName } from '@/utils/format'
 
 const HEADLINES = {
   survived: 'You made it',
-  died: 'You have checked out',
+  died: "You've checked out",
   abandoned: 'You wandered off',
 } as const
 

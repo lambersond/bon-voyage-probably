@@ -5,565 +5,595 @@ import type { Line } from './types'
 /** What is said on the decks below the main one, by role or character. */
 export const BELOW_LINES: Record<string, readonly Line[]> = {
   porter: [
-    { text: 'Your bags went up. Or down. It was one of the two.' },
+    { text: 'Your bags went up. Or down. It was definitely one of those.' },
     {
-      text: 'I carry things to cabins, and then I carry them back. I call it a career.',
-    },
-    { text: 'People ask me for a room with a view. I show them the peephole.' },
-    {
-      text: 'The rope at the stairs is not to stop you. It is so that we can say there was a rope.',
+      text: "I carry bags to the wrong cabin, and then I carry them back. That's called job security.",
     },
     {
-      text: 'The bump moved every suitcase one cabin to the left. Nobody has complained. Some have thanked me.',
+      text: 'People down here always ask me for a room with a view. I show them the peephole in the door.',
+    },
+    {
+      text: "The rope across the stairs isn't there to stop you. It's there so we can say there was a rope.",
+    },
+    {
+      text: 'When we hit the iceberg, every suitcase slid one cabin to the left. So far, nobody wants to trade back.',
       when: m => m.seen('iceberg'),
     },
     {
-      text: 'I have delivered nine suitcases in the dark. I knew them by the smell.',
+      text: "I've delivered nine suitcases in the dark. When the lights come back on, we'll all find out where.",
       when: m => m.dark,
     },
     {
-      text: 'They asked me to describe you. I said tall. You are welcome.',
+      text: "Guest Relations asked me to describe you. I said seven feet tall, with a parrot. You're welcome.",
       when: m => m.suspicion >= 40,
     },
     {
-      text: 'I used to knock with my hand. Since Code Red I knock with my foot.',
+      text: "Now that we're at Code Red, I'm not touching any doors. I knock with my foot. Everybody thinks it's the police.",
       when: m => isCodeRed(m.outbreak),
     },
     {
-      text: 'They do not take the stairs. I would stay down here a while. We have a carpet.',
+      text: "The happy guests don't take the stairs, so I'd stay down here a while. No windows, no biting. That's our new slogan.",
       when: m => m.zombies > 0,
     },
     {
-      text: 'It is longer on the way up than on the way down. Everybody finds that out at about midnight.',
+      text: "The stairs are longer on the way up than on the way down. Most people find that out at about midnight. By then it's too late.",
       when: m => m.clock > timeAt(20),
     },
   ],
   sleeper: [
     {
-      text: 'Shh. Do you hear that? No? Then it has stopped. It will go on when you leave.',
+      text: "Shh. Do you hear that hum? No? Then it stopped. It'll start again as soon as you leave.",
     },
     {
-      text: 'I asked for a quiet cabin. They told me it was quiet. They had to shout.',
+      text: 'I asked for a quiet cabin. "THIS ONE IS VERY QUIET!" they said. They had to shout.',
     },
     {
-      text: 'I have slept eleven minutes since Sunday. They were very good minutes.',
+      text: "I've slept eleven minutes since Sunday. They were very good minutes.",
     },
-    { text: 'You walk on your heels. I knew that before I knew you.' },
     {
-      text: 'Good morning. I was there for all of it.',
+      text: "So you're the one with the loud feet. I've heard so much about you. All of it through the ceiling.",
+    },
+    {
+      text: "Good morning. Last night somebody upstairs dropped a shoe. I've been waiting for the other one ever since.",
       when: m => m.clock < timeAt(10),
     },
     {
-      text: 'Was that ice? It was the first thing all week that put me to sleep.',
+      text: 'We hit an iceberg? All I know is, everybody ran upstairs, it got quiet, and I slept like a baby.',
       when: m => m.seen('iceberg'),
     },
     {
-      text: 'No lights, no pumps, no hum. This is the best hour of my holiday. Whisper.',
+      text: 'No lights, no pumps, no hum. This is the best hour of my whole vacation. Please whisper.',
       when: m => m.dark,
     },
     {
-      text: 'I hear that they are quiet up there now, and content. Is there a form?',
+      text: 'The happy guests never sleep? Then they never snore, either. Could I get one as a neighbor?',
       when: m => m.zombies > 0,
     },
     {
-      text: 'If you go to bed at nine, I shall know. If you do not, I shall know that, too.',
+      text: "If you go to bed at nine, I hear it. If you don't, I hear that, too.",
       when: m => m.clock > timeAt(19),
     },
   ],
   window: [
     {
-      text: 'I paid extra for the sea view. It is a very good photo of the sea.',
+      text: "I paid extra for an ocean view. It's a very good photo of the ocean.",
     },
     {
-      text: 'The window does not open. I wrote to them about it. On the back of the window.',
+      text: "My window won't open, because it's a photo of the ocean. I complained, and the company sent me a photo of an open window.",
     },
-    { text: 'At night I turn the sea around. That way it gets dark.' },
-    { text: 'The curtain is real. That is the part that hurts.' },
     {
-      text: 'Ice, you say? In my window it is June.',
+      text: "At night I turn my photo of the ocean around. The back is black, so it's very realistic.",
+    },
+    {
+      text: "My window's a photo, but the curtain is real. I close it when I change. You never know who's out there.",
+    },
+    {
+      text: "An iceberg? That's the nice thing about having a photo for a window. In mine, it's always June.",
       when: m => m.seen('iceberg'),
     },
     {
-      text: 'They say there was a wave. I kept a close eye on the sea. It did not move.',
-      when: m => m.seen('rogueWave'),
+      text: "They say a giant wave hit us. I was watching my ocean view the whole time, and it never moved. That's a quality photo.",
+      when: m => m.afterWave,
     },
     {
-      text: 'My sea went out with the lights. A real one would not do that.',
+      text: "When the lights went out, so did my photo of the ocean. The real one stays on. I'll give it that.",
       when: m => m.dark,
     },
     {
-      text: 'Is that a postcard? With a sea on it? Do you know what a second window costs here?',
+      text: 'Is that a postcard with the ocean on it? On this deck, that counts as a window. I paid extra for mine.',
       when: m => m.carries('postcard'),
     },
     {
-      text: 'They tell me that everybody up there loves the view now. I would like to try that.',
+      text: "I hear the happy guests can't stop raving about the view. Is their photo better than mine?",
       when: m => m.zombies > 0,
     },
     {
-      text: 'Would you like to see the sunset? I hold a lamp behind it.',
+      text: 'Want to see the sunset? I hold a lamp in front of my photo of the ocean and lower it very slowly.',
       when: m => m.clock > timeAt(18),
     },
   ],
   messcook: [
     {
-      text: 'Trevor! You have lost weight. And height.',
+      text: "Trevor! You've lost weight. And height.",
       when: m => m.carries('overalls'),
     },
-    { text: 'You are a guest. I can tell. You saw the menu and you smiled.' },
-    { text: 'You are thin for somebody who paid for a buffet. Sit down.' },
-    { text: 'Down here it is called soup because it is soup.' },
     {
-      text: 'I cook for two hundred, and they all come back. Nobody upstairs can say that.',
-    },
-    { text: 'That is the good salt. Upstairs they have a picture of it.' },
-    {
-      text: 'This pot has been going since the ship was launched. It has a bunk of its own.',
+      text: "I can tell you're a guest. You looked at that potato like it was an old friend.",
     },
     {
-      text: 'No lights? I season by ear.',
+      text: 'You look awfully hungry for somebody who paid for a buffet. Sit down.',
+    },
+    { text: "Down here, we call it soup because it's soup." },
+    {
+      text: "I cook for two hundred people, and they all come back the next day. The chef upstairs can't say that.",
+    },
+    { text: "That's real salt. Upstairs they've only seen pictures of it." },
+    {
+      text: "This soup's been simmering since the ship was launched. Technically, it outranks the captain.",
+    },
+    {
+      text: "The power's out, but the soup's still hot. Hold out your bowl, and yell if I miss.",
       when: m => m.dark,
     },
     {
-      text: 'The bump? It stirred the pot for me. First help I have had all week.',
+      text: "That iceberg stirred the pot for me. First help I've had all week.",
       when: m => m.seen('iceberg'),
     },
     {
-      text: 'Nobody down here is ill. We do not touch your tongs.',
+      text: "Nobody down here is sick. We don't touch your buffet tongs.",
       when: m => isCodeRed(m.outbreak),
     },
     {
-      text: 'They once sent me some shrimp. I sent it back up. With an escort.',
+      text: "The kitchen upstairs sent me some of its shrimp once, and I sent it back under guard. Don't eat it, and don't turn your back on it.",
       when: m => m.due('dodgyShrimp') || m.seen('dodgyShrimp'),
     },
     {
-      text: 'They asked about you at breakfast. I said that you were polite. I had to guess.',
+      text: 'Guest Relations asked about you at breakfast. I told them you were polite. I had to guess.',
       when: m => m.suspicion >= 50,
     },
     {
-      text: 'Satisfied guests? From THAT kitchen? Something is very wrong.',
+      text: "Satisfied guests? From THAT kitchen? Something's very wrong.",
       when: m => m.zombies > 0,
     },
     {
-      text: 'The chef sent the plate back. It has been licked. I am going to frame it.',
+      text: "The chef sent the plate back. It's been licked clean. I'm going to frame it.",
       when: m => m.flag('done:plate'),
     },
     {
-      text: 'The night shift is awake. They have asked what day it is. We are drawing straws.',
+      text: "The night shift's up, and they want to know what day it is. We're drawing straws for who has to tell them.",
       when: m => m.flag('done:gong'),
     },
     {
-      text: 'They have had their coffee. Somebody said good morning, and meant it.',
+      text: "The crew's had its coffee. Somebody just said good morning and meant it.",
       when: m => m.flag('done:coffee'),
     },
   ],
   deckhand: [
     {
-      text: 'Trevor. You owe me a shift. You owe everybody a shift.',
+      text: 'Trevor! Where have you been? You owe me a shift. You owe everybody a shift.',
       when: m => m.carries('overalls'),
     },
-    { text: 'You are lost. I can tell. People who know the way walk slower.' },
-    { text: 'There are two of us. The other one does the smiling.' },
-    { text: 'We show people the laundry. It is not a hobby. There is a rota.' },
-    { text: 'I carry things down. Nobody ever asks me to carry them up.' },
+    { text: 'You must be lost. Nobody who works here walks that fast.' },
     {
-      text: 'The trick with a heavy sack is to lift with the knees. And to say nothing.',
+      text: 'My partner and I show guests the laundry. I do the talking, my partner does the smiling. Guests prefer the talking.',
     },
     {
-      text: 'There is no deck 13. Ask anybody. Then watch them count the stairs.',
+      text: "Showing guests the laundry isn't a hobby. It's a real job. There's a schedule, and we get dental.",
     },
     {
-      text: 'In the dark we do not have to smile. It is like a day off.',
+      text: "I carry things down to deck 14, and I've never had to carry anything back up. I asked why once, and they gave me a raise.",
+    },
+    {
+      text: 'The trick with a heavy sack is to lift with your knees. And to keep your mouth shut.',
+    },
+    {
+      text: "There's no deck 13. Ask anybody. Just don't ask why the stairs from 12 to 14 are so long.",
+    },
+    {
+      text: 'The last time we took somebody to the laundry in the dark, it was the captain. Now we bring a flashlight.',
       when: m => m.dark,
     },
     {
-      text: 'You are the one from the photo! We have you down for tonight. Wear something warm.',
+      text: "You're the guest from the photo on our wall! You get the laundry tour tonight. No need to sign up. We did that for you.",
       when: m => m.suspicion >= 60,
     },
     {
-      text: 'You have seen the laundry, and you came back? I will have to ask somebody.',
+      text: "You saw the laundry, and you came back? I'll have to ask somebody if that's allowed.",
       when: m => m.flag('reviewed'),
     },
     {
-      text: 'The ice scratched my paint. I am still waiting for a statement from the ice.',
+      text: "I painted that whole side of the ship. The iceberg scratched it and didn't even leave a note.",
       when: m => m.seen('iceberg'),
     },
     {
-      text: 'The wave washed the deck. I had washed it. Now it looks like I did a good job.',
-      when: m => m.seen('rogueWave'),
+      text: 'That big wave scrubbed the whole deck clean. If anybody asks, I did it.',
+      when: m => m.afterWave,
     },
     {
-      text: 'Upstairs they follow us now. It takes the work out of it.',
+      text: "Usually we have to talk guests into seeing the laundry. The happy ones say yes before I'm done asking. Where's the skill in that?",
       when: m => m.zombies > 0,
     },
     {
-      text: 'We start at ten. Go to bed. I mean that kindly.',
+      text: "At midnight, my partner and I start looking for guests who are still up. Be in your cabin by then. I'm telling you as a friend.",
       when: m => m.clock > timeAt(20),
     },
     {
-      text: 'It is the new words. This morning they ran. Now they only walk fast.',
+      text: 'Your advice works. This morning, guests ran away from us. Now they just walk away fast.',
       when: m => m.flag('done:invite'),
     },
   ],
   escort: [
     {
-      text: 'Trevor? But we showed you the laundry. In April. You look rested.',
+      text: 'Trevor? But we showed you the laundry in April. Nobody comes back from that. You look well rested.',
       when: m => m.carries('overalls'),
     },
     {
-      text: 'The other one does the talking, and I do the smiling. We tried it the other way around. It was worse.',
+      text: 'When we come for a guest, my partner talks and I smile. We tried it the other way around once. It was worse.',
     },
     {
-      text: 'Yes, that is a sack. It is for laundry. We are going there anyway.',
+      text: 'Everybody asks about the sack. It says LAUNDRY right on it. One size fits most.',
     },
     {
-      text: 'They find $75, or they find witnesses. Hardly anybody finds the laundry. It is quite far down.',
+      text: "We hardly ever get a guest all the way to the laundry. They slip us $75, or they yell for witnesses. It's discouraging.",
     },
     {
-      text: 'All I do is walk next to people. You would be surprised what they confess.',
+      text: "All I do is walk next to people. You'd be surprised what they confess.",
     },
     {
-      text: 'Sit down. This is our break from guests. No, stay. We can have it together.',
+      text: "We're on our break from guests. No, don't leave. Sit down. I bet you could use a break from guests, too.",
     },
     {
-      text: 'You are down for tonight. Wear good shoes. It is mostly stairs.',
+      text: "You're on our list for tonight. Wear good shoes. It's a lot of stairs to the laundry.",
       when: m => m.suspicion >= 60,
     },
     {
-      text: 'You paid us to lose your file. It is in the second drawer, if you ever need it.',
+      text: "You paid us to lose your file. It's in the second drawer, if you ever need it.",
       when: m => m.flag('bribed'),
     },
     {
-      text: 'You shouted for witnesses, and they came. I was so pleased for you.',
+      text: 'You yelled for witnesses, and people actually came. I was so happy for you.',
       when: m => m.flag('shouted'),
     },
     {
-      text: 'I am off when it is dark. Nobody can see who is smiling.',
+      text: 'I smile at guests for a living. When the lights go out, I get to rest my face.',
       when: m => m.dark,
     },
     {
-      text: 'We counted the guests after the ice. One more than before. Nobody wants to count again.',
+      text: "We counted the guests after the iceberg, and there's one more than before. Nobody wants to count again.",
       when: m => m.seen('iceberg'),
     },
     {
-      text: 'They all smile with the wrong muscles now. For once it is not me.',
+      text: "Have you seen those happy guests smile? It's all teeth. For once, mine isn't the scariest smile on the ship.",
       when: m => m.zombies > 0,
     },
     {
-      text: 'Be in your cabin at midnight, please. I would hate to meet you at work.',
+      text: "I like you, so please be in your cabin by midnight. I'd hate to have to show you the laundry.",
       when: m => m.clock > timeAt(21),
     },
     {
-      text: 'I smiled at a woman on the stairs. She smiled back. I had to sit down for a while.',
+      text: 'I tried the new smile on a woman on the stairs. She smiled BACK. I had to sit down for a while.',
       when: m => m.flag('done:smile'),
     },
     {
-      text: 'We tried the new words on the porter, who came along at once. We had to take the porter back.',
+      text: 'We tried your new invitation on the porter, and it worked right away. We had to bring the porter back.',
       when: m => m.flag('done:invite'),
     },
   ],
   mechanic: [
-    { text: 'I can mend anything that holds still.' },
+    { text: 'I can fix anything that holds still.' },
     {
-      text: 'Nice suit. I have mended it twice. Trevor was in it, both times.',
+      text: "Nice jumpsuit. I've patched it twice. Trevor was in it both times.",
       when: m => m.carries('overalls'),
     },
     {
-      text: 'They send the right part in the wrong size. So I make the ship the wrong size. Here and there.',
+      text: 'The company sends me the right part in the wrong size. So I make the ship the wrong size to match.',
     },
-    { text: 'If it rattles, it is loose. If it stops rattling, it has gone.' },
+    { text: "If it rattles, it's loose. If it stops rattling, it fell off." },
     {
-      text: 'All the locks aboard came out of one box. The box said TOYS. I sanded that off.',
+      text: "Every lock on this ship came out of the same box. The box said TOYS. Don't tell anybody with a fork.",
     },
     {
-      text: 'There is a plate over the dent. It is a dinner plate. It fits.',
+      text: 'I put a plate over the dent from the iceberg. A dinner plate. It fits perfectly.',
       when: m => m.seen('iceberg'),
     },
     {
-      text: 'I was holding two wires. Now I do not know which one was which. Do not move.',
+      text: "I was holding two wires when the lights went out. Now I can't tell which is which. Don't move.",
       when: m => m.dark,
     },
     {
-      text: 'I never look at faces. I look at shoes. Yours will get you caught.',
+      text: "I never look at faces, only at shoes. Those are vacation shoes, and they'll get you caught.",
       when: m => m.suspicion >= 40,
     },
     {
-      text: 'FOR CHAIRS ONLY? Who does that to a good wrench?',
+      text: 'That wrench says FOR CHAIRS ONLY. Who does that to a good wrench?',
       when: m => m.carries('wrench'),
     },
     {
-      text: 'You have tape! Put it away. They would only build a second ship.',
+      text: "You've got tape? Hide it. If the company sees a whole roll, they'll build another ship out of it.",
       when: m => m.carries('tape'),
     },
     {
-      text: 'I had a look at one of the guests up there. It is not a parts problem.',
+      text: 'I took a look at one of those happy guests. All the parts are there. Must be the wiring.',
       when: m => m.zombies > 0,
     },
     {
-      text: 'We have brakes. I have not slept since. What else do we have?',
+      text: "We have BRAKES? I've worked on this ship for years, and nobody told me. What's next, steering?",
       when: m => m.flag('done:part'),
     },
   ],
   storekeeper: [
     {
-      text: 'One boiler suit, missing since May. One Trevor, missing since April.',
+      text: 'One jumpsuit, missing since May. One Trevor, missing since April.',
       when: m => m.carries('overalls'),
     },
     {
-      text: 'Everything in there is on my list. You are not on my list. You see the trouble.',
+      text: "Everything in the storeroom is on my list, and you're not. You see my problem.",
     },
     {
-      text: 'If it is not on a shelf, it does not exist. If it is on two, I cannot sleep.',
+      text: "If it's not on a shelf, it doesn't exist. If it's on two shelves, I can't sleep.",
     },
     {
-      text: 'Mustard, eleven barrels. There was a discount. I do not want to talk about it.',
+      text: "I ordered eleven barrels of mustard. There was a discount. I don't want to talk about it.",
     },
     {
-      text: 'We have four thousand napkins and one safety manual. The manual was the first to run out.',
+      text: 'We sailed with four thousand napkins and one safety manual. Guess what we ran out of first.',
     },
     {
-      text: 'One iceberg, large. It was delivered to the wrong end, and nobody signed for it.',
+      text: 'One iceberg, large. Delivered to the wrong end of the ship. Nobody signed for it.',
       when: m => m.seen('iceberg'),
     },
     {
-      text: 'I do not need a light. Third shelf, left hand, second tin. That was a mouse.',
+      text: "I don't need a light. Third shelf, left side, second can. No, that was a mouse.",
       when: m => m.dark,
     },
     {
-      text: 'Nobody has ordered anything since lunch. No refills, no complaints. I may count the napkins again.',
+      text: "The happy guests eat and eat, but nobody's asked for a napkin since lunch. I don't want to know what they're using.",
       when: m => m.zombies > 0,
     },
     {
-      text: 'I have a card on you. It is under U, for Unexpected.',
+      text: "I made an index card for you. It's filed under U, for Unexpected.",
       when: m => m.suspicion >= 40,
     },
     {
-      text: 'I take stock in the morning. In the afternoon I take it again, to see if it was true.',
+      text: "I count everything in the morning. In the afternoon I count it again, to see if it's still true.",
       when: m => m.clock < timeAt(12),
     },
     {
-      text: 'Twelve barrels. I look at the list, and I feel calm. Then I look at the barrels.',
+      text: "Twelve barrels, just like you said. The list is perfect. I only wish one of the barrels hadn't sneezed.",
       when: m => m.flag('done:count') && m.flag('twelve'),
     },
     {
-      text: 'Eleven barrels, and one entry under S. The shoes have asked for a shelf.',
+      text: 'Eleven barrels, and two shoes under S. The shoes are on my list now, so I have to look after them. They like soup.',
       when: m => m.flag('done:count') && !m.flag('twelve'),
     },
   ],
   stowaway: [
     {
-      text: 'Trevor? I thought that I was the only one aboard who is not here.',
+      text: "Trevor? I thought I was the only one on this ship who isn't here.",
       when: m => m.carries('overalls'),
     },
     {
-      text: 'You did not see me, and I did not see you. All my friendships start like this.',
+      text: "You didn't see me, and I didn't see you. All my friendships start like this.",
     },
     {
-      text: 'I came for seven nights. That was in March. Nobody fetched me, so it must be included.',
-    },
-    { text: 'The trick is to look like luggage. If in doubt, have a tag.' },
-    {
-      text: 'They count the guests in every port. I am one too many, so they cross out somebody else.',
+      text: "I came for seven nights, and that was in March. Nobody's told me to leave, so it must be included.",
     },
     {
-      text: 'So that was ice? In my corner it was mostly tins.',
+      text: 'The trick to hiding on a ship is to look like luggage. I wear a tag, just in case.',
+    },
+    {
+      text: "The crew counts the guests in every port. There's always one too many, so they cross somebody off the list. I'm not on it.",
+    },
+    {
+      text: 'That was an iceberg? Where I was hiding, it was mostly falling cans.',
       when: m => m.seen('iceberg'),
     },
     {
-      text: 'The lights are out. This is when I do my shopping.',
+      text: "The lights are out! That's when I do my grocery shopping. Do you need anything?",
       when: m => m.dark,
     },
     {
-      text: 'They talk about you down here. It used to be me. I do not miss it. I do, a little.',
+      text: "Everybody down here is talking about you. It used to be me. I don't miss it. Okay, maybe a little.",
       when: m => m.suspicion >= 50,
     },
     {
-      text: 'I hear that nobody up there wants to go home anymore. Beginners.',
+      text: "So the happy guests never want to go home again? Amateurs. I've been here since March.",
       when: m => m.zombies > 0,
     },
     {
-      text: 'Go up before midnight. I was late once.',
+      text: 'Get back to your cabin before midnight. I was late once, and now I live here.',
       when: m => m.clock > timeAt(19),
     },
     {
-      text: 'I have it in writing now. I am nowhere. I have never felt so at home.',
+      text: "I have it in writing now. I'm officially not here. I've never felt so at home.",
       when: m => m.flag('done:form'),
     },
   ],
   engineer: [
     {
-      text: 'Trevor, you are early. That is how I know that you are not Trevor.',
+      text: "Trevor, you're early. That's how I know you're not Trevor.",
       when: m => m.carries('overalls'),
     },
     {
-      text: 'She has two engines. One is tired and the other is bitter. I stand between them.',
-    },
-    { text: 'If it stops, do not worry. If it stops twice, hold my coat.' },
-    {
-      text: 'The wheel upstairs is not connected to anything. Do not tell the captain.',
-    },
-    { text: 'I can hear a loose screw from here. It is usually a guest.' },
-    {
-      text: 'On paper she does twenty-two knots. In water she does what she can.',
+      text: "One of these engines is tired, and another one's bitter about it. I stand between them.",
     },
     {
-      text: 'A guest! Stand there. No, there. That part is hot. Every part is that part.',
+      text: "If the engine stops, don't worry. If it stops twice, hold my coffee and stand back.",
+    },
+    {
+      text: "The wheel on the bridge isn't connected to anything. Don't tell the captain.",
+    },
+    { text: "I can hear a loose screw from here. It's usually a guest." },
+    {
+      text: 'On paper, this ship does twenty-two knots. In the water, she does what she can.',
+    },
+    {
+      text: "A guest! Stand over there. No, wait, that's hot. Over there. No, that's hot, too. Can you hover?",
       when: m => m.suspicion < 50,
     },
     {
-      text: 'The captain has pressed something. The captain always presses something.',
+      text: "The lights? The captain pressed something. The captain's always pressing something.",
       when: m => m.dark,
     },
     {
-      text: 'We hit ice. I have put tape on it. From the inside.',
+      text: "The iceberg left a crack, so I put some tape on the inside. Please don't lean on that wall.",
       when: m => m.seen('iceberg'),
     },
     {
-      text: 'The wave? I was upside down for a bit. It happens.',
-      when: m => m.seen('rogueWave'),
+      text: 'The wave? I was upside down for a while. So was my coffee. It happens.',
+      when: m => m.afterWave,
     },
     {
-      text: 'Somebody turned the wheel today. We talked about it all through lunch. Nothing had happened.',
+      text: "Somebody turned the wheel on the bridge today. It isn't connected, so we all leaned to the left, to be polite.",
       when: m => m.flag('steered'),
     },
     {
-      text: 'You are the guest from the file. I expected somebody taller. Hold this.',
+      text: "You're the guest from the file? I expected somebody taller. Here, hold this.",
       when: m => m.suspicion >= 50,
     },
     {
-      text: 'Those things up there? They pay for the fuel as well. Let them be.',
+      text: 'The guests with the green faces? Green or not, they paid for my fuel. Be nice to them.',
       when: m => m.zombies > 0,
     },
     {
-      text: 'I have put the card where the fuel gauge was. It says more.',
+      text: 'I hung the birthday card where the fuel gauge was. The gauge never had anything nice to say.',
       when: m => m.flag('done:birthday'),
     },
     {
-      text: 'My hands are better. Yours was the best encore that we have had this year.',
+      text: "My hands feel better already. That was the best clapping we've had down here all year.",
       when: m => m.flag('done:applause') && m.flag('clapped'),
     },
     {
-      text: 'Forty switches, forty labels. The last one says MUSIC. I look at it before I go to sleep.',
+      text: "Forty switches, and now forty labels. The last one says MUSIC. I'm going to sleep so well tonight.",
       when: m => m.flag('done:switch'),
     },
   ],
   launderer: [
     {
-      text: "That is Trevor's suit. It has been looking for him.",
+      text: "That's Trevor's jumpsuit. I washed it for him in April. He never got it dirty again.",
       when: m => m.carries('overalls'),
     },
-    { text: 'Welcome to the laundry. People arrive so tense.' },
-    { text: 'Nobody looks for anybody in here. It is the steam.' },
-    { text: 'White things with white things. The rest is opinion.' },
     {
-      text: 'Guests come down at night, with the two from deck 11. They never stay for tea.',
+      text: "Welcome to the laundry. Everybody's so nervous when they get here. I can't imagine why.",
     },
     {
-      text: 'There is always paper in the pockets. I have read this ship from cover to cover.',
+      text: 'With all this steam, nobody ever comes looking for people in here. You could hide in here all day.',
     },
     {
-      text: 'Your review is on the wall. I have ironed it.',
+      text: 'No red socks in with the white towels. Everything else about laundry is just opinion.',
+    },
+    {
+      text: 'The two from deck 11 bring guests down here at night. I always put out cookies, but nobody ever stays for one.',
+    },
+    {
+      text: "People leave notes in their pockets. By now, I've read this whole ship, cover to cover.",
+    },
+    {
+      text: 'Your review is up on the wall. I ironed it first.',
       when: m => m.flag('reviewed'),
     },
     {
-      text: 'They asked me to keep a machine free tonight. A big one. For you, I think.',
+      text: "The two from deck 11 want me to keep a machine free tonight. A big one. I think it's for you.",
       when: m => m.suspicion >= 60,
     },
     {
-      text: 'The machines have stopped. Listen. That is what a towel sounds like.',
+      text: "The machines have stopped. It's so quiet in here, you can hear the towels drip.",
       when: m => m.dark,
     },
     {
-      text: 'The animals? I only wash them. What they do upstairs is their business.',
+      text: 'The towel animals? I only wash them. What they do upstairs is their own business.',
       when: m => m.seen('towelAnimals'),
     },
     {
-      text: 'If you turn green: forty degrees, and no spin.',
+      text: "That green on your hand won't wash out. I've tried everything in here. But pay for something, anything, and it's gone in a second.",
       when: m => m.bitten,
     },
     {
-      text: 'I have washed the sea out of four hundred bathrobes. It is in the drum now. It wants out.',
-      when: m => m.seen('rogueWave'),
+      text: 'I washed the sea out of four hundred bathrobes and found a crab. He helps me fold now.',
+      when: m => m.afterWave,
     },
     {
-      text: 'They hand in nothing to wash. They wear the same thing every day, and they love it.',
+      text: "The happy guests never send me any laundry. They'd wear the same shirt forever, and love it.",
       when: m => m.zombies > 0,
     },
     {
-      text: 'We are open all night. That is when it gets busy.',
+      text: "We're open all night. That's when it gets busy.",
       when: m => m.clock > timeAt(20),
     },
     {
-      text: 'The two from deck 11 came to see me. They had never been inside. I have had to bake again.',
+      text: "Thanks to you, the two from deck 11 invite guests so nicely now. I'm expecting a full house tonight, so I'm baking extra cookies.",
       when: m => m.flag('done:invite'),
     },
   ],
   stoker: [
-    { text: 'Every hot shower up there is me. It has never been in a review.' },
     {
-      text: 'It is warm in here. It is warm in here in January. I have never owned a coat.',
+      text: 'Every hot shower upstairs is thanks to me. Not one review has ever mentioned it.',
     },
     {
-      text: 'That gauge has been in the red since we left. So I painted some more red.',
+      text: "It's warm in here. It's warm in here in January. I've never owned a coat.",
     },
     {
-      text: 'I talk to the boilers. They hiss. It is more than I got from my brother.',
+      text: 'That gauge has been in the red since we left. It ran out of red, so I painted some more.',
     },
     {
-      text: 'A boiler makes its own light, if you let it. Do not let it.',
+      text: "I talk to the boilers, and they hiss back. That's more than I ever got from my brother.",
+    },
+    {
+      text: "A boiler will light up the whole room, if you let it. Don't let it.",
       when: m => m.dark,
     },
     {
-      text: 'The ice knocked. I said come in, please, it is so warm. It thought about it.',
+      text: "I heard the iceberg knock, so I said come on in, it's nice and warm. Good thing it didn't.",
       when: m => m.seen('iceberg'),
     },
     {
-      text: 'The pressure went up. Then all of us went up.',
-      when: m => m.seen('rogueWave'),
+      text: 'When that wave hit, the pressure went up. Then the boilers went up. Then I did. We came down in a different order.',
+      when: m => m.afterWave,
     },
     {
-      text: 'They need hot water up there, and they need soap. I can only do the one.',
+      text: 'They need hot water and soap up there. I can do the hot water, but the soap is up to you.',
       when: m => isCodeRed(m.outbreak),
     },
     {
-      text: 'Nobody has showered up there since lunch. They say that they are fine as they are.',
+      text: 'The happy guests have stopped showering, so I had hot water left over. I made four hundred gallons of tea.',
       when: m => m.zombies > 0,
     },
     {
-      text: 'You are not crew. It is all right. I have not seen a face in here since spring.',
+      text: "You're not crew, are you? That's all right. I haven't seen a face down here since spring.",
       when: m => m.suspicion < 60,
     },
   ],
   judy: [
     {
-      text: 'I went to find my wife. I thought: where do towels come from? They gave me an apron.',
+      text: 'My wife went to get a towel and never came back. I came down here to look for her, and they gave me an apron.',
     },
     {
-      text: 'I always turn left. So does she. I have drawn it. It is two circles.',
+      text: "My wife and I both always turn left. I drew a map of it once, and it's two circles that never touch.",
     },
     {
-      text: 'We met in a revolving door. It took most of an afternoon.',
+      text: 'I met my wife in a revolving door. It took most of an afternoon.',
     },
     {
-      text: 'I know that she is aboard. I have washed her pillowcase twice.',
+      text: "I know my wife's still on this ship. I've washed her pillowcase twice.",
     },
     {
-      text: 'She will have found the buffet by now. Everybody who is lost finds the buffet.',
+      text: "Everybody who's lost on this ship ends up at the buffet. By now, my wife must have been there twice.",
       when: m => m.clock > timeAt(15),
     },
     {
-      text: 'I turned right once, in the dark. I met a wall. So that is what it is like.',
+      text: 'Nobody can see me in the dark, so I tried turning right for once. I walked into a wall. Never again.',
       when: m => m.dark,
     },
     {
-      text: 'The whole ship turned right today. I felt it. So it can be done.',
+      text: "The whole ship turned right today, and then we hit an iceberg. I'm just saying. I always turn left.",
       when: m => m.seen('iceberg'),
     },
     {
-      text: 'If she is one of them, look for the one who walks in a circle.',
+      text: "If my wife's one of those happy guests, you can't miss her. She'll be the one walking in circles.",
       when: m => m.zombies > 0,
     },
     {
-      text: 'Midnight, at the stairs. We have never had a plan before. I have told all the washers.',
+      text: "Five to midnight, at the stairs. My wife and I have never had a plan before. I've told all the washing machines.",
       when: m => m.flag('done:judy'),
     },
   ],

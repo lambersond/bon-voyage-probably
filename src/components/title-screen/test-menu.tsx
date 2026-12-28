@@ -37,11 +37,11 @@ export function TestMenu({ ship }: Readonly<{ ship?: string }>) {
       <section className='sheet mt-4 p-3 sm:p-4'>
         <h2 className='heading text-xs text-maroon'>Beta test</h2>
         <p className='mt-2'>
-          A random ship for you alone, and another one each time. Nothing here
-          is ranked or sent, and your real voyage stays where you left it.
+          A random ship just for you, and a different one each time. Nothing
+          here is ranked or sent, and your real voyage stays where you left it.
         </p>
         <p className='mt-2'>
-          Something looks wrong? Tell us the number of the ship. It is in the
+          Something looks wrong? Tell us the ship&apos;s code. It&apos;s in the
           menu and on the final bill.
         </p>
       </section>

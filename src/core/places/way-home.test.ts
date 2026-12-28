@@ -30,7 +30,7 @@ describe('the way home', () => {
       return [wayHome(onDeck(12, seed).state)!.hint, minutes]
     })
     for (const [hint, minutes] of ways) {
-      expect(hint).toBe(`The way home. It is ${minutes} minutes away`)
+      expect(hint).toBe(`The way home. It's ${minutes} minutes away`)
     }
   })
 
@@ -44,8 +44,8 @@ describe('the way home', () => {
         const player = { ...state.player, ...spot }
         return wayHome({ ...state, player }, HOME)?.hint ?? []
       })
-    expect(hints).toContain('The way home. It is 1 minute away')
-    expect(hints).toContain('The way home. It is 9 minutes away')
+    expect(hints).toContain("The way home. It's 1 minute away")
+    expect(hints).toContain("The way home. It's 9 minutes away")
     expect(hints.filter(hint => hint.includes(' 1 minutes'))).toEqual([])
   })
 

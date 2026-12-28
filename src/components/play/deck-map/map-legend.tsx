@@ -61,7 +61,7 @@ export function MapLegend({
             <span className='block font-bold'>{room.name}</span>
             <span className='text-slate'>
               {purposeOf(room)}
-              {!isSeen(room) && ', not seen'}
+              {!isSeen(room) && ', not seen yet'}
             </span>
           </span>
         </li>

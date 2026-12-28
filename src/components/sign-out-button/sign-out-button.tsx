@@ -31,7 +31,7 @@ export function SignOutButton() {
       </button>
       {failed && (
         <p role='alert' className='text-sm text-maroon'>
-          That did not work. Try again.
+          That didn&apos;t work. Try again.
         </p>
       )}
     </div>

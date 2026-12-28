@@ -35,14 +35,18 @@ describe('germs in shared rooms', () => {
       germs: 480,
       isClean: false,
     })
-    expect(warnings).toContain('Your hands feel busy. Find soap.')
+    expect(warnings).toContain(
+      'There are more germs on your hands now than guests on this ship. Find soap.',
+    )
     expect(germs).toBeGreaterThan(700)
     expect(germs).toBeLessThan(1000)
   })
 
   it('hardly stick to clean hands', () => {
     const { warnings, germs } = anHourAmongPeople({ germs: 0, isClean: true })
-    expect(warnings).not.toContain('Your hands feel busy. Find soap.')
+    expect(warnings).not.toContain(
+      'There are more germs on your hands now than guests on this ship. Find soap.',
+    )
     expect(germs).toBeLessThanOrEqual(60)
   })
 })

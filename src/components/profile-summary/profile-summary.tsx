@@ -27,7 +27,7 @@ export function ProfileSummary({ profile }: Readonly<{ profile: Profile }>) {
         <p className='mt-2'>
           None yet.{' '}
           <Link className='link' href='/play'>
-            Go and have one
+            Go take one
           </Link>
           .
         </p>
@@ -42,8 +42,8 @@ export function ProfileSummary({ profile }: Readonly<{ profile: Profile }>) {
                 <p className='font-bold'>{run.epitaph}</p>
                 <p className='text-sm text-slate'>
                   {outcomeName(run.outcome)}
-                  {run.cause && `: ${causeName(run.cause)}`}. {run.goalsDone}{' '}
-                  goals. {run.mode === 'daily' ? 'Daily' : 'Free'},{' '}
+                  {run.cause && `: ${causeName(run.cause)}`}. Goals done:{' '}
+                  {run.goalsDone}. {run.mode === 'daily' ? 'Daily' : 'Random'},{' '}
                   {formatDate(run.finishedAt)}
                 </p>
               </div>

@@ -43,7 +43,9 @@ async function run({ check, visit }: Tools) {
   check('a reload loses nothing', isSame(await readState(page), first))
 
   await page.getByRole('button', { name: 'Menu' }).click()
-  await page.getByRole('button', { name: 'Save and go to the title' }).click()
+  await page
+    .getByRole('button', { name: 'Save and go to the title screen' })
+    .click()
   const second = await boardRandom(page, true)
   check('each voyage has another ship', second.seed !== first.seed)
 

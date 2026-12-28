@@ -84,28 +84,34 @@ function lights(c: Ctx) {
   if (has(c, 'dark') && c.s.clock >= c.y.darkUntil) {
     setCondition(c, 'dark', false)
     part(c, 'glowStick')
-    toast(c, 'The lights are back. Everyone looks away.')
+    toast(
+      c,
+      'The lights are back on. Several people quickly put something back.',
+    )
   }
 }
 
 function announce(c: Ctx) {
   const { clock } = c.s
   if (clock === SUN.from) {
-    toast(c, 'The sun is out. The open deck will dry you out.')
+    toast(
+      c,
+      'The sun is out. On the open deck, you now get thirsty twice as fast.',
+    )
   }
-  if (clock === BEDTIME) toast(c, 'You may go to bed now, and end the day.')
+  if (clock === BEDTIME) toast(c, 'You can go to bed now and end the day.')
   if (clock === timeAt(22)) {
     later(c, {
       text: {
         speaker: SHIP_SPEAKERS,
         pages: [
-          'It is 10 PM. Cabins lock at midnight. Please be in yours.',
+          "It's 10 PM. Cabins lock at midnight. Please be in yours.",
           c.s.stats.suspicion >= 50
-            ? 'Guests with a file who are found outside will be tidied up.'
-            : 'Guests found outside are left where they are, and billed. Guests with a file are tidied up.',
+            ? 'Suspicious guests who are out after midnight will be taken care of. We know who you are.'
+            : 'Guests found outside their cabins are left where they are, and billed. Suspicious guests are taken care of.',
           ...(zombiesOf(c.s.ship).length > 0
             ? [
-                'Final bills go under every door at midnight. After that we expect no satisfied guests.',
+                "Final bills go under every door at midnight. After that, we don't expect any satisfied guests.",
               ]
             : []),
         ],

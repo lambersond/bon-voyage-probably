@@ -53,8 +53,8 @@ const rule: Rule = {
 const scene: SceneFn = c => ({
   incident: 'publicVomiting',
   pages: [
-    'Ahead of you, a man in a visor stops, thinks, and is sick.',
-    'It covers the corridor. It is quite thorough.',
+    'Up ahead, a man in a visor stops, thinks, and throws up.',
+    'It covers the whole corridor. He was very thorough.',
   ],
   choices: [
     {
@@ -68,7 +68,7 @@ const scene: SceneFn = c => ({
     },
     {
       label: 'Wait for the mop',
-      hint: '20 minutes, quite safe',
+      hint: '20 minutes, and perfectly safe',
       disabled: c.y.urgent !== undefined,
       run: q => {
         pass(q, 20)
@@ -76,13 +76,13 @@ const scene: SceneFn = c => ({
         say(
           q,
           npcName(q, 'steward'),
-          'All done. I used soap. I used all of the soap.',
+          'All done. I used soap. I used all the soap.',
         )
       },
     },
     {
       label: 'Go another way',
-      hint: 'It stays there for an hour. Do not step in it',
+      hint: "It'll be there for an hour. Don't step in it",
       run: q => toast(q, 'You turn around with dignity.'),
     },
   ],

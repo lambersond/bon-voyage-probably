@@ -50,7 +50,11 @@ export const LEADS: readonly Role[] = [
     sprite: 'clerk',
     staff: true,
     rooms: ['shop'],
-    names: ['Merrill at the till', 'Bunty at the till', 'Osric at the till'],
+    names: [
+      'Merrill at the register',
+      'Bunty at the register',
+      'Osric at the register',
+    ],
   },
   {
     id: 'security',
@@ -94,7 +98,12 @@ export const EXTRAS: readonly Role[] = [
   extra('widow', 'passengerA', ['bar', 'theatre'], 'Mrs. Pomfret-Hale'),
   extra('expert', 'passengerD', ['outerDeck', 'pool'], 'Doug, 41st cruise'),
   extra('honeymoon', 'passengerB', ['cabin', 'corridor'], 'Newlywed Todd'),
-  extra('influencer', 'passengerA', ['pool', 'outerDeck'], 'Zaylee, 900 fans'),
+  extra(
+    'influencer',
+    'passengerA',
+    ['pool', 'outerDeck'],
+    'Zaylee, 900 followers',
+  ),
   extra('lawyer', 'passengerD', ['bar', 'buffet'], 'Ms. Strake, attorney'),
   extra('buffeteer', 'passengerC', ['buffet'], 'Big Ron, plate six'),
   extra('birder', 'passengerC', ['outerDeck'], 'Mr. Wick, birder'),
@@ -119,7 +128,12 @@ export const PEOPLE_BELOW: Record<number, readonly Role[]> = {
       ['corridor', 'cabin'],
       'Hattie, light sleeper',
     ),
-    extra('window', 'passengerD', ['cabin', 'corridor'], 'Mr. Voss, sea view'),
+    extra(
+      'window',
+      'passengerD',
+      ['cabin', 'corridor'],
+      'Mr. Voss, ocean view',
+    ),
   ],
   11: [
     {
@@ -142,9 +156,9 @@ export const PEOPLE_BELOW: Record<number, readonly Role[]> = {
       staff: true,
       rooms: ['mess'],
       names: [
-        'Gus, one of the two',
-        'Abner, one of the two',
-        'Moss, one of the two',
+        'Gus, the smiling one',
+        'Abner, the smiling one',
+        'Moss, the smiling one',
       ],
     },
   ],
@@ -161,7 +175,7 @@ export const PEOPLE_BELOW: Record<number, readonly Role[]> = {
       sprite: 'deckhand',
       staff: true,
       rooms: ['corridor'],
-      names: ['Gideon, stores', 'Prue, stores', 'Mr. Ledger, stores'],
+      names: ['Gideon, inventory', 'Prue, inventory', 'Mr. Ledger, inventory'],
     },
     extra('stowaway', 'passengerC', ['stores', 'corridor'], 'Gil, not here'),
   ],
@@ -192,7 +206,7 @@ export const PEOPLE_BELOW: Record<number, readonly Role[]> = {
       names: ['Old Wallace, boilers', 'Old Nell, boilers'],
     },
     {
-      ...extra('judy', 'passengerA', ['laundry'], 'Judy, out for Trudy'),
+      ...extra('judy', 'passengerA', ['laundry'], 'Judy, looking for Trudy'),
       follows: 'lost',
     },
   ],

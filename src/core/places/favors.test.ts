@@ -72,7 +72,7 @@ describe('what somebody has lost', () => {
     const { roomId } = favorsOf(p.state)[0]!
     const { name } = p.state.ship.rooms.find(r => r.id === roomId)!
     p.state = { ...p.state, bag: ['pillow'] }
-    expect(visit(p, p.npc('rival')).said).toContain(`traced to ${name}`)
+    expect(visit(p, p.npc('rival')).said).toContain(name)
     p.state = { ...p.state, bag: ['pillow', 'towel'] }
     const { said } = visit(p, p.npc('rival'))
     expect(said).toBe('Is that what I think it is?')
@@ -139,7 +139,7 @@ describe('what somebody has lost', () => {
     const p = withZombie(dayWith('towel', { bag: ['towel'] }), 'rival')
     const { said } = visit(p, p.npc('rival'))
     // They say thanks before the ship says that nobody is left like that.
-    expect(said).toMatch(/They are well.*It is DAMP.*back to its usual level/)
+    expect(said).toMatch(/They're cured.*It's DAMP.*back to its usual level/)
     expect(p.npc('rival')[0]!.undead).toBe('cured')
     expect(statusOf(p, 'towel')).toBe('done')
   })
@@ -179,7 +179,7 @@ describe('keys', () => {
     })
     // Now they know who it was.
     const later = Array.from({ length: 9 }, () => visit(p, p.npc('widow')).said)
-    expect(later.join(' ')).not.toContain('Somebody has been in my cabin')
+    expect(later.join(' ')).not.toContain('Somebody was in my cabin')
   })
 
   it('are no reason to mention what nobody has seen', () => {
@@ -271,7 +271,9 @@ describe('gifts', () => {
       const { answers, offered, said } = giveAll(p, id)
       expect(said).toContain(GIFTS[id]!.excuse)
       expect(offered.filter(label => label === answers[0])).toHaveLength(1)
-      expect(said).toContain('Here is $45. They will say you should not have.')
+      expect(said).toContain(
+        'Here\'s $45. Everybody back home will say, "You shouldn\'t have."',
+      )
       expect(p.state.bag).toHaveLength(2)
       expect(p.state.stats.money).toBe(money + 45)
       expect(statusOf(p, id)).toBe('done')
@@ -283,7 +285,9 @@ describe('gifts', () => {
     const sys = { ...sysOf(p.state), flags: { mateSick: 1 } }
     p.state = { ...p.state, sys }
     const { said } = giveAll(p, 'mateGifts')
-    expect(said).toContain('Put them next to the bucket. Not in the bucket.')
+    expect(said).toContain(
+      'Put the gifts next to the bucket. NOT in the bucket.',
+    )
   })
 })
 
@@ -307,6 +311,8 @@ describe('a thing in the cabin of somebody else', () => {
     visit(p, inside)
     expect(p.state.bag).toEqual(['keys', inside[0]!.item])
     expect(p.state.stats.suspicion).toBe(suspicion + 10)
-    expect(toasts(p)).toContain("It was somebody else's. They will say so.")
+    expect(toasts(p)).toContain(
+      "That was somebody else's. They're going to report it.",
+    )
   })
 })

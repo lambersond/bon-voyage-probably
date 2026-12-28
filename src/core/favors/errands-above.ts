@@ -6,7 +6,7 @@ export const ERRANDS_ABOVE: Record<string, ErrandDef> = {
   plate: {
     deck: 11,
     label: "The chef's lunch",
-    call: 'My lunch is on deck 11. I never eat up here. I know the cook.',
+    call: 'My lunch is down on deck 11. I never eat what we serve up here. I know the chef.',
     notice:
       'THE CHEF HAS NOT EATEN HERE TODAY: Do not read anything into this.',
     friendsAfter: 2,
@@ -14,15 +14,15 @@ export const ERRANDS_ABOVE: Record<string, ErrandDef> = {
       {
         npc: 'cook',
         pages: [
-          'The crew cook keeps a plate for me, on deck 11. Down there they use salt.',
-          'I cannot go myself. People would see me enjoy it.',
+          'The crew cook keeps a plate of lunch for me, down on deck 11. They use salt down there. And vegetables.',
+          "Would you get it for me? If the guests saw me enjoying my food, they'd ask questions.",
         ],
         answers: [
           {
-            label: 'Fetch the plate',
-            hint: 'Below deck 10 the crew will notice you',
+            label: 'Go get the plate',
+            hint: 'The crew gets suspicious below deck 10',
             reply: [
-              'Take the stairs. If anybody asks, you are lost. You have the face for it.',
+              "Take the stairs. If anybody asks, you're lost. You've got the face for it.",
             ],
           },
           NOT_TODAY,
@@ -30,17 +30,19 @@ export const ERRANDS_ABOVE: Record<string, ErrandDef> = {
       },
       {
         npc: 'messcook',
-        todo: 'Fetch the plate from {who}',
+        todo: "Get the chef's plate from {who}",
         pages: [
-          'For the chef? Came down once, and asked what that smell was. It was food.',
+          'For the chef? The poor thing came down here once and asked me what that smell was. It was food.',
           'Here. Keep it level.',
         ],
         answers: [
           {
             label: 'Take the covered plate',
-            hint: 'It is heavy, in a good way',
+            hint: "It's heavy, in a good way",
             gets: 'plate',
-            reply: ['Say that the white stuff is salt. Say it slowly.'],
+            reply: [
+              'If the chef asks, the white stuff is called salt. Say it slowly.',
+            ],
           },
         ],
       },
@@ -50,12 +52,12 @@ export const ERRANDS_ABOVE: Record<string, ErrandDef> = {
         pages: ['Do I smell an onion? A real one?'],
         answers: [
           {
-            label: 'Give the covered plate',
-            hint: 'It is still warm',
+            label: 'Give the chef the covered plate',
+            hint: "It's still warm",
             gives: 'plate',
             reply: [
-              'Real food. I will eat it behind the fridge. If the guests see it, they will all want some.',
-              'Here. It is what I save by not eating here.',
+              "Real food. I'll eat it behind the fridge. If the guests see it, they'll all want some.",
+              'Here, take this. I never eat my own cooking, so I save a fortune on stomach pills.',
             ],
           },
         ],
@@ -66,25 +68,25 @@ export const ERRANDS_ABOVE: Record<string, ErrandDef> = {
   manual: {
     deck: 11,
     label: 'The towel manual',
-    call: 'I can only fold a swan. The book with the other animals is on deck 11.',
+    call: 'I can only fold swans. The book with the other towel animals is on deck 11.',
     notice:
-      'MISSING: One towel manual. Until it is back, every animal is a swan. Please act surprised.',
+      'LOCKED IN A CABIN: One towel manual. Until we get it out, every towel animal will be a swan. Please act surprised.',
     friendsAfter: 2,
     thing: { prop: 'locker', room: 'bunks', isLocked: true },
     steps: [
       {
         npc: 'steward',
         pages: [
-          'I have folded nine swans today. Two were meant to be a monkey. There is a manual for the rest.',
-          'It is in my cabin, on deck 11. My key is in there with it. This fork opens it. I cannot leave. I have started a swan.',
+          "I've folded nine towel swans today. Two of them were supposed to be monkeys. I need my manual.",
+          "It's locked in my cabin on deck 11, and so is my key. This fork opens the door. I'd go, but I'm in the middle of a swan.",
         ],
         answers: [
           {
             label: 'Take the fork',
-            hint: 'Below deck 10 the crew will notice you',
+            hint: 'The crew gets suspicious below deck 10',
             gets: 'fork',
             reply: [
-              'Listen to each pin before you push it. They are like guests. Every one of them has a complaint.',
+              'Listen to each pin in the lock before you push it. Pins are like guests. Every one has a different complaint.',
             ],
           },
           NOT_TODAY,
@@ -94,30 +96,32 @@ export const ERRANDS_ABOVE: Record<string, ErrandDef> = {
         todo: 'Find the towel manual in the locker {where}',
         locked: 'The bent fork opens the door. The manual is {where}',
         pages: [
-          'TOWELS, A GUIDE. Page one is the swan. After that, somebody has torn out the pages. From the inside.',
-          'One sentence is underlined: NEVER FOLD TWO THAT CAN SEE EACH OTHER.',
+          'TOWELS: A GUIDE. Page one is the swan. The pages with the other animals are ripped out. From the inside.',
+          'One sentence is underlined: NEVER FOLD TWO ANIMALS THAT CAN SEE EACH OTHER.',
         ],
         answers: [
           {
             label: 'Take the towel manual',
             hint: 'Hold it shut',
             gets: 'manual',
-            reply: ['It is warm. Something in it moves over, to make room.'],
+            reply: [
+              'The book is warm. Something inside it rolls over and goes back to sleep.',
+            ],
           },
         ],
       },
       {
         npc: 'steward',
         todo: 'Take the towel manual up to {who}',
-        pages: ['You have it! Give it here. Slowly. They are all looking.'],
+        pages: ['You found it! Hand it over. Slowly. The swans are watching.'],
         answers: [
           {
-            label: 'Give the towel manual',
+            label: 'Give the steward the towel manual',
             hint: 'With both hands',
             gives: 'manual',
             reply: [
-              'One swan. That is all it ever said. Then who folded the monkey? No. Do not turn around.',
-              'Take this. Leave the door open when you go. They like that.',
+              "There's only the swan in this book. So who folded the monkey behind you? No. Don't turn around.",
+              'Here, take this. And be nice to the swan in your cabin. Swans talk.',
             ],
           },
         ],
@@ -136,24 +140,24 @@ export const ERRANDS_ABOVE: Record<string, ErrandDef> = {
       prop: 'shelf',
       room: 'stores',
       name: 'Paris',
-      sign: 'Locked. PARIS, says the door. Somebody has added: WISH YOU WERE HERE.',
+      sign: 'Locked. The sign says PARIS. Under it, somebody wrote WISH YOU WERE HERE.',
       isLocked: true,
     },
     steps: [
       {
         npc: 'cook',
         pages: [
-          'I trained in Paris. Paris is a storeroom on deck 12. The door fell shut behind me.',
-          'I went in as a waiter. Forty minutes later I came out as a chef. I had had time to think.',
-          'My diploma is still in there. The door only opens for a fork. This is the fork.',
+          'I trained in Paris. Paris is a storeroom on deck 12. The door locked behind me.',
+          'I went in as a waiter. Forty minutes later, I came out as a chef. I had a lot of time to think.',
+          "My diploma is still in there. Could you go get it? The door's locked, but this fork opens it.",
         ],
         answers: [
           {
             label: 'Take the fork',
-            hint: 'Below deck 10 the crew will notice you',
+            hint: 'The crew gets suspicious below deck 10',
             gets: 'fork',
             reply: [
-              'Do not rush it. Each pin will tell you what it wants. It is exactly like eggs.',
+              "Don't rush the lock. Listen to each pin. It's like taking egg orders: every one is different.",
             ],
           },
           NOT_TODAY,
@@ -164,15 +168,15 @@ export const ERRANDS_ABOVE: Record<string, ErrandDef> = {
         locked: 'The bent fork opens the door. The diploma is {where}',
         pages: [
           'Flour, up to the ceiling. There are forty scratches in the wall, one for each minute.',
-          'Next to the last one hangs an empty flour bag. It says DIPLOMA, in gravy.',
+          'Next to the last scratch hangs an empty flour bag. It says DIPLOMA, in gravy.',
         ],
         answers: [
           {
             label: 'Take the diploma',
-            hint: 'It is signed by whoever opened the door',
+            hint: 'Signed by the person who let the chef out',
             gets: 'diploma',
             reply: [
-              'It says that the holder has survived Paris. It smells of Sunday.',
+              'It says the chef survived forty minutes in Paris. With honors.',
             ],
           },
         ],
@@ -180,16 +184,18 @@ export const ERRANDS_ABOVE: Record<string, ErrandDef> = {
       {
         npc: 'cook',
         todo: 'Take the diploma up to {who}',
-        pages: ['You have been to Paris! Is it still dark? Is the flour well?'],
+        pages: [
+          "You've been to Paris! Is it still dark in there? How's the flour?",
+        ],
         answers: [
           {
-            label: 'Give the diploma',
+            label: 'Give the chef the diploma',
             hint: 'Hold it by the dry corner',
             gives: 'diploma',
             health: 12,
             reply: [
-              'It goes over the stove. Whoever asks where I trained can ask the wall.',
-              'Sit down, you eat for nothing today. No, not from there. That is for the guests.',
+              "It's going right over the stove. If anybody asks, I trained in Paris. It's not even a lie.",
+              "Sit down and eat, it's on me. No, not from the buffet. That's for the guests. And take this, too.",
             ],
           },
         ],
@@ -200,7 +206,7 @@ export const ERRANDS_ABOVE: Record<string, ErrandDef> = {
   form: {
     deck: 12,
     label: 'One guest too many',
-    call: 'One, two ... no. One too many again. Every morning, since March.',
+    call: "I count the guests every morning. Since March, there's been one too many.",
     notice:
       'TO THE GUEST WHO IS NOT ON THE LIST: Please come and sign that you are not here.',
     friendsAfter: 2,
@@ -208,16 +214,16 @@ export const ERRANDS_ABOVE: Record<string, ErrandDef> = {
       {
         npc: 'muster',
         pages: [
-          'I have one guest more than is on my list. There is a form for that. Form 12-B, Proof of Absence.',
-          'They only have to sign that they are not here. Nobody has ever seen them. Try deck 12.',
+          "There's one more guest on this ship than on my list. Luckily, there's a form for that. Form 12-B, Proof of Absence.",
+          "Find that guest, and have them sign that they're not here. Nobody's ever seen them. Try deck 12.",
         ],
         answers: [
           {
             label: 'Take the form',
-            hint: 'Below deck 10 the crew will notice you',
+            hint: 'The crew gets suspicious below deck 10',
             gets: 'form',
             reply: [
-              'In block letters, please. If nobody is there, leave a note.',
+              "Block letters, please. And if nobody's there, have them sign it anyway.",
             ],
           },
           NOT_TODAY,
@@ -225,18 +231,18 @@ export const ERRANDS_ABOVE: Record<string, ErrandDef> = {
       },
       {
         npc: 'stowaway',
-        todo: 'Find the guest who is not there, {where}',
+        todo: "Find the guest who isn't there, {where}",
         pages: [
-          'Did the muster officer send you? No? Good. What is that in your hand?',
+          "You can't see me. I'm not here. Wait, is that a form from the muster officer?",
         ],
         answers: [
           {
-            label: 'Give Form 12-B',
-            hint: 'There is a box for the date of arrival',
+            label: 'Give Gil the form',
+            hint: "There's even a box for the date of arrival",
             gives: 'form',
             reply: [
-              'Proof that I am not here! In writing! I have wanted that for months.',
-              'I will send it up with the towels. Take this. It fell out of a suitcase.',
+              "Proof that I'm not here! In writing! I've wanted that for months.",
+              "I'll sign it and send it up with the towels. Take this. It fell out of a suitcase.",
             ],
           },
         ],
@@ -247,23 +253,23 @@ export const ERRANDS_ABOVE: Record<string, ErrandDef> = {
   applause: {
     deck: 14,
     label: 'Applause from the wall',
-    call: 'Somebody claps after every song. It is not the audience. We have checked the audience.',
+    call: "Somebody claps after every song. It isn't the audience. We checked the audience.",
     notice:
-      'WANTED: Whoever claps in the wall during the show. You are not in trouble. You are early.',
+      'WANTED: The person who claps inside the wall during our show. You are not in trouble. We just want to know what you liked.',
     friendsAfter: 2,
     steps: [
       {
         npc: 'band',
         pages: [
-          'It comes out of the pipe behind the drums. It is always the same person. They mean it.',
-          'Find out who it is. And ask if they would like a seat.',
+          "After every song, clapping comes out of the pipe behind the drums. It's always the same person, and they sound like they mean it.",
+          "Could you find out who it is? And ask if they'd like a seat. We have plenty of empty ones.",
         ],
         answers: [
           {
             label: 'Follow the pipe',
-            hint: 'It goes down to deck 14. They will notice you there',
+            hint: 'It goes down to deck 14. The crew gets suspicious fast there',
             reply: [
-              'If they ask for a tenth song, say no. Say it nicely. We have never been asked.',
+              "If they ask for one more song, say no, but be nice. We only know nine. Nobody's ever wanted a tenth.",
             ],
           },
           NOT_TODAY,
@@ -271,10 +277,10 @@ export const ERRANDS_ABOVE: Record<string, ErrandDef> = {
       },
       {
         npc: 'engineer',
-        todo: 'Find out who is clapping. The pipe ends {where}',
+        todo: "Find out who's clapping. The pipe ends {where}",
         pages: [
-          'Clapping? That is me. When they stop playing, she stops running. So I clap, and they start again.',
-          'We have crossed an ocean on encores. My hands are sore. Would you?',
+          "The clapping? That's me. When the band stops playing, the engine stops running. So I clap until they start again.",
+          "We've crossed a whole ocean on encores. My hands are sore. Could you take over for a bit?",
         ],
         answers: [
           {
@@ -283,40 +289,40 @@ export const ERRANDS_ABOVE: Record<string, ErrandDef> = {
             minutes: 5,
             flag: 'clapped',
             reply: [
-              'Louder. There. She goes a little faster. You have the hands of an engineer.',
+              "Louder. There, the engine's picking up speed. You have the hands of an engineer.",
             ],
             sight:
-              'The pipe takes it up. Far above you, a trumpet takes a bow.',
+              'The clapping goes up the pipe. Far above you, a trumpet player takes a bow.',
           },
           {
             label: 'Keep your hands in your pockets',
             hint: 'You found out what you came for',
             reply: [
-              'No? Then tell them to play something long. Tell them to play all of it.',
+              'No? Then tell the band to play something long. And to play all of it.',
             ],
           },
         ],
       },
       {
         npc: 'band',
-        todo: 'Bring the name of the fan to {who}',
+        todo: 'Report back on the clapping to {who}',
         pages: ['Well? Who is it? Is it a critic?'],
         answers: [
           {
-            label: 'Say that they have a fan down there',
-            hint: 'It is nearly true',
+            label: "Say there's a fan down there",
+            hint: "It's almost true",
             flag: 'fan',
             reply: [
-              'A fan, in an engine room? They will have dozens of those.',
-              'Oh. That kind. We have never had that kind. Here, take this. We feel rich.',
+              'A fan? In an engine room? They must have dozens of those.',
+              "Oh. That kind of fan. We've never had one of those. Here, take this. Today we feel rich.",
             ],
           },
           {
-            label: 'Say why the Chief is clapping',
-            hint: 'They will never dare to stop again',
+            label: 'Say the engine runs on their music',
+            hint: "They'll never dare to stop again",
             reply: [
-              'If we stop, the ship stops? So that is why nobody ever told us to.',
-              'I would have asked for more than soup. Here, take this. We will not have time to spend it.',
+              "If we stop, the ship stops? So that's why nobody ever told us to stop.",
+              "We keep this whole ship moving, and they pay us in soup? Here, take what's in the swear jar. It'll be full again in a minute.",
             ],
           },
         ],
@@ -327,23 +333,23 @@ export const ERRANDS_ABOVE: Record<string, ErrandDef> = {
   birthday: {
     deck: 14,
     label: "The engineer's birthday",
-    call: 'Can you keep a secret? It is 50 years old today.',
+    call: 'Can you keep a secret? The chief engineer turns 50 today.',
     notice:
-      'HAPPY BIRTHDAY to the engineer, who cannot read this. You are down there.',
+      'HAPPY BIRTHDAY to the chief engineer, who never comes up here to read this. Could somebody go down to the engine room and say it?',
     friendsAfter: 2,
     steps: [
       {
         npc: 'steward',
         pages: [
-          'The engineer turns 50 today. Everybody has signed the card. Nobody wants to go down there.',
-          'Would you take it to deck 14? You have a file already. It will not show.',
+          'Everybody signed a card for the chief engineer, who turns 50 today. Nobody wants to take it down there.',
+          "Would you take it down to deck 14? Guests aren't allowed there, so it'll be a real surprise.",
         ],
         answers: [
           {
             label: 'Take the card',
-            hint: 'Deck 14 is the bottom. They will notice you there',
+            hint: 'Deck 14 is the bottom. The crew gets suspicious fast there',
             gets: 'card',
-            reply: ['Do not sing. The boilers join in.'],
+            reply: ["Don't sing down there. The boilers join in."],
           },
           NOT_TODAY,
         ],
@@ -352,16 +358,16 @@ export const ERRANDS_ABOVE: Record<string, ErrandDef> = {
         npc: 'engineer',
         todo: 'Take the birthday card down to {who}',
         pages: [
-          'It is my birthday. Nobody has said a word. I can hear them not saying it.',
+          "It's my birthday. Nobody's said a word. I can hear them not saying it.",
         ],
         answers: [
           {
-            label: 'Give the birthday card',
-            hint: 'It says 50. It says it quite loudly',
+            label: 'Give the engineer the birthday card',
+            hint: 'It says 50 in very loud glitter',
             gives: 'card',
             reply: [
               'Fifty. The engines are fifty-two. Nobody ever brings THEM a card.',
-              'There is money in it. What would I buy down here? You have it. I will keep the envelope.',
+              "There's money in here, but what would I buy on deck 14? You take it. I'll keep the envelope. It's so clean.",
             ],
           },
         ],
@@ -372,49 +378,49 @@ export const ERRANDS_ABOVE: Record<string, ErrandDef> = {
   judy: {
     deck: 14,
     label: 'A wife who turns left',
-    call: 'Have you seen my wife? She went to look for me. I was right here, several times.',
-    notice: 'LOST: One wife. Answers to Judy. Turns left.',
+    call: 'Have you seen my wife? She went to look for me, and I was right here. Several times.',
+    notice: 'LOST: One wife. Answers to Judy. Always turns left.',
     friendsAfter: 2,
-    wake: 'She looks at the clean towel. It is what she went out for. It all comes back. She is well, and lost.',
+    wake: "Trudy looks at the clean towel. That's what she went out for! It all comes back to her. She's cured, and lost again.",
     steps: [
       {
         npc: 'lost',
         pages: [
-          'My wife went to ask where the towels come from. I said that I would wait. Then I went for a towel.',
-          'We both always turn left, you see. So we never meet. Tell her that I am standing still.',
+          "On day one, I went to get a towel. My wife Judy went looking for me, down where the towels come from. Now we're both lost.",
+          "We both always turn left, so we never meet. Could you find her and tell her I'm standing still?",
         ],
         answers: [
           {
             label: 'Look for Judy',
-            hint: 'Towels come from deck 14. They will notice you there',
-            reply: ['I will be right here. Or a bit to the left.'],
+            hint: 'Towels come from deck 14. The crew gets suspicious fast there',
+            reply: ["I'll be right here. Or a little to the left."],
           },
           NOT_TODAY,
         ],
       },
       {
         npc: 'judy',
-        todo: 'Judy went to see where the towels come from. Look {where}',
+        todo: 'Find Judy {where}. She went there to look for Trudy',
         pages: [
-          'Trudy is standing still? She never stands still. She told me so herself, going past.',
-          'Good. Tell her that I am standing still, too.',
+          "Trudy's standing still? She never stands still. In our wedding photos, she's a blur.",
+          "Good. Then tell her I'm standing still, too.",
         ],
         answers: [
           {
-            label: 'Say that one of them has to move',
-            hint: 'Two people who both wait will wait',
+            label: 'Say one of them has to move',
+            hint: "If they both wait, they'll wait forever",
             gets: 'cleanTowel',
             reply: [
-              'Then it had better be me. Midnight, at the stairs. She is to stand still. STILL.',
-              'And give her this. She went out for it on day one.',
+              'Then it had better be me. Tell her five to midnight, at the stairs. And she has to stand still. STILL.',
+              "And give her this towel. It's what she went out for on day one.",
             ],
           },
           {
-            label: 'Take the message as it is',
-            hint: 'It is not your marriage',
+            label: 'Just pass the message along',
+            hint: "It's not your marriage",
             gets: 'cleanTowel',
             reply: [
-              'Good. Then we both stand still, at midnight, at the stairs. And give her this. She went out for it on day one.',
+              "Good. Then we'll both stand still, at five to midnight, at the stairs. And give her this towel. She went out for it on day one.",
             ],
           },
         ],
@@ -422,17 +428,15 @@ export const ERRANDS_ABOVE: Record<string, ErrandDef> = {
       {
         npc: 'lost',
         todo: 'Take the clean towel up to {who}',
-        pages: [
-          'She is standing still as well? That is the closest we have been all week.',
-        ],
+        pages: ['You found Judy? How is she? Still turning left?'],
         answers: [
           {
             label: 'Give her the clean towel',
-            hint: 'It is still warm',
+            hint: 'Still warm from the dryer',
             gives: 'cleanTowel',
             reply: [
-              'A towel! So that is what they look like. I went out for this. I can go back now.',
-              'Midnight, at the stairs, standing still. Take this. I was saving it for a map.',
+              "A towel! That's all I went out for. Now I can finally go back to my cabin. Which way is it?",
+              "Five to midnight, at the stairs? It's a date. I'll stand very still. Take this. I was saving it for a map.",
             ],
           },
         ],

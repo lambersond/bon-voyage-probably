@@ -27,7 +27,7 @@ describe('the gift shop', () => {
     expect(p.state.bag).toEqual(['mug'])
     expect(labelsOf(p.state)).toContain('Buy the postcard')
     expect(labelsOf(p.state)).not.toContain('Buy the enamel mug')
-    expect(labelsOf(p.state)).toContain('That is all')
+    expect(labelsOf(p.state)).toContain("That's all")
   })
 
   // The browser takes two pages with the same words for one. Whoever presses

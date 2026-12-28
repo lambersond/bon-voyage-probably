@@ -43,20 +43,20 @@ const scene: SceneFn = c => {
     incident: 'rogueWave',
     pages: [
       `In ${minutes} minutes there will be a slight ripple.`,
-      'The ripple is taller than the ship. Kindly be inside, away from it.',
+      'The ripple is taller than the ship. Please be indoors when it gets here.',
     ],
     choices: [
       {
-        label: outside ? 'Get indoors' : 'Carry on, but stay indoors',
+        label: outside ? 'Get indoors' : 'Go on with your day, but stay inside',
         hint: outside
           ? `The nearest door is ${howFar(walk)}`
-          : 'Safe enough. Mind the walls',
+          : 'Safe enough. Watch out for the walls',
         run: start,
       },
       {
         label: 'Hold on to something right here',
         hint: outside
-          ? 'You are outside. This will hurt a lot'
+          ? "You're outside. This will hurt a lot"
           : `${minutes} minutes. Not a scratch`,
         run: q => {
           start(q)
@@ -70,12 +70,16 @@ const scene: SceneFn = c => {
               label: outside
                 ? 'Stay out here and film it'
                 : 'Go out and film it',
-              hint: 'By the rail you will be swept off without a life jacket',
+              hint: "By the rail without a life jacket, you'll be swept away",
               run: (q: Ctx) => {
                 start(q)
                 setFlag(q, 'filming')
                 if (outside) pass(q, minutes)
-                else toast(q, 'You check your battery. The sea checks yours.')
+                else
+                  toast(
+                    q,
+                    "Your phone is charged and waterproof. You're neither.",
+                  )
               },
             },
           ]
@@ -102,8 +106,8 @@ export function waveHits(c: Ctx) {
         pages: [
           'The whole ship leans, thinks about it, and leans back.',
           braced
-            ? 'You were holding on. A dessert cart goes by at speed. You nod.'
-            : 'You meet a wall. It was not looking either.',
+            ? "You were holding on. The dessert cart that flies past you wasn't."
+            : "You run into a wall. It wasn't looking, either.",
         ],
       },
     })
@@ -118,8 +122,8 @@ export function waveHits(c: Ctx) {
   later(c, {
     text: {
       pages: [
-        'The sea comes aboard, looks around, and leaves with your shoes.',
-        'You are alive. You are mostly salt.',
+        'The sea comes aboard, looks around, and leaves with your sunglasses.',
+        "You're alive. You're mostly salt.",
       ],
     },
   })

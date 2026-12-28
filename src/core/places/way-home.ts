@@ -20,7 +20,7 @@ export function wayHome(s: GameState, picked?: string): GoalView | undefined {
   return {
     id: HOME,
     label: 'Your cabin',
-    hint: `The way home. It is ${howFar(minutesHome(s))}`,
+    hint: `The way home. It's ${howFar(minutesHome(s))}`,
     status: 'open',
     opensAt: DAY_START,
     points: 0,

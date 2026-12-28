@@ -73,7 +73,9 @@ const FEATS: Record<string, Plan> = {
         {
           when: p =>
             p.events.some(
-              e => e.t === 'toast' && e.text.startsWith('You have iceberg'),
+              e =>
+                e.t === 'toast' &&
+                e.text.startsWith('Your pockets are full of iceberg'),
             ) && !p.earned('rocks'),
           targets: propsOf('barCounter'),
           label: 'Hand over the iceberg',
@@ -85,7 +87,7 @@ const FEATS: Record<string, Plan> = {
     { ...EXPERT, bedtime: 1340 },
     { prefer: ['Stay out here', 'Hold on'] },
   ],
-  botanist: [EXPERT, { prefer: ['Look at that potted plant'] }],
+  botanist: [EXPERT, { prefer: ['Use that potted plant'] }],
   chairs: [
     EXPERT,
     {
@@ -163,7 +165,7 @@ const FEATS: Record<string, Plan> = {
   clean: [
     { ...EXPERT, goals: false, dares: true },
     {
-      prefer: ['Go along, for the cookies', 'Ask what is in the laundry'],
+      prefer: ['Go along, for the cookies', "Ask what's in the laundry"],
       errands: [
         {
           when: p => isAsking(p.state),

@@ -36,15 +36,15 @@ const scene: SceneFn = c => {
   return {
     incident: 'toiletDash',
     pages: again
-      ? ['Again. It is happening again.']
+      ? ["Oh no. It's happening again."]
       : [
-          'Something inside you has rung a small bell.',
+          'Somewhere inside you, a small bell rings.',
           'You need a toilet. A real one. Soon.',
         ],
     choices: [
       {
         label: 'Go. Now.',
-        hint: `The nearest is ${howFar(walk)}. You have ${minutes}`,
+        hint: `The nearest one is ${howFar(walk)}. You have ${minutes} minutes`,
         run: q => {
           setFlag(q, 'dashes', flag(q, 'dashes') + 1)
           setUrgent(q, 'toilet', 'Get to a toilet', minutes, target.at)
@@ -52,11 +52,11 @@ const scene: SceneFn = c => {
       },
       {
         label: 'Hold it and think of deserts',
-        hint: 'Half the time it passes. Half the time, half the time',
+        hint: 'Works half the time. If not, half your time is gone',
         run: q => {
           setFlag(q, 'dashes', flag(q, 'dashes') + 1)
           if (chance(q, 50)) {
-            narrate(q, 'Dunes. Dry dunes. It passes. You are a camel.')
+            narrate(q, "Dunes. Dry, dry dunes. It passes. You're a camel.")
           } else {
             const left = Math.max(4, Math.ceil(minutes / 2))
             setUrgent(q, 'toilet', 'Get to a toilet', left, target.at)
@@ -65,8 +65,8 @@ const scene: SceneFn = c => {
         },
       },
       {
-        label: 'Look at that potted plant',
-        hint: 'Instant. People will talk',
+        label: 'Use that potted plant',
+        hint: 'Instant relief, +22 suspicion. People will talk',
         run: q => {
           setFlag(q, 'dashes', flag(q, 'dashes') + 1)
           setFlag(q, 'plant')
@@ -75,8 +75,8 @@ const scene: SceneFn = c => {
           award(q, 'botanist')
           narrate(
             q,
-            'The plant is plastic. This was not its first choice either.',
-            'Somewhere, a camera turns away.',
+            'The plant is plastic. It still manages to look disappointed in you.',
+            'Up in the corner, a security camera slowly turns away.',
           )
         },
       },
@@ -97,8 +97,8 @@ export function reachToilet(c: Ctx) {
   expose(c, 25)
   narrate(
     c,
-    spare < 3 ? 'You make it. There were no seconds left.' : 'You make it.',
-    'We will draw a curtain here. Now wash your hands. With soap.',
+    spare < 3 ? 'You make it with zero seconds to spare.' : 'You make it.',
+    "We'll skip the next part. Now wash your hands. With soap.",
   )
 }
 
@@ -113,8 +113,8 @@ export function accident(c: Ctx) {
   later(c, {
     text: {
       pages: [
-        'You did not make it. We will say no more.',
-        'The ship will say more. There is a $40 carpet fee.',
+        "You didn't make it. Nobody has to know.",
+        "The ship knows. There's a $40 carpet fee.",
       ],
     },
   })

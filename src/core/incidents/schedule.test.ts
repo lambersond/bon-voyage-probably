@@ -65,7 +65,7 @@ describe('an outbreak', () => {
   })
 
   it('does not come once the shrimp is in the trash', () => {
-    const seen = lunch('Tip the tower into the trash', [zombies])
+    const seen = lunch('Dump the tower in the trash', [zombies])
     expect(seen).toEqual(['dodgyShrimp'])
   })
 

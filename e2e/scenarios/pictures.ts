@@ -53,7 +53,7 @@ async function run({ check, visit }: Tools) {
   // Long enough to see what Phaser draws for a missing picture.
   await page.waitForTimeout(500)
   const scene = await page.evaluate(() => globalThis.__game!.view!().scene)
-  const isLost = await shows(page, 'The ship did not load')
+  const isLost = await shows(page, "The ship didn't load")
   check('a voyage goes on without its picture', !isLost && !scene, scene)
 }
 

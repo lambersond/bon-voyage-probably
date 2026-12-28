@@ -151,7 +151,9 @@ describe('components/auth-forms', () => {
     await fill('Email', 'deckhand@example.com')
     await fill('Password', PASSWORD)
     await click('Make my account')
-    expect(screen.getByRole('alert')).toHaveTextContent('the way you made it')
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      'the same way as before',
+    )
   })
 
   it('should pass on the reason of our own server', async () => {
@@ -171,7 +173,7 @@ describe('components/auth-forms', () => {
     await fill('Public name or email', 'deckhand')
     await fill('Password', PASSWORD)
     await submitSignIn()
-    expect(screen.getByRole('alert')).toHaveTextContent(/not answering/)
+    expect(screen.getByRole('alert')).toHaveTextContent(/isn't answering/)
     expect(screen.getAllByRole('button', { name: 'Sign in' })[1]).toBeEnabled()
   })
 

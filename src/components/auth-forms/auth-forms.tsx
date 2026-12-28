@@ -65,7 +65,7 @@ export function AuthForms({ providers, problem }: Readonly<AuthFormsProps>) {
             id='password'
             type='password'
             label='Password'
-            hint={`At least ${PASSWORD_MIN} characters. There is no reset yet, so write it down.`}
+            hint={`At least ${PASSWORD_MIN} characters. There's no way to reset it yet, so write it down.`}
             problem={problems.password}
             autoComplete='new-password'
           />

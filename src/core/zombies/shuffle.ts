@@ -88,7 +88,10 @@ function spreadTheWord(c: Ctx) {
   if (told.length === 0) return
   for (const { id } of told) {
     if (!inEarshot(c, id)) continue
-    toast(c, `${shortName(c, id)} has no further complaints.`)
+    toast(
+      c,
+      `${shortName(c, id)} has no more complaints. That's one more satisfied guest.`,
+    )
   }
   const npcs = ship.npcs.map(npc => (told.includes(npc) ? turned(npc) : npc))
   c.s.ship = { ...ship, npcs }
@@ -97,8 +100,8 @@ function spreadTheWord(c: Ctx) {
     text: {
       speaker: SHIP_SPEAKERS,
       pages: [
-        `Guest satisfaction is at ${satisfaction(c.s.ship)} percent. We are calling it a success.`,
-        'A few guests are still holding us back. We know which cabin.',
+        `Guest satisfaction is at ${satisfaction(c.s.ship)} percent. We're calling it a success.`,
+        "A few guests are still holding us back. We know which cabin they're in.",
       ],
     },
   })

@@ -36,8 +36,8 @@ export function SocialButtons({
         })}
       </div>
       <p className='mt-2 text-sm text-slate'>
-        We keep your email address and show it to nobody. You choose the name
-        that others see.{' '}
+        We keep your email address, but we never show it to anyone. You choose
+        the name that others see.{' '}
         <Link href='/privacy' className='link'>
           More about privacy
         </Link>

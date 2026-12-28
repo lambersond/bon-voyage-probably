@@ -12,6 +12,8 @@ export interface Mood {
   /** Guests who are satisfied right now. */
   zombies: number
   seen: (id: IncidentId) => boolean
+  /** The wave has come. It counts as seen once it is announced. */
+  afterWave: boolean
   /** Scheduled for later in this run and still to come. */
   due: (id: IncidentId) => boolean
   flag: (name: string) => boolean

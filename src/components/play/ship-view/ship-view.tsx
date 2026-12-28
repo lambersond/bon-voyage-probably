@@ -66,7 +66,7 @@ export function ShipView({
         {failed ? (
           <div className='absolute inset-0 grid place-items-center bg-navy p-4 text-center'>
             <div>
-              <p>The ship did not load. Your voyage is saved.</p>
+              <p>The ship didn&apos;t load. Your voyage is saved.</p>
               <button type='button' className='btn mt-4' onClick={retry}>
                 Try again
               </button>

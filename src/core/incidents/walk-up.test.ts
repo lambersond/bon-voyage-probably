@@ -18,7 +18,7 @@ function noticed(suspicion: number, changes: Partial<Sys> = {}, deck = 14) {
 
 const deckOf = ({ state }: Player) => deckAt(state.ship, state.player).number
 
-const LOST = 'Say that you are lost'
+const LOST = "Say you're lost"
 
 /** What there is to say to whoever comes up next. */
 function choicesFor(p: Player) {
@@ -43,7 +43,7 @@ describe('whoever is caught in the restricted area', () => {
     expect(deckOf(p)).toBe(14)
     choicesFor(p)
     const { clock } = p.state
-    const said = answer(p, 'Apologize and fill in a form')
+    const said = answer(p, 'Apologize and fill out a form')
     expect(said).toContain('They walk you up to deck 10.')
     // The form, and the way up. And a sticker opens doors.
     expect(p.state.clock).toBe(clock + 20 + 10)
@@ -61,7 +61,7 @@ describe('whoever is caught in the restricted area', () => {
       const p = noticed(suspicion, { queue: [file] })
       choicesFor(p)
       p.state = { ...p.state, clock: MIDNIGHT - 25 }
-      answer(p, 'Apologize and fill in a form')
+      answer(p, 'Apologize and fill out a form')
       expect(p.state.clock).toBe(MIDNIGHT)
       expect(p.state.result?.outcome).toBe('survived')
     },
@@ -69,13 +69,13 @@ describe('whoever is caught in the restricted area', () => {
 
   it('may stay after a question, for now', () => {
     const p = noticed(58)
-    answer(p, 'Ask what is in the laundry')
+    answer(p, "Ask what's in the laundry")
     expect(deckOf(p)).toBe(14)
   })
 
   it('hears of the same file once, even if it had to wait', () => {
     const p = noticed(58, { flags: { file: 1 } })
-    const said = answer(p, 'Ask what is in the laundry')
+    const said = answer(p, "Ask what's in the laundry")
     expect(said.split('We have a file on you')).toHaveLength(2)
     p.act({ t: 'wait' })
     expect(p.state.dialogue).toBeUndefined()
@@ -83,14 +83,14 @@ describe('whoever is caught in the restricted area', () => {
 
   it('is let go on deck 10 by those who take money', () => {
     const p = noticed(99)
-    const said = answer(p, 'Find $75 in your pocket')
+    const said = answer(p, 'Slip them $75')
     expect(said).toContain('They walk you up to deck 10')
     expect(deckOf(p)).toBe(10)
     expect(p.state.stats.suspicion).toBeLessThan(60)
   })
 
   it.each([
-    [14, 'Find $75'],
+    [14, 'Slip them $75'],
     [14, 'Use '],
     [14, LOST],
     [10, 'Shout for witnesses'],
@@ -108,7 +108,7 @@ describe('whoever is caught in the restricted area', () => {
   )
 
   it.each([
-    [10, 'Say that you have seen it'],
+    [10, "Say you've already seen it"],
     [10, 'Mention the list of names'],
     [14, 'Go along, for the cookies'],
   ])('is safe that night, on deck %i, after this: %s', (deck, label) => {
@@ -122,7 +122,7 @@ describe('whoever is caught in the restricted area', () => {
     expect(p.state.result?.outcome).toBe('survived')
   })
 
-  it.each(['Find $75', 'Use ', 'Mention the list of names'])(
+  it.each(['Slip them $75', 'Use ', 'Mention the list of names'])(
     'gets away with it once: %s',
     start => {
       const p = noticed(99, { flags: { ally: 1 } })
@@ -154,7 +154,7 @@ describe('whoever is caught in the restricted area', () => {
     const flags = { 'done:invite': 1, cookies: 1 }
     const p = noticed(99, { flags })
     const said = answer(p, 'Go along, for the cookies')
-    expect(said).toContain('There are cookies. We did not know that.')
+    expect(said).toContain('There are cookies. We only found out today.')
     expect(p.here()).toBe('laundry')
     expect(p.over).toBe(false)
     expect(p.state.stats.suspicion).toBeLessThan(45)
@@ -182,6 +182,6 @@ describe('whoever is caught in the restricted area', () => {
       p.act({ t: 'move', dir: way?.dir ?? 'up' })
     }
     expect(deckOf(p)).toBe(10)
-    expect(p.state.dialogue?.pages[0]).toContain('About your bill')
+    expect(p.state.dialogue?.pages[0]).toContain('About that bill')
   })
 })

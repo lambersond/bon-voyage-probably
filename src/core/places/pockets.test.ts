@@ -201,15 +201,15 @@ describe('the odds of it', () => {
 
   it('are said before anybody tries, and so is the price', () => {
     expect(hintFor(behind('chairman'))).toBe(
-      'Three times in four it works. If not, $10 or +15 suspicion',
+      'Three times out of four it works. If not, $10 or +15 suspicion',
     )
     const poor = behind('chairman')
     poor.state = { ...poor.state, stats: { ...poor.state.stats, money: 9 } }
     expect(hintFor(poor)).toBe(
-      'Three times in four it works. If not, +15 suspicion',
+      'Three times out of four it works. If not, +15 suspicion',
     )
     const taught = behind('chairman', { flags: { lesson: 1 } })
-    expect(hintFor(taught)).toMatch(/^Nine times in ten/)
+    expect(hintFor(taught)).toMatch(/^Nine times out of ten/)
     expect(hintFor(behind('mate'))).toMatch(/it costs nothing$/)
   })
 
@@ -231,8 +231,8 @@ describe('the odds of it', () => {
       dir => STEP[dir][0] + dx === 0 && STEP[dir][1] + dy === 0,
     )!
     expect(oddsWith(back)).toMatch(/^Half the time/)
-    expect(oddsWith(player.facing)).toMatch(/^Three times in four/)
-    expect(oddsWith(back, 'roaming')).toMatch(/^Three times in four/)
+    expect(oddsWith(player.facing)).toMatch(/^Three times out of four/)
+    expect(oddsWith(back, 'roaming')).toMatch(/^Three times out of four/)
   })
 })
 
@@ -242,10 +242,10 @@ describe('whoever is caught at it', () => {
     const [page] = POCKET_TEXT.caught.split('{name}')
     const generous = reach('chairman', rng)
     expect(pageOf(generous)).toContain(page)
-    choose(generous, 'Say that you were putting $10 in')
+    choose(generous, 'Say you were putting $10 in')
     expect(generous.state.stats).toMatchObject({ money: 190, suspicion: 10 })
     const honest = reach('chairman', rng)
-    choose(honest, 'Say that you were looking for yours')
+    choose(honest, 'Say you were looking for your pocket')
     expect(honest.state.stats).toMatchObject({ money: 200, suspicion: 25 })
     honest.act({ t: 'advance' })
     expect(describeTarget(honest.state)).toMatch(/^Talk to /)
